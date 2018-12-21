@@ -19,10 +19,10 @@ apt install -y --no-install-recommends postgresql-11 postgresql-contrib-11 \
     postgresql-plpython3-11 python3-numpy \
     python-psycopg2 \
 ```
-. First will enable compilation of [htc extension](https://gitlab.com/nfiesta/nfiesta_htc).
+. First will enable compilation of extension [htc](https://gitlab.com/nfiesta/nfiesta_htc).
 The second command will install PostgreSQL with PostGIS, development packages and Python Numpy (needed for matrix inversion).
 
-Then we will follow [README.md](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/README.md) to install extension nfiesta_htc.
+Then we will follow [instructions](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/README.md) to install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc).
 
 ## obtain source-code
 
