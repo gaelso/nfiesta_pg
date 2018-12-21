@@ -1,0 +1,12 @@
+image: registry.gitlab.com/nfiesta/nfiesta_pg
+
+stages:
+  - test
+
+test1:
+  stage: test
+  script:
+    - service postgresql start
+    - su postgres -c 'psql -c "create role vagrant superuser login;"'
+    - make install
+    - sudo -u vagrant make installcheck
