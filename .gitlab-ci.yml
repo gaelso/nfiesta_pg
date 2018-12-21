@@ -6,6 +6,10 @@ stages:
 test1:
   stage: test
   script:
+    - git clone https://gitlab.com/nfiesta/nfiesta_htc.git
+    - cd nfiesta_htc
+    - make & make install
+    - cd ..
     - service postgresql start
     - su postgres -c 'psql -c "create role vagrant superuser login;"'
     - make install
