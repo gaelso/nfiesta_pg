@@ -9,6 +9,7 @@ PostgreSQL extension containing database objects and functionality to compute fo
 Instructions are valid for Debian Stretch although it should be fine with any Linux. 
 It is also possible to use on MS Windows.
 
+We will need to instal several dependencies by commands:
 ```bash
 apt update && apt install -y --no-install-recommends \
     sudo make gcc
@@ -18,28 +19,47 @@ apt install -y --no-install-recommends postgresql-11 postgresql-contrib-11 \
     postgresql-plpython3-11 python3-numpy \
     python-psycopg2 \
 ```
+. First will enable compilation of [htc extension](https://gitlab.com/nfiesta/nfiesta_htc).
+The second command will install PostgreSQL with PostGIS, development packages and Python Numpy (needed for matrix inversion).
+
+Then we will follow [README.md](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/README.md) to install extension nfiesta_htc.
+
+## obtain source-code
+
+We can obtain source code by command: 
+```bash
+git clone https://gitlab.com/nfiesta/nfiesta_pg.git
+```
+.
 
 ## install
 
-this means to copy control-file, change-scripts and possibly tests into PostgreSQL directories
 
+Installation itself is done by command
 ```bash
+cd nfiesta_pg
 make install
 ```
+. The command will copy control-file, change-scripts and possibly tests into PostgreSQL directories
 
 ## test
 
-this step is optional, it will create DB contrib\_regression, run test from sql direstory and compare results with expected directory
+You can run regression tests by
 
 ```bash
 make installcheck
 ```
+. This step is optional, it will create DB contrib\_regression, 
+run test from sql directory and compare results with expected directory.
+Command needs to be run with PostgreSQL superuser (to be able to drop and recreate contrib\_regression database).
 
 ## use function from PostgreSQL
 
+Last step is to create DB objects inside you running DB. You can do it by command: 
 ```bash
-    psql -c 'create extension nfiesta'
+    psql -c 'create extension nfiesta;'
 ```
+. It will create schema "analytical" where are located all related objects.
 
 # further documentation
 
