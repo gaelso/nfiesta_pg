@@ -40,7 +40,7 @@ test1:
   stage: test
   script:
     - apt install -y --no-install-recommends git
-    - git clone https://gitlab.com/nfiesta/nfiesta_htc.git
+    - git clone git@gitlab.com:nfiesta/nfiesta_pg.git
     - cd nfiesta_htc
     - make & make install
     - cd ..
