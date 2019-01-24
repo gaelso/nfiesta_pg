@@ -1,15 +1,5 @@
 --
--- Copyright 2017, 2018 ÚHÚL
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
+-- PostgreSQL database dump
 --
 
 -- Dumped from database version 11.1 (Debian 11.1-1.pgdg90+1)
@@ -33,6 +23,380 @@ CREATE SCHEMA analytical;
 
 
 --
+-- Name: fn_1p_data(integer); Type: FUNCTION; Schema: analytical; Owner: -
+--
+
+CREATE FUNCTION analytical.fn_1p_data(conf_id integer) RETURNS TABLE(gid bigint, cluster integer, attribute integer, stratum integer, plots_per_cluster integer, plcount bigint, cluster_is_in_cell boolean, ldsity_d double precision, ldsity_d_plus double precision, is_aux boolean, is_target boolean, geom public.geometry, ldsity_res_d double precision, ldsity_res_d_plus double precision, pix double precision, sweight double precision, delta_t__g_beta double precision, nb_sampling_units integer, sweight_strata_sum double precision, lambda_d_plus double precision)
+    LANGUAGE plpgsql STABLE ROWS 100000
+    AS $$
+DECLARE
+	_complete_query text;
+BEGIN
+	--------------------------------QUERY--------------------------------
+	_complete_query := '
+WITH
+---------------------------------------------------------
+-- Configuration block
+---------------------------------------------------------
+w_configuration AS (
+	with w_a as (
+		select
+			t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.param_area,
+			array_agg(t_total_estimate_conf.id order by t_total_estimate_data.variable) as t_total_estimate_conf__id,
+			array_agg(t_aux_conf.id order by t_total_estimate_data.variable) as t_aux_conf__id,
+			array_agg(t_total_estimate_data.variable order by t_total_estimate_data.variable) as target_attributes,
+			t_total_estimate_data.aux_conf
+		from analytical.t_total_estimate_conf
+		inner join analytical.t_total_estimate_data ON t_total_estimate_data.total_estimate_conf = t_total_estimate_conf.id
+		left join analytical.t_aux_conf ON t_aux_conf.id = t_total_estimate_data.aux_conf
+		where t_total_estimate_conf.id = ' || conf_id || '
+		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model,
+			t_aux_conf.param_area, t_total_estimate_data.aux_conf
+	)
+	select
+		t_total_estimate_conf__id[1] as id,
+		w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id,
+		w_a.param_area, w_a.estimation_cell as cell, w_a.model,
+		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
+	from w_a
+	left join analytical.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
+	left join analytical.t_model ON t_model.id = t_aux_conf.model
+	left join analytical.t_model_variables ON t_model_variables.model = t_model.id
+	group by w_a.estimation_cell, w_a.model, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
+	order by id limit 1
+)
+, w_cell_selection AS (
+	SELECT
+		w_configuration.id as conf_id,
+		gid as cell_gid,
+		geom
+	FROM analytical.f_a_cell
+	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.gid)
+)
+---------------------------------------------------------
+-- Data block
+---------------------------------------------------------
+, w_plot AS (
+	select 
+		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
+		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2total_2ndph_est_data.reference_year_set,
+		f_p_plot.geom
+	from w_configuration
+	inner join analytical.t_total_estimate_data on w_configuration.t_total_estimate_conf__id[1] = t_total_estimate_data.total_estimate_conf
+	inner join analytical.t_panel2total_2ndph_est_data on t_total_estimate_data.id = t_panel2total_2ndph_est_data.total_estimate_data
+	inner join analytical.t_panel ON t_panel.id = t_panel2total_2ndph_est_data.panel
+	inner join analytical.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join analytical.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join analytical.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	inner join analytical.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
+	inner join analytical.f_a_cell ON (f_a_cell.gid = cm_plot2cell_mapping.estimation_cell and w_configuration.cell = f_a_cell.gid)
+)
+, w_ldsity_plot AS (
+	with w_plot as (select * from w_plot)
+		select
+			w_plot.gid,
+			w_plot.conf_id,
+			w_plot.stratum,
+			w_plot.cluster,
+			t_variable.id as attribute,
+			t_cluster_configuration.plots_per_cluster,
+			w_plot.plot_is_in_cell,
+			t_target_data.value as ldsity,
+			false as is_aux, true as is_target,
+			w_plot.geom
+		from w_plot as w_plot
+		inner join analytical.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
+		inner join analytical.t_variable on (
+			t_target_data.target_variable = t_variable.target_variable and
+			t_target_data.sub_population_category = t_variable.sub_population_category
+			)
+		inner join w_configuration on t_variable.id = ANY (w_configuration.target_attributes)
+		inner join analytical.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join analytical.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+)
+, w_ldsity_cluster AS (
+	SELECT
+		w_ldsity_plot.conf_id,
+		concat(w_ldsity_plot.conf_id, ROW_NUMBER() OVER ())::bigint as gid,
+		w_ldsity_plot.cluster,
+		w_ldsity_plot.attribute,
+		w_ldsity_plot.stratum,
+		w_ldsity_plot.plots_per_cluster,
+		count(*) as plcount,
+		sum(w_ldsity_plot.plot_is_in_cell::int) > 0 as cluster_is_in_cell,
+		sum(w_ldsity_plot.ldsity * plot_is_in_cell::int)/w_ldsity_plot.plots_per_cluster AS ldsity_D,
+		sum(w_ldsity_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_D_plus,
+		w_ldsity_plot.is_aux, w_ldsity_plot.is_target,
+		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint, 3035) as geom
+	FROM       w_ldsity_plot
+	GROUP BY conf_id, stratum, cluster, plots_per_cluster, attribute, is_aux, is_target
+	ORDER BY stratum, cluster, attribute
+)
+, w_clusters AS (-------------------------LIST OF CLUSTERS
+	select distinct conf_id, stratum, cluster, cluster_is_in_cell from w_ldsity_cluster
+)
+, w_strata_sum as (
+	select
+		w_configuration.id as conf_id,
+		t_stratum.id as f_a_sampling_stratum_gid, buffered_area_m2/10000 as lambda_d_plus, plots_per_cluster, 
+		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
+	from w_configuration
+	inner join analytical.t_total_estimate_data on t_total_estimate_data.total_estimate_conf = ANY (w_configuration.t_total_estimate_conf__id)
+	inner join analytical.t_panel2total_2ndph_est_data ON t_panel2total_2ndph_est_data.total_estimate_data = t_total_estimate_data.id
+	inner join analytical.t_panel ON t_panel.id = t_panel2total_2ndph_est_data.panel
+	inner join analytical.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join analytical.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join analytical.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
+)
+, w_pix AS (-------------------------INCLUSION DENSITY PIX
+	SELECT
+		w_clusters.conf_id,
+		w_clusters.stratum,
+		w_clusters.cluster,
+		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix,
+		cm_cluster2panel_mapping.sampling_weight as sweight
+	FROM w_clusters
+	INNER JOIN analytical.cm_cluster2panel_mapping ON w_clusters.cluster = cm_cluster2panel_mapping.cluster
+	INNER JOIN w_strata_sum as w_strata_sum ON w_clusters.stratum = w_strata_sum.f_a_sampling_stratum_gid
+)
+, w_1p_data as (
+	with w_ldsity_cluster as (select * from w_ldsity_cluster)
+	select 
+		/*w_ldsity_cluster.conf_id, */w_ldsity_cluster.gid, w_ldsity_cluster.cluster, 
+		w_ldsity_cluster.attribute, w_ldsity_cluster.stratum, w_ldsity_cluster.plots_per_cluster, 
+		w_ldsity_cluster.plcount, w_ldsity_cluster.cluster_is_in_cell, w_ldsity_cluster.ldsity_d, 
+		w_ldsity_cluster.ldsity_d_plus, 
+		w_ldsity_cluster.is_aux, w_ldsity_cluster.is_target, w_ldsity_cluster.geom,
+		NULL::double precision as ldsity_res_D, NULL::double precision as ldsity_res_D_plus,
+		NULL::double precision as pix, w_pix.sweight, NULL::double precision as DELTA_T__G_beta, 
+		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
+	from w_ldsity_cluster
+	INNER JOIN w_pix USING (conf_id, cluster, stratum)
+	--INNER JOIN w_DELTA_G_beta ON (w_pix.conf_id = w_DELTA_G_beta.conf_id and cluster = w_DELTA_G_beta.c)
+	inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
+)
+select * from w_1p_data;
+';
+
+	--RAISE NOTICE '%', _complete_query;
+	RETURN QUERY EXECUTE _complete_query;
+END;
+$$;
+
+
+--
+-- Name: FUNCTION fn_1p_data(conf_id integer); Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON FUNCTION analytical.fn_1p_data(conf_id integer) IS 'Function preparing data for regression estimate.';
+
+
+--
+-- Name: fn_1p_ratio_var(integer, integer); Type: FUNCTION; Schema: analytical; Owner: -
+--
+
+CREATE FUNCTION analytical.fn_1p_ratio_var(conf_id integer, conf_id__denom integer) RETURNS TABLE(attribute integer, point1p double precision, var1p double precision, point2p double precision, var2p double precision)
+    LANGUAGE plpgsql STABLE
+    AS $$
+DECLARE
+	_complete_query text;
+BEGIN
+	--------------------------------QUERY--------------------------------
+	_complete_query := '
+-------------------------------------------------------------------------------
+------------------------------------2p RATIO-----------------------------------
+-------------------------------------------------------------------------------
+	with w_conf as (
+            select nom.id as nom_conf_id, denom.id as denom_conf_id 
+            from (select * from analytical.t_total_estimate_conf where id = ' || conf_id || ') as nom 
+            , (select * from analytical.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
+        )
+------------------------------------nominator-----------------------------------
+        , w_data__nom as (
+		select * from (select (analytical.fn_1p_data(nom_conf_id)).* from w_conf) as alldata where is_target
+	)
+	, w_data_agg__nom  AS (
+		SELECT
+			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+			array_agg(cluster) as cids,
+			array_agg(ldsity_d) as ldsitys,
+			array_agg(sweight) as sweights
+		FROM
+			w_data__nom 
+			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
+			order by attribute
+	)
+	, w_est1p_stratum__nom  AS (
+		SELECT 
+			stratum, attribute, 
+			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
+		from w_data_agg__nom 
+	)
+	, w_est1p__nom  AS    (
+		SELECT
+			attribute, sum(total) as point1p, sum(var) AS var1p 
+		from w_est1p_stratum__nom  group by attribute order by attribute
+	)	
+------------------------------------denominator-----------------------------------
+        , w_data__denom as (
+		select * from (select (analytical.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
+	)
+	, w_data_agg__denom  AS (
+		SELECT
+			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+			array_agg(cluster) as cids,
+			array_agg(ldsity_d) as ldsitys,
+			array_agg(sweight) as sweights
+		FROM
+			w_data__denom 
+			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
+			order by attribute
+	)
+	, w_est1p_stratum__denom  AS (
+		SELECT 
+			stratum, attribute, 
+			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
+		from w_data_agg__denom 
+	)
+	, w_est1p__denom  AS    (
+		SELECT
+			attribute, sum(total) as point1p, sum(var) AS var1p 
+		from w_est1p_stratum__denom  group by attribute order by attribute
+	)-------------------------------------------------------------------------------
+------------------------------------RESULTS------------------------------------
+-------------------------------------------------------------------------------
+------------------------------------2p var using HTC implemented in C function
+, w_ratio_1p AS (
+        SELECT nom.attribute as c, 
+            case when denom.total = 0 then NULL::double precision else nom.total / denom.total end as val,
+            denom.total as denom_total from 
+        (select attribute, point1p::double precision as total from w_est1p__nom) as nom,
+        (select attribute, point1p::double precision as total from w_est1p__denom) as denom
+)
+, w_data_1pr_agg AS        (
+        SELECT
+	    stratum, w_ratio_1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+            array_agg(cluster order by cluster) as cids,
+            array_agg(nom.ldsity_d - denom.ldsity_d * w_ratio_1p.val order by cluster) as z,
+            array_agg(sweight order by cluster) as sweights
+        FROM
+            (select * from w_data__nom order by cluster) as nom
+            inner join (select cluster, ldsity_d from w_data__denom order by cluster) as denom using (cluster)
+            inner join w_ratio_1p on (nom.attribute = w_ratio_1p.c)
+	group by stratum, w_ratio_1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
+)
+, w_est1pr_stratum AS (
+	SELECT 
+            stratum, attribute, (htc_compute(cids, z, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
+	    from w_data_1pr_agg
+)
+, w_est1pr AS (
+	SELECT
+	    attribute, sum(total) as point_residual, sum(var) AS var1p 
+	    from w_est1pr_stratum group by attribute order by attribute
+)
+, w_1p_ratio_var AS (
+	select 
+            w_est1pr.attribute, 
+	    w_ratio_1p.val as point1p, 
+            case when denom_total = 0 then NULL::double precision else (1.0 / denom_total^2) * w_est1pr.var1p end as var1p
+	    from     	w_est1pr 
+	    inner join 	w_ratio_1p on (w_est1pr.attribute = w_ratio_1p.c)
+)
+select 
+	attribute, 
+	point1p, var1p,
+	NULL::double precision as point2p, NULL::double precision as var2p 
+from w_1p_ratio_var
+;
+        ';
+
+	--RAISE NOTICE '%', _complete_query;
+	RETURN QUERY EXECUTE _complete_query;
+END;
+$$;
+
+
+--
+-- Name: FUNCTION fn_1p_ratio_var(conf_id integer, conf_id__denom integer); Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON FUNCTION analytical.fn_1p_ratio_var(conf_id integer, conf_id__denom integer) IS 'Function computing ratio and variance using regression estimate.';
+
+
+--
+-- Name: fn_1p_total_var(integer); Type: FUNCTION; Schema: analytical; Owner: -
+--
+
+CREATE FUNCTION analytical.fn_1p_total_var(conf_id integer) RETURNS TABLE(attribute integer, point1p double precision, var1p double precision, point2p double precision, var2p double precision)
+    LANGUAGE plpgsql STABLE
+    AS $$
+DECLARE
+	_complete_query text;
+BEGIN
+	--------------------------------QUERY--------------------------------
+	_complete_query := '
+-------------------------------------------------------------------------------
+------------------------------------2p TOTAL-----------------------------------
+-------------------------------------------------------------------------------
+
+	with w_data as (
+		select * from analytical.fn_1p_data(' || conf_id || ') where is_target
+	)
+-------------------------------------------------------------------------------
+------------------------------------RESULTS------------------------------------
+-------------------------------------------------------------------------------
+
+------------------------------------2p
+------------------------------------USING point SQL
+
+
+------------------------------------2p var using HTC implemented in C function
+--DROP EXTENSION htc; CREATE EXTENSION htc;
+	, w_data_agg AS (
+		SELECT
+			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+			array_agg(cluster) as cids,
+			array_agg(ldsity_d) as ldsitys,
+			array_agg(sweight) as sweights
+		FROM
+			w_data
+			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
+			order by attribute
+	)
+	, w_est1p_stratum AS (
+		SELECT 
+			stratum, attribute, 
+			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
+		from w_data_agg
+	)
+	, w_est1p AS    (
+		SELECT
+			attribute, sum(total) as point1p, sum(var) AS var1p 
+		from w_est1p_stratum group by attribute order by attribute
+	)	
+	select 
+	w_est1p.attribute, 
+	point1p,  var1p,
+	NULL::double precision as point2p, NULL::double precision as var2p 
+	from w_est1p;
+        ';
+
+	--RAISE NOTICE '%', _complete_query;
+	RETURN QUERY EXECUTE _complete_query;
+END;
+$$;
+
+
+--
+-- Name: FUNCTION fn_1p_total_var(conf_id integer); Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON FUNCTION analytical.fn_1p_total_var(conf_id integer) IS 'Function computing total and variance using regression estimate.';
+
+
+--
 -- Name: fn_2p_data(integer); Type: FUNCTION; Schema: analytical; Owner: -
 --
 
@@ -44,391 +408,379 @@ DECLARE
 BEGIN
 	--------------------------------QUERY--------------------------------
 	_complete_query := '
-	WITH
+WITH
 ---------------------------------------------------------
 -- Configuration block
 ---------------------------------------------------------
-	w_configuration AS (
-		-- estimate configuration of target variable using auxiliary variables
-		SELECT 
-			t1.*,
-			t2.aux_attributes,
-			t3.target_attributes
-		FROM
-			analytical.t_estimate_conf AS t1
-		INNER JOIN
-			analytical.t_param_conf AS t2
-		ON
-			t1.param_conf = t2.id
-		INNER JOIN
-			analytical.t_model AS t2
-		ON
-			(t2.id = t1.model)
-		INNER JOIN
-			(SELECT model,
-				array_agg(v_ldsity_conf.id) AS aux_attributes
-			FROM	analytical.cm_auxiliary
-			INNER JOIN
-				analytical.v_ldsity_conf
-			USING 	(ldsity_type, attribute)
-			GROUP BY model
-			) AS t3
-		ON
-			(t3.model = t2.id)
-		INNER JOIN
-			(SELECT configuration,
-				array_agg(v_ldsity_conf.id) AS target_attributes
-			FROM	analytical.cm_target
-			INNER JOIN
-				analytical.v_ldsity_conf
-			USING 	(ldsity_type, attribute)
-			GROUP BY configuration
-			) AS t4
-		ON
-			(t4.configuration = t1.id)
-		WHERE
-			t1.id = ' || conf_id || '
-        )
-        , w_param_area_selection AS (
-		SELECT
-                        t2.id AS conf_id,
-			gid AS param_area_gid,
-                        geom
-		FROM
-			analytical.f_a_param_area AS t1
-                INNER JOIN
-			w_configuration AS t2
-		ON (t2.param_area = t1.gid)
+w_configuration AS (
+	with w_a as (
+		select
+			t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.param_area,
+			array_agg(t_total_estimate_conf.id order by t_total_estimate_data.variable) as t_total_estimate_conf__id,
+			array_agg(t_aux_conf.id order by t_total_estimate_data.variable) as t_aux_conf__id,
+			array_agg(t_total_estimate_data.variable order by t_total_estimate_data.variable) as target_attributes,
+			t_total_estimate_data.aux_conf
+		from analytical.t_total_estimate_conf
+		inner join analytical.t_total_estimate_data ON t_total_estimate_data.total_estimate_conf = t_total_estimate_conf.id
+		inner join analytical.t_aux_conf ON t_aux_conf.id = t_total_estimate_data.aux_conf
+		where t_total_estimate_conf.id = ' || conf_id || '
+		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model,
+			t_aux_conf.param_area, t_total_estimate_data.aux_conf
 	)
-	, w_cell_selection AS (
-		SELECT
-                        gid AS cell_gid,
-			geom
-		FROM
-			analytical.f_a_cell  AS t1
-                INNER JOIN
-			w_configuration AS t2
-		ON (t2.cell = t1.gid)
-	)
+	select
+		t_total_estimate_conf__id[1] as id,
+		w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id,
+		w_a.param_area, w_a.estimation_cell as cell, w_a.model,
+		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
+	from w_a
+	inner join analytical.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
+	inner join analytical.t_model ON t_model.id = t_aux_conf.model
+	inner join analytical.t_model_variables ON t_model_variables.model = t_model.id
+	group by w_a.estimation_cell, w_a.model, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
+	order by id limit 1
+)
+, w_param_area_selection AS (
+	SELECT
+		w_configuration.id as conf_id,
+		gid as param_area_gid,
+		geom
+	FROM analytical.f_a_param_area
+	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
+)
+, w_cell_selection AS (
+	SELECT
+		w_configuration.id as conf_id,
+		gid as cell_gid,
+		geom
+	FROM analytical.f_a_cell
+	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.gid)
+)
 ---------------------------------------------------------
 -- Data block
 ---------------------------------------------------------
-	, w_plot AS (
-		-- List of plots in parametrization area
-		SELECT
-			t3.gid,
-			t2.conf_id,
-			t4.id AS cluster,
-			t4.stratum,
-			t5.cell_gid IS NOT NULL AS plot_is_in_cell,
-			t3.geom							-- plot geom
-		FROM
-			(SELECT
-				conf_id,
-				plot_gid
-			FROM
-				analytical.t_map_plot_param_area
-			INNER JOIN
-				w_param_area_selection
-			USING (param_area_gid)
-			) AS t2
-		INNER JOIN
-			analytical.f_p_plot AS t3
-		ON
-			(t2.plot_gid = t3.gid)
-		INNER JOIN
-			analytical.t_cluster AS t4
-		ON
-			(t3.cluster = t4.id)
-		LEFT JOIN
-			(SELECT
-				cell_gid,
-				plot_gid
-			FROM
-				analytical.t_map_plot_cell
-			INNER JOIN
-				w_cell_selection
-			USING (cell_gid)
-			) AS t5
-		ON
-			(t3.gid = t5.plot_gid)
-	)
-        , w_ldsity_plot AS (
-		-- local density on plot level
-                SELECT
-                    t1.gid,
-		    t1.stratum,
-                    t1.cluster,
-                    t3.attribute,
-                    plots_per_cluster,
-                    plot_is_in_cell,
-                    t3.ldsity,
-                    t1.geom,
-                    t3.attribute = ANY (t4.aux_attributes) as is_aux,
-                    t3.attribute = ANY (t4.target_attributes) as is_target
-                FROM
-			w_plot AS t1 
-		INNER JOIN
-			analytical.f_a_sampling_stratum AS t2
-		ON
-			t1.stratum = t2.gid
-                INNER JOIN
-			(SELECT plot,
-				v_ldsity_conf.id AS attribute,
-				ldsity
-			FROM
-				analytical.t_ldsity_plot
-			INNER JOIN
-				analytical.v_ldsity_conf
-			USING (ldsity_type, attribute)
-			) AS t3
-		ON
-			t1.gid = t3.plot -- plots with no ldsity records are not selected
-                INNER JOIN
-			w_configuration AS t4 ON (t1.conf_id = t4.id)
-                WHERE
-			t3.attribute = ANY (t4.aux_attributes) OR
-			t3.attribute = ANY (t4.target_attributes)
-        )
-        , w_ldsity_cluster AS (
-		-- local density on cluster level
-         	SELECT
-                        concat(' || conf_id || ', ROW_NUMBER() OVER ())::bigint as gid, 
-			cluster,
-			attribute,
-			stratum,
-			plots_per_cluster,
-                        count(*) as plcount,
-			sum(plot_is_in_cell::int) > 0 as cluster_is_in_cell,
-			sum(ldsity * plot_is_in_cell::int)/plots_per_cluster AS ldsity_D, --eq 33
-			sum(ldsity)/plots_per_cluster AS ldsity_D_plus, -- eq 34,
-                        is_aux, is_target,
-                        st_collect(t1.geom)::geometry(MultiPoint, 3035) as geom
-		FROM
-			w_ldsity_plot AS t1
-		GROUP BY
-			stratum, t1.cluster, plots_per_cluster, attribute, is_aux, is_target
-		ORDER BY
-			stratum, t1.cluster, attribute
-        )
+, w_plot AS (
+	select
+		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
+		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2aux_conf.reference_year_set,
+		f_p_plot.geom
+	from w_configuration
+	inner join analytical.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
+	inner join analytical.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join analytical.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join analytical.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join analytical.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	inner join analytical.cm_plot2param_area_mapping ON cm_plot2param_area_mapping.plot = f_p_plot.gid
+	inner join analytical.f_a_param_area ON (f_a_param_area.gid = cm_plot2param_area_mapping.param_area and w_configuration.param_area = f_a_param_area.gid)
+	left join analytical.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
+)
+, w_ldsity_plot AS (
+	with w_plot as (select * from w_plot)
+		select
+			w_plot.gid,
+			w_plot.conf_id,
+			w_plot.stratum,
+			w_plot.cluster,
+			t_variable.id as attribute,
+			t_cluster_configuration.plots_per_cluster,
+			w_plot.plot_is_in_cell,
+			t_auxiliary_data.value as ldsity,
+			true as is_aux, false as is_target,
+			w_plot.geom
+		from w_plot as w_plot
+		inner join analytical.t_auxiliary_data on w_plot.gid = t_auxiliary_data.plot 
+		inner join analytical.t_variable on t_variable.auxiliary_variable_category = t_auxiliary_data.auxiliary_variable_category
+		inner join w_configuration on t_variable.id = ANY (w_configuration.aux_attributes)
+		inner join analytical.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join analytical.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+	union all
+		select
+			w_plot.gid,
+			w_plot.conf_id,
+			w_plot.stratum,
+			w_plot.cluster,
+			t_variable.id as attribute,
+			t_cluster_configuration.plots_per_cluster,
+			w_plot.plot_is_in_cell,
+			t_target_data.value as ldsity,
+			false as is_aux, true as is_target,
+			w_plot.geom
+		from w_plot as w_plot
+		inner join analytical.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
+		inner join analytical.t_variable on (
+			t_target_data.target_variable = t_variable.target_variable and
+			t_target_data.sub_population_category = t_variable.sub_population_category
+			)
+		inner join w_configuration on t_variable.id = ANY (w_configuration.target_attributes)
+		inner join analytical.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join analytical.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+)
+, w_ldsity_cluster AS (
+	SELECT
+		w_ldsity_plot.conf_id,
+		concat(w_ldsity_plot.conf_id, ROW_NUMBER() OVER ())::bigint as gid,
+		w_ldsity_plot.cluster,
+		w_ldsity_plot.attribute,
+		w_ldsity_plot.stratum,
+		w_ldsity_plot.plots_per_cluster,
+		count(*) as plcount,
+		sum(w_ldsity_plot.plot_is_in_cell::int) > 0 as cluster_is_in_cell,
+		sum(w_ldsity_plot.ldsity * plot_is_in_cell::int)/w_ldsity_plot.plots_per_cluster AS ldsity_D,
+		sum(w_ldsity_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_D_plus,
+		w_ldsity_plot.is_aux, w_ldsity_plot.is_target,
+		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint, 3035) as geom
+	FROM       w_ldsity_plot
+	GROUP BY conf_id, stratum, cluster, plots_per_cluster, attribute, is_aux, is_target
+	ORDER BY stratum, cluster, attribute
+)
 ---------------------------------------------------------
 -- Matrix block
 ---------------------------------------------------------
-        , w_X AS (
-		-- AUX LOCAL DENSITY ON CLUSTER LEVEL
-            SELECT
-                attribute AS r,
-                cluster AS c,
-                ldsity_D as val_D,
-                ldsity_D_plus as val
-            FROM
-		w_ldsity_cluster
-            WHERE
-		is_aux
-        )
-	, w_Y AS (
-		-- LOCAL DENSITY ON CLUSTER LEVEL
-	    SELECT
-                attribute AS r,
-                cluster AS c,
-                ldsity_D as val_D,
-                ldsity_D_plus as val
-            FROM w_ldsity_cluster
-            WHERE is_target
-	)
-	, w_clusters AS (-------------------------LIST OF CLUSTERS
-		select distinct stratum, cluster, cluster_is_in_cell from w_ldsity_cluster
-	)
-        , w_strata_sum as (
-	    select 
-		gid as f_a_sampling_stratum_gid, buffered_area_m2/10000 as lambda_d_plus, plots_per_cluster, nb_sampling_units,
-		sum (sweight) as sweight_strata_sum
-	    from	analytical.t_cluster inner join analytical.f_a_sampling_stratum on (stratum = gid)
-	    group by f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
-        )
-        , w_pix AS (-------------------------INCLUSION DENSITY PIX
-		SELECT
-                    t1.stratum,
-		    t1.cluster,
-		    w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * t_cluster.sweight) as pix,
-                    t_cluster.sweight
-		FROM
-			   w_clusters AS t1
-		INNER JOIN analytical.t_cluster ON t1.cluster = t_cluster.id
-		INNER JOIN w_strata_sum ON t1.stratum = w_strata_sum.f_a_sampling_stratum_gid
-	)
-	, w_I AS (
-		SELECT 
-                        1 AS r,
-			cluster AS c,
-			cluster_is_in_cell::int AS val
-		FROM	w_clusters
-		order by r, c
-	)
-	, w_SIGMA AS (
-		SELECT
-			1 as r,
-			cluster as c,
-			(plots_per_cluster^2)::float / plcount::float as val
-		from (select cluster, plots_per_cluster, plcount from w_ldsity_cluster group by cluster, plots_per_cluster, plcount) as m
-		order by r, c
-	)
-	, w_PI AS (
-		SELECT
-			1 as r,
-			cluster as c,
-			1.0 / pix as val
-		from w_pix
-		order by r, c
-	)
-	, w_SIGMA_PI AS (
-		SELECT
-			1 as r,
-			A.c as c,
-			A.val * B.val as val
-		from w_SIGMA as A inner join w_PI as B on (A.c = B.c) 
-		order by r, c
-	)
-	, w_t_hat AS (  -- eq. 18
-		select 
-			A.r, 
-			1 AS c,
-			sum(A.val_D * B.val * C.val) as val
-		from 
-			   w_X 			AS A 
-		inner join w_PI 		AS B 	on (A.c = B.c)
-		inner join w_I			AS C 	on (A.c = C.c)
-		group by A.r
-		order by A.r
-	)
-	, w_t AS (
-		select 
-			attribute as r,
-			1 as c,
-			aux_total as val 
-		from
-			(select cell, v_ldsity_conf.id as attribute, aux_total from analytical.t_aux_total inner join analytical.v_ldsity_conf using (ldsity_type, attribute)) as t_aux_total
-		inner join w_cell_selection on (w_cell_selection.cell_gid = t_aux_total.cell)
-		inner join (select distinct r from w_X) as foo on (foo.r = attribute)
-	)
-        , w_DELTA_T AS (
-        	select
-                    c as r, 
-                    r as c, 
-                    w_t.val - w_t_hat.val as val 
-                from 
-                    w_t 
-                    inner join w_t_hat using (r, c)
-        )
-        , w_G_beta AS (
-                select * from analytical.t_g_beta inner join w_configuration using (param_area, model)
-        )
-        , w_DELTA_G_beta AS (
-        	select
-		        A.r,
-	                B.c, 
-	                sum(A.val * B.val) as val
-	        FROM 
-	        	w_DELTA_T as A, w_G_beta as B
-	        WHERE 
-			A.c = B.r
-	        GROUP BY
-	        	A.r, B.c
-	        order by r, c
-        )
-	, w_Y_T AS (
-		SELECT
-			c as r,
-			r as c,
-			val,
-			val_D -- used for 1p estimete
-		from w_Y
-		order by r, c
-	)
-        , w_beta_hat AS (
-       		with w_G_SIGMA_PI AS (
-                    select 
-			A.r, 
-			A.c AS c,
-			A.val * B.val as val
-        		from 
-		        	   w_G_beta AS A 
-	        	inner join w_SIGMA_PI	    AS B 	on (A.c = B.c)
-	        	order by r, c
-                )
-		select
-		        A.r,
-	                B.c, 
-	                sum(A.val * B.val) as val
-	        FROM 
-	        	 w_G_SIGMA_PI as A, w_Y_T as B
-	        WHERE 
-			A.c = B.r
-	        GROUP BY
-	        	A.r, B.c
-	        order by r, c
-        )
-        , w_residuals_plot AS ( -------------------------LOCAL DENSITY ON TRACT LEVEL
-            WITH 
-            w_X_plots_T AS (
-                SELECT gid AS r, cluster, attribute AS c, plots_per_cluster, ldsity AS val FROM w_ldsity_plot WHERE is_aux
-            )
-            , w_Y_plots_T AS (
-                SELECT gid AS r, cluster, attribute AS c, plots_per_cluster, ldsity AS val FROM w_ldsity_plot WHERE is_target
-            )
-            , w_X_beta AS (
-                select
-		        A.r,
-	                B.c, 
-	                sum(A.val * B.val) as val
-	        FROM 
-	        	 w_X_plots_T as A, w_beta_hat as B
-	        WHERE 
-			A.c = B.r
-	        GROUP BY
-	        	A.r, B.c
-	        order by r, c 
-            )
-            select 
-                w_Y_plots_T.r AS plot, 
-                w_Y_plots_T.c AS attribute, 
-                (w_Y_plots_T.val - w_X_beta.val) AS ldsity 
-            from w_Y_plots_T INNER JOIN w_X_beta USING (r, c)
-	)
-        , w_residuals_cluster AS (
-            SELECT
-		t1.cluster,
-		t3.attribute,
-                t1.stratum,
-		t1.plots_per_cluster,
-                count(*) as plcount,
+, w_X AS (
+	SELECT
+		conf_id,
+		attribute AS r,
+		cluster AS c,
+		ldsity_D as val_D,
+		ldsity_D_plus as val
+	FROM w_ldsity_cluster
+	WHERE is_aux
+)
+, w_Y AS (
+	SELECT
+		conf_id,
+		attribute AS r,
+		cluster AS c,
+		ldsity_D as val_D,
+		ldsity_D_plus as val
+	FROM w_ldsity_cluster
+	WHERE is_target
+)
+, w_clusters AS (-------------------------LIST OF CLUSTERS
+	select distinct conf_id, stratum, cluster, cluster_is_in_cell from w_ldsity_cluster
+)
+, w_strata_sum as (
+	select
+		w_configuration.id as conf_id,
+		t_stratum.id as f_a_sampling_stratum_gid, buffered_area_m2/10000 as lambda_d_plus, plots_per_cluster, 
+		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
+	from w_configuration
+	inner join analytical.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
+	inner join analytical.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
+	inner join analytical.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join analytical.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join analytical.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join analytical.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
+)
+, w_pix AS (-------------------------INCLUSION DENSITY PIX
+	SELECT
+		w_clusters.conf_id,
+		w_clusters.stratum,
+		w_clusters.cluster,
+		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix,
+		cm_cluster2panel_mapping.sampling_weight as sweight
+	FROM w_clusters
+	INNER JOIN analytical.cm_cluster2panel_mapping ON w_clusters.cluster = cm_cluster2panel_mapping.cluster
+	INNER JOIN w_strata_sum as w_strata_sum ON w_clusters.stratum = w_strata_sum.f_a_sampling_stratum_gid
+)
+, w_I AS (
+	SELECT 
+		conf_id,
+		1 AS r,
+		cluster AS c,
+		cluster_is_in_cell::int AS val
+	FROM	w_clusters
+	order by r, c
+)
+, w_SIGMA AS (
+	SELECT
+		conf_id,
+		1 as r,
+		cluster as c,
+		(plots_per_cluster^2)::float / plcount::float as val
+	from (select conf_id, cluster, plots_per_cluster, plcount 
+		from w_ldsity_cluster 
+		group by conf_id, cluster, plots_per_cluster, plcount) as m
+	order by r, c
+)
+, w_PI AS (
+	SELECT
+		conf_id,
+		1 as r,
+		cluster as c,
+		1.0 / pix as val
+	from w_pix
+	order by r, c
+)
+, w_SIGMA_PI AS (
+	SELECT
+		A.conf_id,
+		1 as r,
+		A.c as c,
+		A.val * B.val as val
+	from w_SIGMA as A 
+	inner join w_PI as B on (A.c = B.c and A.conf_id = B.conf_id) 
+	order by r, c
+)
+, w_t_hat AS (  -- eq. 18
+	select 
+		A.conf_id,
+		A.r,
+		1 AS c,
+		sum(A.val_D * B.val * C.val) as val
+	from w_X 		AS A 
+	inner join w_PI     	AS B 	on (A.c = B.c and A.conf_id = B.conf_id)
+	inner join w_I		AS C 	on (A.c = C.c and A.conf_id = C.conf_id)
+	group by A.r, A.conf_id
+	order by A.r
+)
+, w_t AS (
+	select 
+		w_cell_selection.conf_id,
+		attribute as r,
+		1 as c,
+		aux_total as val 
+	from
+	(select estimation_cell as cell, v_ldsity_conf.id as attribute, aux_total 
+		from analytical.t_aux_total 
+		inner join analytical.v_ldsity_conf on (t_aux_total.auxiliary_variable_category = v_ldsity_conf.auxiliary_variable_category)
+	) as t_aux_total
+	inner join w_cell_selection on (w_cell_selection.cell_gid = t_aux_total.cell)
+	inner join (select distinct conf_id, r from w_X) as foo on (foo.r = attribute and foo.conf_id = w_cell_selection.conf_id)
+)
+, w_DELTA_T AS (
+	select
+		conf_id,
+		c as r, 
+		r as c, 
+		w_t.val - w_t_hat.val as val 
+	from w_t 
+	inner join w_t_hat using (r, c, conf_id)
+)
+, w_t_G_beta AS (
+	select 
+		w_configuration.id as conf_id, 
+		t_g_beta.r, t_g_beta.c, t_g_beta.val 
+	from analytical.t_g_beta 
+	inner join w_configuration on (t_g_beta.aux_conf = w_configuration.t_aux_conf__id[1])
+)
+, w_DELTA_G_beta AS (
+	select
+		A.conf_id,
+		A.r,
+		B.c, 
+		sum(A.val * B.val) as val
+	FROM 	w_DELTA_T as A
+	inner join w_t_G_beta as B ON (A.c = B.r and A.conf_id = B.conf_id)
+	GROUP BY A.r, B.c, A.conf_id
+	order by r, c
+)
+, w_Y_T AS (
+	SELECT
+		conf_id,
+		c as r,
+		r as c,
+		val,
+		val_D -- used for 1p estimete
+	from w_Y
+	order by r, c
+)
+, w_G_SIGMA_PI AS (
+	select 
+		A.conf_id,
+		A.r, 
+		A.c AS c,
+		A.val * B.val as val
+	from w_t_G_beta AS A, w_SIGMA_PI AS B 
+	where A.c = B.c and A.conf_id = B.conf_id
+	order by r, c
+)
+, w_beta_hat AS (
+	select
+		A.conf_id,
+		A.r,
+		B.c, 
+		sum(A.val * B.val) as val
+	FROM w_G_SIGMA_PI as A, w_Y_T as B
+	WHERE A.c = B.r and A.conf_id = B.conf_id
+	GROUP BY A.r, B.c, A.conf_id
+	order by r, c
+)
+, w_X_plots_T AS (
+	SELECT conf_id, gid AS r, cluster, attribute AS c, plots_per_cluster, ldsity AS val 
+	FROM w_ldsity_plot WHERE is_aux
+)
+, w_Y_plots_T AS (
+	SELECT conf_id, gid AS r, cluster, attribute AS c, plots_per_cluster, ldsity AS val 
+	FROM w_ldsity_plot WHERE is_target
+)
+, w_X_beta AS (
+	select
+		A.conf_id,
+		A.r,
+		B.c, 
+		sum(A.val * B.val) as val
+	FROM w_X_plots_T as A, w_beta_hat as B
+	WHERE A.c = B.r and A.conf_id = B.conf_id
+	GROUP BY A.r, B.c, A.conf_id
+	order by r, c 
+)
+, w_residuals_plot AS ( -------------------------RESIDUAL LOCAL DENSITY ON TRACT LEVEL
+	select
+		w_Y_plots_T.conf_id,
+		w_Y_plots_T.r AS plot, 
+		w_Y_plots_T.c AS attribute, 
+		(w_Y_plots_T.val - w_X_beta.val) AS ldsity 
+	from w_Y_plots_T 
+	INNER JOIN w_X_beta USING (r, c, conf_id)
+)
+, w_residuals_cluster AS (
+	with
+	w_residuals_plot as (select * from w_residuals_plot),
+	w_ldsity_plot as (select * from w_ldsity_plot)
+	SELECT
+		w_ldsity_plot.conf_id,
+		w_ldsity_plot.cluster,
+		w_residuals_plot.attribute,
+		w_ldsity_plot.stratum,
+		w_ldsity_plot.plots_per_cluster,
+		count(*) as plcount,
 		sum(plot_is_in_cell::int) > 0 as cluster_is_in_cell,
-		sum(t3.ldsity * plot_is_in_cell::int)/t1.plots_per_cluster AS ldsity_res_D, --eq 38
-		sum(t3.ldsity)/t1.plots_per_cluster AS ldsity_res_D_plus -- eq 39
-	    FROM        w_ldsity_plot                       AS t1
-	    INNER JOIN  analytical.f_a_sampling_stratum     AS t2    ON t1.stratum = t2.gid
-	    INNER JOIN  w_residuals_plot                    AS t3    ON t1.gid = t3.plot AND t1.attribute = t3.attribute
-	    GROUP BY
-		stratum, t1.cluster, t1.plots_per_cluster, t3.attribute
-	    ORDER BY
-		stratum, t1.cluster, t3.attribute
-        )
-        , w_ldsity_residuals_cluster as (
-		select 
-		    w_ldsity_cluster.*,
-		    w_residuals_cluster.ldsity_res_D, w_residuals_cluster.ldsity_res_D_plus
-		from 
-				w_ldsity_cluster
-		LEFT JOIN 	w_residuals_cluster USING (cluster, attribute, stratum)
-	)
-	
-	select w_ldsity_residuals_cluster.*, pix, sweight, w_DELTA_G_beta.val as DELTA_T__G_beta,
-                w_strata_sum.nb_sampling_units, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
-                from w_ldsity_residuals_cluster
-                INNER JOIN w_pix USING (cluster, stratum)
-                INNER JOIN w_DELTA_G_beta ON (cluster = w_DELTA_G_beta.c)
-                inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
-        ';
+		sum(w_residuals_plot.ldsity * plot_is_in_cell::int)/w_ldsity_plot.plots_per_cluster AS ldsity_res_D, --eq 38
+		sum(w_residuals_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_res_D_plus -- eq 39
+	FROM w_ldsity_plot AS w_ldsity_plot
+	INNER JOIN w_residuals_plot AS w_residuals_plot ON w_ldsity_plot.gid = w_residuals_plot.plot AND w_ldsity_plot.attribute = w_residuals_plot.attribute and w_ldsity_plot.conf_id = w_residuals_plot.conf_id
+	GROUP BY stratum, w_ldsity_plot.conf_id, w_ldsity_plot.cluster, w_ldsity_plot.plots_per_cluster, w_residuals_plot.attribute
+	ORDER BY stratum, w_ldsity_plot.conf_id, w_ldsity_plot.cluster, w_residuals_plot.attribute
+)
+, w_ldsity_residuals_cluster as (
+	select 
+		w_ldsity_cluster.conf_id, w_ldsity_cluster.gid, w_ldsity_cluster.cluster, 
+		w_ldsity_cluster.attribute, w_ldsity_cluster.stratum, w_ldsity_cluster.plots_per_cluster, 
+		w_ldsity_cluster.plcount, w_ldsity_cluster.cluster_is_in_cell, w_ldsity_cluster.ldsity_d, w_ldsity_cluster.ldsity_d_plus, 
+		w_ldsity_cluster.is_aux, w_ldsity_cluster.is_target, w_ldsity_cluster.geom,
+		w_residuals_cluster.ldsity_res_D, w_residuals_cluster.ldsity_res_D_plus
+	from w_ldsity_cluster
+	LEFT JOIN w_residuals_cluster USING (conf_id, cluster, attribute, stratum)
+)
+, w_2p_data as (
+	with w_ldsity_residuals_cluster as (select * from w_ldsity_residuals_cluster)
+	select 
+		/*w_ldsity_residuals_cluster.conf_id, */w_ldsity_residuals_cluster.gid, w_ldsity_residuals_cluster.cluster, 
+		w_ldsity_residuals_cluster.attribute, w_ldsity_residuals_cluster.stratum, w_ldsity_residuals_cluster.plots_per_cluster, 
+		w_ldsity_residuals_cluster.plcount, w_ldsity_residuals_cluster.cluster_is_in_cell, w_ldsity_residuals_cluster.ldsity_d, 
+		w_ldsity_residuals_cluster.ldsity_d_plus, 
+		w_ldsity_residuals_cluster.is_aux, w_ldsity_residuals_cluster.is_target, w_ldsity_residuals_cluster.geom,
+		w_ldsity_residuals_cluster.ldsity_res_D, w_ldsity_residuals_cluster.ldsity_res_D_plus,
+		w_pix.pix, w_pix.sweight, w_DELTA_G_beta.val as DELTA_T__G_beta, 
+		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
+	from w_ldsity_residuals_cluster
+	INNER JOIN w_pix USING (conf_id, cluster, stratum)
+	INNER JOIN w_DELTA_G_beta ON (w_pix.conf_id = w_DELTA_G_beta.conf_id and cluster = w_DELTA_G_beta.c)
+	inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
+)
+select * from w_2p_data;
+';
 
 	--RAISE NOTICE '%', _complete_query;
 	RETURN QUERY EXECUTE _complete_query;
@@ -444,10 +796,10 @@ COMMENT ON FUNCTION analytical.fn_2p_data(conf_id integer) IS 'Function preparin
 
 
 --
--- Name: fn_2p_ratio_var(integer); Type: FUNCTION; Schema: analytical; Owner: -
+-- Name: fn_2p_ratio_var(integer, integer); Type: FUNCTION; Schema: analytical; Owner: -
 --
 
-CREATE FUNCTION analytical.fn_2p_ratio_var(conf_id integer) RETURNS TABLE(attribute integer, point1p double precision, var1p double precision, point2p double precision, var2p double precision)
+CREATE FUNCTION analytical.fn_2p_ratio_var(conf_id integer, conf_id__denom integer) RETURNS TABLE(attribute integer, point1p double precision, var1p double precision, point2p double precision, var2p double precision)
     LANGUAGE plpgsql STABLE
     AS $$
 DECLARE
@@ -460,9 +812,8 @@ BEGIN
 -------------------------------------------------------------------------------
 	with w_conf as (
             select nom.id as nom_conf_id, denom.id as denom_conf_id 
-            from (select * from analytical.t_estimate_conf where id = ' || conf_id || ') as nom 
-            --inner join (select * from analytical.t_estimate_conf where model = 1) as denom using(param_area, cell)
-            , (select * from analytical.t_estimate_conf where id = ' || conf_id || ') as denom 
+            from (select * from analytical.t_total_estimate_conf where id = ' || conf_id || ') as nom 
+            , (select * from analytical.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
         )
 ------------------------------------nominator-----------------------------------
         , w_data__nom as (
@@ -776,37 +1127,37 @@ BEGIN
         SELECT nom.attribute as c, 
             case when denom.total = 0 then NULL::double precision else nom.total / denom.total end as val,
             denom.total as denom_total from 
-        (select c as attribute, val::double precision as total from w_total_1p__nom where c in (2,3,4)) as nom,
-        (select c as attribute, val::double precision as total from w_total_1p__denom where c = 12) as denom
+        (select c as attribute, val::double precision as total from w_total_1p__nom) as nom,
+        (select c as attribute, val::double precision as total from w_total_1p__denom) as denom
 )
 , w_ratio_2p AS (
         SELECT nom.attribute as c, 
             case when denom.total = 0 then NULL::double precision else nom.total / denom.total end as val,
             denom.total as denom_total from 
-        (select c as attribute, val::double precision as total from w_total_2p__nom where c in (2,3,4)) as nom,
-        (select c as attribute, val::double precision as total from w_total_2p__denom where c = 12) as denom
+        (select c as attribute, val::double precision as total from w_total_2p__nom) as nom,
+        (select c as attribute, val::double precision as total from w_total_2p__denom) as denom
 )
 , w_data_1pr_agg AS        (
         SELECT
 	    stratum, w_ratio_1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
-            array_agg(cluster) as cids,
+            array_agg(cluster order by cluster) as cids,
             array_agg(nom.ldsity_d - denom.ldsity_d * w_ratio_1p.val order by cluster) as z,
-            array_agg(sweight) as sweights
+            array_agg(sweight order by cluster) as sweights
         FROM
-            (select * from w_data_phi__nom where attribute in (2,3,4) order by cluster) as nom
-            inner join (select cluster, ldsity_d, phi from w_data_phi__denom where attribute = 12) as denom using (cluster)
+            (select * from w_data_phi__nom order by cluster) as nom
+            inner join (select cluster, ldsity_d, phi from w_data_phi__denom) as denom using (cluster)
             inner join w_ratio_1p on (nom.attribute = w_ratio_1p.c)
 	group by stratum, w_ratio_1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
 , w_data_2pr_agg AS        (
         SELECT
 	    stratum, w_ratio_2p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
-            array_agg(cluster) as cids,
+            array_agg(cluster order by cluster) as cids,
             array_agg(nom.phi - denom.phi * w_ratio_2p.val order by cluster) as z,
-            array_agg(sweight) as sweights
+            array_agg(sweight order by cluster) as sweights
         FROM
-            (select * from w_data_phi__nom where attribute in (2,3,4) order by cluster) as nom
-            inner join (select cluster, ldsity_d_plus, phi from w_data_phi__denom where attribute = 12) as denom using (cluster)
+            (select * from w_data_phi__nom order by cluster) as nom
+            inner join (select cluster, ldsity_d_plus, phi from w_data_phi__denom) as denom using (cluster)
             inner join w_ratio_2p on (nom.attribute = w_ratio_2p.c)
 	group by stratum, w_ratio_2p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
@@ -861,10 +1212,10 @@ $$;
 
 
 --
--- Name: FUNCTION fn_2p_ratio_var(conf_id integer); Type: COMMENT; Schema: analytical; Owner: -
+-- Name: FUNCTION fn_2p_ratio_var(conf_id integer, conf_id__denom integer); Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON FUNCTION analytical.fn_2p_ratio_var(conf_id integer) IS 'Function computing ratio and variance using regression estimate.';
+COMMENT ON FUNCTION analytical.fn_2p_ratio_var(conf_id integer, conf_id__denom integer) IS 'Function computing ratio and variance using regression estimate.';
 
 
 --
@@ -885,7 +1236,6 @@ BEGIN
 
 	with w_data as (
 		select * from analytical.fn_2p_data(' || conf_id || ') where is_target
-		--select * from analytical.v_2p_data where conf_id = ' || conf_id || ' where is_target
 	)
 	, w_I AS (
 	        SELECT distinct
@@ -1062,11 +1412,11 @@ BEGIN
 ) 
 , w_data_agg AS        (
         SELECT
-            stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
-	    array_agg(cluster) as cids,
-            array_agg(ldsity_d) as ldsitys, -------------------------!!!!!!!!!!!!!!!!!!!!!!!!!!!!!ldsity_d_plus???????????????????????????
-            array_agg(phi) as residuals,
-            array_agg(sweight) as sweights
+		stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+		array_agg(cluster order by cluster) as cids,
+		array_agg(ldsity_d order by cluster) as ldsitys,
+		array_agg(phi order by cluster) as residuals,
+		array_agg(sweight order by cluster) as sweights
         FROM
             w_data_phi
         group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
@@ -1312,218 +1662,200 @@ DECLARE
 BEGIN
 	--------------------------------QUERY--------------------------------
 	_complete_query := '
-	WITH
-        w_configuration AS (
-            SELECT 
-		t_estimate_conf.*, t2.aux_attributes--, t3.target_attributes
-            from        analytical.t_estimate_conf
-            INNER JOIN  analytical.t_model                       ON (t_model.id = t_estimate_conf.model)
-            INNER JOIN  (select model, array_agg(v_ldsity_conf.id) as aux_attributes from analytical.cm_auxiliary inner join analytical.v_ldsity_conf using (ldsity_type, attribute) group by model) as t2 ON (t2.model = t_model.id)
-            --
-            where t_estimate_conf.id = ' || conf_id || '
-        )
-        , w_param_area_selection AS (
-		SELECT
-                        w_configuration.id as conf_id,
-			gid as param_area_gid,
-                        geom
-		FROM
-			analytical.f_a_param_area
-                INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
+WITH
+w_configuration AS (
+	select 
+		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_model.description,
+		array_agg(t_model_variables.variable) as aux_attributes
+	from analytical.t_aux_conf 
+	inner join analytical.t_model ON t_model.id = t_aux_conf.model
+	inner join analytical.t_model_variables ON t_model_variables.model = t_model.id
+        where t_aux_conf.id = ' || conf_id || '
+	group by t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_model.description
+)
+, w_param_area_selection AS (
+	SELECT
+		w_configuration.id as conf_id,
+		gid as param_area_gid,
+		geom
+	FROM analytical.f_a_param_area
+	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
+)
+, w_plot AS (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
+	select 
+		w_param_area_selection.conf_id, f_p_plot.gid, t_cluster.id as cluster, t_panel.stratum, f_p_plot.geom
+	from w_param_area_selection 
+	inner join analytical.t_panel2aux_conf on w_param_area_selection.conf_id = t_panel2aux_conf.aux_conf
+	inner join analytical.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join analytical.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join analytical.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join analytical.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	inner join analytical.cm_plot2param_area_mapping ON cm_plot2param_area_mapping.plot = f_p_plot.gid
+	inner join analytical.f_a_param_area ON (f_a_param_area.gid = cm_plot2param_area_mapping.param_area and w_param_area_selection.param_area_gid = f_a_param_area.gid)
+)
+, w_ldsity_plot AS (
+	SELECT
+		w_plot.conf_id,
+		w_plot.gid,
+		w_plot.stratum,
+		w_plot.cluster,
+		t_variable.id as attribute,
+		t_cluster_configuration.plots_per_cluster,
+		t_auxiliary_data.value as ldsity,
+		w_plot.geom,
+		true as is_aux
+	FROM w_plot
+	inner join analytical.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+	inner join analytical.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+	inner join analytical.t_auxiliary_data on w_plot.gid = t_auxiliary_data.plot
+	inner join analytical.t_variable on t_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category
+	inner join w_configuration on w_plot.conf_id = w_configuration.id
+	WHERE t_variable.id = ANY (w_configuration.aux_attributes)
+)
+, w_ldsity_cluster AS (
+ 	SELECT
+		w_ldsity_plot.conf_id,
+		concat(w_ldsity_plot.conf_id, ROW_NUMBER() OVER ())::bigint as gid, 
+		w_ldsity_plot.cluster,
+		w_ldsity_plot.attribute,
+		w_ldsity_plot.stratum,
+		w_ldsity_plot.plots_per_cluster,
+		count(*) as plcount,
+		sum(w_ldsity_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_D_plus, -- eq 15,
+		w_ldsity_plot.is_aux, --
+		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint, 3035) as geom
+	FROM       w_ldsity_plot
+	GROUP BY conf_id, stratum, cluster, plots_per_cluster, attribute, is_aux
+	ORDER BY stratum, cluster, attribute
+)
+, w_X AS ( -------------------------AUX LOCAL DENSITY ON TRACT LEVEL
+	SELECT
+		conf_id,
+		attribute AS r,
+		cluster AS c,
+		ldsity_D_plus as val
+	FROM w_ldsity_cluster
+	WHERE is_aux
+)
+, w_clusters AS (-------------------------LIST OF TRACTS
+	select distinct conf_id, stratum, cluster from w_ldsity_cluster
+)
+, w_strata_sum as (
+	select
+		w_configuration.id as conf_id,
+		t_stratum.id as f_a_sampling_stratum_gid, buffered_area_m2/10000 as lambda_d_plus, plots_per_cluster, 
+		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
+	from w_configuration
+	inner join analytical.t_aux_conf on t_aux_conf.id = w_configuration.id
+	inner join analytical.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
+	inner join analytical.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join analytical.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join analytical.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join analytical.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
+)
+, w_pix AS (-------------------------INCLUSION DENSITY PIX
+	SELECT
+		w_clusters.conf_id,
+		w_clusters.stratum,
+		w_clusters.cluster,
+		v_strata_sum.sweight_strata_sum / (v_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix
+	FROM w_clusters
+	INNER JOIN analytical.cm_cluster2panel_mapping ON w_clusters.cluster = cm_cluster2panel_mapping.cluster
+	INNER JOIN w_strata_sum as v_strata_sum ON w_clusters.stratum = v_strata_sum.f_a_sampling_stratum_gid
+)
+, w_SIGMA AS (
+	SELECT
+		conf_id,
+		1 as r,
+		cluster as c,
+		(plots_per_cluster^2)::float / plcount::float as val
+	from (select conf_id, cluster, plots_per_cluster, plcount 
+	from w_ldsity_cluster 
+	group by conf_id, cluster, plots_per_cluster, plcount) as m
+	order by r, c
+)
+, w_PI AS (
+	SELECT
+		conf_id,
+		1 as r,
+		cluster as c,
+		1.0 / pix as val
+	from w_pix
+	order by r, c
 	)
-	--
-	--
-        --
-	--
-	--
-        --
-	--
-	, w_plot AS (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
-                SELECT
-                        t3.gid,
-                        t2.conf_id,
-			t4.id as cluster,
-			t4.stratum,
-			--
-                        t3.geom
-		FROM
-				(select conf_id, plot_gid from analytical.t_map_plot_param_area inner join w_param_area_selection using (param_area_gid)) AS t2
-		INNER JOIN	analytical.f_p_plot 			AS t3 on (t2.plot_gid = t3.gid)
-		INNER JOIN 	analytical.t_cluster 			AS t4 ON (t3.cluster = t4.id)
-		--
-	)
-        , w_ldsity_plot AS (
-                SELECT
-                    t1.gid,
-		    t1.stratum,
-                    t1.cluster,
-                    t3.attribute,
-                    plots_per_cluster,
-                    --
-                    t3.ldsity,
-                    t1.geom,
-                    t3.attribute = ANY (t4.aux_attributes) as is_aux
-                    --
-                FROM w_plot AS t1 
-		INNER JOIN analytical.f_a_sampling_stratum AS t2 ON t1.stratum = t2.gid
-                INNER JOIN (select plot, v_ldsity_conf.id as attribute, ldsity from analytical.t_ldsity_plot inner join analytical.v_ldsity_conf using (ldsity_type, attribute)) AS t3 ON t1.gid = t3.plot -- plots with no ldsity records are not selected
-                INNER JOIN w_configuration AS t4 ON (t1.conf_id = t4.id)
-                WHERE t3.attribute = ANY (t4.aux_attributes) --
-        )
-        , w_ldsity_cluster AS (
-         	SELECT
-                        concat(' || conf_id || ', ROW_NUMBER() OVER ())::bigint as gid, 
-			cluster,
-			attribute,
-			stratum,
-			plots_per_cluster,
-                        count(*) as plcount,
-			--
-			--
-			sum(ldsity)/plots_per_cluster AS ldsity_D_plus, -- eq 15,
-                        is_aux, --
-                        st_collect(t1.geom)::geometry(MultiPoint, 3035) as geom
-		FROM       w_ldsity_plot                           AS t1
-		GROUP BY
-			stratum, t1.cluster, plots_per_cluster, attribute, is_aux
-		ORDER BY
-			stratum, t1.cluster, attribute
-        )
-        , w_X AS ( -------------------------AUX LOCAL DENSITY ON TRACT LEVEL
-            SELECT
-                attribute AS r,
-                cluster AS c,
-                --
-                ldsity_D_plus as val
-            FROM w_ldsity_cluster
-            WHERE is_aux
-        )
-	--
-	--
-        --
-        --
-        --
-        --
-        --
-        --
-	--)
-	, w_clusters AS (-------------------------LIST OF TRACTS
-		select distinct stratum, cluster from w_ldsity_cluster
-	)
-        , w_strata_sum as (
-	        select 
-		    gid as f_a_sampling_stratum_gid, buffered_area_m2/10000 as lambda_d_plus, plots_per_cluster,
-                    sum (sweight) as W
-	        from	analytical.t_cluster inner join analytical.f_a_sampling_stratum on (stratum = gid)
-	        group by f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
-        )
-        , w_pix AS (-------------------------INCLUSION DENSITY PIX
-		SELECT
-                    t1.stratum,
-		    t1.cluster,
-		    v_strata_sum.w / (v_strata_sum.lambda_d_plus * t_cluster.sweight) as pix
-		FROM
-			   w_clusters AS t1
-		INNER JOIN analytical.t_cluster ON t1.cluster = t_cluster.id
-		INNER JOIN w_strata_sum as v_strata_sum ON t1.stratum = v_strata_sum.f_a_sampling_stratum_gid
-	)
-	--
-	--
-        --
-	--
-	--
-	--
-	--
-	--
-	--
-	, w_SIGMA AS (
-		SELECT
-			1 as r,
-			cluster as c,
-			(plots_per_cluster^2)::float / plcount::float as val
-		from (select cluster, plots_per_cluster, plcount from w_ldsity_cluster group by cluster, plots_per_cluster, plcount) as m
-		order by r, c
-	)
-	, w_PI AS (
-		SELECT
-			1 as r,
-			cluster as c,
-			1.0 / pix as val
-		from w_pix
-		order by r, c
-	)
-	, w_SIGMA_PI AS (
-		SELECT
-			1 as r,
-			A.c as c,
-			A.val * B.val as val
-		from w_SIGMA as A inner join w_PI as B on (A.c = B.c) 
-		order by r, c
-	)
-	, w_XT AS (
-		SELECT
-			c as r,
-			r as c,
-			val as val
-		from w_X
-		order by r, c
-	)
-	, w_X_SIGMA_PI AS ( -- element-wise multiplication
-		select 
-			A.r, 
-			A.c,
-			A.val * B.val as val
-		from 
-			w_X as A
-		inner join
-			w_SIGMA_PI as B
-		on (A.c = B.c)
-		ORDER BY r, c
-	)
-	, w_X_SIGMA_PI_XT AS ( -- matrix multiplication
-		SELECT 
-			ROW_NUMBER() OVER (order by A.r, B.c) AS mid,
-			A.r, 
-			B.c, 
-			sum(A.val * B.val) as val
-		FROM 
-		    w_X_SIGMA_PI as A, w_XT as B
-		WHERE 
-		    A.c = B.r 
-		GROUP BY 
-		    A.r, B.c
-		ORDER BY r, c
-	)
-	, w_X_SIGMA_PI_XT_inv AS (
-		with w_agg AS (
-			select r, array_agg(val order by c) as val from w_X_SIGMA_PI_XT group by r
-		)
-		, w_inv AS (
-			select analytical.fn_inverse(
-					array_agg(val order by r)
-				) AS val 
-			from w_agg
-		)
-		, w_inv_id AS (
-			select mid, invval from w_inv, unnest(w_inv.val) WITH ORDINALITY AS t(invval, mid)
-		)
-		SELECT r, c, invval as val FROM w_X_SIGMA_PI_XT inner join w_inv_id using (mid)
-                ORDER BY r, c
-	)
-        , w_G_beta AS (
-        	select
-		        A.r,
-	                B.c, 
-	                sum(A.val * B.val) as val
-	        FROM 
-	        	 w_X_SIGMA_PI_XT_inv as A, w_X as B
-	        WHERE 
-		    A.c = B.r 
-		GROUP BY 
-		    A.r, B.c
-		ORDER BY r, c
-        )
-        select * from w_G_beta;
+, w_SIGMA_PI AS (
+	SELECT
+		A.conf_id,
+		1 as r,
+		A.c as c,
+		A.val * B.val as val
+	from w_SIGMA as A inner join w_PI as B on (A.c = B.c and A.conf_id = B.conf_id) 
+	order by r, c
+)
+, w_XT AS (
+	SELECT
+		conf_id,
+		c as r,
+		r as c,
+		val as val
+	from w_X
+	order by r, c
+)
+, w_X_SIGMA_PI AS ( -- element-wise multiplication
+	select 
+		A.conf_id,
+		A.r, 
+		A.c,
+		A.val * B.val as val
+	from w_X as A
+	inner join w_SIGMA_PI as B on (A.c = B.c and A.conf_id = B.conf_id)
+	ORDER BY r, c
+)
+, w_X_SIGMA_PI_XT AS ( -- matrix multiplication
+	SELECT 
+		A.conf_id,
+		ROW_NUMBER() OVER (partition by A.conf_id order by A.r, B.c) AS mid,
+		A.r, 
+		B.c, 
+		sum(A.val * B.val) as val
+	FROM w_X_SIGMA_PI as A, w_XT as B
+	WHERE A.c = B.r and A.conf_id = B.conf_id
+	GROUP BY A.r, B.c, A.conf_id
+	ORDER BY r, c
+)
+, w_agg AS (
+	select conf_id, r, array_agg(val order by c) as val from w_X_SIGMA_PI_XT group by conf_id, r
+)
+, w_aggagg AS (
+	select conf_id, array_agg(val order by r) as val from w_agg group by conf_id
+)
+, w_inv AS (
+	select conf_id, analytical.fn_inverse(val) AS val from w_aggagg
+)
+, w_inv_id AS (
+	select conf_id, mid, invval from w_inv, unnest(w_inv.val) WITH ORDINALITY AS t(invval, mid)
+)
+, w_X_SIGMA_PI_XT_inv AS (
+	SELECT 
+		conf_id, r, c, invval as val 
+	FROM w_X_SIGMA_PI_XT 
+	inner join w_inv_id using (conf_id, mid)
+	ORDER BY r, c
+)
+, w_G_beta AS (
+	select
+		A.conf_id,
+		A.r,
+		B.c, 
+		sum(A.val * B.val) as val
+	FROM 
+		w_X_SIGMA_PI_XT_inv as A, w_X as B
+	WHERE A.c = B.r and A.conf_id = B.conf_id
+	GROUP BY A.r, B.c, A.conf_id
+	ORDER BY r, c
+)
+        select r, c, val from w_G_beta;
         ';
 
 	--RAISE NOTICE '%', _complete_query;
@@ -1537,348 +1869,6 @@ $$;
 --
 
 COMMENT ON FUNCTION analytical.fn_g_beta(conf_id integer) IS 'Function computing matrix G_beta used for regression estimators. G_beta is dependent on model and parametrization domain (not cell). Matrix is represented by r(ow) and c(column) indices.';
-
-
---
--- Name: fn_get_data4cell(integer, integer, integer, integer, boolean, boolean); Type: FUNCTION; Schema: analytical; Owner: -
---
-
-CREATE FUNCTION analytical.fn_get_data4cell(_cell_type integer, _cell_id integer, _ldsity_type integer, _attribute integer, _return_zero boolean DEFAULT true, _compress boolean DEFAULT false) RETURNS TABLE(stratum_info json, clusters integer[], pixs double precision[], pixys double precision[], ldsitys double precision[])
-    LANGUAGE plpgsql STABLE
-    AS $$
-DECLARE
-	_ldsity_zero	varchar;
-	_plots_part	text;
-	_final_part	text;
-	_complete_query text;
-BEGIN
-	--------------------------------RETURN ZERO--------------------------------
-	IF _return_zero = true THEN
-		_ldsity_zero := '';
-		_plots_part := '
-	, w_plots AS (-------------------------SEZNAM BODU CELKEM
-		SELECT
-			t1.gid,
-			t3.id as cluster,
-			t3.stratum,
-			t3.cid,
-			t1.plot,
-			t1.pid AS pid,
-			coalesce(t2.plot_is_in_cell, FALSE) AS plot_is_in_cell
-		FROM
-			analytical.f_p_plot AS t1
-		LEFT JOIN
-			w_plots_in_cell AS t2 USING (gid)
-		INNER JOIN
-			analytical.t_cluster AS t3
-		ON
-			t1.cluster=t3.id
-		WHERE t3.stratum IN (SELECT DISTINCT stratum FROM w_plots_in_cell)
-	)';
-	ELSE
-		_ldsity_zero := 'HAVING	plot_is_in_cell and sum(ldsity)/plots_per_cluster != 0';
-		_plots_part := '
-	, w_plots AS (-------------------------SEZNAM BODU CELKEM
-		SELECT * FROM w_plots_in_cell -- varianta ktera pocita jen s body v cele
-	)';
-	END IF;
-	--------------------------------COMPRESSION--------------------------------
-	IF _compress = FALSE
-	THEN
-		_final_part :=	'
-	-- pixy aggregation for whole cell, ordered by stratum first, then by cluster
-	,w_pixy_agg AS (
-		SELECT
-			array_agg(pixy ORDER BY stratum, clustera) AS pixy
-		FROM
-			w_pixy
-	)
-	,w_pix_ldsity AS (
-		SELECT
-			array_agg(t2.pix ORDER BY t1.stratum, t1.cluster) AS pix,
-			array_agg(t1.ldsity ORDER BY t1.stratum, t1.cluster) AS ldsity
-		FROM
-			w_ldsity AS t1
-		INNER JOIN
-			w_pix AS t2
-		ON
-			t1.stratum = t2.stratum AND
-			t1.cluster = t2.cluster
-	)
-	SELECT
-		t1.c_info_json,
-		t1.cluster,
-		array[pix] AS pix,
-		array[pixy] AS pixy,
-		array[ldsity] AS ldsity
-	FROM
-		w_info AS t1,
-		w_pix_ldsity AS t2,
-		w_pixy_agg AS t3;';
-	ELSE
-		_final_part :=	'
-	SELECT
-		t1.c_info_json,
-		t1.cluster,
-		array[pix, pix_rle] AS pixs,
-		array[pixy, pixy_rle] AS pixys,
-		array[ldsity, ldsity_rle] AS ldsitys
-
-	FROM
-		w_info AS t1,
-		w_pix_rle_agg,
-		w_pixy_rle_agg,
-		w_ldsity_rle_agg;';
-	END IF;
-	--------------------------------QUERY--------------------------------
-	_complete_query :=
-	'WITH
-	w_plots_in_cell as (  -------------------------SEZNAM BODU V CELE
-		SELECT
-			t1.gid,
-			t3.id as cluster,
-			t3.stratum,
-			t3.cid,
-			t1.plot,
-			t1.pid AS pid,
-			TRUE AS plot_is_in_cell
-		FROM
-			analytical.f_p_plot AS t1
-		INNER JOIN
-			(SELECT
-				*
-			FROM
-				analytical.f_a_cell
-			WHERE
-				cell_type = '|| _cell_type ||' AND
-				cell_id = '|| _cell_id ||'
-			) AS t2 -- cell selection
-		ON
-			-- za predpokladu, ze budeme mit body po kompenzaci na uroven traktu?
-			ST_Intersects(t1.geom, t2.geom)
-			-- jinak se bude muset zjistovat nalezitost prvni plochy traktu do bufferu strata, cely?
-		INNER JOIN
-			analytical.t_cluster AS t3
-		ON
-			t1.cluster=t3.id
-	)
-	'|| _plots_part ||'
-	,w_ldsity AS ( -------------------------LOKALNI HUSTOTY
-		SELECT
-			t1.stratum,
-			t1.cluster,
-			plots_per_cluster,
-			CASE WHEN plot_is_in_cell THEN
-				sum(t3.ldsity)/plots_per_cluster
-			ELSE
-				0
-			END AS ldsity
-		FROM
-			w_plots AS t1
-		INNER JOIN
-			analytical.f_a_sampling_stratum AS t2
-		ON
-			t1.stratum = t2.gid
-		INNER JOIN
-			analytical.t_ldsity_plot AS t3
-		ON
-			t1.gid = t3.plot
-		WHERE
-			t3.ldsity_type = '|| _ldsity_type ||' AND
-			t3.attribute = '|| _attribute ||'
-		GROUP BY
-			stratum, t1.cluster, plots_per_cluster, plot_is_in_cell
-		'|| _ldsity_zero ||'  -- trakty s nenulovou ldsity
-		ORDER BY
-			stratum, t1.cluster
-	)
-	, w_clusters AS (-------------------------SEZNAM TRAKTU
-		select stratum, cluster from w_ldsity
-	)
-	,w_pix AS (-------------------------NEKOMPRIMOVANE PIX PRO VYBRANE TRAKTY
-		SELECT
-			t1.stratum,
-			t1.cluster,
-			t3.pix
-		FROM
-			w_clusters AS t1
-		INNER JOIN
-			analytical.t_pix AS t3
-		ON
-			t1.cluster >= t3.cluster_start AND t1.cluster <= t3.cluster_stop
-		ORDER BY
-			stratum,
-			cluster
-	)
-	, w_pixy AS (-------------------------NEKOMPRIMOVANE PIXY PRO VYBRANE TRAKTY
-		SELECT
-			t1.stratum as stratum,
-			t1.cluster AS clustera,
-			t2.cluster AS clusterb,
-			t3.pixy AS pixy/*,
-			case when random() >= 0.3 then
-				1.1
-			else
-				random()
-			end AS pixy4testing*/
-		FROM
-			w_clusters AS t1
-		INNER JOIN
-			w_clusters AS t2
-		ON t1.stratum = t2.stratum
-		INNER JOIN
-			analytical.t_pixy AS t3
-		ON (t1.cluster >= t3.cluster_a_start AND t1.cluster <= t3.cluster_a_stop) AND (t2.cluster >= t3.cluster_b_start AND t2.cluster <= t3.cluster_b_stop)
-		WHERE
-			t1.cluster < t2.cluster		-- trojuhelnikova matice bez diagonaly
-			--t1.cluster != t2.cluster		-- plna matice bez diagonaly
-		ORDER BY
-			t1.stratum,
-			t1.cluster,
-			t2.cluster
-	)
-	,w_ldsity_rle AS (
-		SELECT
-			min(stratum) AS stratum_ld_rle, min(cluster) AS cluster_ld_rle,
-			ldsity,
-			count(*) AS rle
-		FROM
-			(
-			SELECT
-				stratum,
-				cluster,
-				ldsity,
-				(ROW_NUMBER() OVER (ORDER BY stratum, cluster) -
-				ROW_NUMBER() OVER (PARTITION BY ldsity ORDER BY stratum, cluster) ) AS grp
-			FROM
-				w_ldsity
-		     ) AS t1
-		GROUP BY
-			grp, ldsity
-		ORDER BY
-			min(stratum),
-			min(cluster)
-	)
-	,w_ldsity_rle_agg AS(
-		SELECT
-			array_agg(ldsity ORDER BY stratum_ld_rle, cluster_ld_rle) AS ldsity,
-			array_agg(rle ORDER BY stratum_ld_rle, cluster_ld_rle) AS ldsity_rle
-		FROM
-			w_ldsity_rle
-	)
-	,w_pix_rle AS (
-		SELECT
-			min(stratum) AS stratum_pix_rle, min(cluster) AS cluster_pix_rle,
-			pix, count(*) AS rle
-		FROM
-			(
-			SELECT
-				stratum,
-				cluster,
-				pix,
-				(ROW_NUMBER() OVER (ORDER BY stratum, cluster) -
-				ROW_NUMBER() OVER (PARTITION BY pix ORDER BY stratum, cluster) ) AS grp
-			FROM
-				w_pix
-		     ) AS t1
-		GROUP BY
-			grp, pix
-		ORDER BY
-			min(stratum), min(cluster)
-	)
-	,w_pix_rle_agg AS (
-		SELECT
-			array_agg(pix ORDER BY stratum_pix_rle, cluster_pix_rle) AS pix,
-			array_agg(rle ORDER BY stratum_pix_rle, cluster_pix_rle) AS pix_rle
-		FROM
-			w_pix_rle
-	)
-	,w_pixy_rle AS (
-		SELECT
-			min(stratum) AS stratum_pixy_rle, min(clustera) AS clustera_pixy_rle, min(clusterb) AS clusterb_pixy_rle,
-			pixy,
-			count(*) AS rle
-		FROM
-			(
-			SELECT
-				stratum,
-				clustera,
-				clusterb,
-				pixy,
-				(ROW_NUMBER() OVER (ORDER BY stratum, clustera, clusterb) -
-				ROW_NUMBER() OVER (PARTITION BY pixy ORDER BY stratum, clustera, clusterb) ) AS grp
-			FROM
-				w_pixy
-		     ) AS t1
-		GROUP BY
-			grp, pixy
-		ORDER BY
-			min(stratum),
-			min(clustera),
-			min(clusterb)
-	)
-	,w_pixy_rle_agg AS (
-		SELECT
-			array_agg(pixy ORDER BY stratum_pixy_rle, clustera_pixy_rle, clusterb_pixy_rle) AS pixy,
-			array_agg(rle ORDER BY stratum_pixy_rle, clustera_pixy_rle, clusterb_pixy_rle) AS pixy_rle
-		FROM
-			w_pixy_rle
-	)
-	-- array: count of (non zero ldsity) clusters in stratum for each cell
-	,w_stratum_count AS (
-		SELECT
-			stratum, count(*)::int AS st_total
-		FROM
-			w_pix
-		GROUP BY
-			stratum
-	), w_stratum_count_info AS (
-		SELECT
-			stratum as stratum,
-			t1.st_total AS array_size,
-			(nb_sampling_units/plots_per_cluster) AS ssize,
-			CASE WHEN plots_per_cluster=1 THEN
-				(area_m2/10000)
-			ELSE
-				(buffered_area_m2/10000)
-			END AS lambda_ha,
-			0 AS vssize,
-			''URS'' AS design
-		FROM
-			w_stratum_count as t1
-		INNER JOIN
-			analytical.f_a_sampling_stratum AS t2
-		ON
-			t1.stratum = t2.gid
-	)
-	-- construct two dimensional array, where for each cell the cluster count in stratum is stored
-	,w_cell_count AS(
-		SELECT
-			array_to_json(array_agg(w_stratum_count_info ORDER BY stratum)) AS c_info_json
-		FROM
-			w_stratum_count_info
-	)
-	, w_cluster AS (
-		SELECT
-			array_agg(t1.cluster ORDER BY stratum, cluster) AS cluster
-		FROM
-			w_pix AS t1
-
-	),w_info AS (
-		SELECT
-			t2.c_info_json,
-			cluster
-		FROM
-			w_cluster AS t1,
-			w_cell_count AS t2
-	)
-'|| _final_part ||'
-';
-
-	RAISE NOTICE '%', _complete_query;
-	RETURN QUERY EXECUTE _complete_query;
-END;
-$$;
 
 
 --
@@ -2427,7 +2417,7 @@ CREATE TABLE analytical.c_aux_phase_type (
 -- Name: TABLE c_aux_phase_type; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.c_aux_phase_type IS 'Table of auxiliary estimation phases types.';
+COMMENT ON TABLE analytical.c_aux_phase_type IS 'Table of auxiliary estimation phases types (wall2wall, dense grid).';
 
 
 --
@@ -2637,6 +2627,25 @@ COMMENT ON COLUMN analytical.c_country.description IS 'Description (name) of the
 
 
 --
+-- Name: c_country_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
+--
+
+CREATE SEQUENCE analytical.c_country_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: c_country_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
+--
+
+ALTER SEQUENCE analytical.c_country_id_seq OWNED BY analytical.c_country.id;
+
+
+--
 -- Name: c_estimate_type; Type: TABLE; Schema: analytical; Owner: -
 --
 
@@ -2651,7 +2660,7 @@ CREATE TABLE analytical.c_estimate_type (
 -- Name: TABLE c_estimate_type; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.c_estimate_type IS 'Table of estimate types.';
+COMMENT ON TABLE analytical.c_estimate_type IS 'Table of estimate types (total, ratio).';
 
 
 --
@@ -2836,7 +2845,7 @@ CREATE TABLE analytical.c_param_area_type (
 -- Name: TABLE c_param_area_type; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.c_param_area_type IS 'Table of parametrization area types.';
+COMMENT ON TABLE analytical.c_param_area_type IS 'Table of parametrization area types. Areas can be generated by the same logic or have the same size (e.g. 100x100 km).';
 
 
 --
@@ -2861,81 +2870,22 @@ COMMENT ON COLUMN analytical.c_param_area_type.description IS 'Description of th
 
 
 --
--- Name: c_sdesign_4est; Type: TABLE; Schema: analytical; Owner: -
+-- Name: c_param_area_type_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
 --
 
-CREATE TABLE analytical.c_sdesign_4est (
-    id integer NOT NULL,
-    label character varying(100),
-    description text
-);
-
-
---
--- Name: TABLE c_sdesign_4est; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON TABLE analytical.c_sdesign_4est IS 'Looup table design parameters used for estimation.';
+CREATE SEQUENCE analytical.c_param_area_type_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
 
 
 --
--- Name: COLUMN c_sdesign_4est.id; Type: COMMENT; Schema: analytical; Owner: -
+-- Name: c_param_area_type_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
 --
 
-COMMENT ON COLUMN analytical.c_sdesign_4est.id IS 'Primary key, identifier of the sampling design used for estimation.';
-
-
---
--- Name: COLUMN c_sdesign_4est.label; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.c_sdesign_4est.label IS 'Label of the sampling design used for estimation.';
-
-
---
--- Name: COLUMN c_sdesign_4est.description; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.c_sdesign_4est.description IS 'Description of the sampling design used for estimation.';
-
-
---
--- Name: c_sdesign_type; Type: TABLE; Schema: analytical; Owner: -
---
-
-CREATE TABLE analytical.c_sdesign_type (
-    id integer NOT NULL,
-    label character varying(100),
-    description text
-);
-
-
---
--- Name: TABLE c_sdesign_type; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON TABLE analytical.c_sdesign_type IS 'Looup table of sampling design types.';
-
-
---
--- Name: COLUMN c_sdesign_type.id; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.c_sdesign_type.id IS 'Primary key, identifier of the sampling design type.';
-
-
---
--- Name: COLUMN c_sdesign_type.label; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.c_sdesign_type.label IS 'Label of the sampling design type.';
-
-
---
--- Name: COLUMN c_sdesign_type.description; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.c_sdesign_type.description IS 'Description of the sampling design type.';
+ALTER SEQUENCE analytical.c_param_area_type_id_seq OWNED BY analytical.c_param_area_type.id;
 
 
 --
@@ -3258,6 +3208,65 @@ ALTER SEQUENCE analytical.c_variable_type_id_seq OWNED BY analytical.c_variable_
 
 
 --
+-- Name: cm_cell2param_area_mapping; Type: TABLE; Schema: analytical; Owner: -
+--
+
+CREATE TABLE analytical.cm_cell2param_area_mapping (
+    id integer NOT NULL,
+    estimation_cell integer NOT NULL,
+    param_area integer NOT NULL
+);
+
+
+--
+-- Name: TABLE cm_cell2param_area_mapping; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON TABLE analytical.cm_cell2param_area_mapping IS 'Table with mapping between cells and parametrization areas.';
+
+
+--
+-- Name: COLUMN cm_cell2param_area_mapping.id; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.cm_cell2param_area_mapping.id IS 'Identifier of mapping record, primary key.';
+
+
+--
+-- Name: COLUMN cm_cell2param_area_mapping.estimation_cell; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.cm_cell2param_area_mapping.estimation_cell IS 'Identifier of estimation_cell, foreign key to table c_estimation_cell.';
+
+
+--
+-- Name: COLUMN cm_cell2param_area_mapping.param_area; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.cm_cell2param_area_mapping.param_area IS 'Identifier of parametrization area, foreign key to table f_a_param_area.';
+
+
+--
+-- Name: cm_cell2param_area_mapping_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
+--
+
+CREATE SEQUENCE analytical.cm_cell2param_area_mapping_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: cm_cell2param_area_mapping_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
+--
+
+ALTER SEQUENCE analytical.cm_cell2param_area_mapping_id_seq OWNED BY analytical.cm_cell2param_area_mapping.id;
+
+
+--
 -- Name: cm_cluster2panel_mapping; Type: TABLE; Schema: analytical; Owner: -
 --
 
@@ -3457,7 +3466,7 @@ CREATE TABLE analytical.cm_plot2param_area_mapping (
 -- Name: TABLE cm_plot2param_area_mapping; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.cm_plot2param_area_mapping IS 'Table caching spatial membership between plots and parametrization areas.';
+COMMENT ON TABLE analytical.cm_plot2param_area_mapping IS 'Table caching spatial membership of plots into parametrization areas.';
 
 
 --
@@ -3561,106 +3570,6 @@ ALTER SEQUENCE analytical.cm_refyearset2panel_mapping_id_seq OWNED BY analytical
 
 
 --
--- Name: t_total_estimate_data; Type: TABLE; Schema: analytical; Owner: -
---
-
-CREATE TABLE analytical.t_total_estimate_data (
-    id integer NOT NULL,
-    total_estimate_conf integer NOT NULL,
-    variable integer NOT NULL,
-    phase integer NOT NULL,
-    aux_phase_type integer,
-    cor_phase integer,
-    aux_conf integer,
-    CONSTRAINT check__t_total_estimate_data__aux_conf CHECK (
-CASE
-    WHEN (phase = 1) THEN (aux_conf IS NULL)
-    ELSE (aux_conf IS NOT NULL)
-END),
-    CONSTRAINT check__t_total_estimate_data__aux_phase_type CHECK (
-CASE
-    WHEN (phase = 1) THEN (aux_phase_type IS NULL)
-    ELSE (aux_phase_type IS NOT NULL)
-END),
-    CONSTRAINT check__t_total_estimate_data__cor_phase CHECK (
-CASE
-    WHEN (phase <= 2) THEN (cor_phase IS NULL)
-    ELSE (cor_phase = (phase + 1))
-END),
-    CONSTRAINT check__t_total_estimate_data__phase CHECK (((phase >= 1) AND (phase <= 3)))
-);
-
-
---
--- Name: TABLE t_total_estimate_data; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON TABLE analytical.t_total_estimate_data IS 'Table where most of the data used for estimate and each of the phases is specified (with complementary to table t_panel2total_estimate_data).';
-
-
---
--- Name: COLUMN t_total_estimate_data.total_estimate_conf; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_total_estimate_data.total_estimate_conf IS 'Identifier of the configuration of the estimate of total. Foreign key to table t_total_estimate_conf.';
-
-
---
--- Name: COLUMN t_total_estimate_data.variable; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_total_estimate_data.variable IS 'Target variable of estimate, or explained variable in 2p, 3p. In 2p it must fit the target variable for the 2nd phase. Foreign key to table t_variable.';
-
-
---
--- Name: COLUMN t_total_estimate_data.phase; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_total_estimate_data.phase IS 'Order of the estimation phases in reverse (1 for the last phase).';
-
-
---
--- Name: COLUMN t_total_estimate_data.aux_phase_type; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_total_estimate_data.aux_phase_type IS 'Identifier of the phase type - type of the source (exhaustive/wall2wall or dense grid), foreign key to table c_phase_type.';
-
-
---
--- Name: COLUMN t_total_estimate_data.cor_phase; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_total_estimate_data.cor_phase IS 'For 3p and more, identifier of the phase to which it should be correlated (from 1 to phase-1).';
-
-
---
--- Name: COLUMN t_total_estimate_data.aux_conf; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_total_estimate_data.aux_conf IS 'Parametrization configuration for more phases estimates (parametrization area and model-auxiliary variables), foreign key to t_param_conf.';
-
-
---
--- Name: cm_target_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
---
-
-CREATE SEQUENCE analytical.cm_target_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: cm_target_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
---
-
-ALTER SEQUENCE analytical.cm_target_id_seq OWNED BY analytical.t_total_estimate_data.id;
-
-
---
 -- Name: f_a_cell; Type: TABLE; Schema: analytical; Owner: -
 --
 
@@ -3760,7 +3669,7 @@ CREATE TABLE analytical.f_a_param_area (
 -- Name: TABLE f_a_param_area; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.f_a_param_area IS 'Table of areas, where the parametrization is done, contains geometries.';
+COMMENT ON TABLE analytical.f_a_param_area IS 'Table of areas, where the parametrization of model (set of explanatory variables) is done. Contains geometries.';
 
 
 --
@@ -3964,7 +3873,7 @@ CREATE TABLE analytical.t_aux_total (
 -- Name: TABLE t_aux_total; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.t_aux_total IS 'Table with totals of auxilliary local density.';
+COMMENT ON TABLE analytical.t_aux_total IS 'Table with totals of auxiliaries (wall2wall) within the cell.';
 
 
 --
@@ -4028,6 +3937,13 @@ CREATE TABLE analytical.t_auxiliary_data (
 
 
 --
+-- Name: TABLE t_auxiliary_data; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON TABLE analytical.t_auxiliary_data IS 'Table with the auxiliary plot data.';
+
+
+--
 -- Name: t_auxiliary_data_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
 --
 
@@ -4053,8 +3969,7 @@ ALTER SEQUENCE analytical.t_auxiliary_data_id_seq OWNED BY analytical.t_auxiliar
 
 CREATE TABLE analytical.t_cluster (
     id integer NOT NULL,
-    stratum integer,
-    cid character varying(50),
+    cluster character varying(20),
     comment text
 );
 
@@ -4074,17 +3989,10 @@ COMMENT ON COLUMN analytical.t_cluster.id IS 'Primary key, identifier of the clu
 
 
 --
--- Name: COLUMN t_cluster.stratum; Type: COMMENT; Schema: analytical; Owner: -
+-- Name: COLUMN t_cluster.cluster; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON COLUMN analytical.t_cluster.stratum IS 'Foreign key to stratum.';
-
-
---
--- Name: COLUMN t_cluster.cid; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_cluster.cid IS 'Average of relative plot sampling weights per cluster. Is used to compute pix and pixy.';
+COMMENT ON COLUMN analytical.t_cluster.cluster IS 'Average of relative plot sampling weights per cluster. Is used to compute pix and pixy.';
 
 
 --
@@ -4230,7 +4138,7 @@ END)
 -- Name: TABLE t_estimate_conf; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.t_estimate_conf IS 'Table of estimate configurations.';
+COMMENT ON TABLE analytical.t_estimate_conf IS 'Table of estimate configurations (configuration of total or combination of two totals in case of ratio).';
 
 
 --
@@ -4285,6 +4193,13 @@ CREATE TABLE analytical.t_g_beta (
     c integer,
     val double precision
 );
+
+
+--
+-- Name: TABLE t_g_beta; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON TABLE analytical.t_g_beta IS 'Table with the precalculated G_Beta for given auxiliary configuration.';
 
 
 --
@@ -4409,7 +4324,7 @@ CREATE TABLE analytical.t_model (
 -- Name: TABLE t_model; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.t_model IS 'Table with models.';
+COMMENT ON TABLE analytical.t_model IS 'Table with specified models (defined sets of explanatory variables, just a container with unique id).';
 
 
 --
@@ -4505,6 +4420,7 @@ ALTER SEQUENCE analytical.t_model_variables_id_seq OWNED BY analytical.t_model_v
 CREATE TABLE analytical.t_panel (
     id integer NOT NULL,
     stratum integer NOT NULL,
+    parent_panel integer,
     panel character varying(20) NOT NULL,
     cluster_configuration integer NOT NULL,
     label character varying(120) NOT NULL,
@@ -4531,6 +4447,13 @@ COMMENT ON COLUMN analytical.t_panel.id IS 'Identifier of panel, primary key.';
 --
 
 COMMENT ON COLUMN analytical.t_panel.stratum IS 'Identifier of sampling stratum, foreign key to table t_stratum.';
+
+
+--
+-- Name: COLUMN t_panel.parent_panel; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_panel.parent_panel IS 'Identifier of a parent panel, foreign key to the same table.';
 
 
 --
@@ -4577,7 +4500,7 @@ CREATE TABLE analytical.t_panel2aux_conf (
 -- Name: TABLE t_panel2aux_conf; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.t_panel2aux_conf IS 'Table of mapping between panels and estimate_phaseiguration.';
+COMMENT ON TABLE analytical.t_panel2aux_conf IS 'Table of mapping between panels and parametrization configuration.';
 
 
 --
@@ -4622,10 +4545,10 @@ ALTER SEQUENCE analytical.t_panel2aux_conf_id_seq OWNED BY analytical.t_panel2au
 
 
 --
--- Name: t_panel2total_1p_estimate_data; Type: TABLE; Schema: analytical; Owner: -
+-- Name: t_panel2total_1stph_est_data; Type: TABLE; Schema: analytical; Owner: -
 --
 
-CREATE TABLE analytical.t_panel2total_1p_estimate_data (
+CREATE TABLE analytical.t_panel2total_1stph_est_data (
     id integer NOT NULL,
     total_estimate_data integer NOT NULL,
     panel integer NOT NULL,
@@ -4634,39 +4557,39 @@ CREATE TABLE analytical.t_panel2total_1p_estimate_data (
 
 
 --
--- Name: TABLE t_panel2total_1p_estimate_data; Type: COMMENT; Schema: analytical; Owner: -
+-- Name: TABLE t_panel2total_1stph_est_data; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.t_panel2total_1p_estimate_data IS 'Table of mapping between panels and estimate_phaseiguration.';
-
-
---
--- Name: COLUMN t_panel2total_1p_estimate_data.total_estimate_data; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_panel2total_1p_estimate_data.total_estimate_data IS 'Identifier of the 1st phase (in reverse order considering the usuall therminology of more phase estimates) 
-											of the estimate, foreign key to table t_total_estimate_data.';
+COMMENT ON TABLE analytical.t_panel2total_1stph_est_data IS 'Table of mapping between panels and estimate data configuration (zero and the first phase).';
 
 
 --
--- Name: COLUMN t_panel2total_1p_estimate_data.panel; Type: COMMENT; Schema: analytical; Owner: -
+-- Name: COLUMN t_panel2total_1stph_est_data.total_estimate_data; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON COLUMN analytical.t_panel2total_1p_estimate_data.panel IS 'Sampling panel, foreign key to table t_panel.';
-
-
---
--- Name: COLUMN t_panel2total_1p_estimate_data.reference_year_set; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_panel2total_1p_estimate_data.reference_year_set IS 'Reference year set, foreign key to table t_reference_year_set.';
+COMMENT ON COLUMN analytical.t_panel2total_1stph_est_data.total_estimate_data IS 'Identifier of the configuration of the 1st (dense grid) or the 0 (the most dense grid, or wall2wall data) etc. phase of the estimate, 
+										foreign key to table t_total_estimate_data.';
 
 
 --
--- Name: t_panel2total_1p_estimate_data_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
+-- Name: COLUMN t_panel2total_1stph_est_data.panel; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-CREATE SEQUENCE analytical.t_panel2total_1p_estimate_data_id_seq
+COMMENT ON COLUMN analytical.t_panel2total_1stph_est_data.panel IS 'Sampling panel, foreign key to table t_panel.';
+
+
+--
+-- Name: COLUMN t_panel2total_1stph_est_data.reference_year_set; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_panel2total_1stph_est_data.reference_year_set IS 'Reference year set, foreign key to table t_reference_year_set.';
+
+
+--
+-- Name: t_panel2total_1stph_est_data_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
+--
+
+CREATE SEQUENCE analytical.t_panel2total_1stph_est_data_id_seq
     AS integer
     START WITH 1
     INCREMENT BY 1
@@ -4676,17 +4599,17 @@ CREATE SEQUENCE analytical.t_panel2total_1p_estimate_data_id_seq
 
 
 --
--- Name: t_panel2total_1p_estimate_data_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
+-- Name: t_panel2total_1stph_est_data_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
 --
 
-ALTER SEQUENCE analytical.t_panel2total_1p_estimate_data_id_seq OWNED BY analytical.t_panel2total_1p_estimate_data.id;
+ALTER SEQUENCE analytical.t_panel2total_1stph_est_data_id_seq OWNED BY analytical.t_panel2total_1stph_est_data.id;
 
 
 --
--- Name: t_panel2total_2p_estimate_data; Type: TABLE; Schema: analytical; Owner: -
+-- Name: t_panel2total_2ndph_est_data; Type: TABLE; Schema: analytical; Owner: -
 --
 
-CREATE TABLE analytical.t_panel2total_2p_estimate_data (
+CREATE TABLE analytical.t_panel2total_2ndph_est_data (
     id integer NOT NULL,
     total_estimate_data integer NOT NULL,
     panel integer NOT NULL,
@@ -4695,38 +4618,39 @@ CREATE TABLE analytical.t_panel2total_2p_estimate_data (
 
 
 --
--- Name: TABLE t_panel2total_2p_estimate_data; Type: COMMENT; Schema: analytical; Owner: -
+-- Name: TABLE t_panel2total_2ndph_est_data; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.t_panel2total_2p_estimate_data IS 'Table of mapping between panels and estimate_phaseiguration.';
-
-
---
--- Name: COLUMN t_panel2total_2p_estimate_data.total_estimate_data; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_panel2total_2p_estimate_data.total_estimate_data IS 'Identifier of the configuration of the 2nd or the 3rd etc. phase of the estimate, foreign key to table t_total_estimate_data.';
+COMMENT ON TABLE analytical.t_panel2total_2ndph_est_data IS 'Table of mapping between panels and estimate data configuration (the last phase, field survey data).';
 
 
 --
--- Name: COLUMN t_panel2total_2p_estimate_data.panel; Type: COMMENT; Schema: analytical; Owner: -
+-- Name: COLUMN t_panel2total_2ndph_est_data.total_estimate_data; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON COLUMN analytical.t_panel2total_2p_estimate_data.panel IS 'Sampling panel, foreign key to table t_panel.';
-
-
---
--- Name: COLUMN t_panel2total_2p_estimate_data.reference_year_set; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_panel2total_2p_estimate_data.reference_year_set IS 'Reference year set, foreign key to table t_reference_year_set.';
+COMMENT ON COLUMN analytical.t_panel2total_2ndph_est_data.total_estimate_data IS 'Identifier of the 2nd phase of the estimate - the most detailed field survey where the target variable is measured
+										(usuall therminology of more phase estimates), foreign key to table t_total_estimate_data.';
 
 
 --
--- Name: t_panel2total_2p_estimate_data_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
+-- Name: COLUMN t_panel2total_2ndph_est_data.panel; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-CREATE SEQUENCE analytical.t_panel2total_2p_estimate_data_id_seq
+COMMENT ON COLUMN analytical.t_panel2total_2ndph_est_data.panel IS 'Sampling panel, foreign key to table t_panel.';
+
+
+--
+-- Name: COLUMN t_panel2total_2ndph_est_data.reference_year_set; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_panel2total_2ndph_est_data.reference_year_set IS 'Reference year set, foreign key to table t_reference_year_set.';
+
+
+--
+-- Name: t_panel2total_2ndph_est_data_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
+--
+
+CREATE SEQUENCE analytical.t_panel2total_2ndph_est_data_id_seq
     AS integer
     START WITH 1
     INCREMENT BY 1
@@ -4736,10 +4660,10 @@ CREATE SEQUENCE analytical.t_panel2total_2p_estimate_data_id_seq
 
 
 --
--- Name: t_panel2total_2p_estimate_data_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
+-- Name: t_panel2total_2ndph_est_data_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
 --
 
-ALTER SEQUENCE analytical.t_panel2total_2p_estimate_data_id_seq OWNED BY analytical.t_panel2total_2p_estimate_data.id;
+ALTER SEQUENCE analytical.t_panel2total_2ndph_est_data_id_seq OWNED BY analytical.t_panel2total_2ndph_est_data.id;
 
 
 --
@@ -4760,88 +4684,6 @@ CREATE SEQUENCE analytical.t_panel_id_seq
 --
 
 ALTER SEQUENCE analytical.t_panel_id_seq OWNED BY analytical.t_panel.id;
-
-
---
--- Name: t_pix; Type: TABLE; Schema: analytical; Owner: -
---
-
-CREATE TABLE analytical.t_pix (
-    id integer NOT NULL,
-    cluster_start integer,
-    cluster_stop integer,
-    sdesign_4est integer,
-    pix double precision
-);
-
-
---
--- Name: TABLE t_pix; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON TABLE analytical.t_pix IS 'Table of inclusion densities.';
-
-
---
--- Name: t_pix_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
---
-
-CREATE SEQUENCE analytical.t_pix_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: t_pix_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
---
-
-ALTER SEQUENCE analytical.t_pix_id_seq OWNED BY analytical.t_pix.id;
-
-
---
--- Name: t_pixy; Type: TABLE; Schema: analytical; Owner: -
---
-
-CREATE TABLE analytical.t_pixy (
-    id integer NOT NULL,
-    cluster_a_start integer,
-    cluster_a_stop integer,
-    cluster_b_start integer,
-    cluster_b_stop integer,
-    sdesign_4est integer,
-    pixy double precision
-);
-
-
---
--- Name: TABLE t_pixy; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON TABLE analytical.t_pixy IS 'Table of pairwise inclusion densities.';
-
-
---
--- Name: t_pixy_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
---
-
-CREATE SEQUENCE analytical.t_pixy_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: t_pixy_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
---
-
-ALTER SEQUENCE analytical.t_pixy_id_seq OWNED BY analytical.t_pixy.id;
 
 
 --
@@ -5008,11 +4850,40 @@ ALTER SEQUENCE analytical.t_reference_year_set_id_seq OWNED BY analytical.t_refe
 
 CREATE TABLE analytical.t_result (
     id integer NOT NULL,
-    result_metadata integer,
+    estimate_conf integer,
     point double precision,
     var double precision,
-    "time" timestamp with time zone
+    time_of_calc timestamp with time zone,
+    extension_version text NOT NULL
 );
+
+
+--
+-- Name: TABLE t_result; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON TABLE analytical.t_result IS 'Table with the final estimates.';
+
+
+--
+-- Name: COLUMN t_result.estimate_conf; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_result.estimate_conf IS 'Identifier of the estimate configuration, foreign key to table t_estimate_conf.';
+
+
+--
+-- Name: COLUMN t_result.time_of_calc; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_result.time_of_calc IS 'Time in which the calculation started.';
+
+
+--
+-- Name: COLUMN t_result.extension_version; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_result.extension_version IS 'Version of the extension with which the results were calculated.';
 
 
 --
@@ -5036,73 +4907,6 @@ ALTER SEQUENCE analytical.t_result_id_seq OWNED BY analytical.t_result.id;
 
 
 --
--- Name: t_result_metadata; Type: TABLE; Schema: analytical; Owner: -
---
-
-CREATE TABLE analytical.t_result_metadata (
-    id integer NOT NULL,
-    estimate_conf integer NOT NULL,
-    extension_version integer NOT NULL,
-    time_of_calc timestamp with time zone
-);
-
-
---
--- Name: TABLE t_result_metadata; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON TABLE analytical.t_result_metadata IS 'Table with the metadata of the results.';
-
-
---
--- Name: COLUMN t_result_metadata.id; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_result_metadata.id IS 'Identifier of the record, primary key.';
-
-
---
--- Name: COLUMN t_result_metadata.estimate_conf; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_result_metadata.estimate_conf IS 'Identifier of the estimate configuration, foreign key to table t_estimate_conf.';
-
-
---
--- Name: COLUMN t_result_metadata.extension_version; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_result_metadata.extension_version IS 'Version of the extension with which the results were calculated.';
-
-
---
--- Name: COLUMN t_result_metadata.time_of_calc; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_result_metadata.time_of_calc IS 'Time in which the calculation started.';
-
-
---
--- Name: t_result_metadata_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
---
-
-CREATE SEQUENCE analytical.t_result_metadata_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: t_result_metadata_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
---
-
-ALTER SEQUENCE analytical.t_result_metadata_id_seq OWNED BY analytical.t_result_metadata.id;
-
-
---
 -- Name: t_strata_set; Type: TABLE; Schema: analytical; Owner: -
 --
 
@@ -5110,6 +4914,7 @@ CREATE TABLE analytical.t_strata_set (
     id integer NOT NULL,
     country integer NOT NULL,
     strata_set character varying(20) NOT NULL,
+    label character varying(120) NOT NULL,
     comment text
 );
 
@@ -5140,6 +4945,13 @@ COMMENT ON COLUMN analytical.t_strata_set.country IS 'Identifier of country, for
 --
 
 COMMENT ON COLUMN analytical.t_strata_set.strata_set IS 'Character identifier of strata set.';
+
+
+--
+-- Name: COLUMN t_strata_set.label; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_strata_set.label IS 'Label of strata set.';
 
 
 --
@@ -5175,16 +4987,14 @@ ALTER SEQUENCE analytical.t_strata_set_id_seq OWNED BY analytical.t_strata_set.i
 
 CREATE TABLE analytical.t_stratum (
     id integer NOT NULL,
-    stratum_id character varying(50),
-    sdesign_type integer,
+    stratum character varying(20),
     area_m2 double precision,
     buffered_area_m2 double precision,
-    nb_sampling_units integer,
-    plots_per_cluster integer,
-    description text,
+    comment text,
     geom public.geometry(MultiPolygon,3035),
     geom_buffered public.geometry(MultiPolygon,3035),
-    strata_set integer
+    strata_set integer,
+    label character varying(120)
 );
 
 
@@ -5203,17 +5013,10 @@ COMMENT ON COLUMN analytical.t_stratum.id IS 'Primary key, identifier of the str
 
 
 --
--- Name: COLUMN t_stratum.stratum_id; Type: COMMENT; Schema: analytical; Owner: -
+-- Name: COLUMN t_stratum.stratum; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON COLUMN analytical.t_stratum.stratum_id IS 'Id if the stratum within the country.';
-
-
---
--- Name: COLUMN t_stratum.sdesign_type; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_stratum.sdesign_type IS 'Foreign key, identifier of the sampling design.';
+COMMENT ON COLUMN analytical.t_stratum.stratum IS 'Id if the stratum within the country.';
 
 
 --
@@ -5231,24 +5034,10 @@ COMMENT ON COLUMN analytical.t_stratum.buffered_area_m2 IS 'Area of the buffered
 
 
 --
--- Name: COLUMN t_stratum.nb_sampling_units; Type: COMMENT; Schema: analytical; Owner: -
+-- Name: COLUMN t_stratum.comment; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON COLUMN analytical.t_stratum.nb_sampling_units IS 'Actual number of plots in stratum.';
-
-
---
--- Name: COLUMN t_stratum.plots_per_cluster; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_stratum.plots_per_cluster IS '1 ... clusters not used.';
-
-
---
--- Name: COLUMN t_stratum.description; Type: COMMENT; Schema: analytical; Owner: -
---
-
-COMMENT ON COLUMN analytical.t_stratum.description IS 'How is the design implemented in particular country (e.g. systematic with grid 2x2, random origin).';
+COMMENT ON COLUMN analytical.t_stratum.comment IS 'How is the design implemented in particular country (e.g. systematic with grid 2x2, random origin).';
 
 
 --
@@ -5308,6 +5097,13 @@ CREATE TABLE analytical.t_target_data (
 
 
 --
+-- Name: TABLE t_target_data; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON TABLE analytical.t_target_data IS 'Table with the measured plot data.';
+
+
+--
 -- Name: t_target_data_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
 --
 
@@ -5344,7 +5140,7 @@ CREATE TABLE analytical.t_total_estimate_conf (
 -- Name: TABLE t_total_estimate_conf; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON TABLE analytical.t_total_estimate_conf IS 'Table of total estimate configurations.';
+COMMENT ON TABLE analytical.t_total_estimate_conf IS 'Table of total estimate configurations (only totals with defined estimation cell).';
 
 
 --
@@ -5396,6 +5192,106 @@ ALTER SEQUENCE analytical.t_total_estimate_conf_id_seq OWNED BY analytical.t_tot
 
 
 --
+-- Name: t_total_estimate_data; Type: TABLE; Schema: analytical; Owner: -
+--
+
+CREATE TABLE analytical.t_total_estimate_data (
+    id integer NOT NULL,
+    total_estimate_conf integer NOT NULL,
+    variable integer NOT NULL,
+    phase integer NOT NULL,
+    aux_phase_type integer,
+    cor_phase integer,
+    aux_conf integer,
+    CONSTRAINT check__t_total_estimate_data__aux_conf CHECK (
+CASE
+    WHEN (phase = 2) THEN (aux_conf IS NULL)
+    ELSE (aux_conf IS NOT NULL)
+END),
+    CONSTRAINT check__t_total_estimate_data__aux_phase_type CHECK (
+CASE
+    WHEN (phase = 2) THEN (aux_phase_type IS NULL)
+    ELSE (aux_phase_type IS NOT NULL)
+END),
+    CONSTRAINT check__t_total_estimate_data__cor_phase CHECK (
+CASE
+    WHEN (phase <= 1) THEN (cor_phase IS NULL)
+    ELSE (cor_phase > phase)
+END),
+    CONSTRAINT check__t_total_estimate_data__phase CHECK (((phase >= 0) AND (phase <= 2)))
+);
+
+
+--
+-- Name: TABLE t_total_estimate_data; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON TABLE analytical.t_total_estimate_data IS 'Table where most of the data used for estimate and each of the phases is specified (with complementary to table t_panel2total_estimate_data).';
+
+
+--
+-- Name: COLUMN t_total_estimate_data.total_estimate_conf; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_total_estimate_data.total_estimate_conf IS 'Identifier of the configuration of the estimate of total. Foreign key to table t_total_estimate_conf.';
+
+
+--
+-- Name: COLUMN t_total_estimate_data.variable; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_total_estimate_data.variable IS 'Target variable of estimate, or explained variable in 2p, 3p. In 2p it must fit the target variable for the 2nd phase. Foreign key to table t_variable.';
+
+
+--
+-- Name: COLUMN t_total_estimate_data.phase; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_total_estimate_data.phase IS 'Order of the estimation phases (from 0 to 2).';
+
+
+--
+-- Name: COLUMN t_total_estimate_data.aux_phase_type; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_total_estimate_data.aux_phase_type IS 'Identifier of the phase type - type of the source (exhaustive/wall2wall or dense grid), foreign key to table c_phase_type.';
+
+
+--
+-- Name: COLUMN t_total_estimate_data.cor_phase; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_total_estimate_data.cor_phase IS 'For 3p, identifier of the phase to which it should be correlated.';
+
+
+--
+-- Name: COLUMN t_total_estimate_data.aux_conf; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON COLUMN analytical.t_total_estimate_data.aux_conf IS 'Parametrization configuration for more phases estimates (parametrization area and model-auxiliary variables), foreign key to t_param_conf.';
+
+
+--
+-- Name: t_total_estimate_data_id_seq; Type: SEQUENCE; Schema: analytical; Owner: -
+--
+
+CREATE SEQUENCE analytical.t_total_estimate_data_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: t_total_estimate_data_id_seq; Type: SEQUENCE OWNED BY; Schema: analytical; Owner: -
+--
+
+ALTER SEQUENCE analytical.t_total_estimate_data_id_seq OWNED BY analytical.t_total_estimate_data.id;
+
+
+--
 -- Name: t_variable; Type: TABLE; Schema: analytical; Owner: -
 --
 
@@ -5406,6 +5302,13 @@ CREATE TABLE analytical.t_variable (
     area_domain_category integer,
     auxiliary_variable_category integer
 );
+
+
+--
+-- Name: TABLE t_variable; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON TABLE analytical.t_variable IS 'Table with available combinations of variables (target/aux) and sub-populations/area domains';
 
 
 --
@@ -5504,7 +5407,7 @@ CREATE MATERIALIZED VIEW analytical.v_ldsity_conf AS
 -- Name: MATERIALIZED VIEW v_ldsity_conf; Type: COMMENT; Schema: analytical; Owner: -
 --
 
-COMMENT ON MATERIALIZED VIEW analytical.v_ldsity_conf IS 'Available combinations of ldsity and attribute.';
+COMMENT ON MATERIALIZED VIEW analytical.v_ldsity_conf IS 'Available combinations of ldsity and attribute. View on table t_variable with human readable labels.';
 
 
 --
@@ -5522,13 +5425,6 @@ ALTER TABLE ONLY analytical.c_area_domain_category ALTER COLUMN id SET DEFAULT n
 
 
 --
--- Name: c_aux_phase_type id; Type: DEFAULT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.c_aux_phase_type ALTER COLUMN id SET DEFAULT nextval('analytical.c_aux_phase_type_id_seq'::regclass);
-
-
---
 -- Name: c_auxiliary_variable id; Type: DEFAULT; Schema: analytical; Owner: -
 --
 
@@ -5543,10 +5439,10 @@ ALTER TABLE ONLY analytical.c_auxiliary_variable_category ALTER COLUMN id SET DE
 
 
 --
--- Name: c_estimate_type id; Type: DEFAULT; Schema: analytical; Owner: -
+-- Name: c_country id; Type: DEFAULT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.c_estimate_type ALTER COLUMN id SET DEFAULT nextval('analytical.c_estimate_type_id_seq'::regclass);
+ALTER TABLE ONLY analytical.c_country ALTER COLUMN id SET DEFAULT nextval('analytical.c_country_id_seq'::regclass);
 
 
 --
@@ -5561,6 +5457,13 @@ ALTER TABLE ONLY analytical.c_estimation_cell ALTER COLUMN id SET DEFAULT nextva
 --
 
 ALTER TABLE ONLY analytical.c_estimation_cell_collection ALTER COLUMN id SET DEFAULT nextval('analytical.c_estimation_cell_collection_id_seq'::regclass);
+
+
+--
+-- Name: c_param_area_type id; Type: DEFAULT; Schema: analytical; Owner: -
+--
+
+ALTER TABLE ONLY analytical.c_param_area_type ALTER COLUMN id SET DEFAULT nextval('analytical.c_param_area_type_id_seq'::regclass);
 
 
 --
@@ -5596,6 +5499,13 @@ ALTER TABLE ONLY analytical.c_target_variable ALTER COLUMN id SET DEFAULT nextva
 --
 
 ALTER TABLE ONLY analytical.c_variable_type ALTER COLUMN id SET DEFAULT nextval('analytical.c_variable_type_id_seq'::regclass);
+
+
+--
+-- Name: cm_cell2param_area_mapping id; Type: DEFAULT; Schema: analytical; Owner: -
+--
+
+ALTER TABLE ONLY analytical.cm_cell2param_area_mapping ALTER COLUMN id SET DEFAULT nextval('analytical.cm_cell2param_area_mapping_id_seq'::regclass);
 
 
 --
@@ -5739,31 +5649,17 @@ ALTER TABLE ONLY analytical.t_panel2aux_conf ALTER COLUMN id SET DEFAULT nextval
 
 
 --
--- Name: t_panel2total_1p_estimate_data id; Type: DEFAULT; Schema: analytical; Owner: -
+-- Name: t_panel2total_1stph_est_data id; Type: DEFAULT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.t_panel2total_1p_estimate_data ALTER COLUMN id SET DEFAULT nextval('analytical.t_panel2total_1p_estimate_data_id_seq'::regclass);
-
-
---
--- Name: t_panel2total_2p_estimate_data id; Type: DEFAULT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_panel2total_2p_estimate_data ALTER COLUMN id SET DEFAULT nextval('analytical.t_panel2total_2p_estimate_data_id_seq'::regclass);
+ALTER TABLE ONLY analytical.t_panel2total_1stph_est_data ALTER COLUMN id SET DEFAULT nextval('analytical.t_panel2total_1stph_est_data_id_seq'::regclass);
 
 
 --
--- Name: t_pix id; Type: DEFAULT; Schema: analytical; Owner: -
+-- Name: t_panel2total_2ndph_est_data id; Type: DEFAULT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.t_pix ALTER COLUMN id SET DEFAULT nextval('analytical.t_pix_id_seq'::regclass);
-
-
---
--- Name: t_pixy id; Type: DEFAULT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pixy ALTER COLUMN id SET DEFAULT nextval('analytical.t_pixy_id_seq'::regclass);
+ALTER TABLE ONLY analytical.t_panel2total_2ndph_est_data ALTER COLUMN id SET DEFAULT nextval('analytical.t_panel2total_2ndph_est_data_id_seq'::regclass);
 
 
 --
@@ -5785,13 +5681,6 @@ ALTER TABLE ONLY analytical.t_reference_year_set ALTER COLUMN id SET DEFAULT nex
 --
 
 ALTER TABLE ONLY analytical.t_result ALTER COLUMN id SET DEFAULT nextval('analytical.t_result_id_seq'::regclass);
-
-
---
--- Name: t_result_metadata id; Type: DEFAULT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_result_metadata ALTER COLUMN id SET DEFAULT nextval('analytical.t_result_metadata_id_seq'::regclass);
 
 
 --
@@ -5826,7 +5715,7 @@ ALTER TABLE ONLY analytical.t_total_estimate_conf ALTER COLUMN id SET DEFAULT ne
 -- Name: t_total_estimate_data id; Type: DEFAULT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.t_total_estimate_data ALTER COLUMN id SET DEFAULT nextval('analytical.cm_target_id_seq'::regclass);
+ALTER TABLE ONLY analytical.t_total_estimate_data ALTER COLUMN id SET DEFAULT nextval('analytical.t_total_estimate_data_id_seq'::regclass);
 
 
 --
@@ -5981,22 +5870,6 @@ ALTER TABLE ONLY analytical.c_param_area_type
 
 
 --
--- Name: c_sdesign_4est pkey__c_sdesign_4est; Type: CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.c_sdesign_4est
-    ADD CONSTRAINT pkey__c_sdesign_4est PRIMARY KEY (id);
-
-
---
--- Name: c_sdesign_type pkey__c_sdesign_type; Type: CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.c_sdesign_type
-    ADD CONSTRAINT pkey__c_sdesign_type PRIMARY KEY (id);
-
-
---
 -- Name: c_state_or_change pkey__c_state_or_change; Type: CONSTRAINT; Schema: analytical; Owner: -
 --
 
@@ -6069,6 +5942,21 @@ ALTER TABLE ONLY analytical.c_variable_type
 --
 
 COMMENT ON CONSTRAINT pkey__c_variable_type ON analytical.c_variable_type IS 'Primary key.';
+
+
+--
+-- Name: cm_cell2param_area_mapping pkey__cm_cell2param_area_mapping; Type: CONSTRAINT; Schema: analytical; Owner: -
+--
+
+ALTER TABLE ONLY analytical.cm_cell2param_area_mapping
+    ADD CONSTRAINT pkey__cm_cell2param_area_mapping PRIMARY KEY (id);
+
+
+--
+-- Name: CONSTRAINT pkey__cm_cell2param_area_mapping ON cm_cell2param_area_mapping; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON CONSTRAINT pkey__cm_cell2param_area_mapping ON analytical.cm_cell2param_area_mapping IS 'Primary key.';
 
 
 --
@@ -6296,35 +6184,19 @@ ALTER TABLE ONLY analytical.t_panel2aux_conf
 
 
 --
--- Name: t_panel2total_1p_estimate_data pkey__t_panel2total_1p_estimate_data; Type: CONSTRAINT; Schema: analytical; Owner: -
+-- Name: t_panel2total_1stph_est_data pkey__t_panel2total_1stph_est_data; Type: CONSTRAINT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.t_panel2total_1p_estimate_data
-    ADD CONSTRAINT pkey__t_panel2total_1p_estimate_data PRIMARY KEY (id);
-
-
---
--- Name: t_panel2total_2p_estimate_data pkey__t_panel2total_2p_estimate_data; Type: CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_panel2total_2p_estimate_data
-    ADD CONSTRAINT pkey__t_panel2total_2p_estimate_data PRIMARY KEY (id);
+ALTER TABLE ONLY analytical.t_panel2total_1stph_est_data
+    ADD CONSTRAINT pkey__t_panel2total_1stph_est_data PRIMARY KEY (id);
 
 
 --
--- Name: t_pix pkey__t_pix; Type: CONSTRAINT; Schema: analytical; Owner: -
+-- Name: t_panel2total_2ndph_est_data pkey__t_panel2total_2ndph_est_data; Type: CONSTRAINT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.t_pix
-    ADD CONSTRAINT pkey__t_pix PRIMARY KEY (id);
-
-
---
--- Name: t_pixy pkey__t_pixy; Type: CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pixy
-    ADD CONSTRAINT pkey__t_pixy PRIMARY KEY (id);
+ALTER TABLE ONLY analytical.t_panel2total_2ndph_est_data
+    ADD CONSTRAINT pkey__t_panel2total_2ndph_est_data PRIMARY KEY (id);
 
 
 --
@@ -6363,14 +6235,6 @@ COMMENT ON CONSTRAINT pkey__t_reference_year_set ON analytical.t_reference_year_
 
 ALTER TABLE ONLY analytical.t_result
     ADD CONSTRAINT pkey__t_result PRIMARY KEY (id);
-
-
---
--- Name: t_result_metadata pkey__t_result_metadata; Type: CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_result_metadata
-    ADD CONSTRAINT pkey__t_result_metadata PRIMARY KEY (id);
 
 
 --
@@ -6435,14 +6299,6 @@ ALTER TABLE ONLY analytical.t_variable
 
 
 --
--- Name: t_cluster t_cluster__cid_stratum_unique; Type: CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_cluster
-    ADD CONSTRAINT t_cluster__cid_stratum_unique UNIQUE (cid, stratum);
-
-
---
 -- Name: f_a_cell_geom_idx; Type: INDEX; Schema: analytical; Owner: -
 --
 
@@ -6499,17 +6355,17 @@ CREATE INDEX idx__t_g_beta__aux_conf ON analytical.t_g_beta USING btree (aux_con
 
 
 --
+-- Name: t_auxiliary_data_plot_idx; Type: INDEX; Schema: analytical; Owner: -
+--
+
+CREATE INDEX t_auxiliary_data_plot_idx ON analytical.t_auxiliary_data USING btree (plot);
+
+
+--
 -- Name: t_cluster__cid__idx; Type: INDEX; Schema: analytical; Owner: -
 --
 
-CREATE INDEX t_cluster__cid__idx ON analytical.t_cluster USING btree (cid);
-
-
---
--- Name: t_cluster__stratum__idx; Type: INDEX; Schema: analytical; Owner: -
---
-
-CREATE INDEX t_cluster__stratum__idx ON analytical.t_cluster USING btree (stratum);
+CREATE INDEX t_cluster__cid__idx ON analytical.t_cluster USING btree (cluster);
 
 
 --
@@ -6538,6 +6394,13 @@ CREATE INDEX t_map_plot_param_area__param_area_gid__idx ON analytical.cm_plot2pa
 --
 
 CREATE INDEX t_map_plot_param_area__plot_gid__idx ON analytical.cm_plot2param_area_mapping USING btree (plot);
+
+
+--
+-- Name: t_target_data_plot_idx; Type: INDEX; Schema: analytical; Owner: -
+--
+
+CREATE INDEX t_target_data_plot_idx ON analytical.t_target_data USING btree (plot);
 
 
 --
@@ -6636,6 +6499,36 @@ COMMENT ON CONSTRAINT fkey__c_target_variable__c_variable_type ON analytical.c_t
 
 ALTER TABLE ONLY analytical.t_model_variables
     ADD CONSTRAINT fkey__cm_auxiliary__t_model FOREIGN KEY (model) REFERENCES analytical.t_model(id);
+
+
+--
+-- Name: cm_cell2param_area_mapping fkey__cm_cell2param_area_mapping__c_estimation_cell; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+--
+
+ALTER TABLE ONLY analytical.cm_cell2param_area_mapping
+    ADD CONSTRAINT fkey__cm_cell2param_area_mapping__c_estimation_cell FOREIGN KEY (estimation_cell) REFERENCES analytical.c_estimation_cell(id);
+
+
+--
+-- Name: CONSTRAINT fkey__cm_cell2param_area_mapping__c_estimation_cell ON cm_cell2param_area_mapping; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON CONSTRAINT fkey__cm_cell2param_area_mapping__c_estimation_cell ON analytical.cm_cell2param_area_mapping IS 'Foreign key to table analytical.c_estimation_cell.';
+
+
+--
+-- Name: cm_cell2param_area_mapping fkey__cm_cell2param_area_mapping__f_a_param_area; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+--
+
+ALTER TABLE ONLY analytical.cm_cell2param_area_mapping
+    ADD CONSTRAINT fkey__cm_cell2param_area_mapping__f_a_param_area FOREIGN KEY (param_area) REFERENCES analytical.f_a_param_area(gid);
+
+
+--
+-- Name: CONSTRAINT fkey__cm_cell2param_area_mapping__f_a_param_area ON cm_cell2param_area_mapping; Type: COMMENT; Schema: analytical; Owner: -
+--
+
+COMMENT ON CONSTRAINT fkey__cm_cell2param_area_mapping__f_a_param_area ON analytical.cm_cell2param_area_mapping IS 'Foreign key to table analytical.f_a_param_area.';
 
 
 --
@@ -6812,14 +6705,6 @@ ALTER TABLE ONLY analytical.f_a_param_area
 
 
 --
--- Name: t_stratum fkey__f_a_sampling_stratum__c_sdesign_type; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_stratum
-    ADD CONSTRAINT fkey__f_a_sampling_stratum__c_sdesign_type FOREIGN KEY (sdesign_type) REFERENCES analytical.c_sdesign_type(id) ON UPDATE CASCADE;
-
-
---
 -- Name: f_p_plot fkey__f_p_plot__t_cluster; Type: FK CONSTRAINT; Schema: analytical; Owner: -
 --
 
@@ -6871,14 +6756,6 @@ ALTER TABLE ONLY analytical.t_auxiliary_data
 --
 
 COMMENT ON CONSTRAINT fkey__t_auxiliary_data__f_p_plot ON analytical.t_auxiliary_data IS 'Foreign key to table analytical.f_p_plot.';
-
-
---
--- Name: t_cluster fkey__t_cluster__t_stratum; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_cluster
-    ADD CONSTRAINT fkey__t_cluster__t_stratum FOREIGN KEY (stratum) REFERENCES analytical.t_stratum(id);
 
 
 --
@@ -6962,51 +6839,51 @@ ALTER TABLE ONLY analytical.t_panel2aux_conf
 
 
 --
--- Name: t_panel2total_1p_estimate_data fkey__t_panel2total_1p_estimate_data__t_panel; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+-- Name: t_panel2total_1stph_est_data fkey__t_panel2total_1stph_est_data__t_panel; Type: FK CONSTRAINT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.t_panel2total_1p_estimate_data
-    ADD CONSTRAINT fkey__t_panel2total_1p_estimate_data__t_panel FOREIGN KEY (panel) REFERENCES analytical.t_panel(id);
-
-
---
--- Name: t_panel2total_1p_estimate_data fkey__t_panel2total_1p_estimate_data__t_reference_year_set; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_panel2total_1p_estimate_data
-    ADD CONSTRAINT fkey__t_panel2total_1p_estimate_data__t_reference_year_set FOREIGN KEY (reference_year_set) REFERENCES analytical.t_reference_year_set(id);
+ALTER TABLE ONLY analytical.t_panel2total_1stph_est_data
+    ADD CONSTRAINT fkey__t_panel2total_1stph_est_data__t_panel FOREIGN KEY (panel) REFERENCES analytical.t_panel(id);
 
 
 --
--- Name: t_panel2total_1p_estimate_data fkey__t_panel2total_1p_estimate_data__t_total_estimate_data; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+-- Name: t_panel2total_1stph_est_data fkey__t_panel2total_1stph_est_data__t_reference_year_set; Type: FK CONSTRAINT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.t_panel2total_1p_estimate_data
-    ADD CONSTRAINT fkey__t_panel2total_1p_estimate_data__t_total_estimate_data FOREIGN KEY (total_estimate_data) REFERENCES analytical.t_total_estimate_data(id);
-
-
---
--- Name: t_panel2total_2p_estimate_data fkey__t_panel2total_2p_estimate_data__t_panel; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_panel2total_2p_estimate_data
-    ADD CONSTRAINT fkey__t_panel2total_2p_estimate_data__t_panel FOREIGN KEY (panel) REFERENCES analytical.t_panel(id);
+ALTER TABLE ONLY analytical.t_panel2total_1stph_est_data
+    ADD CONSTRAINT fkey__t_panel2total_1stph_est_data__t_reference_year_set FOREIGN KEY (reference_year_set) REFERENCES analytical.t_reference_year_set(id);
 
 
 --
--- Name: t_panel2total_2p_estimate_data fkey__t_panel2total_2p_estimate_data__t_reference_year_set; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+-- Name: t_panel2total_1stph_est_data fkey__t_panel2total_1stph_est_data__t_total_estimate_data; Type: FK CONSTRAINT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.t_panel2total_2p_estimate_data
-    ADD CONSTRAINT fkey__t_panel2total_2p_estimate_data__t_reference_year_set FOREIGN KEY (reference_year_set) REFERENCES analytical.t_reference_year_set(id);
+ALTER TABLE ONLY analytical.t_panel2total_1stph_est_data
+    ADD CONSTRAINT fkey__t_panel2total_1stph_est_data__t_total_estimate_data FOREIGN KEY (total_estimate_data) REFERENCES analytical.t_total_estimate_data(id);
 
 
 --
--- Name: t_panel2total_2p_estimate_data fkey__t_panel2total_2p_estimate_data__t_total_estimate_data; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+-- Name: t_panel2total_2ndph_est_data fkey__t_panel2total_2ndph_est_data__t_panel; Type: FK CONSTRAINT; Schema: analytical; Owner: -
 --
 
-ALTER TABLE ONLY analytical.t_panel2total_2p_estimate_data
-    ADD CONSTRAINT fkey__t_panel2total_2p_estimate_data__t_total_estimate_data FOREIGN KEY (total_estimate_data) REFERENCES analytical.t_total_estimate_data(id);
+ALTER TABLE ONLY analytical.t_panel2total_2ndph_est_data
+    ADD CONSTRAINT fkey__t_panel2total_2ndph_est_data__t_panel FOREIGN KEY (panel) REFERENCES analytical.t_panel(id);
+
+
+--
+-- Name: t_panel2total_2ndph_est_data fkey__t_panel2total_2ndph_est_data__t_reference_year_set; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+--
+
+ALTER TABLE ONLY analytical.t_panel2total_2ndph_est_data
+    ADD CONSTRAINT fkey__t_panel2total_2ndph_est_data__t_reference_year_set FOREIGN KEY (reference_year_set) REFERENCES analytical.t_reference_year_set(id);
+
+
+--
+-- Name: t_panel2total_2ndph_est_data fkey__t_panel2total_2ndph_est_data__t_total_estimate_data; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+--
+
+ALTER TABLE ONLY analytical.t_panel2total_2ndph_est_data
+    ADD CONSTRAINT fkey__t_panel2total_2ndph_est_data__t_total_estimate_data FOREIGN KEY (total_estimate_data) REFERENCES analytical.t_total_estimate_data(id);
 
 
 --
@@ -7025,6 +6902,14 @@ COMMENT ON CONSTRAINT fkey__t_panel__t_cluster_configuration ON analytical.t_pan
 
 
 --
+-- Name: t_panel fkey__t_panel__t_panel; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+--
+
+ALTER TABLE ONLY analytical.t_panel
+    ADD CONSTRAINT fkey__t_panel__t_panel FOREIGN KEY (parent_panel) REFERENCES analytical.t_panel(id);
+
+
+--
 -- Name: t_panel fkey__t_panel__t_stratum; Type: FK CONSTRAINT; Schema: analytical; Owner: -
 --
 
@@ -7037,70 +6922,6 @@ ALTER TABLE ONLY analytical.t_panel
 --
 
 COMMENT ON CONSTRAINT fkey__t_panel__t_stratum ON analytical.t_panel IS 'Foreign key to table analytical.t_panel.';
-
-
---
--- Name: t_pix fkey__t_pix__c_sdesign_4est; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pix
-    ADD CONSTRAINT fkey__t_pix__c_sdesign_4est FOREIGN KEY (sdesign_4est) REFERENCES analytical.c_sdesign_4est(id);
-
-
---
--- Name: t_pix fkey__t_pix__t_cluster_start; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pix
-    ADD CONSTRAINT fkey__t_pix__t_cluster_start FOREIGN KEY (cluster_start) REFERENCES analytical.t_cluster(id);
-
-
---
--- Name: t_pix fkey__t_pix__t_cluster_stop; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pix
-    ADD CONSTRAINT fkey__t_pix__t_cluster_stop FOREIGN KEY (cluster_stop) REFERENCES analytical.t_cluster(id);
-
-
---
--- Name: t_pixy fkey__t_pixy__c_sdesign_4est; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pixy
-    ADD CONSTRAINT fkey__t_pixy__c_sdesign_4est FOREIGN KEY (sdesign_4est) REFERENCES analytical.c_sdesign_4est(id);
-
-
---
--- Name: t_pixy fkey__t_pixy__t_cluster_a_start; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pixy
-    ADD CONSTRAINT fkey__t_pixy__t_cluster_a_start FOREIGN KEY (cluster_a_start) REFERENCES analytical.t_cluster(id);
-
-
---
--- Name: t_pixy fkey__t_pixy__t_cluster_a_stop; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pixy
-    ADD CONSTRAINT fkey__t_pixy__t_cluster_a_stop FOREIGN KEY (cluster_a_stop) REFERENCES analytical.t_cluster(id);
-
-
---
--- Name: t_pixy fkey__t_pixy__t_cluster_b_start; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pixy
-    ADD CONSTRAINT fkey__t_pixy__t_cluster_b_start FOREIGN KEY (cluster_b_start) REFERENCES analytical.t_cluster(id);
-
-
---
--- Name: t_pixy fkey__t_pixy__t_cluster_b_stop; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_pixy
-    ADD CONSTRAINT fkey__t_pixy__t_cluster_b_stop FOREIGN KEY (cluster_b_stop) REFERENCES analytical.t_cluster(id);
 
 
 --
@@ -7149,19 +6970,11 @@ COMMENT ON CONSTRAINT fkey__t_reference_year_set__t_inventory_campaign ON analyt
 
 
 --
--- Name: t_result fkey__t_result__t_result_metadata; Type: FK CONSTRAINT; Schema: analytical; Owner: -
+-- Name: t_result fkey__t_result__t_estimate_conf; Type: FK CONSTRAINT; Schema: analytical; Owner: -
 --
 
 ALTER TABLE ONLY analytical.t_result
-    ADD CONSTRAINT fkey__t_result__t_result_metadata FOREIGN KEY (result_metadata) REFERENCES analytical.t_result_metadata(id);
-
-
---
--- Name: t_result_metadata fkey__t_result_metadata__t_estimate_conf; Type: FK CONSTRAINT; Schema: analytical; Owner: -
---
-
-ALTER TABLE ONLY analytical.t_result_metadata
-    ADD CONSTRAINT fkey__t_result_metadata__t_estimate_conf FOREIGN KEY (estimate_conf) REFERENCES analytical.t_estimate_conf(id);
+    ADD CONSTRAINT fkey__t_result__t_estimate_conf FOREIGN KEY (estimate_conf) REFERENCES analytical.t_estimate_conf(id);
 
 
 --
@@ -7342,52 +7155,62 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Data for Name: c_country; Type: TABLE DATA; Schema: analytical; Owner: -
+-- Data for Name: c_aux_phase_type; Type: TABLE DATA; Schema: analytical; Owner: -
 --
 
-INSERT INTO analytical.c_country (id, label, description) VALUES (100, 'AL', 'SHQIPËRIA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (200, 'AT', 'ÖSTERREICH');
-INSERT INTO analytical.c_country (id, label, description) VALUES (300, 'BE', 'BELGIQUE-BELGIË ');
-INSERT INTO analytical.c_country (id, label, description) VALUES (400, 'BG', 'БЪЛГАРИЯ (BULGARIA)');
-INSERT INTO analytical.c_country (id, label, description) VALUES (500, 'CH', 'SCHWEIZ/SUISSE/SVIZZERA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (600, 'CY', 'ΚΥΠΡΟΣ (KYPROS)');
-INSERT INTO analytical.c_country (id, label, description) VALUES (700, 'CZ', 'ČESKÁ REPUBLIKA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (800, 'DE', 'DEUTSCHLAND ');
-INSERT INTO analytical.c_country (id, label, description) VALUES (900, 'DK', 'DANMARK');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1000, 'EE', 'EESTI');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1100, 'EL', 'ΕΛΛΑΔΑ (ELLADA)');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1200, 'ES', 'ESPAÑA ');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1300, 'FI', 'SUOMI / FINLAND');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1400, 'FR', 'FRANCE');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1500, 'HR', 'HRVATSKA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1600, 'HU', 'MAGYARORSZÁG');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1700, 'IE', 'IRELAND');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1800, 'IS', 'ÍSLAND');
-INSERT INTO analytical.c_country (id, label, description) VALUES (1900, 'IT', 'ITALIA ');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2000, 'LI', 'LIECHTENSTEIN');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2100, 'LT', 'LIETUVA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2200, 'LU', 'LUXEMBOURG');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2300, 'LV', 'LATVIJA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2400, 'ME', 'ЦРНА ГОРА (CRNA GORA)');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2500, 'MK', 'ПОРАНЕШНА ЈУГОСЛОВЕНСКА РЕПУБЛИКА МАКЕДОНИЈА (PORANEŠNA JUGOSLOVENSKA REPUBLIKA MAKEDONIJA)');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2600, 'MT', 'MALTA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2700, 'NL', 'NEDERLAND ');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2800, 'NO', 'NORGE');
-INSERT INTO analytical.c_country (id, label, description) VALUES (2900, 'PL', 'POLSKA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (3000, 'PT', 'PORTUGAL');
-INSERT INTO analytical.c_country (id, label, description) VALUES (3100, 'RO', 'ROMÂNIA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (3200, 'RS', 'REPUBLIKA SRBIJA /РЕПУБЛИКА СРБИЈА');
-INSERT INTO analytical.c_country (id, label, description) VALUES (3300, 'SE', 'SVERIGE');
-INSERT INTO analytical.c_country (id, label, description) VALUES (3400, 'SI', 'SLOVENIJA');
-INSERT INTO analytical.c_country (id, label, description) VALUES (3500, 'SK', 'SLOVENSKO');
-INSERT INTO analytical.c_country (id, label, description) VALUES (3600, 'TR', 'TÜRKİYE');
-INSERT INTO analytical.c_country (id, label, description) VALUES (3700, 'UK', 'UNITED KINGDOM');
+INSERT INTO analytical.c_aux_phase_type (id, label, description) VALUES (1, 'wall2wall', 'Wall2wall, exhaustive data covering continuously the area.');
+INSERT INTO analytical.c_aux_phase_type (id, label, description) VALUES (2, 'dense grid', 'More dense grid which is in a hierarchical relationship with the next phase sparse grid (sparse grid is a subset of the dense one).');
+
+
+--
+-- Data for Name: c_estimate_type; Type: TABLE DATA; Schema: analytical; Owner: -
+--
+
+INSERT INTO analytical.c_estimate_type (id, label, description) VALUES (1, 'total', 'Estimate of total.');
+INSERT INTO analytical.c_estimate_type (id, label, description) VALUES (2, 'ratio', 'Estimate of ratio (basically composed from two totals).');
+
+
+--
+-- Name: c_aux_phase_type_id_seq; Type: SEQUENCE SET; Schema: analytical; Owner: -
+--
+
+SELECT pg_catalog.setval('analytical.c_aux_phase_type_id_seq', 1, false);
+
+
+--
+-- Name: c_estimate_type_id_seq; Type: SEQUENCE SET; Schema: analytical; Owner: -
+--
+
+SELECT pg_catalog.setval('analytical.c_estimate_type_id_seq', 1, false);
 
 
 --
 -- PostgreSQL database dump complete
 --
 
+
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_area_domain', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_area_domain_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_area_domain_category', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_area_domain_category_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_auxiliary_variable', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_auxiliary_variable_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_auxiliary_variable_category', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_auxiliary_variable_category_id_seq', '');
+--SELECT pg_catalog.pg_extension_config_dump('analytical.c_aux_phase_type', '');
+--SELECT pg_catalog.pg_extension_config_dump('analytical.c_aux_phase_type_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_country', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_country_id_seq', '');
+--SELECT pg_catalog.pg_extension_config_dump('analytical.c_estimate_type', '');
+--SELECT pg_catalog.pg_extension_config_dump('analytical.c_estimate_type_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_estimation_cell', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_estimation_cell_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_estimation_cell_collection', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_estimation_cell_collection_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.cm_cell2param_area_mapping', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.cm_cell2param_area_mapping_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.cm_cluster2panel_mapping', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.cm_cluster2panel_mapping_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.cm_plot2cell_mapping', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.cm_plot2cell_mapping_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.cm_plot2cluster_config_mapping', '');
@@ -7396,7 +7219,18 @@ SELECT pg_catalog.pg_extension_config_dump('analytical.cm_plot2param_area_mappin
 SELECT pg_catalog.pg_extension_config_dump('analytical.cm_plot2param_area_mapping_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.cm_refyearset2panel_mapping', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.cm_refyearset2panel_mapping_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.cm_target_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_param_area_type', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_param_area_type_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_state_or_change', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_state_or_change_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_sub_population', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_sub_population_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_sub_population_category', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_sub_population_category_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_target_variable', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_target_variable_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_variable_type', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.c_variable_type_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.f_a_cell', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.f_a_cell_gid_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.f_a_param_area', '');
@@ -7410,9 +7244,9 @@ SELECT pg_catalog.pg_extension_config_dump('analytical.t_auxiliary_data_id_seq',
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_aux_total', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_aux_total_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_cluster', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.t_cluster_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_cluster_configuration', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_cluster_configuration_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_cluster_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_estimate_conf', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_estimate_conf_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_g_beta', '');
@@ -7424,25 +7258,19 @@ SELECT pg_catalog.pg_extension_config_dump('analytical.t_model_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_model_variables', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_model_variables_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2aux_conf', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2aux_conf_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2total_1p_estimate_data', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2total_1p_estimate_data_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2total_2p_estimate_data', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2total_2p_estimate_data_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_pix', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_pix_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_pixy', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_pixy_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2total_1stph_est_data', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2total_1stph_est_data_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2total_2ndph_est_data', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.t_panel2total_2ndph_est_data_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_plot_measurement_dates', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_plot_measurement_dates_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_reference_year_set', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_reference_year_set_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_result', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_result_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_result_metadata', '');
-SELECT pg_catalog.pg_extension_config_dump('analytical.t_result_metadata_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_strata_set', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_strata_set_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_stratum', '');
@@ -7452,5 +7280,7 @@ SELECT pg_catalog.pg_extension_config_dump('analytical.t_target_data_id_seq', ''
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_total_estimate_conf', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_total_estimate_conf_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_total_estimate_data', '');
+SELECT pg_catalog.pg_extension_config_dump('analytical.t_total_estimate_data_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_variable', '');
 SELECT pg_catalog.pg_extension_config_dump('analytical.t_variable_id_seq', '');
+

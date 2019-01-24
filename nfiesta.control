@@ -1,6 +1,6 @@
 # nfiesta extension
 comment = 'nfiesta database'
-default_version = '1.0.0'
+default_version = '2.0.4'
 requires = 'postgis'
 requires = 'plpython3u'
 requires = 'htc'
