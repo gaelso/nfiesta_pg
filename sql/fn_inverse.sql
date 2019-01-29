@@ -8,7 +8,7 @@ WITH w AS (
 			array[0,0,0]
 		] AS mat
 )
-SELECT analytical.fn_inverse(mat) FROM w;
+SELECT testing_analytical_schema.fn_inverse(mat) FROM w;
 
 -----------------------------------------
 -- all 0 in one column
@@ -20,7 +20,7 @@ WITH w AS (
 			array[0,6,5]
 		] AS mat
 )
-SELECT analytical.fn_inverse(mat) FROM w;
+SELECT testing_analytical_schema.fn_inverse(mat) FROM w;
 
 -----------------------------------------
 -- 1 row is a linear combination of 2 others
@@ -32,7 +32,7 @@ WITH w AS (
 			array[3,4,4]
 		] AS mat
 )
-SELECT analytical.fn_inverse(mat) FROM w;
+SELECT testing_analytical_schema.fn_inverse(mat) FROM w;
 
 -----------------------------------------
 -- 1 column is a linear combination of 2 others
@@ -44,7 +44,7 @@ WITH w AS (
 			array[1,6,-5]
 		] AS mat
 )
-SELECT analytical.fn_inverse(mat) FROM w;
+SELECT testing_analytical_schema.fn_inverse(mat) FROM w;
 
 -----------------------------------------
 -- OK
@@ -56,4 +56,4 @@ WITH w AS (
 			array[0,6,3]
 		] AS mat
 )
-SELECT analytical.fn_inverse(mat) FROM w;
+SELECT testing_analytical_schema.fn_inverse(mat) FROM w;

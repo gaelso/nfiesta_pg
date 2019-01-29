@@ -1,5 +1,7 @@
 # nfiesta extension
 comment = 'nfiesta database'
+relocatable = false
+#schema = 'analytical'
 default_version = '2.0.4'
 requires = 'postgis'
 requires = 'plpython3u'
