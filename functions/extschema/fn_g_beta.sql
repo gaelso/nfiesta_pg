@@ -213,8 +213,8 @@ w_configuration AS (
 	select
 		A.conf_id,
 		A.r,
-		B.c,
-		sum(A.val * B.val) as val
+		A.c,
+		A.val * B.val as val
 	FROM
 		w_X_SIGMA_PI_XT_inv_X as A, w_SIGMA as B
 	WHERE A.c = B.c and A.conf_id = B.conf_id
