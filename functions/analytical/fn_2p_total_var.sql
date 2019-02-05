@@ -97,14 +97,14 @@ BEGIN
 			from w_data
 	)
 	, w_correction_2p AS (
-                with w_DELTA_T__G_beta_SIGMA_PI AS (
+                with w_DELTA_T__G_beta_PI AS (
                     select
                         A.r,
                         A.c AS c,
                         A.val * B.val as val
                         from
                                    w_DELTA_T__G_beta AS A
-                        inner join w_SIGMA_PI     AS B        on (A.c = B.c)
+                        inner join w_PI     AS B        on (A.c = B.c)
                         order by r, c
                 )
 		select
@@ -112,7 +112,7 @@ BEGIN
                         B.c,
                         sum(A.val * B.val_d_plus) as val
                 FROM
-                         w_DELTA_T__G_beta_SIGMA_PI as A, w_Y_T as B
+                         w_DELTA_T__G_beta_PI as A, w_Y_T as B
                 WHERE
                         A.c = B.r
                 GROUP BY

@@ -310,13 +310,13 @@ w_configuration AS (
 	from w_Y
 	order by r, c
 )
-, w_G_SIGMA_PI AS (
+, w_G_PI AS (
 	select 
 		A.conf_id,
 		A.r, 
 		A.c AS c,
 		A.val * B.val as val
-	from w_t_G_beta AS A, w_SIGMA_PI AS B 
+	from w_t_G_beta AS A, w_PI AS B 
 	where A.c = B.c and A.conf_id = B.conf_id
 	order by r, c
 )
@@ -326,7 +326,7 @@ w_configuration AS (
 		A.r,
 		B.c, 
 		sum(A.val * B.val) as val
-	FROM w_G_SIGMA_PI as A, w_Y_T as B
+	FROM w_G_PI as A, w_Y_T as B
 	WHERE A.c = B.r and A.conf_id = B.conf_id
 	GROUP BY A.r, B.c, A.conf_id
 	order by r, c

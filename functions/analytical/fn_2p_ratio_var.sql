@@ -103,14 +103,14 @@ BEGIN
 			from w_data__nom
 	)
 	, w_correction_2p__nom AS (
-                with w_DELTA_T__G_beta_SIGMA_PI__nom AS (
+                with w_DELTA_T__G_beta_PI__nom AS (
                     select
                         A.r,
                         A.c AS c,
                         A.val * B.val as val
                         from
                                    w_DELTA_T__G_beta__nom AS A
-                        inner join w_SIGMA_PI__nom     AS B        on (A.c = B.c)
+                        inner join w_PI__nom     AS B        on (A.c = B.c)
                         order by r, c
                 )
 		select
@@ -118,7 +118,7 @@ BEGIN
                         B.c,
                         sum(A.val * B.val_d_plus) as val
                 FROM
-                         w_DELTA_T__G_beta_SIGMA_PI__nom as A, w_Y_T__nom as B
+                         w_DELTA_T__G_beta_PI__nom as A, w_Y_T__nom as B
                 WHERE
                         A.c = B.r
                 GROUP BY
@@ -255,14 +255,14 @@ BEGIN
 			from w_data__denom
 	)
 	, w_correction_2p__denom AS (
-                with w_DELTA_T__G_beta_SIGMA_PI__denom AS (
+                with w_DELTA_T__G_beta_PI__denom AS (
                     select
                         A.r,
                         A.c AS c,
                         A.val * B.val as val
                         from
                                    w_DELTA_T__G_beta__denom AS A
-                        inner join w_SIGMA_PI__denom     AS B        on (A.c = B.c)
+                        inner join w_PI__denom     AS B        on (A.c = B.c)
                         order by r, c
                 )
 		select
@@ -270,7 +270,7 @@ BEGIN
                         B.c,
                         sum(A.val * B.val_d_plus) as val
                 FROM
-                         w_DELTA_T__G_beta_SIGMA_PI__denom as A, w_Y_T__denom as B
+                         w_DELTA_T__G_beta_PI__denom as A, w_Y_T__denom as B
                 WHERE
                         A.c = B.r
                 GROUP BY
