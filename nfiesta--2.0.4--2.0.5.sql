@@ -1938,8 +1938,7 @@ w_configuration AS (
 		sum(A.val * B.val) as val
 	FROM
 		w_X_SIGMA_PI_XT_inv_X as A, w_SIGMA as B
-	WHERE A.c = B.r and A.conf_id = B.conf_id
-	GROUP BY A.r, B.c, A.conf_id
+	WHERE A.c = B.c and A.conf_id = B.conf_id
 	ORDER BY r, c
 )
 select r, c, val from w_G_beta;
