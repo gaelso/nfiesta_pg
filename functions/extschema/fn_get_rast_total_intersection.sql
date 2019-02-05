@@ -1,7 +1,7 @@
--- Function: analytical.fn_get_rast_total_intersection(integer, regclass)
+-- Function: @extschema@.fn_get_rast_total_intersection(integer, regclass)
 
--- DROP FUNCTION analytical.fn_get_rast_total_intersection(integer, regclass);
-CREATE OR REPLACE FUNCTION analytical.fn_get_rast_total_intersection(cell_gid integer, table_name regclass)
+-- DROP FUNCTION @extschema@.fn_get_rast_total_intersection(integer, regclass);
+CREATE OR REPLACE FUNCTION @extschema@.fn_get_rast_total_intersection(cell_gid integer, table_name regclass)
 RETURNS TABLE (
 	ldsity_type integer,
 	attribute integer,
@@ -41,7 +41,7 @@ WITH w_cell_raster_reclass AS (
 					gid,
 					geom
 				FROM
-					analytical.f_a_cell
+					@extschema@.f_a_cell
 					--order by gid
 				WHERE
 					gid = $1
@@ -101,7 +101,7 @@ WITH w_cell_raster_reclass AS (
 		WHERE
 			covers
 	)
-	--INSERT INTO analytical.t_aux_total(cell, ldsity_type, attribute, aux_total)
+	--INSERT INTO @extschema@.t_aux_total(cell, ldsity_type, attribute, aux_total)
 	SELECT
 		ldsity_type,
 		attribute,
@@ -155,6 +155,6 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-ALTER FUNCTION analytical.fn_get_rast_total_intersection(cell_gid integer, table_name regclass)
+ALTER FUNCTION @extschema@.fn_get_rast_total_intersection(cell_gid integer, table_name regclass)
   OWNER TO adm_diabolo;
-COMMENT ON FUNCTION analytical.fn_get_rast_total_intersection(cell_gid integer, table_name regclass) IS 'Function for computing total of raster in geometry. Raster is clipped by geometry using ST_Intersection (pixel is cutted by geometry boundary and only its exact portion belongs to the geometry).';
+COMMENT ON FUNCTION @extschema@.fn_get_rast_total_intersection(cell_gid integer, table_name regclass) IS 'Function for computing total of raster in geometry. Raster is clipped by geometry using ST_Intersection (pixel is cutted by geometry boundary and only its exact portion belongs to the geometry).';

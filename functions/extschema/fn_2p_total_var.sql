@@ -1,8 +1,8 @@
--- Function: analytical.fn_2p_total_var(integer)
+-- Function: @extschema@.fn_2p_total_var(integer)
 
--- DROP FUNCTION analytical.fn_2p_total_var(integer);
+-- DROP FUNCTION @extschema@.fn_2p_total_var(integer);
 
-CREATE OR REPLACE FUNCTION analytical.fn_2p_total_var(
+CREATE OR REPLACE FUNCTION @extschema@.fn_2p_total_var(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -23,7 +23,7 @@ BEGIN
 -------------------------------------------------------------------------------
 
 	with w_data as (
-		select * from analytical.fn_2p_data(' || conf_id || ') where is_target
+		select * from @extschema@.fn_2p_data(' || conf_id || ') where is_target
 	)
 	, w_I AS (
 	        SELECT distinct
@@ -245,7 +245,7 @@ END;
 $BODY$
   LANGUAGE plpgsql STABLE
 ;
-ALTER FUNCTION analytical.fn_2p_total_var(integer)
+ALTER FUNCTION @extschema@.fn_2p_total_var(integer)
   OWNER TO adm_diabolo;
 
-COMMENT ON FUNCTION analytical.fn_2p_total_var(integer) IS 'Function computing total and variance using regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_2p_total_var(integer) IS 'Function computing total and variance using regression estimate.';

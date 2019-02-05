@@ -1,8 +1,8 @@
--- Function: analytical.fn_inverse(double precision[])
+-- Function: @extschema@.fn_inverse(double precision[])
 
--- DROP FUNCTION analytical.fn_inverse(double precision[]);
+-- DROP FUNCTION @extschema@.fn_inverse(double precision[]);
 
-CREATE OR REPLACE FUNCTION analytical.fn_inverse(input double precision[][])
+CREATE OR REPLACE FUNCTION @extschema@.fn_inverse(input double precision[][])
   RETURNS double precision[][] AS
 $BODY$
 	#import numpy as np
@@ -34,12 +34,12 @@ $BODY$
 $BODY$
   LANGUAGE plpython3u VOLATILE STRICT
   COST 100;
-ALTER FUNCTION analytical.fn_inverse(double precision[][])
+ALTER FUNCTION @extschema@.fn_inverse(double precision[][])
   OWNER TO adm_diabolo;
 
-COMMENT ON FUNCTION analytical.fn_inverse(double precision[][]) IS 'Function for computing inverse of matrix using python3.';
+COMMENT ON FUNCTION @extschema@.fn_inverse(double precision[][]) IS 'Function for computing inverse of matrix using python3.';
 --------------TEST
 /*
-select analytical.fn_inverse ('{{222477.383519094,7489538.83305858},{7489538.83305858,537848864.980823}}');
+select @extschema@.fn_inverse ('{{222477.383519094,7489538.83305858},{7489538.83305858,537848864.980823}}');
 -- "{{8.46126431190308e-006,-1.17823001528562e-007},{-1.17823001528562e-007,3.49994221042523e-009}}"
 */

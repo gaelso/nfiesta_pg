@@ -1,8 +1,8 @@
--- Function: analytical.fn_2p_ratio_var(integer)
+-- Function: @extschema@.fn_2p_ratio_var(integer)
 
--- DROP FUNCTION analytical.fn_2p_ratio_var(integer);
+-- DROP FUNCTION @extschema@.fn_2p_ratio_var(integer);
 
-CREATE OR REPLACE FUNCTION analytical.fn_2p_ratio_var(
+CREATE OR REPLACE FUNCTION @extschema@.fn_2p_ratio_var(
     IN conf_id integer,
     IN conf_id__denom integer
 )
@@ -24,12 +24,12 @@ BEGIN
 -------------------------------------------------------------------------------
 	with w_conf as (
             select nom.id as nom_conf_id, denom.id as denom_conf_id 
-            from (select * from analytical.t_total_estimate_conf where id = ' || conf_id || ') as nom 
-            , (select * from analytical.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
+            from (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id || ') as nom 
+            , (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
         )
 ------------------------------------nominator-----------------------------------
         , w_data__nom as (
-		select * from (select (analytical.fn_2p_data(nom_conf_id)).* from w_conf) as alldata where is_target
+		select * from (select (@extschema@.fn_2p_data(nom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_I__nom AS (
 	        SELECT distinct
@@ -181,7 +181,7 @@ BEGIN
 )
 ------------------------------------denominator-----------------------------------
         , w_data__denom as (
-		select * from (select (analytical.fn_2p_data(denom_conf_id)).* from w_conf) as alldata where is_target
+		select * from (select (@extschema@.fn_2p_data(denom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_I__denom AS (
 	        SELECT distinct
@@ -423,7 +423,7 @@ END;
 $BODY$
   LANGUAGE plpgsql STABLE
 ;
-ALTER FUNCTION analytical.fn_2p_ratio_var(integer, integer)
+ALTER FUNCTION @extschema@.fn_2p_ratio_var(integer, integer)
   OWNER TO adm_diabolo;
 
-COMMENT ON FUNCTION analytical.fn_2p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_2p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate.';

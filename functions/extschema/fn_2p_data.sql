@@ -1,8 +1,8 @@
--- Function: analytical.fn_2p_data(integer)
+-- Function: @extschema@.fn_2p_data(integer)
 
--- DROP FUNCTION analytical.fn_2p_data(integer);
+-- DROP FUNCTION @extschema@.fn_2p_data(integer);
 
-CREATE OR REPLACE FUNCTION analytical.fn_2p_data(
+CREATE OR REPLACE FUNCTION @extschema@.fn_2p_data(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -45,9 +45,9 @@ w_configuration AS (
 			array_agg(t_aux_conf.id order by t_total_estimate_data.variable) as t_aux_conf__id,
 			array_agg(t_total_estimate_data.variable order by t_total_estimate_data.variable) as target_attributes,
 			t_total_estimate_data.aux_conf
-		from analytical.t_total_estimate_conf
-		inner join analytical.t_total_estimate_data ON t_total_estimate_data.total_estimate_conf = t_total_estimate_conf.id
-		inner join analytical.t_aux_conf ON t_aux_conf.id = t_total_estimate_data.aux_conf
+		from @extschema@.t_total_estimate_conf
+		inner join @extschema@.t_total_estimate_data ON t_total_estimate_data.total_estimate_conf = t_total_estimate_conf.id
+		inner join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_data.aux_conf
 		where t_total_estimate_conf.id = ' || conf_id || '
 		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model,
 			t_aux_conf.param_area, t_total_estimate_data.aux_conf
@@ -58,9 +58,9 @@ w_configuration AS (
 		w_a.param_area, w_a.estimation_cell as cell, w_a.model,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
 	from w_a
-	inner join analytical.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
-	inner join analytical.t_model ON t_model.id = t_aux_conf.model
-	inner join analytical.t_model_variables ON t_model_variables.model = t_model.id
+	inner join @extschema@.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
+	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
+	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
 	group by w_a.estimation_cell, w_a.model, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
 	order by id limit 1
 )
@@ -69,7 +69,7 @@ w_configuration AS (
 		w_configuration.id as conf_id,
 		gid as param_area_gid,
 		geom
-	FROM analytical.f_a_param_area
+	FROM @extschema@.f_a_param_area
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
 , w_cell_selection AS (
@@ -77,7 +77,7 @@ w_configuration AS (
 		w_configuration.id as conf_id,
 		gid as cell_gid,
 		geom
-	FROM analytical.f_a_cell
+	FROM @extschema@.f_a_cell
 	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.gid)
 )
 ---------------------------------------------------------
@@ -89,14 +89,14 @@ w_configuration AS (
 		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2aux_conf.reference_year_set,
 		f_p_plot.geom
 	from w_configuration
-	inner join analytical.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
-	inner join analytical.t_panel ON t_panel.id = t_panel2aux_conf.panel
-	inner join analytical.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	inner join analytical.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
-	inner join analytical.f_p_plot ON f_p_plot."cluster" = t_cluster.id
-	inner join analytical.cm_plot2param_area_mapping ON cm_plot2param_area_mapping.plot = f_p_plot.gid
-	inner join analytical.f_a_param_area ON (f_a_param_area.gid = cm_plot2param_area_mapping.param_area and w_configuration.param_area = f_a_param_area.gid)
-	left join analytical.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
+	inner join @extschema@.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
+	inner join @extschema@.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	inner join @extschema@.cm_plot2param_area_mapping ON cm_plot2param_area_mapping.plot = f_p_plot.gid
+	inner join @extschema@.f_a_param_area ON (f_a_param_area.gid = cm_plot2param_area_mapping.param_area and w_configuration.param_area = f_a_param_area.gid)
+	left join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
 )
 , w_ldsity_plot AS (
 	with w_plot as (select * from w_plot)
@@ -112,11 +112,11 @@ w_configuration AS (
 			true as is_aux, false as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join analytical.t_auxiliary_data on w_plot.gid = t_auxiliary_data.plot 
-		inner join analytical.t_variable on t_variable.auxiliary_variable_category = t_auxiliary_data.auxiliary_variable_category
+		inner join @extschema@.t_auxiliary_data on w_plot.gid = t_auxiliary_data.plot 
+		inner join @extschema@.t_variable on t_variable.auxiliary_variable_category = t_auxiliary_data.auxiliary_variable_category
 		inner join w_configuration on t_variable.id = ANY (w_configuration.aux_attributes)
-		inner join analytical.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-		inner join analytical.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 	union all
 		select
 			w_plot.gid,
@@ -130,14 +130,14 @@ w_configuration AS (
 			false as is_aux, true as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join analytical.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
-		inner join analytical.t_variable on (
+		inner join @extschema@.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
+		inner join @extschema@.t_variable on (
 			t_target_data.target_variable = t_variable.target_variable and
 			t_target_data.sub_population_category = t_variable.sub_population_category
 			)
 		inner join w_configuration on t_variable.id = ANY (w_configuration.target_attributes)
-		inner join analytical.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-		inner join analytical.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 )
 , w_ldsity_cluster AS (
 	SELECT
@@ -189,12 +189,12 @@ w_configuration AS (
 		t_stratum.id as f_a_sampling_stratum_gid, buffered_area_m2/10000 as lambda_d_plus, plots_per_cluster, 
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
-	inner join analytical.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
-	inner join analytical.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
-	inner join analytical.t_panel ON t_panel.id = t_panel2aux_conf.panel
-	inner join analytical.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
-	inner join analytical.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join analytical.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
+	inner join @extschema@.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
+	inner join @extschema@.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
 )
 , w_pix AS (-------------------------INCLUSION DENSITY PIX
@@ -205,7 +205,7 @@ w_configuration AS (
 		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix,
 		cm_cluster2panel_mapping.sampling_weight as sweight
 	FROM w_clusters
-	INNER JOIN analytical.cm_cluster2panel_mapping ON w_clusters.cluster = cm_cluster2panel_mapping.cluster
+	INNER JOIN @extschema@.cm_cluster2panel_mapping ON w_clusters.cluster = cm_cluster2panel_mapping.cluster
 	INNER JOIN w_strata_sum as w_strata_sum ON w_clusters.stratum = w_strata_sum.f_a_sampling_stratum_gid
 )
 , w_I AS (
@@ -267,8 +267,8 @@ w_configuration AS (
 		aux_total as val 
 	from
 	(select estimation_cell as cell, v_ldsity_conf.id as attribute, aux_total 
-		from analytical.t_aux_total 
-		inner join analytical.v_ldsity_conf on (t_aux_total.auxiliary_variable_category = v_ldsity_conf.auxiliary_variable_category)
+		from @extschema@.t_aux_total 
+		inner join @extschema@.v_ldsity_conf on (t_aux_total.auxiliary_variable_category = v_ldsity_conf.auxiliary_variable_category)
 	) as t_aux_total
 	inner join w_cell_selection on (w_cell_selection.cell_gid = t_aux_total.cell)
 	inner join (select distinct conf_id, r from w_X) as foo on (foo.r = attribute and foo.conf_id = w_cell_selection.conf_id)
@@ -286,7 +286,7 @@ w_configuration AS (
 	select 
 		w_configuration.id as conf_id, 
 		t_g_beta.r, t_g_beta.c, t_g_beta.val 
-	from analytical.t_g_beta 
+	from @extschema@.t_g_beta 
 	inner join w_configuration on (t_g_beta.aux_conf = w_configuration.t_aux_conf__id[1])
 )
 , w_DELTA_G_beta AS (
@@ -414,7 +414,7 @@ $BODY$
   LANGUAGE plpgsql STABLE
   COST 100
   ROWS 100000;
-ALTER FUNCTION analytical.fn_2p_data(integer)
+ALTER FUNCTION @extschema@.fn_2p_data(integer)
   OWNER TO adm_diabolo;
 
-COMMENT ON FUNCTION analytical.fn_2p_data(integer) IS 'Function preparing data for regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_2p_data(integer) IS 'Function preparing data for regression estimate.';

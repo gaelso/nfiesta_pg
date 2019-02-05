@@ -2,10 +2,10 @@
 -- fn_create_buffered_geometry
 --------------------------------------------------------------------------------
 
--- DROP FUNCTION IF EXISTS analytical.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer) CASCADE;
 
 CREATE OR REPLACE FUNCTION
-analytical.fn_create_buffered_geometry
+@extschema@.fn_create_buffered_geometry
 (
 	_geom			geometry(MultiPolygon,3035),
 	_tract_type		integer,
@@ -190,10 +190,10 @@ VOLATILE
 COST 100
 SECURITY INVOKER;
 
-ALTER FUNCTION analytical.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer)
+ALTER FUNCTION @extschema@.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer)
   OWNER TO "adm_diabolo";
 
-COMMENT ON FUNCTION analytical.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer) IS
+COMMENT ON FUNCTION @extschema@.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer) IS
 'Functions generates a buffered geometry of original geographical domain for specified tract_type.
 100 -- 2p, 1p rotated -- Two points, the second is rotated around the first.
 200 -- 2p, no rotation -- N-E, Two points, no rotation, the second located North-East.

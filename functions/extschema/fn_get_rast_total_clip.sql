@@ -1,7 +1,7 @@
--- Function: analytical.fn_get_rast_total_clip(integer, regclass)
+-- Function: @extschema@.fn_get_rast_total_clip(integer, regclass)
 
--- DROP FUNCTION analytical.fn_get_rast_total_clip(integer, regclass);
-CREATE OR REPLACE FUNCTION analytical.fn_get_rast_total_clip(cell_gid integer, table_name regclass)
+-- DROP FUNCTION @extschema@.fn_get_rast_total_clip(integer, regclass);
+CREATE OR REPLACE FUNCTION @extschema@.fn_get_rast_total_clip(cell_gid integer, table_name regclass)
 RETURNS TABLE (
 	ldsity_type integer,
 	attribute integer,
@@ -19,9 +19,9 @@ WITH
 			t2.gid,
 			ST_Intersection(t1.geom, t2.geom) AS geom
 		FROM
-			analytical.f_a_cell AS t1
+			@extschema@.f_a_cell AS t1
 		INNER JOIN
-			analytical.f_a_cell AS t2
+			@extschema@.f_a_cell AS t2
 		ON ST_Intersects(t1.geom,t2.geom)
 		WHERE
 			t1.gid = $1 AND
@@ -106,6 +106,6 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-ALTER FUNCTION analytical.fn_get_rast_total_clip(cell_gid integer, table_name regclass)
+ALTER FUNCTION @extschema@.fn_get_rast_total_clip(cell_gid integer, table_name regclass)
   OWNER TO adm_diabolo;
-COMMENT ON FUNCTION analytical.fn_get_rast_total_clip(cell_gid integer, table_name regclass) IS 'Function for computing total of raster in geometry. Raster is clipped by geometry using ST_Clip (pixel belongs to the geometry if the geometry covers at least 50% of it).';
+COMMENT ON FUNCTION @extschema@.fn_get_rast_total_clip(cell_gid integer, table_name regclass) IS 'Function for computing total of raster in geometry. Raster is clipped by geometry using ST_Clip (pixel belongs to the geometry if the geometry covers at least 50% of it).';
