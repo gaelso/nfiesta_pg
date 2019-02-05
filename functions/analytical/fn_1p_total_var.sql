@@ -1,0 +1,76 @@
+-- Function: analytical.fn_1p_total_var(integer)
+
+-- DROP FUNCTION analytical.fn_1p_total_var(integer);
+
+CREATE OR REPLACE FUNCTION analytical.fn_1p_total_var(
+    IN conf_id integer
+)
+  RETURNS TABLE(
+	attribute integer,
+	point1p double precision,
+	var1p double precision,
+	point2p double precision,
+	var2p double precision
+) AS
+$BODY$
+DECLARE
+	_complete_query text;
+BEGIN
+	--------------------------------QUERY--------------------------------
+	_complete_query := '
+-------------------------------------------------------------------------------
+------------------------------------2p TOTAL-----------------------------------
+-------------------------------------------------------------------------------
+
+	with w_data as (
+		select * from analytical.fn_1p_data(' || conf_id || ') where is_target
+	)
+-------------------------------------------------------------------------------
+------------------------------------RESULTS------------------------------------
+-------------------------------------------------------------------------------
+
+------------------------------------2p
+------------------------------------USING point SQL
+
+
+------------------------------------2p var using HTC implemented in C function
+--DROP EXTENSION htc; CREATE EXTENSION htc;
+	, w_data_agg AS (
+		SELECT
+			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+			array_agg(cluster) as cids,
+			array_agg(ldsity_d) as ldsitys,
+			array_agg(sweight) as sweights
+		FROM
+			w_data
+			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
+			order by attribute
+	)
+	, w_est1p_stratum AS (
+		SELECT 
+			stratum, attribute, 
+			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
+		from w_data_agg
+	)
+	, w_est1p AS    (
+		SELECT
+			attribute, sum(total) as point1p, sum(var) AS var1p 
+		from w_est1p_stratum group by attribute order by attribute
+	)	
+	select 
+	w_est1p.attribute, 
+	point1p,  var1p,
+	NULL::double precision as point2p, NULL::double precision as var2p 
+	from w_est1p;
+        ';
+
+	--RAISE NOTICE '%', _complete_query;
+	RETURN QUERY EXECUTE _complete_query;
+END;
+$BODY$
+  LANGUAGE plpgsql STABLE
+;
+ALTER FUNCTION analytical.fn_1p_total_var(integer)
+  OWNER TO adm_diabolo;
+
+COMMENT ON FUNCTION analytical.fn_1p_total_var(integer) IS 'Function computing total and variance using regression estimate.';
