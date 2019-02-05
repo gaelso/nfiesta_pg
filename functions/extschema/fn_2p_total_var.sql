@@ -245,7 +245,5 @@ END;
 $BODY$
   LANGUAGE plpgsql STABLE
 ;
-ALTER FUNCTION @extschema@.fn_2p_total_var(integer)
-  OWNER TO adm_diabolo;
 
 COMMENT ON FUNCTION @extschema@.fn_2p_total_var(integer) IS 'Function computing total and variance using regression estimate.';

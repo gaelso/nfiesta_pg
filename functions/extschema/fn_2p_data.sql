@@ -414,7 +414,5 @@ $BODY$
   LANGUAGE plpgsql STABLE
   COST 100
   ROWS 100000;
-ALTER FUNCTION @extschema@.fn_2p_data(integer)
-  OWNER TO adm_diabolo;
 
 COMMENT ON FUNCTION @extschema@.fn_2p_data(integer) IS 'Function preparing data for regression estimate.';

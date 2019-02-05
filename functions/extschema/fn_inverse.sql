@@ -34,8 +34,6 @@ $BODY$
 $BODY$
   LANGUAGE plpython3u VOLATILE STRICT
   COST 100;
-ALTER FUNCTION @extschema@.fn_inverse(double precision[][])
-  OWNER TO adm_diabolo;
 
 COMMENT ON FUNCTION @extschema@.fn_inverse(double precision[][]) IS 'Function for computing inverse of matrix using python3.';
 --------------TEST

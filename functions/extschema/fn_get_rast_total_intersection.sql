@@ -155,6 +155,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-ALTER FUNCTION @extschema@.fn_get_rast_total_intersection(cell_gid integer, table_name regclass)
-  OWNER TO adm_diabolo;
 COMMENT ON FUNCTION @extschema@.fn_get_rast_total_intersection(cell_gid integer, table_name regclass) IS 'Function for computing total of raster in geometry. Raster is clipped by geometry using ST_Intersection (pixel is cutted by geometry boundary and only its exact portion belongs to the geometry).';

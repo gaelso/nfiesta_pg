@@ -232,7 +232,5 @@ $BODY$
   COST 100
   ROWS 100000;
 ;
-ALTER FUNCTION @extschema@.fn_G_beta(integer)
-  OWNER TO adm_diabolo;
 
 COMMENT ON FUNCTION @extschema@.fn_G_beta(integer) IS 'Function computing matrix G_beta used for regression estimators. G_beta is dependent on model and parametrization domain (not cell). Matrix is represented by r(ow) and c(column) indices.';

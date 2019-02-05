@@ -106,6 +106,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-ALTER FUNCTION @extschema@.fn_get_rast_total_clip(cell_gid integer, table_name regclass)
-  OWNER TO adm_diabolo;
 COMMENT ON FUNCTION @extschema@.fn_get_rast_total_clip(cell_gid integer, table_name regclass) IS 'Function for computing total of raster in geometry. Raster is clipped by geometry using ST_Clip (pixel belongs to the geometry if the geometry covers at least 50% of it).';

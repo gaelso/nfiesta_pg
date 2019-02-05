@@ -423,7 +423,5 @@ END;
 $BODY$
   LANGUAGE plpgsql STABLE
 ;
-ALTER FUNCTION @extschema@.fn_2p_ratio_var(integer, integer)
-  OWNER TO adm_diabolo;
 
 COMMENT ON FUNCTION @extschema@.fn_2p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate.';

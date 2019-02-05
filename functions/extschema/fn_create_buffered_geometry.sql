@@ -190,9 +190,6 @@ VOLATILE
 COST 100
 SECURITY INVOKER;
 
-ALTER FUNCTION @extschema@.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer)
-  OWNER TO "adm_diabolo";
-
 COMMENT ON FUNCTION @extschema@.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer) IS
 'Functions generates a buffered geometry of original geographical domain for specified tract_type.
 100 -- 2p, 1p rotated -- Two points, the second is rotated around the first.
