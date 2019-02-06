@@ -6,7 +6,7 @@ stages:
 test1:
   stage: test
   script:
-    - apt install -y --no-install-recommends git
+    - apt install -y git ca-certificates
     - git clone https://gitlab.com/nfiesta/nfiesta_htc.git
     - cd nfiesta_htc
     - make & make install
