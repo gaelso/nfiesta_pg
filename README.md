@@ -53,13 +53,17 @@ make installcheck
 run test from sql directory and compare results with expected directory.
 Command needs to be run with PostgreSQL superuser (to be able to drop and recreate contrib\_regression database).
 
-## use function from PostgreSQL
+## create functionality on production DB
 
-Last step is to create DB objects inside you running DB. You can do it by command: 
-```bash
-    psql -c 'create extension nfiesta;'
+Last step is to create DB objects inside you running (production) DB. You can do it by commands: 
+```sql
+CREATE EXTENSION postgis;
+CREATE EXTENSION plpython3u;
+CREATE EXTENSION htc;
+CREATE SCHEMA analytical;
+CREATE EXTENSION nfiesta SCHEMA analytical;
 ```
-. It will create schema "analytical" where are located all related objects.
+. It will create schema "analytical" (you can change it to fit your needs) where are located all related objects.
 
 # further documentation
 
