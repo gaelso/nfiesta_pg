@@ -1,3 +1,86 @@
+--t_aux_conf
+alter table @extschema@.t_aux_conf ADD column sigma boolean;
+update @extschema@.t_aux_conf SET sigma = true;
+insert into @extschema@.t_aux_conf (param_area, model, description, sigma ) 
+	select param_area, model, '2p total with sigma = 1' as description, false as sigma 
+	from @extschema@.t_aux_conf order by id;
+alter table @extschema@.t_aux_conf alter COLUMN sigma set not null ;
+
+--t_panel2aux_conf
+insert into @extschema@.t_panel2aux_conf (aux_conf, panel, reference_year_set)
+select new.id as aux_conf, t_panel2aux_conf.panel, t_panel2aux_conf.reference_year_set
+from @extschema@.t_panel2aux_conf
+inner join @extschema@.t_aux_conf as orig on (t_panel2aux_conf.aux_conf = orig.id)
+inner join (select * from @extschema@.t_aux_conf where sigma = false) as new on (orig.param_area = new.param_area and orig.model = new.model)
+order by t_panel2aux_conf.id;
+
+--t_total_estimate_conf
+with w_two_phase as (
+	select t_total_estimate_conf.id
+	from @extschema@.t_total_estimate_conf
+	inner join @extschema@.t_total_estimate_data on (t_total_estimate_conf.id = t_total_estimate_data.total_estimate_conf)
+	group by t_total_estimate_conf.id having count(*) = 2
+)
+insert into @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf)
+select
+	estimation_cell, estimate_date_begin, estimate_date_end, 
+	concat(total_estimate_conf, '; sigma = 1') as total_estimate_conf
+from @extschema@.t_total_estimate_conf
+inner join w_two_phase on (t_total_estimate_conf.id = w_two_phase.id)
+order by t_total_estimate_conf.id
+;
+
+--t_total_estimate_data
+with w_tec as (
+	select t_total_estimate_conf_orig.*, t_total_estimate_conf_new.id as t_total_estimate_conf_new_id 
+	from @extschema@.t_total_estimate_conf as t_total_estimate_conf_orig
+	inner join (select * from @extschema@.t_total_estimate_conf where substring(total_estimate_conf from '...........$') = '; sigma = 1' ) 
+		as t_total_estimate_conf_new using (estimation_cell, estimate_date_begin, estimate_date_end)
+	where t_total_estimate_conf_orig.total_estimate_conf = trim(trailing '; sigma = 1' from t_total_estimate_conf_new.total_estimate_conf)
+)
+, w_ac as (
+	select t_aux_conf_orig.*, t_aux_conf_new.id as t_aux_conf_new_id
+	from 		(select * from @extschema@.t_aux_conf where sigma = true) as t_aux_conf_orig
+	inner join 	(select * from @extschema@.t_aux_conf where sigma = false) as t_aux_conf_new using (param_area, model)
+)
+insert into @extschema@.t_total_estimate_data (total_estimate_conf, variable, phase, aux_phase_type, cor_phase, aux_conf)
+select 
+	--w_tec.id,
+	w_tec.t_total_estimate_conf_new_id,
+	t_total_estimate_data.variable,
+	t_total_estimate_data.phase,
+	t_total_estimate_data.aux_phase_type,
+	t_total_estimate_data.cor_phase,
+	--w_ac.id,
+	w_ac.t_aux_conf_new_id
+from @extschema@.t_total_estimate_data 
+inner join w_tec on (w_tec.id = t_total_estimate_data.total_estimate_conf)
+left join w_ac on (w_ac.id = t_total_estimate_data.aux_conf)
+order by t_total_estimate_data.id;
+
+--t_panel2total_1p_estimate_data
+insert into @extschema@.t_panel2total_2ndph_est_data (total_estimate_data, panel, reference_year_set)
+with w_tec as (
+	select t_total_estimate_conf_orig.*, t_total_estimate_conf_new.id as t_total_estimate_conf_new_id
+	from @extschema@.t_total_estimate_conf as t_total_estimate_conf_orig
+	inner join (select * from @extschema@.t_total_estimate_conf where substring(total_estimate_conf from '...........$') = '; sigma = 1' )
+		as t_total_estimate_conf_new using (estimation_cell, estimate_date_begin, estimate_date_end)
+	where t_total_estimate_conf_orig.total_estimate_conf = trim(trailing '; sigma = 1' from t_total_estimate_conf_new.total_estimate_conf)
+)
+select --t_panel2total_2ndph_est_data.id, t_total_estimate_data_orig.id, w_tec.id, t_total_estimate_data_new.id
+t_total_estimate_data_new.id as t_total_estimate_data_new_id, t_panel2total_2ndph_est_data.panel, t_panel2total_2ndph_est_data.reference_year_set
+from @extschema@.t_panel2total_2ndph_est_data
+inner join @extschema@.t_total_estimate_data as t_total_estimate_data_orig on (t_panel2total_2ndph_est_data.total_estimate_data = t_total_estimate_data_orig.id)
+inner join w_tec on (w_tec.id = t_total_estimate_data_orig.total_estimate_conf)
+inner join @extschema@.t_total_estimate_data as t_total_estimate_data_new on (
+	w_tec.t_total_estimate_conf_new_id = t_total_estimate_data_new.total_estimate_conf
+	and t_total_estimate_data_orig.variable = t_total_estimate_data_new.variable
+	and t_total_estimate_data_orig.phase = t_total_estimate_data_new.phase
+)
+order by t_panel2total_2ndph_est_data.id;
+
+-------------------------------------------functions
+
 -- <function function_name="fn_1p_data" function_schema="extschema" src="functions/extschema/fn_1p_data.sql">
 -- Function: @extschema@.fn_1p_data(integer)
 
@@ -635,10 +718,13 @@ w_configuration AS (
 		conf_id,
 		1 as r,
 		cluster as c,
-		(plots_per_cluster^2)::float / plcount::float as val
+		case when w_configuration.sigma then (plots_per_cluster^2)::float / plcount::float 
+		else 1::float end
+		as val
 	from (select conf_id, cluster, plots_per_cluster, plcount 
 		from w_ldsity_cluster 
 		group by conf_id, cluster, plots_per_cluster, plcount) as m
+	inner join w_configuration on (m.conf_id = w_configuration.id)
 	order by r, c
 )
 , w_PI AS (
@@ -811,11 +897,12 @@ w_configuration AS (
 		w_ldsity_residuals_cluster.is_aux, w_ldsity_residuals_cluster.is_target, w_ldsity_residuals_cluster.geom,
 		w_ldsity_residuals_cluster.ldsity_res_D, w_ldsity_residuals_cluster.ldsity_res_D_plus,
 		w_pix.pix, w_pix.sweight, w_DELTA_G_beta.val as DELTA_T__G_beta, 
-		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
+		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus, sigma
 	from w_ldsity_residuals_cluster
 	INNER JOIN w_pix USING (conf_id, cluster, stratum)
 	INNER JOIN w_DELTA_G_beta ON (w_pix.conf_id = w_DELTA_G_beta.conf_id and cluster = w_DELTA_G_beta.c)
 	inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
+	inner join w_configuration on (w_ldsity_residuals_cluster.conf_id = w_configuration.id)
 )
 select * from w_2p_data;
 ';
@@ -878,7 +965,9 @@ BEGIN
 		SELECT distinct
 			1 as r,
 			cluster as c,
-			(plots_per_cluster^2)::float / plcount::float as val
+			case when sigma then (plots_per_cluster^2)::float / plcount::float 
+			else 1::float end
+			as val
 		from	w_data__nom
 		order by r, c
 	)
@@ -1030,7 +1119,9 @@ BEGIN
 		SELECT distinct
 			1 as r,
 			cluster as c,
-			(plots_per_cluster^2)::float / plcount::float as val
+			case when sigma then (plots_per_cluster^2)::float / plcount::float 
+			else 1::float end
+			as val
 		from	w_data__denom
 		order by r, c
 	)
@@ -1303,7 +1394,9 @@ BEGIN
 		SELECT distinct
 			1 as r,
 			cluster as c,
-			(plots_per_cluster^2)::float / plcount::float as val
+			case when sigma then (plots_per_cluster^2)::float / plcount::float 
+			else 1::float end
+			as val
 		from	w_data
 		order by r, c
 	)
@@ -1740,7 +1833,7 @@ BEGIN
 WITH
 w_configuration AS (
 	select 
-		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_model.description,
+		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_aux_conf.sigma, t_model.description,
 		array_agg(t_model_variables.variable) as aux_attributes
 	from @extschema@.t_aux_conf 
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
@@ -1844,10 +1937,13 @@ w_configuration AS (
 		conf_id,
 		1 as r,
 		cluster as c,
-		(plots_per_cluster^2)::float / plcount::float as val
+		case when w_configuration.sigma then (plots_per_cluster^2)::float / plcount::float 
+		else 1::float end
+		as val
 	from (select conf_id, cluster, plots_per_cluster, plcount 
-	from w_ldsity_cluster 
-	group by conf_id, cluster, plots_per_cluster, plcount) as m
+		from w_ldsity_cluster 
+		group by conf_id, cluster, plots_per_cluster, plcount) as m
+	inner join w_configuration on (m.conf_id = w_configuration.id)
 	order by r, c
 )
 , w_PI AS (
@@ -1858,7 +1954,7 @@ w_configuration AS (
 		1.0 / pix as val
 	from w_pix
 	order by r, c
-	)
+)
 , w_SIGMA_PI AS (
 	SELECT
 		A.conf_id,

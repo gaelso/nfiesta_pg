@@ -222,10 +222,13 @@ w_configuration AS (
 		conf_id,
 		1 as r,
 		cluster as c,
-		(plots_per_cluster^2)::float / plcount::float as val
+		case when w_configuration.sigma then (plots_per_cluster^2)::float / plcount::float 
+		else 1::float end
+		as val
 	from (select conf_id, cluster, plots_per_cluster, plcount 
 		from w_ldsity_cluster 
 		group by conf_id, cluster, plots_per_cluster, plcount) as m
+	inner join w_configuration on (m.conf_id = w_configuration.id)
 	order by r, c
 )
 , w_PI AS (
@@ -398,11 +401,12 @@ w_configuration AS (
 		w_ldsity_residuals_cluster.is_aux, w_ldsity_residuals_cluster.is_target, w_ldsity_residuals_cluster.geom,
 		w_ldsity_residuals_cluster.ldsity_res_D, w_ldsity_residuals_cluster.ldsity_res_D_plus,
 		w_pix.pix, w_pix.sweight, w_DELTA_G_beta.val as DELTA_T__G_beta, 
-		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
+		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus, sigma
 	from w_ldsity_residuals_cluster
 	INNER JOIN w_pix USING (conf_id, cluster, stratum)
 	INNER JOIN w_DELTA_G_beta ON (w_pix.conf_id = w_DELTA_G_beta.conf_id and cluster = w_DELTA_G_beta.c)
 	inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
+	inner join w_configuration on (w_ldsity_residuals_cluster.conf_id = w_configuration.id)
 )
 select * from w_2p_data;
 ';

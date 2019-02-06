@@ -19,7 +19,7 @@ BEGIN
 WITH
 w_configuration AS (
 	select 
-		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_model.description,
+		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_aux_conf.sigma, t_model.description,
 		array_agg(t_model_variables.variable) as aux_attributes
 	from @extschema@.t_aux_conf 
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
@@ -123,10 +123,13 @@ w_configuration AS (
 		conf_id,
 		1 as r,
 		cluster as c,
-		(plots_per_cluster^2)::float / plcount::float as val
+		case when w_configuration.sigma then (plots_per_cluster^2)::float / plcount::float 
+		else 1::float end
+		as val
 	from (select conf_id, cluster, plots_per_cluster, plcount 
-	from w_ldsity_cluster 
-	group by conf_id, cluster, plots_per_cluster, plcount) as m
+		from w_ldsity_cluster 
+		group by conf_id, cluster, plots_per_cluster, plcount) as m
+	inner join w_configuration on (m.conf_id = w_configuration.id)
 	order by r, c
 )
 , w_PI AS (
@@ -137,7 +140,7 @@ w_configuration AS (
 		1.0 / pix as val
 	from w_pix
 	order by r, c
-	)
+)
 , w_SIGMA_PI AS (
 	SELECT
 		A.conf_id,

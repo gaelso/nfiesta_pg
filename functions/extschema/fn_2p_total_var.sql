@@ -37,7 +37,9 @@ BEGIN
 		SELECT distinct
 			1 as r,
 			cluster as c,
-			(plots_per_cluster^2)::float / plcount::float as val
+			case when sigma then (plots_per_cluster^2)::float / plcount::float 
+			else 1::float end
+			as val
 		from	w_data
 		order by r, c
 	)
