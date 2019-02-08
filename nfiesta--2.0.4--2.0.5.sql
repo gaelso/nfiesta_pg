@@ -493,6 +493,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p_total_var(integer) IS 'Function computing 
 
 -- </function>
 
+DROP FUNCTION @extschema@.fn_2p_data(integer);
 -- <function function_name="fn_2p_data" function_schema="extschema" src="functions/extschema/fn_2p_data.sql">
 -- Function: @extschema@.fn_2p_data(integer)
 
@@ -521,7 +522,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_2p_data(
         DELTA_T__G_beta double precision,
         nb_sampling_units integer, 
         sweight_strata_sum double precision, 
-        lambda_d_plus double precision
+        lambda_d_plus double precision,
+        sigma boolean
 ) AS
 $BODY$
 DECLARE
@@ -536,7 +538,7 @@ WITH
 w_configuration AS (
 	with w_a as (
 		select
-			t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.param_area,
+			t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.sigma, t_aux_conf.param_area,
 			array_agg(t_total_estimate_conf.id order by t_total_estimate_data.variable) as t_total_estimate_conf__id,
 			array_agg(t_aux_conf.id order by t_total_estimate_data.variable) as t_aux_conf__id,
 			array_agg(t_total_estimate_data.variable order by t_total_estimate_data.variable) as target_attributes,
@@ -545,19 +547,19 @@ w_configuration AS (
 		inner join @extschema@.t_total_estimate_data ON t_total_estimate_data.total_estimate_conf = t_total_estimate_conf.id
 		inner join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_data.aux_conf
 		where t_total_estimate_conf.id = ' || conf_id || '
-		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model,
+		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.sigma,
 			t_aux_conf.param_area, t_total_estimate_data.aux_conf
 	)
 	select
 		t_total_estimate_conf__id[1] as id,
 		w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id,
-		w_a.param_area, w_a.estimation_cell as cell, w_a.model,
+		w_a.param_area, w_a.estimation_cell as cell, w_a.model, w_a.sigma,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
 	from w_a
 	inner join @extschema@.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
 	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
-	group by w_a.estimation_cell, w_a.model, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
+	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
 	order by id limit 1
 )
 , w_param_area_selection AS (
