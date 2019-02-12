@@ -30,6 +30,23 @@ inner join w_two_phase on (t_total_estimate_conf.id = w_two_phase.id)
 order by t_total_estimate_conf.id
 ;
 
+--t_estimate_conf
+with w_tec as (
+	select t_total_estimate_conf_orig.*, t_total_estimate_conf_new.id as t_total_estimate_conf_new_id
+	from @extschema@.t_total_estimate_conf as t_total_estimate_conf_orig
+	inner join (select * from @extschema@.t_total_estimate_conf where substring(total_estimate_conf from '...........$') = '; sigma = 1' )
+		as t_total_estimate_conf_new using (estimation_cell, estimate_date_begin, estimate_date_end)
+	where t_total_estimate_conf_orig.total_estimate_conf = trim(trailing '; sigma = 1' from t_total_estimate_conf_new.total_estimate_conf)
+)
+insert into @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+select
+	t_estimate_conf.estimate_type, 
+	w_tec.t_total_estimate_conf_new_id as total_estimate_conf, w_tec_denom.t_total_estimate_conf_new_id as denominator
+from @extschema@.t_estimate_conf
+inner join w_tec on (w_tec.id = t_estimate_conf.total_estimate_conf)
+left join w_tec as w_tec_denom on (w_tec_denom.id = t_estimate_conf.denominator)
+order by t_estimate_conf.id;
+
 --t_total_estimate_data
 with w_tec as (
 	select t_total_estimate_conf_orig.*, t_total_estimate_conf_new.id as t_total_estimate_conf_new_id 
