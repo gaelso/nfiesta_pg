@@ -1,5 +1,5 @@
---drop view if exists nfiesta.v_conf_overview;
-create view nfiesta.v_conf_overview as (
+--drop view if exists @extschema@.v_conf_overview;
+create view @extschema@.v_conf_overview as (
 	select
 		t_estimate_conf.id as conf_id,
 		t_total_estimate_conf.id as tec_id,
@@ -59,24 +59,24 @@ create view nfiesta.v_conf_overview as (
 		t_variable.target_variable, c_target_variable.label as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label
 ------------------------additional info end-------------------------------------
-	from nfiesta.t_estimate_conf
-        inner join nfiesta.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-        inner join (select * from nfiesta.t_total_estimate_data where phase = 2) as ted_second_ph ON ted_second_ph.total_estimate_conf = t_total_estimate_conf.id
-        left join (select * from nfiesta.t_total_estimate_data where phase = 0) as ted_zero_ph ON ted_zero_ph.total_estimate_conf = t_total_estimate_conf.id
-	left join nfiesta.t_aux_conf ON t_aux_conf.id = ted_zero_ph.aux_conf
-        left join nfiesta.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
-        left join (select * from nfiesta.t_total_estimate_data where phase = 2) as ted_second_ph_denom ON ted_second_ph_denom.total_estimate_conf = t_total_estimate_conf_denom.id
-        left join (select * from nfiesta.t_total_estimate_data where phase = 0) as ted_zero_ph_denom ON ted_zero_ph_denom.total_estimate_conf = t_total_estimate_conf_denom.id
-	left join nfiesta.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = ted_zero_ph_denom.aux_conf
+	from @extschema@.t_estimate_conf
+        inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+        inner join (select * from @extschema@.t_total_estimate_data where phase = 2) as ted_second_ph ON ted_second_ph.total_estimate_conf = t_total_estimate_conf.id
+        left join (select * from @extschema@.t_total_estimate_data where phase = 0) as ted_zero_ph ON ted_zero_ph.total_estimate_conf = t_total_estimate_conf.id
+	left join @extschema@.t_aux_conf ON t_aux_conf.id = ted_zero_ph.aux_conf
+        left join @extschema@.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
+        left join (select * from @extschema@.t_total_estimate_data where phase = 2) as ted_second_ph_denom ON ted_second_ph_denom.total_estimate_conf = t_total_estimate_conf_denom.id
+        left join (select * from @extschema@.t_total_estimate_data where phase = 0) as ted_zero_ph_denom ON ted_zero_ph_denom.total_estimate_conf = t_total_estimate_conf_denom.id
+	left join @extschema@.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = ted_zero_ph_denom.aux_conf
 ------------------------additional info begin-----------------------------------
-	left join nfiesta.f_a_param_area on (t_aux_conf.param_area = f_a_param_area.gid)
-	left join nfiesta.t_model on (t_aux_conf.model = t_model.id)
-	inner join nfiesta.f_a_cell on (t_total_estimate_conf.estimation_cell = f_a_cell.gid)
-	inner join nfiesta.c_estimation_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
-	inner join nfiesta.t_variable on (ted_second_ph.variable = t_variable.id)
-	inner join nfiesta.c_target_variable on (t_variable.target_variable = c_target_variable.id)
-	inner join nfiesta.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
+	left join @extschema@.f_a_param_area on (t_aux_conf.param_area = f_a_param_area.gid)
+	left join @extschema@.t_model on (t_aux_conf.model = t_model.id)
+	inner join @extschema@.f_a_cell on (t_total_estimate_conf.estimation_cell = f_a_cell.gid)
+	inner join @extschema@.c_estimation_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
+	inner join @extschema@.t_variable on (ted_second_ph.variable = t_variable.id)
+	inner join @extschema@.c_target_variable on (t_variable.target_variable = c_target_variable.id)
+	inner join @extschema@.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
 ------------------------additional info end-------------------------------------
 	order by t_estimate_conf.id
 );
---select * from nfiesta.v_conf_overview;
+--select * from @extschema@.v_conf_overview;
