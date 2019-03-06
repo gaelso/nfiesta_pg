@@ -409,7 +409,13 @@ w_configuration AS (
 	inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
 )
 , w_2p_data_sigma as (
-	select w_2p_data.*, w_configuration.sigma from w_2p_data inner join w_configuration on (w_2p_data.conf_id = w_configuration.id)
+	select 
+		w_2p_data.gid, w_2p_data.cluster, w_2p_data.attribute, w_2p_data.stratum, w_2p_data.plots_per_cluster, w_2p_data.plcount,
+		w_2p_data.cluster_is_in_cell, w_2p_data.ldsity_d double, w_2p_data.ldsity_d_plus, w_2p_data.is_aux, w_2p_data.is_target,
+		w_2p_data.geom, w_2p_data.ldsity_res_d, w_2p_data.ldsity_res_d_plus, w_2p_data.pix, w_2p_data.sweight, w_2p_data.DELTA_T__G_beta,
+		w_2p_data.nb_sampling_units, w_2p_data.sweight_strata_sum, w_2p_data.lambda_d_plus, w_configuration.sigma
+	from w_2p_data 
+	inner join w_configuration on (w_2p_data.conf_id = w_configuration.id)
 )
 select * from w_2p_data_sigma;
 ';
