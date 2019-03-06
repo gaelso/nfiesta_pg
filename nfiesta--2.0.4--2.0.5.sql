@@ -996,21 +996,23 @@ w_configuration AS (
 , w_2p_data as (
 	with w_ldsity_residuals_cluster as (select * from w_ldsity_residuals_cluster)
 	select 
-		/*w_ldsity_residuals_cluster.conf_id, */w_ldsity_residuals_cluster.gid, w_ldsity_residuals_cluster.cluster, 
+		w_ldsity_residuals_cluster.conf_id, w_ldsity_residuals_cluster.gid, w_ldsity_residuals_cluster.cluster, 
 		w_ldsity_residuals_cluster.attribute, w_ldsity_residuals_cluster.stratum, w_ldsity_residuals_cluster.plots_per_cluster, 
 		w_ldsity_residuals_cluster.plcount, w_ldsity_residuals_cluster.cluster_is_in_cell, w_ldsity_residuals_cluster.ldsity_d, 
 		w_ldsity_residuals_cluster.ldsity_d_plus, 
 		w_ldsity_residuals_cluster.is_aux, w_ldsity_residuals_cluster.is_target, w_ldsity_residuals_cluster.geom,
 		w_ldsity_residuals_cluster.ldsity_res_D, w_ldsity_residuals_cluster.ldsity_res_D_plus,
 		w_pix.pix, w_pix.sweight, w_DELTA_G_beta.val as DELTA_T__G_beta, 
-		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus, sigma
+		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
 	from w_ldsity_residuals_cluster
 	INNER JOIN w_pix USING (conf_id, cluster, stratum)
 	INNER JOIN w_DELTA_G_beta ON (w_pix.conf_id = w_DELTA_G_beta.conf_id and cluster = w_DELTA_G_beta.c)
 	inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
-	inner join w_configuration on (w_ldsity_residuals_cluster.conf_id = w_configuration.id)
 )
-select * from w_2p_data;
+, w_2p_data_sigma as (
+	select w_2p_data.*, w_configuration.sigma from w_2p_data inner join w_configuration on (w_2p_data.conf_id = w_configuration.id)
+)
+select * from w_2p_data_sigma;
 ';
 
 	--RAISE NOTICE '%', _complete_query;
