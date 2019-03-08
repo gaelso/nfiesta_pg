@@ -47,3 +47,29 @@ WHERE
 	t_total_estimate_conf.id = t1.total_estimate_conf AND
 	t1.phase = 2;
 
+UPDATE @extschema@.t_total_estimate_conf SET phase_estimate_type = t1.phase_estimate_type
+FROM
+	(SELECT
+		DISTINCT
+		id AS total_estimate_conf,
+		CASE
+		WHEN total = 1 THEN 1
+		WHEN total = 2 AND aux_phase_type = 1 THEN 2 
+		WHEN total = 2 AND aux_phase_type = 2 THEN 3
+		ELSE NULL
+		END AS phase_estimate_type  -- currently there is no implementation of 2p estimate (only regression)
+	FROM
+		(SELECT
+			t1.id, max(aux_phase_type) OVER (PARTITION BY t1.id) AS aux_phase_type, count(t2.id) OVER(PARTITION BY t1.id) AS total
+		FROM
+			@extschema@.t_total_estimate_conf AS t1
+		INNER JOIN
+			@extschema@.t_total_estimate_data AS t2
+		ON
+			t1.id = t2.total_estimate_conf
+		) AS t1
+	) AS t1
+WHERE
+	t_total_estimate_conf.id = t1.total_estimate_conf;
+
+
