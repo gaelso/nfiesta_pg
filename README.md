@@ -17,7 +17,7 @@ apt install -y --no-install-recommends postgresql-11 postgresql-contrib-11 \
     postgresql-11-postgis-2.5 postgresql-11-postgis-2.5-scripts \
     postgresql-server-dev-11 \
     postgresql-plpython3-11 python3-numpy \
-    python-psycopg2 \
+    python3-psycopg2 \
 ```
 . First will enable compilation of extension [htc](https://gitlab.com/nfiesta/nfiesta_htc).
 The second command will install PostgreSQL with PostGIS, development packages and Python Numpy (needed for matrix inversion).
