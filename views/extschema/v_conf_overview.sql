@@ -1,5 +1,5 @@
 --drop view if exists @extschema@.v_conf_overview;
-create view @extschema@.v_conf_overview as (
+create or replace view @extschema@.v_conf_overview as (
 	select
 		t_estimate_conf.id as conf_id,
 		t_total_estimate_conf.id as tec_id,
@@ -75,7 +75,7 @@ create view @extschema@.v_conf_overview as (
 	inner join @extschema@.c_estimation_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
 	inner join @extschema@.t_variable on (ted_second_ph.variable = t_variable.id)
 	inner join @extschema@.c_target_variable on (t_variable.target_variable = c_target_variable.id)
-	inner join @extschema@.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
+	left join @extschema@.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
 ------------------------additional info end-------------------------------------
 	order by t_estimate_conf.id
 );
