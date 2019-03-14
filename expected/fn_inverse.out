@@ -8,7 +8,7 @@ WITH w AS (
 			array[0,0,0]
 		] AS mat
 )
-SELECT testing_analytical_schema.fn_inverse(mat) FROM w;
+SELECT nfiesta_test.fn_inverse(mat) FROM w;
 INFO:  ('not able to compute inversion of matrix', [[2.0, 0.0, 3.0], [3.0, 2.0, 4.0], [0.0, 0.0, 0.0]])
  fn_inverse 
 ------------
@@ -25,7 +25,7 @@ WITH w AS (
 			array[0,6,5]
 		] AS mat
 )
-SELECT testing_analytical_schema.fn_inverse(mat) FROM w;
+SELECT nfiesta_test.fn_inverse(mat) FROM w;
 INFO:  ('not able to compute inversion of matrix', [[0.0, 2.0, 3.0], [0.0, 2.0, 4.0], [0.0, 6.0, 5.0]])
  fn_inverse 
 ------------
@@ -42,7 +42,7 @@ WITH w AS (
 			array[3,4,4]
 		] AS mat
 )
-SELECT testing_analytical_schema.fn_inverse(mat) FROM w;
+SELECT nfiesta_test.fn_inverse(mat) FROM w;
                                                                                                fn_inverse                                                                                               
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  {{-4.5035996273705e+15,-4.5035996273705e+15,4.5035996273705e+15},{5.62949953421312e+15,5.62949953421312e+15,-5.62949953421312e+15},{-2.25179981368525e+15,-2.25179981368525e+15,2.25179981368525e+15}}
@@ -58,7 +58,7 @@ WITH w AS (
 			array[1,6,-5]
 		] AS mat
 )
-SELECT testing_analytical_schema.fn_inverse(mat) FROM w;
+SELECT nfiesta_test.fn_inverse(mat) FROM w;
 INFO:  ('not able to compute inversion of matrix', [[2.0, 2.0, 0.0], [4.0, 2.0, 2.0], [1.0, 6.0, -5.0]])
  fn_inverse 
 ------------
@@ -75,7 +75,7 @@ WITH w AS (
 			array[0,6,3]
 		] AS mat
 )
-SELECT testing_analytical_schema.fn_inverse(mat) FROM w;
+SELECT nfiesta_test.fn_inverse(mat) FROM w;
                                    fn_inverse                                   
 --------------------------------------------------------------------------------
  {{0.5,0,-0.166666666666667},{0.25,-0.125,0.0416666666666667},{-0.5,0.25,0.25}}
