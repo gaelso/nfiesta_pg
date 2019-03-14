@@ -1,7 +1,8 @@
 EXTENSION = nfiesta # the extensions name
 DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.0.4--2.0.5.sql \
-	nfiesta--2.0.5--2.0.6.sql
+	nfiesta--2.0.5--2.0.6.sql \
+	nfiesta--2.0.6--2.0.7.sql
 
 REGRESS = install_test \
 	fn_inverse
