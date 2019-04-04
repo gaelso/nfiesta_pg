@@ -107,7 +107,12 @@ w_configuration AS (
 		inner join @extschema@.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
 		inner join @extschema@.t_variable on (
 			t_target_data.target_variable = t_variable.target_variable and
-			t_target_data.sub_population_category = t_variable.sub_population_category
+                        case when (t_variable.sub_population_category is not null) then 
+				t_target_data.sub_population_category = t_variable.sub_population_category
+			else true end and
+                        case when (t_variable.area_domain_category is not null) then 
+				t_target_data.area_domain_category = t_variable.area_domain_category
+			else true end
 			)
 		inner join w_configuration on t_variable.id = ANY (w_configuration.target_attributes)
 		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
@@ -137,7 +142,7 @@ w_configuration AS (
 , w_strata_sum as (
 	select
 		w_configuration.id as conf_id,
-		t_stratum.id as f_a_sampling_stratum_gid, buffered_area_m2/10000 as lambda_d_plus, plots_per_cluster, 
+		t_stratum.id as f_a_sampling_stratum_gid, coalesce(buffered_area_m2, area_m2)/10000 as lambda_d_plus, plots_per_cluster, 
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_total_estimate_data on t_total_estimate_data.total_estimate_conf = ANY (w_configuration.t_total_estimate_conf__id)
