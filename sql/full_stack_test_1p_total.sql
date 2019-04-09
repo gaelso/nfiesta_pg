@@ -1,2 +1,2 @@
 select *, (nfiesta_test.fn_1p_total_var(tec_id)).* 
-	from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total') as confs;
+	from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' /*and conf_id in (1,2,3,4)*/) as confs;
