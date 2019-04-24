@@ -37,7 +37,9 @@ w_configuration AS (
 )
 , w_plot AS (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
 	select 
-		w_param_area_selection.conf_id, f_p_plot.gid, t_cluster.id as cluster, t_panel.stratum, f_p_plot.geom
+		w_param_area_selection.conf_id, f_p_plot.gid, t_cluster.id as cluster, t_panel.stratum,
+		t_panel2aux_conf.panel, 
+		f_p_plot.geom
 	from w_param_area_selection 
 	inner join @extschema@.t_panel2aux_conf on w_param_area_selection.conf_id = t_panel2aux_conf.aux_conf
 	inner join @extschema@.t_panel ON t_panel.id = t_panel2aux_conf.panel
@@ -52,6 +54,7 @@ w_configuration AS (
 		w_plot.conf_id,
 		w_plot.gid,
 		w_plot.stratum,
+                w_plot.panel,
 		w_plot.cluster,
 		t_variable.id as attribute,
 		t_cluster_configuration.plots_per_cluster,
@@ -73,13 +76,14 @@ w_configuration AS (
 		w_ldsity_plot.cluster,
 		w_ldsity_plot.attribute,
 		w_ldsity_plot.stratum,
+                w_ldsity_plot.panel,
 		w_ldsity_plot.plots_per_cluster,
 		count(*) as plcount,
 		sum(w_ldsity_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_D_plus, -- eq 15,
 		w_ldsity_plot.is_aux, --
 		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint, 3035) as geom
 	FROM       w_ldsity_plot
-	GROUP BY conf_id, stratum, cluster, plots_per_cluster, attribute, is_aux
+	GROUP BY conf_id, stratum, panel, cluster, plots_per_cluster, attribute, is_aux
 	ORDER BY stratum, cluster, attribute
 )
 , w_X AS ( -------------------------AUX LOCAL DENSITY ON TRACT LEVEL
@@ -92,12 +96,12 @@ w_configuration AS (
 	WHERE is_aux
 )
 , w_clusters AS (-------------------------LIST OF TRACTS
-	select distinct conf_id, stratum, cluster from w_ldsity_cluster
+	select distinct conf_id, stratum, panel, cluster from w_ldsity_cluster
 )
 , w_strata_sum as (
 	select
 		w_configuration.id as conf_id,
-		t_stratum.id as f_a_sampling_stratum_gid, buffered_area_m2/10000 as lambda_d_plus, plots_per_cluster, 
+                t_stratum.id as f_a_sampling_stratum_gid, coalesce(buffered_area_m2, area_m2)/10000 as lambda_d_plus, plots_per_cluster,
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = w_configuration.id
@@ -115,7 +119,8 @@ w_configuration AS (
 		w_clusters.cluster,
 		v_strata_sum.sweight_strata_sum / (v_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix
 	FROM w_clusters
-	INNER JOIN @extschema@.cm_cluster2panel_mapping ON w_clusters.cluster = cm_cluster2panel_mapping.cluster
+        INNER JOIN @extschema@.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster
+								and w_clusters.panel = cm_cluster2panel_mapping.panel)
 	INNER JOIN w_strata_sum as v_strata_sum ON w_clusters.stratum = v_strata_sum.f_a_sampling_stratum_gid
 )
 , w_SIGMA AS (

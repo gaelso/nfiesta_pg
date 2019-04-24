@@ -1,0 +1,13 @@
+refresh materialized view nfiesta_test.v_ldsity_conf;
+select *, (nfiesta_test.fn_2p_total_var(tec_id)).* 
+	from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total_no_sigma' 
+	
+	
+	and conf_id in (533,534)
+	) as confs;
+ conf_id | tec_id | ted_2ndph_id | ted_0thph_id | tac_id | tec_d_id | ted_2ndph_d_id | ted_0thph_d_id | tac_d_id | estimate_type_str | param_area | param_area_code | model | model_description | estimation_cell | estimation_cell_label | target_variable | target_variable_label | sub_population_category | sub_population_category_label | area_domain_category | area_domain_category_label  | attribute |     point1p      |      var1p       |     point2p      |      var2p       
+---------+--------+--------------+--------------+--------+----------+----------------+----------------+----------+-------------------+------------+-----------------+-------+-------------------+-----------------+-----------------------+-----------------+-----------------------+-------------------------+-------------------------------+----------------------+-----------------------------+-----------+------------------+------------------+------------------+------------------
+     533 |    962 |          571 |         1125 |      2 |          |                |                |          | 2p_total_no_sigma |          2 | PLO27           |     1 | forest from OLIL  |               2 | PLO27                 |               1 | forest area           |                         |                               |                    1 | forest in land register     |         1 | 49551.0528431554 | 18110711.7162497 | 55282.7391823044 |  955958.40421355
+     534 |    963 |          676 |         1189 |      2 |          |                |                |          | 2p_total_no_sigma |          2 | PLO27           |     1 | forest from OLIL  |               2 | PLO27                 |               1 | forest area           |                         |                               |                    2 | non-forest in land register |         2 | 1598.42105945663 | 637407.691222445 | 1783.31416717111 | 770934.196946408
+(2 rows)
+
