@@ -1,8 +1,8 @@
 refresh materialized view nfiesta_test.v_ldsity_conf;
 select *, (nfiesta_test.fn_1p_ratio_var(tec_id, tec_d_id)).* 
 	from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_ratio_no_sigma' 
-	
-	/*and conf_id in (533,534)*/
+		and param_area <= 43
+		/*and conf_id in (533,534)*/
 	) as confs;
  conf_id | tec_id | ted_2ndph_id | ted_0thph_id | tac_id | tec_d_id | ted_2ndph_d_id | ted_0thph_d_id | tac_d_id | estimate_type_str | param_area | param_area_code | model | model_description | estimation_cell | estimation_cell_label | target_variable | target_variable_label | sub_population_category | sub_population_category_label | area_domain_category | area_domain_category_label | attribute | point1p | var1p | point2p | var2p 
 ---------+--------+--------------+--------------+--------+----------+----------------+----------------+----------+-------------------+------------+-----------------+-------+-------------------+-----------------+-----------------------+-----------------+-----------------------+-------------------------+-------------------------------+----------------------+----------------------------+-----------+---------+-------+---------+-------
