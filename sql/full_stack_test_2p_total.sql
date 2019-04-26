@@ -1,7 +1,7 @@
 refresh materialized view nfiesta_test.v_ldsity_conf;
 
 insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started)
-select conf_id, point1p, var1p, version, t_start as calc_started 
+select conf_id, point2p, var2p, version, t_start as calc_started 
 from (
 	select conf_id, clock_timestamp() as t_start, (nfiesta_test.fn_2p_total_var(tec_id)).*
 	from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total_no_sigma'
