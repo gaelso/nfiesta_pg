@@ -76,7 +76,7 @@ w_configuration AS (
 -- Data block
 ---------------------------------------------------------
 , w_plot AS (
-	select 
+	select distinct
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
 		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2total_2ndph_est_data.reference_year_set,
 		t_panel2total_2ndph_est_data.panel,

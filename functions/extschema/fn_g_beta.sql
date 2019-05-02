@@ -36,7 +36,7 @@ w_configuration AS (
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
 , w_plot AS (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
-	select 
+	select distinct 
 		w_param_area_selection.conf_id, f_p_plot.gid, t_cluster.id as cluster, t_panel.stratum,
 		t_panel2aux_conf.panel, 
 		f_p_plot.geom

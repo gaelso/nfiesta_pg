@@ -172,7 +172,7 @@ w_configuration AS (
 -- Data block
 ---------------------------------------------------------
 , w_plot AS (
-	select 
+	select distinct
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
 		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2total_2ndph_est_data.reference_year_set,
 		t_panel2total_2ndph_est_data.panel,
@@ -334,7 +334,7 @@ w_configuration AS (
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
 , w_plot AS (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
-	select 
+	select distinct 
 		w_param_area_selection.conf_id, f_p_plot.gid, t_cluster.id as cluster, t_panel.stratum,
 		t_panel2aux_conf.panel, 
 		f_p_plot.geom
@@ -630,23 +630,22 @@ w_configuration AS (
 -- Data block
 ---------------------------------------------------------
 , w_plot AS (
-	select
+	select distinct
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
 		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, 
-		/*t_panel2aux_conf.reference_year_set 			as reference_year_set,*/	t_panel2aux_conf.panel 			as panel,
-		t_panel2total_2ndph_est_data.reference_year_set 	as reference_year_set, 		/*t_panel2total_2ndph_est_data.panel 	as panel,*/
+		-- t_panel2aux_conf.reference_year_set as reference_year_set, t_panel2aux_conf.panel as panel,
+		t_panel2total_2ndph_est_data.reference_year_set as reference_year_set, t_panel2total_2ndph_est_data.panel as panel,
 		f_p_plot.geom
 	from w_configuration
         inner join @extschema@.t_total_estimate_data on w_configuration.t_total_estimate_conf__id[1] = t_total_estimate_data.total_estimate_conf
-	inner join @extschema@.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
         inner join @extschema@.t_panel2total_2ndph_est_data on t_total_estimate_data.id = t_panel2total_2ndph_est_data.total_estimate_data
-	inner join @extschema@.t_panel ON (t_panel.id = t_panel2total_2ndph_est_data.panel or t_panel.id = t_panel2aux_conf.panel)
+	--inner join @extschema@.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
+	inner join @extschema@.t_panel ON (t_panel.id = t_panel2total_2ndph_est_data.panel)
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
 	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
 	left join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
-	inner join @extschema@.cm_plot2param_area_mapping ON cm_plot2param_area_mapping.plot = f_p_plot.gid
-	inner join @extschema@.f_a_param_area ON (f_a_param_area.gid = cm_plot2param_area_mapping.param_area and w_configuration.param_area = f_a_param_area.gid)
+	inner join @extschema@.cm_plot2param_area_mapping ON (cm_plot2param_area_mapping.param_area = w_configuration.param_area and cm_plot2param_area_mapping.plot = f_p_plot.gid)
 )
 , w_ldsity_plot AS (
 	with w_plot as (select * from w_plot)

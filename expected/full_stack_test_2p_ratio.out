@@ -4,8 +4,7 @@ select conf_id, point2p, var2p, version, t_start as calc_started
 from (
 	select conf_id, clock_timestamp() as t_start, (nfiesta_test.fn_2p_ratio_var(tec_id, tec_d_id)).*
 	from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_ratio_no_sigma'
-		/*and param_area <= 43*/
-		/*and conf_id in (533,534)*/
+		and param_area <= 48
 	) as confs
 ) as est
 , (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
