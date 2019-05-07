@@ -21,7 +21,7 @@ create or replace view @extschema@.v_conf_overview as (
 				ted_0thph.id is null and 
 				ted_2ndph_denom.id is not null and 
 				ted_0thph_denom.id is null 
-			then '1p_ratio'
+			then '1p1p_ratio'
 			when 
 				ted_2ndph.id is not null and 
 				ted_0thph.id is not null and 
@@ -40,21 +40,51 @@ create or replace view @extschema@.v_conf_overview as (
 				ted_2ndph.id is not null and 
 				ted_0thph.id is not null and 
 				ted_2ndph_denom.id is not null and 
+				ted_0thph_denom.id is null and 
+				t_aux_conf.sigma = false
+			then '2p1p_ratio_no_sigma'
+			when 
+				ted_2ndph.id is not null and 
+				ted_0thph.id is not null and 
+				ted_2ndph_denom.id is not null and 
+				ted_0thph_denom.id is null and
+				t_aux_conf.sigma = true
+			then '2p1p_ratio_with_sigma'
+			when 
+				ted_2ndph.id is not null and 
+				ted_0thph.id is null and 
+				ted_2ndph_denom.id is not null and 
+				ted_0thph_denom.id is not null and 
+				t_aux_conf_denom.sigma = false
+			then '1p2p_ratio_no_sigma'
+			when 
+				ted_2ndph.id is not null and 
+				ted_0thph.id is null and 
+				ted_2ndph_denom.id is not null and 
+				ted_0thph_denom.id is not null and
+				t_aux_conf_denom.sigma = true
+			then '1p2p_ratio_with_sigma'
+			when 
+				ted_2ndph.id is not null and 
+				ted_0thph.id is not null and 
+				ted_2ndph_denom.id is not null and 
 				ted_0thph_denom.id is not null and 
 				t_aux_conf.sigma = false
-			then '2p_ratio_no_sigma'
+			then '2p2p_ratio_no_sigma'
 			when 
 				ted_2ndph.id is not null and 
 				ted_0thph.id is not null and 
 				ted_2ndph_denom.id is not null and 
 				ted_0thph_denom.id is not null and
 				t_aux_conf.sigma = true
-			then '2p_ratio_with_sigma'
+			then '2p2p_ratio_with_sigma'
 			else 'unknown'
 		end as estimate_type_str,
 ------------------------additional info begin-----------------------------------
-		t_aux_conf.param_area, f_a_param_area.param_area_code,
-		t_aux_conf.model, t_model.description as model_description,
+		coalesce(t_aux_conf.param_area, t_aux_conf_denom.param_area) as param_area, 
+		coalesce(f_a_param_area.param_area_code, f_a_param_area_denom.param_area_code) as param_area_code,
+		coalesce(t_aux_conf.model, t_aux_conf_denom.model) as model, 
+		coalesce(t_model.description, t_model_denom.description) as model_description,
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, --f_a_cell.geom,
 		t_variable.target_variable, c_target_variable.label as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
@@ -74,6 +104,8 @@ create or replace view @extschema@.v_conf_overview as (
 ------------------------additional info begin-----------------------------------
 	left join @extschema@.f_a_param_area on (t_aux_conf.param_area = f_a_param_area.gid)
 	left join @extschema@.t_model on (t_aux_conf.model = t_model.id)
+	left join @extschema@.f_a_param_area as f_a_param_area_denom on (t_aux_conf_denom.param_area = f_a_param_area_denom.gid)
+	left join @extschema@.t_model as t_model_denom on (t_aux_conf_denom.model = t_model_denom.id)
 	inner join @extschema@.f_a_cell on (t_total_estimate_conf.estimation_cell = f_a_cell.gid)
 	inner join @extschema@.c_estimation_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
 	inner join @extschema@.t_variable on (ted_2ndph.variable = t_variable.id)

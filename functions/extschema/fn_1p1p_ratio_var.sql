@@ -1,8 +1,8 @@
--- Function: @extschema@.fn_1p_ratio_var(integer)
+-- Function: @extschema@.fn_1p1p_ratio_var(integer, integer)
 
--- DROP FUNCTION @extschema@.fn_1p_ratio_var(integer);
+-- DROP FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_1p_ratio_var(
+CREATE OR REPLACE FUNCTION @extschema@.fn_1p1p_ratio_var(
     IN conf_id integer,
     IN conf_id__denom integer
 )
@@ -78,7 +78,8 @@ BEGIN
 		SELECT
 			attribute, sum(total) as point1p, sum(var) AS var1p 
 		from w_est1p_stratum__denom  group by attribute order by attribute
-	)-------------------------------------------------------------------------------
+	)
+-------------------------------------------------------------------------------
 ------------------------------------RESULTS------------------------------------
 -------------------------------------------------------------------------------
 ------------------------------------2p var using HTC implemented in C function
@@ -134,4 +135,4 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate.';
