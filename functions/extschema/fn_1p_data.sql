@@ -76,9 +76,10 @@ w_configuration AS (
 -- Data block
 ---------------------------------------------------------
 , w_plot AS (
-	select 
+	select distinct
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
 		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2total_2ndph_est_data.reference_year_set,
+		t_panel2total_2ndph_est_data.panel,
 		f_p_plot.geom
 	from w_configuration
 	inner join @extschema@.t_total_estimate_data on w_configuration.t_total_estimate_conf__id[1] = t_total_estimate_data.total_estimate_conf
@@ -96,6 +97,7 @@ w_configuration AS (
 			w_plot.gid,
 			w_plot.conf_id,
 			w_plot.stratum,
+                        w_plot.panel,
 			w_plot.cluster,
 			t_variable.id as attribute,
 			t_cluster_configuration.plots_per_cluster,
@@ -107,8 +109,13 @@ w_configuration AS (
 		inner join @extschema@.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
 		inner join @extschema@.t_variable on (
 			t_target_data.target_variable = t_variable.target_variable and
-			t_target_data.sub_population_category = t_variable.sub_population_category
-			)
+			case when (t_variable.sub_population_category is not null) then 
+				t_target_data.sub_population_category = t_variable.sub_population_category
+			else t_target_data.sub_population_category is null end and
+                        case when (t_variable.area_domain_category is not null) then 
+				t_target_data.area_domain_category = t_variable.area_domain_category
+			else t_target_data.area_domain_category is null end
+                	)
 		inner join w_configuration on t_variable.id = ANY (w_configuration.target_attributes)
 		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
@@ -120,6 +127,7 @@ w_configuration AS (
 		w_ldsity_plot.cluster,
 		w_ldsity_plot.attribute,
 		w_ldsity_plot.stratum,
+                w_ldsity_plot.panel,
 		w_ldsity_plot.plots_per_cluster,
 		count(*) as plcount,
 		sum(w_ldsity_plot.plot_is_in_cell::int) > 0 as cluster_is_in_cell,
@@ -128,16 +136,16 @@ w_configuration AS (
 		w_ldsity_plot.is_aux, w_ldsity_plot.is_target,
 		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint, 3035) as geom
 	FROM       w_ldsity_plot
-	GROUP BY conf_id, stratum, cluster, plots_per_cluster, attribute, is_aux, is_target
+	GROUP BY conf_id, stratum, panel, cluster, plots_per_cluster, attribute, is_aux, is_target
 	ORDER BY stratum, cluster, attribute
 )
 , w_clusters AS (-------------------------LIST OF CLUSTERS
-	select distinct conf_id, stratum, cluster, cluster_is_in_cell from w_ldsity_cluster
+	select distinct conf_id, stratum, panel, cluster, cluster_is_in_cell from w_ldsity_cluster
 )
 , w_strata_sum as (
 	select
 		w_configuration.id as conf_id,
-		t_stratum.id as f_a_sampling_stratum_gid, buffered_area_m2/10000 as lambda_d_plus, plots_per_cluster, 
+		t_stratum.id as f_a_sampling_stratum_gid, coalesce(buffered_area_m2, area_m2)/10000 as lambda_d_plus, plots_per_cluster, 
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_total_estimate_data on t_total_estimate_data.total_estimate_conf = ANY (w_configuration.t_total_estimate_conf__id)
@@ -156,7 +164,8 @@ w_configuration AS (
 		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix,
 		cm_cluster2panel_mapping.sampling_weight as sweight
 	FROM w_clusters
-	INNER JOIN @extschema@.cm_cluster2panel_mapping ON w_clusters.cluster = cm_cluster2panel_mapping.cluster
+        INNER JOIN @extschema@.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster 
+							and w_clusters.panel = cm_cluster2panel_mapping.panel)
 	INNER JOIN w_strata_sum as w_strata_sum ON w_clusters.stratum = w_strata_sum.f_a_sampling_stratum_gid
 )
 , w_1p_data as (

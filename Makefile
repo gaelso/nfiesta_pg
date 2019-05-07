@@ -5,10 +5,14 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.0.6--2.0.7.sql \
 	nfiesta--2.0.7--2.0.8.sql \
 	nfiesta--2.0.8--2.0.9.sql \
-	nfiesta--2.0.9--2.0.10.sql
+	nfiesta--2.0.9--2.0.10.sql \
+	nfiesta--2.0.10--2.0.11.sql
 
 REGRESS = install_test \
-	fn_inverse
+	fn_inverse \
+        full_stack_test_grid_data full_stack_test_ldsity_data full_stack_test_est_conf \
+	full_stack_test_1p_data full_stack_test_1p_total full_stack_test_1p_ratio \
+	full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio 
 
 # postgres build stuff
 PG_CONFIG = pg_config
