@@ -299,15 +299,15 @@ w_configuration AS (
 	inner join w_t_hat using (r, c, conf_id)
 )
 , w_t_G_beta AS (
-        select
+/*        select
                 w_configuration.id as conf_id,
                 (@extschema@.fn_g_beta(w_configuration.t_aux_conf__id[1])).*
-        from w_configuration
-/*        select
+        from w_configuration*/
+        select
                 w_configuration.id as conf_id,
                 t_g_beta.r, t_g_beta.c, t_g_beta.val
         from @extschema@.t_g_beta
-        inner join w_configuration on (t_g_beta.aux_conf = w_configuration.t_aux_conf__id[1])*/
+        inner join w_configuration on (t_g_beta.aux_conf = w_configuration.t_aux_conf__id[1])
 )
 , w_DELTA_G_beta AS (
 	select
