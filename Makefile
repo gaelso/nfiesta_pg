@@ -13,7 +13,7 @@ REGRESS = install_test \
 	fn_inverse \
         full_stack_test_grid_data full_stack_test_ldsity_data full_stack_test_est_conf \
 	full_stack_test_1p_data full_stack_test_1p_total full_stack_test_1p_ratio \
-	full_stack_test_2p_parametrization full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio 
+	full_stack_test_2p_gbeta full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio 
 
 # postgres build stuff
 PG_CONFIG = pg_config

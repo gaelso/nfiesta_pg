@@ -12,4 +12,7 @@ from (
 ) as est
 ;
 
-select aux_conf, count(*), sum(r) as sum_r, sum(c) as sum_c, sum(val) as sum_val from nfiesta_test.t_g_beta group by aux_conf;
+select aux_conf, count(*), sum(r) as sum_r, sum(c) as sum_c, sum(val) as sum_val 
+from nfiesta_test.t_g_beta group by aux_conf
+order by aux_conf
+;

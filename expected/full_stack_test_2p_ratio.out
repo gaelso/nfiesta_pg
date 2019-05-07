@@ -9,12 +9,6 @@ from (
 ) as est
 , (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
 ;
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
 insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started)
 select conf_id, point2p, var2p, version, t_start as calc_started 
 from (
@@ -25,15 +19,6 @@ from (
 ) as est
 , (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
 ;
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
 insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started)
 select conf_id, point2p, var2p, version, t_start as calc_started 
 from (
@@ -44,12 +29,6 @@ from (
 ) as est
 , (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
 ;
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
-INFO:  ('not able to compute inversion of matrix', [[0.0]])
 select v_conf_overview.conf_id, point, var 
 from nfiesta_test.t_result 
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.conf_id) 
