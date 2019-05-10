@@ -76,7 +76,7 @@ w_configuration AS (
 , w_cell_selection AS (
 	SELECT
 		w_configuration.id as conf_id,
-		gid as cell_gid,
+		estimation_cell as estimation_cell,
 		geom
 	FROM @extschema@.f_a_cell
 	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.estimation_cell)
@@ -286,7 +286,7 @@ w_configuration AS (
 		from @extschema@.t_aux_total 
 		inner join @extschema@.v_ldsity_conf on (t_aux_total.auxiliary_variable_category = v_ldsity_conf.auxiliary_variable_category)
 	) as t_aux_total
-	inner join w_cell_selection on (w_cell_selection.cell_gid = t_aux_total.cell)
+	inner join w_cell_selection on (w_cell_selection.estimation_cell = t_aux_total.cell)
 	inner join (select distinct conf_id, r from w_X) as foo on (foo.r = attribute and foo.conf_id = w_cell_selection.conf_id)
 )
 , w_DELTA_T AS (
