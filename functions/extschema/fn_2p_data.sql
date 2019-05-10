@@ -79,7 +79,7 @@ w_configuration AS (
 		gid as cell_gid,
 		geom
 	FROM @extschema@.f_a_cell
-	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.gid)
+	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.estimation_cell)
 )
 ---------------------------------------------------------
 -- Data block

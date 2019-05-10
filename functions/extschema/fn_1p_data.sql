@@ -70,7 +70,7 @@ w_configuration AS (
 		gid as cell_gid,
 		geom
 	FROM @extschema@.f_a_cell
-	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.gid)
+	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.estimation_cell)
 )
 ---------------------------------------------------------
 -- Data block
@@ -89,7 +89,7 @@ w_configuration AS (
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
 	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
 	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
-	inner join @extschema@.f_a_cell ON (f_a_cell.gid = cm_plot2cell_mapping.estimation_cell and w_configuration.cell = f_a_cell.gid)
+	inner join @extschema@.f_a_cell ON (f_a_cell.estimation_cell = cm_plot2cell_mapping.estimation_cell and w_configuration.cell = f_a_cell.estimation_cell)
 )
 , w_ldsity_plot AS (
 	with w_plot as (select * from w_plot)
