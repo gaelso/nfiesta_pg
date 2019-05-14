@@ -1,5 +1,6 @@
 --drop view if exists @extschema@.v_conf_overview;
 create or replace view @extschema@.v_conf_overview as (
+with w_confs as (
 	select
 		t_estimate_conf.id as conf_id,
 		t_total_estimate_conf.id as tec_id,
@@ -88,9 +89,7 @@ create or replace view @extschema@.v_conf_overview as (
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, --f_a_cell.geom,
 		t_variable.target_variable, c_target_variable.label as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
-		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label/*,
-		t_panel2total_2ndph_est_data.panel as t_panel2total_2ndph_est_data_panel,
-		array_agg(t_reference_year_set.label) as est_data_2ndph_ref_year_set_label*/
+		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label
 ------------------------additional info end-------------------------------------
 	from @extschema@.t_estimate_conf
         inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -111,9 +110,31 @@ create or replace view @extschema@.v_conf_overview as (
 	inner join @extschema@.c_target_variable on (t_variable.target_variable = c_target_variable.id)
 	left join @extschema@.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
 	left join @extschema@.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
-	/*inner join @extschema@.t_panel2total_2ndph_est_data on (t_panel2total_2ndph_est_data.total_estimate_data = ted_2ndph.id)
-	inner join @extschema@.t_reference_year_set on (t_panel2total_2ndph_est_data.reference_year_set = t_reference_year_set.id)*/
 ------------------------additional info end-------------------------------------
 	order by t_estimate_conf.id
+)
+, w_confs_2nd_panels as (
+	select w_confs.*,
+		array_agg(t_panel2total_2ndph_est_data.panel order by t_panel2total_2ndph_est_data.panel) as t_panel2total_2ndph_est_data_panels,
+		array_agg(t_panel2total_2ndph_est_data.reference_year_set order by t_panel2total_2ndph_est_data.panel) as est_data_2ndph_ref_year_sets
+	from w_confs
+	inner join @extschema@.t_panel2total_2ndph_est_data on (t_panel2total_2ndph_est_data.total_estimate_data = w_confs.ted_2ndph_id)
+	group by conf_id, tec_id, ted_2ndph_id, ted_0thph_id, tac_id, tec_d_id, ted_2ndph_d_id, ted_0thph_d_id, tac_d_id, estimate_type_str,
+			param_area, param_area_code, 
+			model, model_description, 
+			estimation_cell, estimation_cell_label, target_variable, target_variable_label, 
+			sub_population_category, sub_population_category_label, area_domain_category, area_domain_category_label
+)
+	select w_confs_2nd_panels.*,
+		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
+	from w_confs_2nd_panels
+	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.tac_id)
+	group by conf_id, tec_id, ted_2ndph_id, ted_0thph_id, tac_id, tec_d_id, ted_2ndph_d_id, ted_0thph_d_id, tac_d_id, estimate_type_str,
+			param_area, param_area_code, 
+			model, model_description, 
+			estimation_cell, estimation_cell_label, target_variable, target_variable_label, 
+			sub_population_category, sub_population_category_label, area_domain_category, area_domain_category_label,
+			t_panel2total_2ndph_est_data_panels, est_data_2ndph_ref_year_sets
+
 );
 --select * from @extschema@.v_conf_overview;
