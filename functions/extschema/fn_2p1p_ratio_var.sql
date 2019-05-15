@@ -218,7 +218,7 @@ BEGIN
         (select c as attribute, val::double precision as total from w_total_1p__nom) as nom,
 	(select attribute, point1p::double precision as total from w_est1p__denom) as denom
 )
-, w_ratio_2p AS (
+, w_ratio_2p1p AS (
         SELECT nom.attribute as c, 
             case when denom.total = 0 then NULL::double precision else nom.total / denom.total end as val,
             denom.total as denom_total from 
@@ -237,37 +237,37 @@ BEGIN
             inner join w_ratio_1p on (nom.attribute = w_ratio_1p.c)
 	group by stratum, w_ratio_1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
-, w_data_2pr_agg AS        (
+, w_data_2p1pr_agg AS        (
         SELECT
-	    stratum, w_ratio_2p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+	    stratum, w_ratio_2p1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
             array_agg(cluster order by cluster) as cids,
-            array_agg(nom.phi - denom.ldsity_d * w_ratio_2p.val order by cluster) as z,
+            array_agg(nom.phi - denom.ldsity_d * w_ratio_2p1p.val order by cluster) as z,
             array_agg(sweight order by cluster) as sweights
         FROM
             (select * from w_data_phi__nom order by cluster) as nom
             inner join (select cluster, ldsity_d from w_data__denom) as denom using (cluster)
-            inner join w_ratio_2p on (nom.attribute = w_ratio_2p.c)
-	group by stratum, w_ratio_2p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
+            inner join w_ratio_2p1p on (nom.attribute = w_ratio_2p1p.c)
+	group by stratum, w_ratio_2p1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
 , w_est1pr_stratum AS (
 	SELECT 
             stratum, attribute, (htc_compute(cids, z, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
 	    from w_data_1pr_agg
 )
-, w_est2pr_stratum AS (
+, w_est2p1pr_stratum AS (
 	SELECT 
             stratum, attribute, (htc_compute(cids, z, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
-	    from w_data_2pr_agg
+	    from w_data_2p1pr_agg
 )
 , w_est1pr AS (
 	SELECT
 	    attribute, sum(total) as point_residual, sum(var) AS var1p 
 	    from w_est1pr_stratum group by attribute order by attribute
 )
-, w_est2pr AS (
+, w_est2p1pr AS (
 	SELECT
-	    attribute, sum(total) as point_residual, sum(var) AS var2p 
-	    from w_est2pr_stratum group by attribute order by attribute
+	    attribute, sum(total) as point_residual, sum(var) AS var2p1p 
+	    from w_est2p1pr_stratum group by attribute order by attribute
 )
 , w_1p_ratio_var AS (
 	select 
@@ -277,19 +277,19 @@ BEGIN
 	    from     	w_est1pr 
 	    inner join 	w_ratio_1p on (w_est1pr.attribute = w_ratio_1p.c)
 )
-, w_2p_ratio_var AS (
+, w_2p1p_ratio_var AS (
 	select 
-            w_est2pr.attribute, 
-	    w_ratio_2p.val as point2p, 
-            case when denom_total = 0 then NULL::double precision else (1.0 / denom_total^2) * w_est2pr.var2p end as var2p
-	    from     	w_est2pr 
-	    inner join 	w_ratio_2p on (w_est2pr.attribute = w_ratio_2p.c)
+            w_est2p1pr.attribute, 
+	    w_ratio_2p1p.val as point2p1p, 
+            case when denom_total = 0 then NULL::double precision else (1.0 / denom_total^2) * w_est2p1pr.var2p1p end as var2p1p
+	    from     	w_est2p1pr 
+	    inner join 	w_ratio_2p1p on (w_est2p1pr.attribute = w_ratio_2p1p.c)
 )
 select 
 	attribute, 
 	point1p, var1p,
-	point2p, var2p 
-from w_2p_ratio_var inner join w_1p_ratio_var using (attribute)
+	point2p1p, var2p1p 
+from w_2p1p_ratio_var inner join w_1p_ratio_var using (attribute)
 ;
         ';
 
