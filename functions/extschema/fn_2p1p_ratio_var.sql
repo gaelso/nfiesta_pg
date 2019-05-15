@@ -245,7 +245,7 @@ BEGIN
             array_agg(sweight order by cluster) as sweights
         FROM
             (select * from w_data_phi__nom order by cluster) as nom
-            inner join (select cluster, ldsity_d_plus from w_data__denom) as denom using (cluster)
+            inner join (select cluster, ldsity_d from w_data__denom) as denom using (cluster)
             inner join w_ratio_2p on (nom.attribute = w_ratio_2p.c)
 	group by stratum, w_ratio_2p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
