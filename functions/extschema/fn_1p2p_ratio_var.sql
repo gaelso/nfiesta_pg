@@ -241,7 +241,7 @@ BEGIN
         SELECT
 	    stratum, w_ratio_2p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
             array_agg(cluster order by cluster) as cids,
-            array_agg(nom.ldsity_d_plus - denom.phi * w_ratio_2p.val order by cluster) as z,
+            array_agg(nom.ldsity_d - denom.phi * w_ratio_2p.val order by cluster) as z,
             array_agg(sweight order by cluster) as sweights
         FROM
             (select * from w_data__nom order by cluster) as nom
