@@ -12,6 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+drop materialized view if exists @extschema@.v_ldsity_conf;
 -- <view_name="v_ldsity_conf" view_schema="extschema" src="views/extschema/v_ldsity_conf.sql">
 --
 -- Name: v_ldsity_conf; Type: MATERIALIZED VIEW; Schema: @extschema@. Owner: -
