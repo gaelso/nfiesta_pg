@@ -282,9 +282,9 @@ w_configuration AS (
 		1 as c,
 		aux_total as val 
 	from
-	(select estimation_cell as cell, v_ldsity_conf.id as attribute, aux_total 
+	(select estimation_cell as cell, t_variable.id as attribute, aux_total 
 		from @extschema@.t_aux_total 
-		inner join @extschema@.v_ldsity_conf on (t_aux_total.auxiliary_variable_category = v_ldsity_conf.auxiliary_variable_category)
+		inner join @extschema@.t_variable on (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
 	) as t_aux_total
 	inner join w_cell_selection on (w_cell_selection.estimation_cell = t_aux_total.cell)
 	inner join (select distinct conf_id, r from w_X) as foo on (foo.r = attribute and foo.conf_id = w_cell_selection.conf_id)
