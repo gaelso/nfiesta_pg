@@ -57,7 +57,7 @@ CREATE MATERIALIZED VIEW @extschema@.v_ldsity_conf AS
             w_aux.total
            FROM w_aux
         )
- SELECT row_number() OVER () AS id,
+ SELECT
     w_all.auxiliary_variable_category,
     w_all.target_variable,
     w_all.area_domain_category,
