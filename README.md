@@ -84,6 +84,7 @@ CREATE EXTENSION nfiesta SCHEMA analytical;
 git pull
 sudo make install
 psql -c 'alter extension nfiesta update to ...;'
+```
 
 # further documentation
 
