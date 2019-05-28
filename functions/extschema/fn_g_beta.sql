@@ -95,7 +95,7 @@ w_configuration AS (
 		count(*) as plcount,
 		sum(w_ldsity_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_D_plus, -- eq 15,
 		w_ldsity_plot.is_aux, --
-		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint, 3035) as geom
+		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint) as geom
 	FROM       w_ldsity_plot
 	GROUP BY conf_id, stratum, panel, cluster, plots_per_cluster, attribute, is_aux
 	ORDER BY stratum, cluster, attribute

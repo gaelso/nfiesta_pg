@@ -13,7 +13,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.0.14--2.0.15.sql \
 	nfiesta--2.0.15--2.0.16.sql \
 	nfiesta--2.0.16--2.0.17.sql \
-	nfiesta--2.0.17--2.0.18.sql
+	nfiesta--2.0.17--2.0.18.sql \
+	nfiesta--2.0.18--2.0.19.sql
 
 REGRESS = install_test \
 	fn_inverse \
