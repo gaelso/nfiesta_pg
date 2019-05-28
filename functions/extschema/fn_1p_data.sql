@@ -31,7 +31,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_1p_data(
 	ldsity_d_plus double precision,
 	is_aux boolean,
 	is_target boolean,
-	geom geometry(MultiPoint, 3035),
+	geom geometry(MultiPoint),
 	ldsity_res_d double precision,
 	ldsity_res_d_plus double precision,
 	pix double precision,
@@ -148,7 +148,7 @@ w_configuration AS (
 		sum(w_ldsity_plot.ldsity * plot_is_in_cell::int)/w_ldsity_plot.plots_per_cluster AS ldsity_D,
 		sum(w_ldsity_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_D_plus,
 		w_ldsity_plot.is_aux, w_ldsity_plot.is_target,
-		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint, 3035) as geom
+		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint) as geom
 	FROM       w_ldsity_plot
 	GROUP BY conf_id, stratum, panel, cluster, plots_per_cluster, attribute, is_aux, is_target
 	ORDER BY stratum, cluster, attribute

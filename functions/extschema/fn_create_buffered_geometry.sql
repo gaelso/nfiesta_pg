@@ -16,21 +16,21 @@
 -- fn_create_buffered_geometry
 --------------------------------------------------------------------------------
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_create_buffered_geometry(geometry(MultiPolygon), integer, integer) CASCADE;
 
 CREATE OR REPLACE FUNCTION
 @extschema@.fn_create_buffered_geometry
 (
-	_geom			geometry(MultiPolygon,3035),
+	_geom			geometry(MultiPolygon),
 	_tract_type		integer,
 	_point_distance_m	integer
 )
 
-RETURNS geometry(MultiPolygon,3035)
+RETURNS geometry(MultiPolygon)
 AS
 $$
 DECLARE
-	_geom_buff		geometry(MultiPolygon,3035);
+	_geom_buff		geometry(MultiPolygon);
 	_axis_shift		double precision;
 BEGIN
 
@@ -77,7 +77,7 @@ BEGIN
 				x, y, geom,
 				x-_point_distance_m AS x_shift,
 				y-_point_distance_m AS y_shift,
-				ST_SetSRID(ST_MakePoint(x-_axis_shift, y-_axis_shift),3035) AS geom_shift
+				ST_SetSRID(ST_MakePoint(x-_axis_shift, y-_axis_shift), st_srid(geom)) AS geom_shift
 			FROM
 				w_coordinates
 		)
@@ -143,9 +143,9 @@ BEGIN
 			SELECT
 				path,
 				geom,
-				ST_SetSRID(ST_MakePoint(x-(x_shift[1]*_point_distance_m), y-(y_shift[1]*_point_distance_m)),3035) AS geom_shift_l,
-				ST_SetSRID(ST_MakePoint(x-(x_shift[2]*_point_distance_m), y-(y_shift[2]*_point_distance_m)),3035) AS geom_shift_ld,
-				ST_SetSRID(ST_MakePoint(x-(x_shift[3]*_point_distance_m), y-(y_shift[3]*_point_distance_m)),3035) AS geom_shift_d
+				ST_SetSRID(ST_MakePoint(x-(x_shift[1]*_point_distance_m), y-(y_shift[1]*_point_distance_m)),st_srid(geom)) AS geom_shift_l,
+				ST_SetSRID(ST_MakePoint(x-(x_shift[2]*_point_distance_m), y-(y_shift[2]*_point_distance_m)),st_srid(geom)) AS geom_shift_ld,
+				ST_SetSRID(ST_MakePoint(x-(x_shift[3]*_point_distance_m), y-(y_shift[3]*_point_distance_m)),st_srid(geom)) AS geom_shift_d
 			FROM
 				w_coordinates AS t1,
 				(SELECT ARRAY[1,1,0] AS x_shift, ARRAY[0,1,1] AS y_shift) AS t2
@@ -204,7 +204,7 @@ VOLATILE
 COST 100
 SECURITY INVOKER;
 
-COMMENT ON FUNCTION @extschema@.fn_create_buffered_geometry(geometry(MultiPolygon,3035), integer, integer) IS
+COMMENT ON FUNCTION @extschema@.fn_create_buffered_geometry(geometry(MultiPolygon), integer, integer) IS
 'Functions generates a buffered geometry of original geographical domain for specified tract_type.
 100 -- 2p, 1p rotated -- Two points, the second is rotated around the first.
 200 -- 2p, no rotation -- N-E, Two points, no rotation, the second located North-East.
