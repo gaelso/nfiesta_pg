@@ -1,8 +1,8 @@
-alter table nfiesta_test.f_a_cell alter COLUMN geom type geometry(MultiPolygon);
-alter table nfiesta_test.f_a_param_area alter COLUMN geom type geometry(MultiPolygon);
-alter table nfiesta_test.f_p_plot alter COLUMN geom type geometry(Point);
-alter table nfiesta_test.t_stratum alter COLUMN geom type geometry(MultiPolygon);
-alter table nfiesta_test.t_stratum alter COLUMN geom_buffered type geometry(MultiPolygon);
+alter table @extschema@.f_a_cell alter COLUMN geom type geometry(MultiPolygon);
+alter table @extschema@.f_a_param_area alter COLUMN geom type geometry(MultiPolygon);
+alter table @extschema@.f_p_plot alter COLUMN geom type geometry(Point);
+alter table @extschema@.t_stratum alter COLUMN geom type geometry(MultiPolygon);
+alter table @extschema@.t_stratum alter COLUMN geom_buffered type geometry(MultiPolygon);
 
 -- <function_name="fn_create_buffered_geometry" function_schema="extschema" src="functions/extschema/fn_create_buffered_geometry.sql">
 --
