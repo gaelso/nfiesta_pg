@@ -57,7 +57,14 @@ sudo make install
 
 ## test
 
-You can run regression tests by
+It is necessary to create DB user (preferably with same name as Linux user to bypass password provision)
+
+```bash
+sudo su - postgres
+psql -c 'create user ... with superuser;'
+```
+
+finally you can run regression tests by
 
 ```bash
 make installcheck
