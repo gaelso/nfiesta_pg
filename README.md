@@ -6,23 +6,37 @@ PostgreSQL extension containing database objects and functionality to compute fo
 
 ## prerequisites
 
-Instructions are valid for Debian Stretch although it should be fine with any Linux. 
-It is also possible to use on MS Windows.
+Instructions are valid for Debian Stretch although it should be fine with any Linux.
+See [Dockerfile example](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L19).
 
 We will need to instal several dependencies by commands:
 ```bash
-apt update && apt install -y --no-install-recommends \
-    sudo make gcc
-apt install -y --no-install-recommends postgresql-11 postgresql-contrib-11 \
+sudo apt update && sudo apt full-upgrade -y
+sudo apt update && sudo apt install -y --no-install-recommends wget gnupg
+
+# add pgdg repository
+sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ stretch-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+wget --quiet --no-check-certificate https://www.postgresql.org/media/keys/ACCC4CF8.asc
+sudo apt-key add ACCC4CF8.asc
+
+sudo apt update && sudo apt install -y --no-install-recommends \
+    openssh-server sudo make gcc git
+
+# install postgres & postgis
+sudo apt install -y --no-install-recommends postgresql-11 postgresql-contrib-11 \
     postgresql-11-postgis-2.5 postgresql-11-postgis-2.5-scripts \
     postgresql-server-dev-11 \
     postgresql-plpython3-11 python3-numpy \
     python3-psycopg2 \
-```
-. First will enable compilation of extension [htc](https://gitlab.com/nfiesta/nfiesta_htc).
-The second command will install PostgreSQL with PostGIS, development packages and Python Numpy (needed for matrix inversion).
+    && sudo apt-get clean
 
-Then we will follow [instructions](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/README.md) to install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc).
+sudo service postgresql status
+sudo service postgresql start
+```
+.
+
+
+Then we need to follow [instructions](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/README.md) to install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc).
 
 ## obtain source-code
 
@@ -33,7 +47,6 @@ git clone https://gitlab.com/nfiesta/nfiesta_pg.git
 .
 
 ## install
-
 
 Installation itself is done by command
 ```bash
