@@ -12,7 +12,7 @@ See [Dockerfile example](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/D
 We will need to instal several dependencies by commands:
 ```bash
 sudo apt update && sudo apt full-upgrade -y
-sudo apt update && sudo apt install -y --no-install-recommends wget gnupg
+sudo apt update && sudo apt install -y --no-install-recommends wget gnupg ca-certificates
 
 # add pgdg repository
 sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ stretch-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
@@ -51,7 +51,7 @@ git clone https://gitlab.com/nfiesta/nfiesta_pg.git
 Installation itself is done by command
 ```bash
 cd nfiesta_pg
-make install
+sudo make install
 ```
 . The command will copy control-file, change-scripts and possibly tests into PostgreSQL directories
 
@@ -77,6 +77,13 @@ CREATE SCHEMA analytical;
 CREATE EXTENSION nfiesta SCHEMA analytical;
 ```
 . It will create schema "analytical" (you can change it to fit your needs) where are located all related objects.
+
+## update
+
+```bash
+git pull
+sudo make install
+psql -c 'alter extension nfiesta update to ...;'
 
 # further documentation
 
