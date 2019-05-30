@@ -1,0 +1,157 @@
+--
+-- Copyright 2017, 2019 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: nfiesta.fn_1p_est_configuration(integer, regclass)
+DROP FUNCTION nfiesta.fn_1p_est_configuration(integer,date,date,character varying,integer,integer);
+CREATE OR REPLACE FUNCTION nfiesta.fn_1p_est_configuration(estimation_cell integer, estimate_date_begin date, estimate_date_end date, total_estimate_conf varchar, target_variable integer, phase_estimate_type integer)
+RETURNS integer
+AS
+$function$
+DECLARE
+_total_estimate_conf		integer;
+_total_estimate_data_2nd	integer;
+_stratas			integer[];
+_stratas_wp			integer[];
+_panels				integer[];
+_refyearsets			integer[];
+
+BEGIN
+
+-- insert into table t_total_estimate_conf
+INSERT INTO nfiesta.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type)
+VALUES
+	($1, $2, $3, concat('1p; ', $4), $5, 1)
+RETURNING id
+INTO _total_estimate_conf;
+
+-- insert into table t_total_estimate_data
+INSERT INTO nfiesta.t_total_estimate_data(total_estimate_conf, variable, phase, aux_phase_type, cor_phase, aux_conf)
+VALUES
+	(_total_estimate_conf, $5, 2, NULL, NULL, NULL)
+RETURNING id
+INTO _total_estimate_data_2nd;
+
+
+-- test on cell coverage
+
+	-- which stratas covers the cell (fully?)
+	SELECT
+		array_agg(t1.id ORDER BY t1.id)
+	FROM
+		nfiesta.t_stratum AS t1
+	INNER JOIN
+		nfiesta.f_a_cell AS t2
+	ON
+		-- buffered stratum?
+		-- no, if only buffer of the stratum would intersect the cell, 
+		-- no consequences on estimate would be introduced, the buffer is in general used only for the edge effect compensation (the compensated area is within non-buffered stratum)
+		ST_Intersects(t1.geom, t2.geom)
+	WHERE
+		t2.estimation_cell = $1
+	INTO _stratas;
+
+	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
+
+	WITH w_data AS (
+		SELECT
+			t1.id AS stratum, t2.id AS panel, t6.reference_year_set, count(*) AS total
+		FROM
+			nfiesta.t_stratum AS t1
+		INNER JOIN
+			nfiesta.t_panel AS t2
+		ON
+			t1.id = t2.stratum
+		INNER JOIN
+			nfiesta.cm_cluster2panel_mapping AS t3
+		ON
+			t2.id = t3.panel
+		INNER JOIN
+			nfiesta.t_cluster AS t4
+		ON
+			t3.cluster = t4.id
+		INNER JOIN
+			nfiesta.f_p_plot AS t5
+		ON
+			t4.id = t5.cluster
+		INNER JOIN
+			nfiesta.t_target_data AS t6
+		ON
+			t5.gid = t6.plot
+		INNER JOIN
+			nfiesta.t_variable AS t7
+		ON
+			t6.target_variable = t7.target_variable AND
+			CASE WHEN t6.area_domain_category IS NULL THEN t7.area_domain_category IS NULL
+			ELSE t6.area_domain_category = t7.area_domain_category END AND
+			CASE WHEN t6.sub_population_category IS NULL THEN t7.sub_population_category IS NULL
+			ELSE t6.sub_population_category = t7.sub_population_category END
+		INNER JOIN
+			nfiesta.t_reference_year_set AS t8
+		ON
+			t6.reference_year_set = t8.id
+		WHERE
+			array[t1.id] <@ _stratas AND
+			t7.id = 1 AND 
+			(
+			(t8.reference_date_begin = $2 AND
+			t8.reference_date_end <= $3) OR
+			(t8.reference_date_end = $3 AND
+			t8.reference_date_begin >= $2)
+			)
+
+		GROUP BY
+			t1.id, t2.id, t6.reference_year_set
+	)
+	SELECT
+		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
+		array_agg(panel) AS panels,
+		array_agg(reference_year_set) AS refyearsets
+	FROM
+		(SELECT
+			stratum, panel, reference_year_set,
+			total,
+			max(total) OVER(PARTITION BY stratum, panel, reference_year_set) AS max_total
+		FROM
+			w_data
+		) AS t1
+	WHERE
+		-- pick up the most dense panel with target variable
+		total = max_total
+	INTO _stratas_wp, _panels, _refyearsets;
+
+	IF _stratas != _stratas_wp
+	THEN
+		RAISE EXCEPTION 'Not all stratas are covered with the specified target variable!';
+	END IF;
+
+-- insert into table t_panel2total_2ndph_est_data
+INSERT INTO nfiesta.t_panel2total_2ndph_est_data (total_estimate_data, panel, reference_year_set)
+SELECT
+	_total_estimate_data_2nd, panel, reference_year_set
+FROM
+	unnest(_panels) WITH ORDINALITY AS t1(panel, id)
+INNER JOIN
+	unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
+ON
+	t1.id = t2.id;
+
+RETURN _total_estimate_conf;
+
+
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+--COMMENT ON FUNCTION nfiesta.fn_1p_est_configuration() IS '.';
