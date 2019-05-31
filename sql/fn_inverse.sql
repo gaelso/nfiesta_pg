@@ -11,7 +11,6 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
-
 -----------------------------------------
 -- all 0 in one row
 -----------------------------------------
@@ -23,7 +22,6 @@ WITH w AS (
 		] AS mat
 )
 SELECT nfiesta_test.fn_inverse(mat) FROM w;
-
 -----------------------------------------
 -- all 0 in one column
 -----------------------------------------
@@ -35,7 +33,6 @@ WITH w AS (
 		] AS mat
 )
 SELECT nfiesta_test.fn_inverse(mat) FROM w;
-
 -----------------------------------------
 -- 1 row is a linear combination of 2 others
 -----------------------------------------
@@ -47,7 +44,6 @@ WITH w AS (
 		] AS mat
 )
 SELECT nfiesta_test.fn_inverse(mat) FROM w;
-
 -----------------------------------------
 -- 1 column is a linear combination of 2 others
 -----------------------------------------
@@ -59,7 +55,6 @@ WITH w AS (
 		] AS mat
 )
 SELECT nfiesta_test.fn_inverse(mat) FROM w;
-
 -----------------------------------------
 -- OK
 -----------------------------------------

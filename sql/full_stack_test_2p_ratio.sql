@@ -11,43 +11,68 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
-
 refresh materialized view nfiesta_test.v_ldsity_conf;
-
-insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started)
-select conf_id, point2p, var2p, version, t_start as calc_started 
-from (
-	select conf_id, clock_timestamp() as t_start, (nfiesta_test.fn_1p2p_ratio_var(tec_id, tec_d_id)).*
-	from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p2p_ratio_no_sigma'
-		and param_area <= 48
-	) as confs
-) as est
-, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
+with w_conf as (
+		select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p2p_ratio_no_sigma'
+		--and param_area <= 48
+)
+, w_conf_info as (
+		select row_number() over() as i, conf_id, tec_id, tec_d_id, (select count(*) as cnt from w_conf) from w_conf
+)
+, w_res as (
+	select 
+		conf_id, clock_timestamp() as t_start, 
+		(select (point2p, var2p)::nfiesta_test.estimate_result from nfiesta_test.fn_1p2p_ratio_var(tec_id, tec_d_id)) as res, 
+		clock_timestamp() as t_stop, version
+	from w_conf_info
+	, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
+	--where nfiesta_test.fn_raise_notice(concat('computing estimate, configuration: '::text, conf_id::text, ', ',i::text,' / ', cnt::text)) --PROGRESS MONITORING	
+)
+insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started, calc_duration)
+select conf_id, (res).point, (res).var, version, t_start as calc_started, t_stop - t_start as calc_duration
+from w_res
 ;
-
-insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started)
-select conf_id, point2p, var2p, version, t_start as calc_started 
-from (
-	select conf_id, clock_timestamp() as t_start, (nfiesta_test.fn_2p1p_ratio_var(tec_id, tec_d_id)).*
-	from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p1p_ratio_no_sigma'
-		and param_area <= 48
-	) as confs
-) as est
-, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
+with w_conf as (
+		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p1p_ratio_no_sigma'
+		--and param_area <= 48
+)
+, w_conf_info as (
+		select row_number() over() as i, conf_id, tec_id, tec_d_id, (select count(*) as cnt from w_conf) from w_conf
+)
+, w_res as (
+	select 
+		conf_id, clock_timestamp() as t_start, 
+		(select (point2p, var2p)::nfiesta_test.estimate_result from nfiesta_test.fn_2p1p_ratio_var(tec_id, tec_d_id)) as res, 
+		clock_timestamp() as t_stop, version
+	from w_conf_info
+	, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
+	--where nfiesta_test.fn_raise_notice(concat('computing estimate, configuration: '::text, conf_id::text, ', ',i::text,' / ', cnt::text)) --PROGRESS MONITORING	
+)
+insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started, calc_duration)
+select conf_id, (res).point, (res).var, version, t_start as calc_started, t_stop - t_start as calc_duration
+from w_res
 ;
-
-insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started)
-select conf_id, point2p, var2p, version, t_start as calc_started 
-from (
-	select conf_id, clock_timestamp() as t_start, (nfiesta_test.fn_2p2p_ratio_var(tec_id, tec_d_id)).*
-	from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p2p_ratio_no_sigma'
-		and param_area <= 48
-	) as confs
-) as est
-, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
+with w_conf as (
+		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p2p_ratio_no_sigma'
+		--and param_area <= 48
+)
+, w_conf_info as (
+		select row_number() over() as i, conf_id, tec_id, tec_d_id, (select count(*) as cnt from w_conf) from w_conf
+)
+, w_res as (
+	select 
+		conf_id, clock_timestamp() as t_start, 
+		(select (point2p, var2p)::nfiesta_test.estimate_result from nfiesta_test.fn_2p2p_ratio_var(tec_id, tec_d_id)) as res, 
+		clock_timestamp() as t_stop, version
+	from w_conf_info
+	, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
+	--where nfiesta_test.fn_raise_notice(concat('computing estimate, configuration: '::text, conf_id::text, ', ',i::text,' / ', cnt::text)) --PROGRESS MONITORING	
+)
+insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started, calc_duration)
+select conf_id, (res).point, (res).var, version, t_start as calc_started, t_stop - t_start as calc_duration
+from w_res
 ;
-
-select v_conf_overview.conf_id, point, var 
+select v_conf_overview.conf_id, round(point::numeric, 10) as point, round(var::numeric, 10) as var
 from nfiesta_test.t_result 
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.conf_id) 
 where estimate_type_str in ('1p2p_ratio_no_sigma', '2p1p_ratio_no_sigma', '2p2p_ratio_no_sigma')

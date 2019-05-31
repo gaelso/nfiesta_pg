@@ -1,4 +1,5 @@
 EXTENSION = nfiesta # the extensions name
+
 DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.0.4--2.0.5.sql \
 	nfiesta--2.0.5--2.0.6.sql \
@@ -18,7 +19,7 @@ DATA =	nfiesta--2.0.4.sql \
 
 REGRESS = install_test \
 	fn_inverse \
-        full_stack_test_grid_data full_stack_test_ldsity_data full_stack_test_est_conf \
+	full_stack_test_data full_stack_test_conf \
 	full_stack_test_1p_data full_stack_test_1p_total full_stack_test_1p_ratio \
 	full_stack_test_2p_gbeta full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio 
 
