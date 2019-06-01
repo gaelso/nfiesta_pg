@@ -14,7 +14,7 @@
 refresh materialized view nfiesta_test.v_ldsity_conf;
 with w_conf as (
 		select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p2p_ratio_no_sigma'
-		--and param_area <= 48
+			and param_area <= 48
 )
 , w_conf_info as (
 		select row_number() over() as i, conf_id, tec_id, tec_d_id, (select count(*) as cnt from w_conf) from w_conf
@@ -34,7 +34,7 @@ from w_res
 ;
 with w_conf as (
 		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p1p_ratio_no_sigma'
-		--and param_area <= 48
+			and param_area <= 48
 )
 , w_conf_info as (
 		select row_number() over() as i, conf_id, tec_id, tec_d_id, (select count(*) as cnt from w_conf) from w_conf
@@ -54,7 +54,7 @@ from w_res
 ;
 with w_conf as (
 		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p2p_ratio_no_sigma'
-		--and param_area <= 48
+			and param_area <= 48
 )
 , w_conf_info as (
 		select row_number() over() as i, conf_id, tec_id, tec_d_id, (select count(*) as cnt from w_conf) from w_conf
