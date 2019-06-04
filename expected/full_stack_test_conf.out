@@ -14,12 +14,12 @@
 --
 -- PostgreSQL database dump
 --
--- Dumped from database version 11.3 (Debian 11.3-1.pgdg90+1)
--- Dumped by pg_dump version 11.3 (Debian 11.3-1.pgdg90+1)
+-- Dumped from database version 11.3 (Debian 11.3-1)
+-- Dumped by pg_dump version 11.3 (Debian 11.3-1)
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
-SET client_encoding = 'SQL_ASCII';
+SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
  set_config 
@@ -116,10 +116,10 @@ SELECT pg_catalog.setval('nfiesta_test.cm_cell2param_area_mapping_id_seq', 148, 
 --
 -- Name: cm_plot2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', 64377, false);
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', 64768, true);
  setval 
 --------
-  64377
+  64768
 (1 row)
 
 --

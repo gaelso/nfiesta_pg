@@ -21,12 +21,12 @@
 --
 -- PostgreSQL database dump
 --
--- Dumped from database version 11.3 (Debian 11.3-1.pgdg90+1)
--- Dumped by pg_dump version 11.3 (Debian 11.3-1.pgdg90+1)
+-- Dumped from database version 11.3 (Debian 11.3-1)
+-- Dumped by pg_dump version 11.3 (Debian 11.3-1)
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
-SET client_encoding = 'SQL_ASCII';
+SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
  set_config 
@@ -266,19 +266,19 @@ SELECT pg_catalog.setval('nfiesta_test.cm_cluster2panel_mapping_id_seq', 16526, 
 --
 -- Name: cm_plot2cell_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.cm_plot2cell_mapping_id_seq', 45471, false);
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2cell_mapping_id_seq', 45764, true);
  setval 
 --------
-  45471
+  45764
 (1 row)
 
 --
 -- Name: cm_plot2cluster_config_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.cm_plot2cluster_config_mapping_id_seq', 30473, false);
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2cluster_config_mapping_id_seq', 30570, true);
  setval 
 --------
-  30473
+  30570
 (1 row)
 
 --
@@ -293,19 +293,19 @@ SELECT pg_catalog.setval('nfiesta_test.cm_refyearset2panel_mapping_id_seq', 13, 
 --
 -- Name: f_p_plot_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.f_p_plot_gid_seq', 15188, false);
+SELECT pg_catalog.setval('nfiesta_test.f_p_plot_gid_seq', 15285, true);
  setval 
 --------
-  15188
+  15285
 (1 row)
 
 --
 -- Name: t_auxiliary_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', 15188, false);
+SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', 15285, true);
  setval 
 --------
-  15188
+  15285
 (1 row)
 
 --
@@ -320,10 +320,10 @@ SELECT pg_catalog.setval('nfiesta_test.t_cluster_configuration_id_seq', 4, false
 --
 -- Name: t_cluster_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.t_cluster_id_seq', 11160, false);
+SELECT pg_catalog.setval('nfiesta_test.t_cluster_id_seq', 11208, true);
  setval 
 --------
-  11160
+  11208
 (1 row)
 
 --
@@ -383,10 +383,10 @@ SELECT pg_catalog.setval('nfiesta_test.t_stratum_id_seq', 6, false);
 --
 -- Name: t_target_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.t_target_data_id_seq', 88722, false);
+SELECT pg_catalog.setval('nfiesta_test.t_target_data_id_seq', 89113, true);
  setval 
 --------
-  88722
+  89113
 (1 row)
 
 --
