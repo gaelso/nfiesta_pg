@@ -30,7 +30,7 @@ insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version,
 select conf_id, (res).point, (res).var, version, t_start as calc_started, t_stop - t_start as calc_duration
 from w_res
 ;
-select v_conf_overview.conf_id, round(point::numeric, 5) as point, round(var::numeric, 5) as var
+select v_conf_overview.conf_id, round(point::numeric, 10) as point, round(var::numeric, 10) as var
 from nfiesta_test.t_result 
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.conf_id) 
 where estimate_type_str = '1p_total' 

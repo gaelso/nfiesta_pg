@@ -34,7 +34,7 @@ WITH
 w_configuration AS (
 	select 
 		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_aux_conf.sigma, t_model.description,
-		array_agg(t_model_variables.variable) as aux_attributes
+		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes
 	from @extschema@.t_aux_conf 
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
 	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id

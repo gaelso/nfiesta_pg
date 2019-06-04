@@ -52,9 +52,9 @@ BEGIN
 	, w_data_agg AS (
 		SELECT
 			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
-			array_agg(cluster) as cids,
-			array_agg(ldsity_d) as ldsitys,
-			array_agg(sweight) as sweights
+			array_agg(cluster order by cluster) as cids,
+			array_agg(ldsity_d order by cluster) as ldsitys,
+			array_agg(sweight order by cluster) as sweights
 		FROM
 			w_data
 			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
