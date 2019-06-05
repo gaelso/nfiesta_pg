@@ -1,0 +1,3 @@
+vacuum full analyze;
+NOTICE:  no non-null/empty features, unable to compute statistics
+NOTICE:  no non-null/empty features, unable to compute statistics
