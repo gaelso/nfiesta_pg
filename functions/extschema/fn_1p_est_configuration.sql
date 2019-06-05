@@ -12,9 +12,9 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta.fn_1p_est_configuration(integer, regclass)
-DROP FUNCTION nfiesta.fn_1p_est_configuration(integer,date,date,character varying,integer,integer);
-CREATE OR REPLACE FUNCTION nfiesta.fn_1p_est_configuration(estimation_cell integer, estimate_date_begin date, estimate_date_end date, total_estimate_conf varchar, target_variable integer, phase_estimate_type integer)
+-- Function: @extschema@.fn_1p_est_configuration(integer, regclass)
+--DROP FUNCTION @extschema@.fn_1p_est_configuration(integer,date,date,character varying,integer,integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(estimation_cell integer, estimate_date_begin date, estimate_date_end date, total_estimate_conf varchar, target_variable integer, phase_estimate_type integer)
 RETURNS integer
 AS
 $function$
@@ -29,14 +29,14 @@ _refyearsets			integer[];
 BEGIN
 
 -- insert into table t_total_estimate_conf
-INSERT INTO nfiesta.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type)
+INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type)
 VALUES
 	($1, $2, $3, concat('1p; ', $4), $5, 1)
 RETURNING id
 INTO _total_estimate_conf;
 
 -- insert into table t_total_estimate_data
-INSERT INTO nfiesta.t_total_estimate_data(total_estimate_conf, variable, phase, aux_phase_type, cor_phase, aux_conf)
+INSERT INTO @extschema@.t_total_estimate_data(total_estimate_conf, variable, phase, aux_phase_type, cor_phase, aux_conf)
 VALUES
 	(_total_estimate_conf, $5, 2, NULL, NULL, NULL)
 RETURNING id
@@ -49,9 +49,9 @@ INTO _total_estimate_data_2nd;
 	SELECT
 		array_agg(t1.id ORDER BY t1.id)
 	FROM
-		nfiesta.t_stratum AS t1
+		@extschema@.t_stratum AS t1
 	INNER JOIN
-		nfiesta.f_a_cell AS t2
+		@extschema@.f_a_cell AS t2
 	ON
 		-- buffered stratum?
 		-- no, if only buffer of the stratum would intersect the cell, 
@@ -67,29 +67,29 @@ INTO _total_estimate_data_2nd;
 		SELECT
 			t1.id AS stratum, t2.id AS panel, t6.reference_year_set, count(*) AS total
 		FROM
-			nfiesta.t_stratum AS t1
+			@extschema@.t_stratum AS t1
 		INNER JOIN
-			nfiesta.t_panel AS t2
+			@extschema@.t_panel AS t2
 		ON
 			t1.id = t2.stratum
 		INNER JOIN
-			nfiesta.cm_cluster2panel_mapping AS t3
+			@extschema@.cm_cluster2panel_mapping AS t3
 		ON
 			t2.id = t3.panel
 		INNER JOIN
-			nfiesta.t_cluster AS t4
+			@extschema@.t_cluster AS t4
 		ON
 			t3.cluster = t4.id
 		INNER JOIN
-			nfiesta.f_p_plot AS t5
+			@extschema@.f_p_plot AS t5
 		ON
 			t4.id = t5.cluster
 		INNER JOIN
-			nfiesta.t_target_data AS t6
+			@extschema@.t_target_data AS t6
 		ON
 			t5.gid = t6.plot
 		INNER JOIN
-			nfiesta.t_variable AS t7
+			@extschema@.t_variable AS t7
 		ON
 			t6.target_variable = t7.target_variable AND
 			CASE WHEN t6.area_domain_category IS NULL THEN t7.area_domain_category IS NULL
@@ -97,19 +97,19 @@ INTO _total_estimate_data_2nd;
 			CASE WHEN t6.sub_population_category IS NULL THEN t7.sub_population_category IS NULL
 			ELSE t6.sub_population_category = t7.sub_population_category END
 		INNER JOIN
-			nfiesta.t_reference_year_set AS t8
+			@extschema@.t_reference_year_set AS t8
 		ON
 			t6.reference_year_set = t8.id
+		INNER JOIN
+			@extschema@.cm_refyearset2panel_mapping AS t9
+		ON
+			t2.id = t9.panel AND
+			t8.id = t9.reference_year_set
 		WHERE
 			array[t1.id] <@ _stratas AND
 			t7.id = 1 AND 
-			(
-			(t8.reference_date_begin = $2 AND
-			t8.reference_date_end <= $3) OR
-			(t8.reference_date_end = $3 AND
-			t8.reference_date_begin >= $2)
-			)
-
+			(t8.reference_date_begin >= $2 AND
+			t8.reference_date_end <= $3)
 		GROUP BY
 			t1.id, t2.id, t6.reference_year_set
 	)
@@ -136,7 +136,7 @@ INTO _total_estimate_data_2nd;
 	END IF;
 
 -- insert into table t_panel2total_2ndph_est_data
-INSERT INTO nfiesta.t_panel2total_2ndph_est_data (total_estimate_data, panel, reference_year_set)
+INSERT INTO @extschema@.t_panel2total_2ndph_est_data (total_estimate_data, panel, reference_year_set)
 SELECT
 	_total_estimate_data_2nd, panel, reference_year_set
 FROM
@@ -146,6 +146,10 @@ INNER JOIN
 ON
 	t1.id = t2.id;
 
+
+INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+SELECT 1, _total_estimate_conf, NULL;
+
 RETURN _total_estimate_conf;
 
 
@@ -154,4 +158,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
---COMMENT ON FUNCTION nfiesta.fn_1p_est_configuration() IS '.';
+--COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration() IS '.';
