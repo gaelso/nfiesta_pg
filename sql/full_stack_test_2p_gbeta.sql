@@ -11,9 +11,7 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
-
 refresh materialized view nfiesta_test.v_ldsity_conf;
-
 insert into nfiesta_test.t_g_beta(aux_conf, r, c, val)
 select conf_id, r, c, val 
 from (
@@ -25,7 +23,6 @@ from (
 	) as confs
 ) as est
 ;
-
 select aux_conf, count(*), sum(r) as sum_r, sum(c) as sum_c, sum(val) as sum_val 
 from nfiesta_test.t_g_beta group by aux_conf
 order by aux_conf
