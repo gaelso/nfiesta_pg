@@ -2,7 +2,7 @@
 	unique index and configuration function 
  */
 
-CREATE UNIQUE INDEX  ukey__t_variable__all_columns ON @extschema@.t_variable (target_variable, area_domain_category, sub_population_category, auxiliary_variable_category);
+CREATE UNIQUE INDEX  ukey__t_variable__all_columns ON @extschema@.t_variable (coalesce(target_variable,0), coalesce(area_domain_category,0), coalesce(sub_population_category,0), coalesce(auxiliary_variable_category,0));
 
 -- <function name="fn_1p_est_configuration" schema="extschema" src="functions/extschema/fn_1p_est_configuration.sql">
 --
