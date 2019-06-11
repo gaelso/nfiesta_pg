@@ -2,7 +2,20 @@
 	unique index and configuration function 
  */
 
-CREATE UNIQUE INDEX  ukey__t_variable__all_columns ON @extschema@.t_variable (coalesce(target_variable,0), coalesce(area_domain_category,0), coalesce(sub_population_category,0), coalesce(auxiliary_variable_category,0));
+CREATE UNIQUE INDEX uidx__t_variable__all_columns ON @extschema@.t_variable (coalesce(target_variable,0), coalesce(area_domain_category,0), coalesce(sub_population_category,0), coalesce(auxiliary_variable_category,0));
+
+-- for now, parametrization is not distinguished here
+CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, target_variable, phase_estimate_type)
+WHERE phase_estimate_type = 1;
+-- test data dont contain estimation-cell within varchar total_estimate_conf
+--ALTER TABLE @extschema@.t_total_estimate_conf ADD CONSTRAINT ukey__t_total_estimate_conf__total_estimate_conf UNIQUE (total_estimate_conf);
+
+ALTER TABLE @extschema@.t_total_estimate_conf ALTER COLUMN target_variable SET NOT NULL; 
+ALTER TABLE @extschema@.t_total_estimate_conf ALTER COLUMN phase_estimate_type SET NOT NULL; 
+
+CREATE UNIQUE INDEX  ukey__t_estimate_conf__all_columns ON @extschema@.t_estimate_conf (total_estimate_conf, coalesce(denominator,0));
+
+
 
 -- <function name="fn_1p_est_configuration" schema="extschema" src="functions/extschema/fn_1p_est_configuration.sql">
 --
