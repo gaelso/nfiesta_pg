@@ -14,7 +14,7 @@
 
 -- Function: @extschema@.fn_1p_est_configuration(integer, regclass)
 --DROP FUNCTION @extschema@.fn_1p_est_configuration(integer,date,date,character varying,integer,integer);
-CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(estimation_cell integer, estimate_date_begin date, estimate_date_end date, total_estimate_conf varchar, target_variable integer, phase_estimate_type integer)
+CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _phase_estimate_type integer)
 RETURNS integer
 AS
 $function$
@@ -25,13 +25,30 @@ _stratas			integer[];
 _stratas_wp			integer[];
 _panels				integer[];
 _refyearsets			integer[];
-
+_target_label			varchar;
+_cell				varchar;
 BEGIN
+_target_label := (
+		SELECT		replace(
+					replace(
+						concat(coalesce(t2.label,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+					'x,',''),
+			       	',x','') AS label
+		FROM		@extschema@.t_variable AS t1
+		LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+		LEFT JOIN	@extschema@.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
+		LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
+		LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
+		WHERE
+			t1.id = $5
+		);
+
+_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 
 -- insert into table t_total_estimate_conf
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type)
 VALUES
-	($1, $2, $3, concat('1p; ', $4), $5, 1)
+	($1, $2, $3, concat('1p;T=',_target_label,';Cell=',_cell,_note), $5, 1)
 RETURNING id
 INTO _total_estimate_conf;
 
