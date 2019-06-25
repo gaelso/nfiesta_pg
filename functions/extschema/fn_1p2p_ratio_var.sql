@@ -25,7 +25,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_1p2p_ratio_var(
 	point1p double precision,
 	var1p double precision,
 	point2p double precision,
-	var2p double precision
+	var2p double precision,
+	s_units json
 ) AS
 $BODY$
 DECLARE
@@ -299,11 +300,35 @@ BEGIN
 	    from     	w_est1p2pr 
 	    inner join 	w_ratio_1p2p on (w_est1p2pr.attribute = w_ratio_1p2p.c)
 )
+, w_units_json as (
+	select array_to_json(array_agg(row_to_json(t))) as s_units from
+	(
+		(select
+			''nominator'' as nomdenom, stratum, attribute,
+			count(*) as s_units_param_area, 
+			sum(cluster_is_in_cell::int) as s_units_cell,
+			sum((ldsity_d != 0)::int) as s_units_cell_nonzero
+		from w_data__nom
+		group by stratum, attribute
+		order by stratum, attribute)
+		union all
+		(select
+			''denominator'' as nomdenom, stratum, attribute,
+			count(*) as s_units_param_area, 
+			sum(cluster_is_in_cell::int) as s_units_cell,
+			sum((ldsity_d != 0)::int) as s_units_cell_nonzero
+		from w_data__denom
+		group by stratum, attribute
+		order by stratum, attribute)
+	) as t
+)	
 select 
 	attribute, 
 	point1p, var1p,
-	point1p2p, var1p2p 
+	point1p2p, var1p2p, 
+	s_units
 from w_1p2p_ratio_var inner join w_1p_ratio_var using (attribute)
+, w_units_json
 ;
         ';
 

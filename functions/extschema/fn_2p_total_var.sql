@@ -24,7 +24,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_2p_total_var(
 	point1p double precision,
 	var1p double precision,
 	point2p double precision,
-	var2p double precision
+	var2p double precision,
+	s_units json
 ) AS
 $BODY$
 DECLARE
@@ -244,14 +245,29 @@ BEGIN
 	SELECT
 	    attribute, sum(total) as point_residual, sum(var) AS var2p 
 	from w_est2p_stratum group by attribute order by attribute
-)
+)	
+, w_units_json as (
+	select array_to_json(array_agg(row_to_json(t))) as s_units from
+	(
+		select
+			stratum, attribute,
+			count(*) as s_units_param_area, 
+			sum(cluster_is_in_cell::int) as s_units_cell,
+			sum((ldsity_d != 0)::int) as s_units_cell_nonzero
+		from w_data
+		group by stratum, attribute
+		order by stratum, attribute
+	) as t 
+)	
 select 
 	w_est1p.attribute, 
 	point1p,  var1p,
-	val as point2p, var2p 
+	val as point2p, var2p,
+	s_units
 from w_est1p
 inner join w_est2p on (w_est1p.attribute = w_est2p.attribute) 
-inner join w_total_2p on (w_est2p.attribute = w_total_2p.c)
+inner join w_total_2p on (w_est2p.attribute = w_total_2p.c),
+w_units_json
 ;
         ';
 
