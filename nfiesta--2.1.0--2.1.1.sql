@@ -26,6 +26,7 @@ COMMENT ON COLUMN nfiesta_test.t_result.s_units_param_area IS 'Number of samplin
 COMMENT ON COLUMN nfiesta_test.t_result.s_units_cell IS 'Number of sampling units used for estimate computation in cell.';
 COMMENT ON COLUMN nfiesta_test.t_result.s_units_cell_nonzero IS 'Number of sampling units used for estimate computation in cell with non zero local density.';
 */
+ALTER TYPE @extschema@.estimate_result ADD ATTRIBUTE est_info json;
 
 alter table nfiesta_test.t_result add column sampling_units json;
 COMMENT ON COLUMN nfiesta_test.t_result.sampling_units IS 'Number of sampling units used for estimate computation.';
@@ -59,7 +60,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_1p_total_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
-	s_units json
+	est_info json
 ) AS
 $BODY$
 DECLARE
@@ -167,7 +168,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_2p_total_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
-	s_units json
+	est_info json
 ) AS
 $BODY$
 DECLARE
@@ -439,11 +440,11 @@ DROP FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer);
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_1p1p_ratio_var(integer, integer)
+-- Function: @extschema@.fn_1p1p_ratio_var(integer, integer)
 
--- DROP FUNCTION nfiesta_test.fn_1p1p_ratio_var(integer, integer);
+-- DROP FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer);
 
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_1p1p_ratio_var(
+CREATE OR REPLACE FUNCTION @extschema@.fn_1p1p_ratio_var(
     IN conf_id integer,
     IN conf_id__denom integer
 )
@@ -453,7 +454,7 @@ CREATE OR REPLACE FUNCTION nfiesta_test.fn_1p1p_ratio_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
-	s_units json
+	est_info json
 ) AS
 $BODY$
 DECLARE
@@ -466,12 +467,12 @@ BEGIN
 -------------------------------------------------------------------------------
 	with w_conf as (
             select nom.id as nom_conf_id, denom.id as denom_conf_id 
-            from (select * from nfiesta_test.t_total_estimate_conf where id = ' || conf_id || ') as nom 
-            , (select * from nfiesta_test.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
+            from (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id || ') as nom 
+            , (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
         )
 ------------------------------------nominator-----------------------------------
         , w_data__nom as (
-		select * from (select (nfiesta_test.fn_1p_data(nom_conf_id)).* from w_conf) as alldata where is_target
+		select * from (select (@extschema@.fn_1p_data(nom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_data_agg__nom  AS (
 		SELECT
@@ -497,7 +498,7 @@ BEGIN
 	)	
 ------------------------------------denominator-----------------------------------
         , w_data__denom as (
-		select * from (select (nfiesta_test.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
+		select * from (select (@extschema@.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_data_agg__denom  AS (
 		SELECT
@@ -601,7 +602,7 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION nfiesta_test.fn_1p1p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate.';
 
 -- </function>
 DROP FUNCTION @extschema@.fn_1p2p_ratio_var(integer, integer);
@@ -634,7 +635,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_1p2p_ratio_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
-	s_units json
+	est_info json
 ) AS
 $BODY$
 DECLARE
@@ -980,7 +981,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_2p1p_ratio_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
-	s_units json
+	est_info json
 ) AS
 $BODY$
 DECLARE
@@ -1326,7 +1327,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_2p2p_ratio_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
-	s_units json
+	est_info json
 ) AS
 $BODY$
 DECLARE

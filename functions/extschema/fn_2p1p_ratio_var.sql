@@ -26,7 +26,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_2p1p_ratio_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
-	s_units json
+	est_info json
 ) AS
 $BODY$
 DECLARE
