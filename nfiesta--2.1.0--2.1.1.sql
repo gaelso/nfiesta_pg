@@ -12,24 +12,15 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-COMMENT ON COLUMN nfiesta_test.t_result.point IS 'Point estimate.';
-COMMENT ON COLUMN nfiesta_test.t_result.var IS 'Estimate of variability.';
-COMMENT ON COLUMN nfiesta_test.t_result.calc_duration IS 'Time necessary for calculation.';
-COMMENT ON COLUMN nfiesta_test.t_result.calc_started IS 'Time when calculation started.';
+COMMENT ON COLUMN @extschema@.t_result.point IS 'Point estimate.';
+COMMENT ON COLUMN @extschema@.t_result.var IS 'Estimate of variability.';
+COMMENT ON COLUMN @extschema@.t_result.calc_duration IS 'Time necessary for calculation.';
+COMMENT ON COLUMN @extschema@.t_result.calc_started IS 'Time when calculation started.';
 
-/*
-alter table nfiesta_test.t_result add column s_units_param_area integer;
-alter table nfiesta_test.t_result add column s_units_cell integer;
-alter table nfiesta_test.t_result add column s_units_cell_nonzero integer;
-
-COMMENT ON COLUMN nfiesta_test.t_result.s_units_param_area IS 'Number of sampling units used for estimate computation in parametrization area.';
-COMMENT ON COLUMN nfiesta_test.t_result.s_units_cell IS 'Number of sampling units used for estimate computation in cell.';
-COMMENT ON COLUMN nfiesta_test.t_result.s_units_cell_nonzero IS 'Number of sampling units used for estimate computation in cell with non zero local density.';
-*/
 ALTER TYPE @extschema@.estimate_result ADD ATTRIBUTE est_info json;
 
-alter table nfiesta_test.t_result add column sampling_units json;
-COMMENT ON COLUMN nfiesta_test.t_result.sampling_units IS 'Number of sampling units used for estimate computation.';
+alter table @extschema@.t_result add column sampling_units json;
+COMMENT ON COLUMN @extschema@.t_result.sampling_units IS 'Number of sampling units used for estimate computation.';
 
 DROP FUNCTION @extschema@.fn_1p_total_var(integer);
 -- <function_name="fn_1p_total_var" function_schema="extschema" src="functions/extschema/fn_1p_total_var.sql">
