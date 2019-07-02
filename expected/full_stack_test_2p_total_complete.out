@@ -22,271 +22,271 @@ with w_conf as (
 , w_res as (
 	select 
 		conf_id, clock_timestamp() as t_start, 
-		(select (point2p, var2p)::nfiesta_test.estimate_result from nfiesta_test.fn_2p_total_var(tec_id)) as res, 
+		(select (point2p, var2p, est_info)::nfiesta_test.estimate_result from nfiesta_test.fn_2p_total_var(tec_id)) as res, 
 		clock_timestamp() as t_stop, version
 	from w_conf_info
 	, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
 	--where nfiesta_test.fn_raise_notice(concat('computing estimate, configuration: '::text, conf_id::text, ', ',i::text,' / ', cnt::text)) --PROGRESS MONITORING	
 )
-insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started, calc_duration)
-select conf_id, (res).point, (res).var, version, t_start as calc_started, t_stop - t_start as calc_duration
+insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started, calc_duration, sampling_units)
+select conf_id, (res).point, (res).var, version, t_start as calc_started, t_stop - t_start as calc_duration, (res).est_info
 from w_res
 ;
-select v_conf_overview.conf_id, round(point::numeric, 10) as point, round(var::numeric, 10) as var
+select v_conf_overview.conf_id, round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
 from nfiesta_test.t_result 
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.conf_id) 
 where estimate_type_str = '2p_total_no_sigma' 
 order by v_conf_overview.conf_id;
- conf_id |       point       |        var         
----------+-------------------+--------------------
-     533 |  55284.4933844272 |  956019.0730911210
-     534 |   1783.3707543364 |  770983.1234605810
-     535 |  86871.4001826959 | 2914603.8072248900
-     536 |   3116.4627868232 | 1175052.7414137600
-     537 |  27805.5956734164 | 1617910.7853706900
-     538 |   4150.8744170267 | 1553161.7808419400
-     539 | 105840.5953557980 | 4055183.9782581800
-     540 |   7001.6490345242 | 2748121.1551194700
-     541 |   7934.0598403053 |  437451.3195044170
-     542 |    895.4980803559 |  392091.6306579340
-     543 |  12244.8030238220 | 1000383.9811648300
-     544 |    979.5842419058 |  448172.0235618420
-     545 |  38253.8399947290 | 3082975.1979149900
-     546 |   5468.3938642519 | 2030661.1759564100
-     547 |  39877.1793076960 | 1061317.4894505600
-     548 |   2012.1885545617 |  785637.4202393300
-     549 |   7645.2553470487 |  318993.6472627160
-     550 |    347.5116066840 |  115997.6899137150
-     551 |  56776.2543513454 | 3656348.2855506700
-     552 |   8139.3537467852 | 3054041.0402847000
-     553 |  23848.5462208811 | 4975255.0087628200
-     554 |  12016.0277000520 | 4406610.7233357400
-     555 |  62210.9094486995 | 2032802.2657231000
-     556 |   4097.9210036765 | 1613785.2049050300
-     557 |  69516.9548718079 | 3849100.1524733900
-     558 |   6638.2565716400 | 2378497.0308388900
-     559 |   1300.1950360559 |    7377.5646956476
-     560 |     14.2205158991 |    5240.0228124040
-     561 |  25722.7412739808 | 1244450.6374082200
-     562 |   3514.5539797029 | 1115339.6599125300
-     563 |  81398.9789896616 | 2448899.4739955000
-     564 |   7766.6963631485 | 1728504.5728029000
-     565 |   2532.3681144717 |  138925.1665084350
-     566 |    436.4436989131 |  146377.9704614730
-     567 |  26826.0519034537 | 1237971.8632480600
-     568 |   1972.5038164304 |  728218.7430870950
-     569 |   5343.1233215859 |  457910.9861933290
-     570 |   1016.9740323362 |  328234.5958276220
-     571 |  73331.3160475162 | 1891904.5581614000
-     572 |   5180.5592498847 | 1574423.3685866600
-     573 |  74664.8090077192 | 1786351.7383332500
-     574 |   4500.3268889722 | 1282135.7683897800
-     575 |  20017.9422625030 | 1449676.3851644100
-     576 |   2169.8310190490 |  778565.5430793520
-     577 | 116947.1830660920 | 3726254.0425281000
-     578 |   4355.2409072759 | 1702041.6850498300
-     579 |  55051.1945329019 |  883185.7509513970
-     580 |   1803.7723047395 |  684025.2997333170
-     581 |   5133.7550447602 |  133513.6135663060
-     582 |    348.4064825640 |  133513.6135663060
-     583 |   6090.1892757865 |  206200.8042574350
-     584 |    676.6876973096 |  206200.8042574350
-     585 |  16934.4670821607 | 1370191.4485156800
-     586 |   1865.3753590915 |  821752.6700330910
-     587 |  15603.4355857452 | 1067681.6470598700
-     588 |   1591.8116265831 |  586185.4535318060
-     589 |  82424.5296916351 | 3836391.0626450800
-     590 |   6639.2601403658 | 2471916.6419642800
-     591 |  17289.9991834416 |  472804.5506164090
-     592 |    188.1991283797 |  178079.7590496260
-     593 |  78905.1548831584 | 4259961.6452738100
-     594 |   8482.9823251877 | 3192805.9212667200
-     595 |  24469.2976676434 |  317554.8216848490
-     596 |      8.0022316656 |    2358.4228702462
-     597 |  52225.8991549375 | 1176079.5223644400
-     598 |    842.7037368228 |  349812.3467738200
-     599 |                   |                   
-     600 |                   |                   
-     601 |                   |                   
-     602 |                   |                   
-     603 |   7424.5980738685 |  534295.1351479920
-     604 |   1232.0933891403 |  424586.7561711510
-     605 |  30758.2303988555 | 2549189.1614960600
-     606 |   4275.6677476396 | 1618895.6302687200
-     607 |  30815.7755728771 | 2149502.1149733400
-     608 |   4854.2431111655 | 1701443.2925121800
-     609 |  88501.1696519015 | 5877688.8720485400
-     610 |  11762.1681668532 | 4457455.5575322000
-     611 |   8477.7196424833 |  874999.9429771780
-     612 |   1797.5470200410 |  686565.9045068860
-     613 |  10545.4544776327 | 1589989.6474283700
-     614 |   3419.4849327155 | 1373298.9355799400
-     615 |   2899.6760471810 |  157575.2910850640
-     616 |    853.9513815967 |  321148.9715301380
-     617 |   7758.9463693940 |  432304.6943908140
-     618 |   1217.7205873927 |  464164.2067472970
-     619 |  27835.3331559231 | 1585378.8045847400
-     620 |   4116.6801541960 | 1532840.7220797200
-     621 |  37375.1375678389 |  782760.2009957430
-     622 |    136.2790944474 |   24977.3568603293
-     623 |   7989.7210132960 |  291067.4170894400
-     624 |    871.5408229089 |  313248.4726926120
-     625 | 105880.6065511710 | 3909813.2238869500
-     626 |   6955.6413292508 | 2658257.0925962200
-     627 |  86854.0212419964 | 3013184.3242819800
-     628 |   3094.5104406765 | 1216785.3574972100
-     629 |  55044.6279617787 |  837937.3194137370
-     630 |   1847.2981271732 |  651335.8294499100
-     631 |  38263.8494941869 | 3011585.9052687000
-     632 |   5438.2822947898 | 1982366.3992905400
-     633 |  12207.0165160617 |  728686.7623186120
-     634 |   1093.2573639169 |  335955.5681425980
-     635 |  30819.1155227843 | 2143543.1922757800
-     636 |   4848.7602029156 | 1704522.4531284500
-     637 |  32743.5450990116 | 1560553.7965648100
-     638 |    930.1614735721 |  515107.8749876260
-     639 |  69536.2635784712 | 3996663.1716806200
-     640 |   6619.4857908223 | 2474580.6197631700
-     641 |  62091.2958084207 | 2056422.7636552500
-     642 |   4175.2709599987 | 1608065.5370169700
-     643 |  26000.7796336135 | 4153000.9165010900
-     644 |  10391.0812149385 | 3467419.5785099200
-     645 |  56791.0792381024 | 3556766.5563755800
-     646 |   8132.7872887923 | 2986098.8461851800
-     647 |   7679.4177049772 |  423775.4514339190
-     648 |    278.4661659761 |  163741.6031451060
-     649 |  39861.9202188428 | 1154822.1611121800
-     650 |   2022.5336995469 |  828576.8277684280
-     651 |   9989.8803262308 | 1459460.7753162200
-     652 |   2435.8892968624 |  854303.4052463420
-     653 |  30829.4404499676 | 2170230.4412903100
-     654 |   4840.6378116456 | 1729859.7862496800
-     655 |  18917.2012831263 |  849685.0889908270
-     656 |   2076.7052340555 |  752980.4587114930
-     657 |  15032.0367698265 | 1327986.6488344600
-     658 |   1983.8667197793 |  724520.9616499810
-     659 |  32667.1856789386 | 1559720.2363552200
-     660 |    990.2317361487 |  489111.6864547000
-     661 |  27717.1975392350 | 1520464.4573704200
-     662 |   4202.5392055942 | 1484471.5732016800
-     663 |  17254.4404598998 |  479792.0902021900
-     664 |    210.7303822619 |  177754.4564824540
-     665 |  11181.1271717949 |  431400.1849686200
-     666 |    801.6142175928 |  323936.8368658110
-     667 |  15603.4310814711 | 1068321.3810035700
-     668 |   1591.4357645828 |  582492.4727025280
-     669 |  37241.5177735163 |  821732.7883292290
-     670 |    233.3917951738 |   70667.8549413140
-     671 |  17967.4431591802 |  475571.5689694790
-     672 |   1229.2699240903 |  475639.3981756070
-     673 |  78919.7279559481 | 4180771.4325669100
-     674 |   8473.7483153538 | 3140015.1652553900
-     675 |  69481.0292370365 | 4032256.6343319800
-     676 |   6662.9374224618 | 2494820.4623057900
-     677 |  62137.5853460520 | 1977019.2347163900
-     678 |   4138.8560071690 | 1566687.1676357500
-     679 |  26215.5592564369 | 4202871.7925269000
-     680 |  10222.1188481900 | 3473994.7710213200
-     681 |  56822.7081333938 | 3572236.1326080800
-     682 |   8107.9055382062 | 2988624.4068310000
-     683 |   7645.1230837742 |  423018.9475523780
-     684 |    305.4449840271 |  157762.6333749810
-     685 |  39866.8428023802 | 1099072.7610075300
-     686 |   2018.6612122315 |  799332.6513588580
-     687 |  38429.1099200849 | 2838247.1960837900
-     688 |   5340.7998644141 | 1847658.2613532900
-     689 |  12376.7710852551 |  669620.4495762280
-     690 |    993.1239660847 |  295665.3127757900
-     691 |   7918.8297484711 |  286106.1867667000
-     692 |    923.0634451367 |  312389.0136035480
-     693 | 105721.6574121930 | 3876733.0562882800
-     694 |   7071.1629871191 | 2630731.2375268900
-     695 |  86954.4664639746 | 3080201.4080979600
-     696 |   3021.5084814173 | 1275183.5106860300
-     697 |  54800.6625928593 |  910790.8414609950
-     698 |   2024.6082029713 |  663959.8432418350
-     699 |  57067.8641387635 |  197371.6796059090
-     700 |  89987.8629695191 | 1869006.0288482500
-     701 |  31956.4700904431 |  804352.4533724390
-     702 | 112842.2443903220 | 2128275.8089777400
-     703 |   8829.5579206612 |  392091.6306579340
-     704 |  13224.3872657277 |  648248.8197948080
-     705 |  43722.2338589809 | 1354773.3990052600
-     706 |  41889.3678622577 |  634020.6360321080
-     707 |   7992.7669537327 |  222328.9056679530
-     708 |  64915.6080981307 | 2210268.3590037800
-     709 |  35864.5739209331 | 2548080.3077409700
-     710 |  66308.8304523761 | 1144676.9897381600
-     711 |  76155.2114434479 | 1748937.8805624600
-     712 |   1314.4155519550 |     184.7702046369
-     713 |  29237.2952536837 |  182337.6904492610
-     714 |  89165.6753528101 | 1162214.3619548900
-     715 |   2968.8118133848 |    2881.3728950904
-     716 |  28798.5557198841 |  590666.3138373130
-     717 |   6360.0973539221 |  156822.2815415180
-     718 |  78511.8752974008 |  784938.3208709920
-     719 |  79165.1358966913 |  665835.2499302610
-     720 |  22187.7732815520 |  775577.5049648050
-     721 | 121302.4239733680 | 2181351.0220148000
-     722 |  56854.9668376414 |  205320.5234551200
-     723 |   5482.1615273243 |       0.0000000000
-     724 |   6766.8769730961 |       0.0000000000
-     725 |  18799.8424412522 |  978431.6334133770
-     726 |  17195.2472123283 |  580389.3348794100
-     727 |  89063.7898320008 | 2589429.9938363500
-     728 |  17478.1983118213 |  292543.1748930600
-     729 |  87388.1372083461 | 2342846.3209301700
-     730 |  24477.2998993091 |  315573.6889477060
-     731 |  53068.6028917603 |  848302.5990094410
-     732 |                   |                   
-     733 |                   |                   
-     734 |   8656.6914630087 |  157807.7949901590
-     735 |  35033.8981464951 | 1182588.9541263600
-     736 |  35670.0186840425 |  620948.3994265260
-     737 | 100263.3378187550 | 2511821.7979876300
-     738 |  10275.2666625244 |  617587.8819366530
-     739 |  13964.9394103482 |  842215.4198916400
-     740 |   3753.6274287776 |  164000.3946004800
-     741 |   8976.6669567868 |  320062.6419503590
-     742 |  31952.0133101191 |  789736.4903399850
-     743 |  37511.4166622863 |  778467.0077482530
-     744 |   8861.2618362048 |  313771.5278048590
-     745 | 112836.2478804210 | 2064673.6858022900
-     746 |  89948.5316826729 | 1939237.8471334800
-     747 |  56891.9260889518 |  184661.8903612250
-     748 |  43702.1317889767 | 1326802.1674126400
-     749 |  13300.2738799786 |  473648.3917376780
-     750 |  35667.8757256999 |  618754.8182227130
-     751 |  33673.7065725837 | 1170647.6330880200
-     752 |  76155.7493692934 | 1811597.7553629600
-     753 |  66266.5667684194 | 1122949.9252872100
-     754 |  36391.8608485520 | 1889714.9025337400
-     755 |  64923.8665268948 | 2167920.9227835400
-     756 |   7957.8838709533 |  296159.7555259980
-     757 |  41884.4539183898 |  640445.1481674280
-     758 |  12425.7696230932 |  755121.6881938940
-     759 |  35670.0782616132 |  616693.9679756280
-     760 |  20993.9065171817 |  469623.8998593230
-     761 |  17015.9034896058 |  742642.2606110500
-     762 |  33657.4174150873 | 1187599.8051429700
-     763 |  31919.7367448291 |  784103.1893318060
-     764 |  17465.1708421616 |  305711.9960880100
-     765 |  11982.7413893877 |  454917.4882465800
-     766 |  17194.8668460539 |  586570.3924049190
-     767 |  37474.9095686901 |  763973.9128526560
-     768 |  19196.7130832705 |  323655.5843016060
-     769 |  87393.4762713019 | 2306515.8281178400
-     770 |  76143.9666594982 | 1825034.5749718200
-     771 |  66276.4413532210 | 1112663.2676683800
-     772 |  36437.6781046268 | 1857003.4726604200
-     773 |  64930.6136716000 | 2164475.5315363500
-     774 |   7950.5680678013 |  298735.7951324700
-     775 |  41885.5040146117 |  636202.9634840790
-     776 |  43769.9097844989 | 1233942.9611370600
-     777 |  13369.8950513397 |  439551.9287813040
-     778 |   8841.8931936078 |  311723.8799754870
-     779 | 112792.8203993130 | 2042623.7625085300
-     780 |  89975.9749453920 | 1952174.9024644300
-     781 |  56825.2707958306 |  194305.1920704470
+ conf_id |       point       |        var         |                                                                                                                                                                                             sampling_units                                                                                                                                                                                              
+---------+-------------------+--------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+     533 |  55284.4933844272 |  956019.0730911210 | [{"stratum":2,"attribute":1,"s_units_param_area":162,"s_units_cell":162,"s_units_cell_nonzero":124}]
+     534 |   1783.3707543364 |  770983.1234605810 | [{"stratum":2,"attribute":2,"s_units_param_area":162,"s_units_cell":162,"s_units_cell_nonzero":4}]
+     535 |  86871.4001826959 | 2914603.8072248900 | [{"stratum":2,"attribute":1,"s_units_param_area":436,"s_units_cell":436,"s_units_cell_nonzero":223}]
+     536 |   3116.4627868232 | 1175052.7414137600 | [{"stratum":2,"attribute":2,"s_units_param_area":436,"s_units_cell":436,"s_units_cell_nonzero":8}]
+     537 |  27805.5956734164 | 1617910.7853706900 | [{"stratum":2,"attribute":1,"s_units_param_area":677,"s_units_cell":155,"s_units_cell_nonzero":63}]
+     538 |   4150.8744170267 | 1553161.7808419400 | [{"stratum":2,"attribute":2,"s_units_param_area":677,"s_units_cell":155,"s_units_cell_nonzero":10}]
+     539 | 105840.5953557980 | 4055183.9782581800 | [{"stratum":2,"attribute":1,"s_units_param_area":677,"s_units_cell":677,"s_units_cell_nonzero":256}]
+     540 |   7001.6490345242 | 2748121.1551194700 | [{"stratum":2,"attribute":2,"s_units_param_area":677,"s_units_cell":677,"s_units_cell_nonzero":17}]
+     541 |   7934.0598403053 |  437451.3195044170 | [{"stratum":2,"attribute":1,"s_units_param_area":167,"s_units_cell":167,"s_units_cell_nonzero":16}]
+     542 |    895.4980803559 |  392091.6306579340 | [{"stratum":2,"attribute":2,"s_units_param_area":167,"s_units_cell":167,"s_units_cell_nonzero":2}]
+     543 |  12244.8030238220 | 1000383.9811648300 | [{"stratum":3,"attribute":1,"s_units_param_area":14,"s_units_cell":14,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":443,"s_units_cell":443,"s_units_cell_nonzero":25}]
+     544 |    979.5842419058 |  448172.0235618420 | [{"stratum":3,"attribute":2,"s_units_param_area":14,"s_units_cell":14,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":443,"s_units_cell":443,"s_units_cell_nonzero":2}]
+     545 |  38253.8399947290 | 3082975.1979149900 | [{"stratum":3,"attribute":1,"s_units_param_area":9,"s_units_cell":9,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":783,"s_units_cell":783,"s_units_cell_nonzero":91}]
+     546 |   5468.3938642519 | 2030661.1759564100 | [{"stratum":3,"attribute":2,"s_units_param_area":9,"s_units_cell":9,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":783,"s_units_cell":783,"s_units_cell_nonzero":13}]
+     547 |  39877.1793076960 | 1061317.4894505600 | [{"stratum":5,"attribute":1,"s_units_param_area":312,"s_units_cell":312,"s_units_cell_nonzero":99}]
+     548 |   2012.1885545617 |  785637.4202393300 | [{"stratum":5,"attribute":2,"s_units_param_area":312,"s_units_cell":312,"s_units_cell_nonzero":5}]
+     549 |   7645.2553470487 |  318993.6472627160 | [{"stratum":5,"attribute":1,"s_units_param_area":107,"s_units_cell":107,"s_units_cell_nonzero":22}]
+     550 |    347.5116066840 |  115997.6899137150 | [{"stratum":5,"attribute":2,"s_units_param_area":107,"s_units_cell":107,"s_units_cell_nonzero":1}]
+     551 |  56776.2543513454 | 3656348.2855506700 | [{"stratum":5,"attribute":1,"s_units_param_area":410,"s_units_cell":410,"s_units_cell_nonzero":139}]
+     552 |   8139.3537467852 | 3054041.0402847000 | [{"stratum":5,"attribute":2,"s_units_param_area":410,"s_units_cell":410,"s_units_cell_nonzero":20}]
+     553 |  23848.5462208811 | 4975255.0087628200 | [{"stratum":5,"attribute":1,"s_units_param_area":446,"s_units_cell":446,"s_units_cell_nonzero":47}]
+     554 |  12016.0277000520 | 4406610.7233357400 | [{"stratum":5,"attribute":2,"s_units_param_area":446,"s_units_cell":446,"s_units_cell_nonzero":24}]
+     555 |  62210.9094486995 | 2032802.2657231000 | [{"stratum":5,"attribute":1,"s_units_param_area":209,"s_units_cell":209,"s_units_cell_nonzero":151}]
+     556 |   4097.9210036765 | 1613785.2049050300 | [{"stratum":5,"attribute":2,"s_units_param_area":209,"s_units_cell":209,"s_units_cell_nonzero":10}]
+     557 |  69516.9548718079 | 3849100.1524733900 | [{"stratum":5,"attribute":1,"s_units_param_area":330,"s_units_cell":330,"s_units_cell_nonzero":178}]
+     558 |   6638.2565716400 | 2378497.0308388900 | [{"stratum":5,"attribute":2,"s_units_param_area":330,"s_units_cell":330,"s_units_cell_nonzero":17}]
+     559 |   1300.1950360559 |    7377.5646956476 | [{"stratum":3,"attribute":1,"s_units_param_area":168,"s_units_cell":7,"s_units_cell_nonzero":2},{"stratum":4,"attribute":1,"s_units_param_area":217,"s_units_cell":28,"s_units_cell_nonzero":2}]
+     560 |     14.2205158991 |    5240.0228124040 | [{"stratum":3,"attribute":2,"s_units_param_area":168,"s_units_cell":7,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":217,"s_units_cell":28,"s_units_cell_nonzero":0}]
+     561 |  25722.7412739808 | 1244450.6374082200 | [{"stratum":3,"attribute":1,"s_units_param_area":168,"s_units_cell":168,"s_units_cell_nonzero":63},{"stratum":4,"attribute":1,"s_units_param_area":217,"s_units_cell":217,"s_units_cell_nonzero":11}]
+     562 |   3514.5539797029 | 1115339.6599125300 | [{"stratum":3,"attribute":2,"s_units_param_area":168,"s_units_cell":168,"s_units_cell_nonzero":6},{"stratum":4,"attribute":2,"s_units_param_area":217,"s_units_cell":217,"s_units_cell_nonzero":5}]
+     563 |  81398.9789896616 | 2448899.4739955000 | [{"stratum":1,"attribute":1,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":35},{"stratum":3,"attribute":1,"s_units_param_area":532,"s_units_cell":532,"s_units_cell_nonzero":225},{"stratum":4,"attribute":1,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":0}]
+     564 |   7766.6963631485 | 1728504.5728029000 | [{"stratum":1,"attribute":2,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":4},{"stratum":3,"attribute":2,"s_units_param_area":532,"s_units_cell":532,"s_units_cell_nonzero":30},{"stratum":4,"attribute":2,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":0}]
+     565 |   2532.3681144717 |  138925.1665084350 | [{"stratum":4,"attribute":1,"s_units_param_area":346,"s_units_cell":27,"s_units_cell_nonzero":5}]
+     566 |    436.4436989131 |  146377.9704614730 | [{"stratum":4,"attribute":2,"s_units_param_area":346,"s_units_cell":27,"s_units_cell_nonzero":1}]
+     567 |  26826.0519034537 | 1237971.8632480600 | [{"stratum":4,"attribute":1,"s_units_param_area":346,"s_units_cell":346,"s_units_cell_nonzero":68}]
+     568 |   1972.5038164304 |  728218.7430870950 | [{"stratum":4,"attribute":2,"s_units_param_area":346,"s_units_cell":346,"s_units_cell_nonzero":5}]
+     569 |   5343.1233215859 |  457910.9861933290 | [{"stratum":3,"attribute":1,"s_units_param_area":205,"s_units_cell":19,"s_units_cell_nonzero":10},{"stratum":4,"attribute":1,"s_units_param_area":218,"s_units_cell":106,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":198,"s_units_cell":27,"s_units_cell_nonzero":5}]
+     570 |   1016.9740323362 |  328234.5958276220 | [{"stratum":3,"attribute":2,"s_units_param_area":205,"s_units_cell":19,"s_units_cell_nonzero":1},{"stratum":4,"attribute":2,"s_units_param_area":218,"s_units_cell":106,"s_units_cell_nonzero":1},{"stratum":5,"attribute":2,"s_units_param_area":198,"s_units_cell":27,"s_units_cell_nonzero":1}]
+     571 |  73331.3160475162 | 1891904.5581614000 | [{"stratum":3,"attribute":1,"s_units_param_area":205,"s_units_cell":205,"s_units_cell_nonzero":141},{"stratum":4,"attribute":1,"s_units_param_area":218,"s_units_cell":218,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":198,"s_units_cell":198,"s_units_cell_nonzero":62}]
+     572 |   5180.5592498847 | 1574423.3685866600 | [{"stratum":3,"attribute":2,"s_units_param_area":205,"s_units_cell":205,"s_units_cell_nonzero":12},{"stratum":4,"attribute":2,"s_units_param_area":218,"s_units_cell":218,"s_units_cell_nonzero":1},{"stratum":5,"attribute":2,"s_units_param_area":198,"s_units_cell":198,"s_units_cell_nonzero":5}]
+     573 |  74664.8090077192 | 1786351.7383332500 | [{"stratum":2,"attribute":1,"s_units_param_area":79,"s_units_cell":79,"s_units_cell_nonzero":37},{"stratum":3,"attribute":1,"s_units_param_area":328,"s_units_cell":328,"s_units_cell_nonzero":155},{"stratum":4,"attribute":1,"s_units_param_area":232,"s_units_cell":232,"s_units_cell_nonzero":13}]
+     574 |   4500.3268889722 | 1282135.7683897800 | [{"stratum":2,"attribute":2,"s_units_param_area":79,"s_units_cell":79,"s_units_cell_nonzero":2},{"stratum":3,"attribute":2,"s_units_param_area":328,"s_units_cell":328,"s_units_cell_nonzero":14},{"stratum":4,"attribute":2,"s_units_param_area":232,"s_units_cell":232,"s_units_cell_nonzero":1}]
+     575 |  20017.9422625030 | 1449676.3851644100 | [{"stratum":2,"attribute":1,"s_units_param_area":489,"s_units_cell":122,"s_units_cell_nonzero":44},{"stratum":3,"attribute":1,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":10},{"stratum":4,"attribute":1,"s_units_param_area":7,"s_units_cell":7,"s_units_cell_nonzero":0}]
+     576 |   2169.8310190490 |  778565.5430793520 | [{"stratum":2,"attribute":2,"s_units_param_area":489,"s_units_cell":122,"s_units_cell_nonzero":5},{"stratum":3,"attribute":2,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":1},{"stratum":4,"attribute":2,"s_units_param_area":7,"s_units_cell":7,"s_units_cell_nonzero":0}]
+     577 | 116947.1830660920 | 3726254.0425281000 | [{"stratum":2,"attribute":1,"s_units_param_area":489,"s_units_cell":489,"s_units_cell_nonzero":274},{"stratum":3,"attribute":1,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":10},{"stratum":4,"attribute":1,"s_units_param_area":7,"s_units_cell":7,"s_units_cell_nonzero":0}]
+     578 |   4355.2409072759 | 1702041.6850498300 | [{"stratum":2,"attribute":2,"s_units_param_area":489,"s_units_cell":489,"s_units_cell_nonzero":10},{"stratum":3,"attribute":2,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":1},{"stratum":4,"attribute":2,"s_units_param_area":7,"s_units_cell":7,"s_units_cell_nonzero":0}]
+     579 |  55051.1945329019 |  883185.7509513970 | [{"stratum":2,"attribute":1,"s_units_param_area":489,"s_units_cell":162,"s_units_cell_nonzero":124},{"stratum":3,"attribute":1,"s_units_param_area":21,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":7,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     580 |   1803.7723047395 |  684025.2997333170 | [{"stratum":2,"attribute":2,"s_units_param_area":489,"s_units_cell":162,"s_units_cell_nonzero":4},{"stratum":3,"attribute":2,"s_units_param_area":21,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":7,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     581 |   5133.7550447602 |  133513.6135663060 | [{"stratum":2,"attribute":1,"s_units_param_area":47,"s_units_cell":34,"s_units_cell_nonzero":14}]
+     582 |    348.4064825640 |  133513.6135663060 | [{"stratum":2,"attribute":2,"s_units_param_area":47,"s_units_cell":34,"s_units_cell_nonzero":1}]
+     583 |   6090.1892757865 |  206200.8042574350 | [{"stratum":2,"attribute":1,"s_units_param_area":47,"s_units_cell":47,"s_units_cell_nonzero":18}]
+     584 |    676.6876973096 |  206200.8042574350 | [{"stratum":2,"attribute":2,"s_units_param_area":47,"s_units_cell":47,"s_units_cell_nonzero":2}]
+     585 |  16934.4670821607 | 1370191.4485156800 | [{"stratum":4,"attribute":1,"s_units_param_area":25,"s_units_cell":25,"s_units_cell_nonzero":10},{"stratum":5,"attribute":1,"s_units_param_area":100,"s_units_cell":100,"s_units_cell_nonzero":25}]
+     586 |   1865.3753590915 |  821752.6700330910 | [{"stratum":4,"attribute":2,"s_units_param_area":25,"s_units_cell":25,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":100,"s_units_cell":100,"s_units_cell_nonzero":4}]
+     587 |  15603.4355857452 | 1067681.6470598700 | [{"stratum":4,"attribute":1,"s_units_param_area":86,"s_units_cell":34,"s_units_cell_nonzero":2},{"stratum":5,"attribute":1,"s_units_param_area":543,"s_units_cell":124,"s_units_cell_nonzero":37}]
+     588 |   1591.8116265831 |  586185.4535318060 | [{"stratum":4,"attribute":2,"s_units_param_area":86,"s_units_cell":34,"s_units_cell_nonzero":2},{"stratum":5,"attribute":2,"s_units_param_area":543,"s_units_cell":124,"s_units_cell_nonzero":2}]
+     589 |  82424.5296916351 | 3836391.0626450800 | [{"stratum":4,"attribute":1,"s_units_param_area":86,"s_units_cell":86,"s_units_cell_nonzero":10},{"stratum":5,"attribute":1,"s_units_param_area":543,"s_units_cell":543,"s_units_cell_nonzero":202}]
+     590 |   6639.2601403658 | 2471916.6419642800 | [{"stratum":4,"attribute":2,"s_units_param_area":86,"s_units_cell":86,"s_units_cell_nonzero":2},{"stratum":5,"attribute":2,"s_units_param_area":543,"s_units_cell":543,"s_units_cell_nonzero":15}]
+     591 |  17289.9991834416 |  472804.5506164090 | [{"stratum":2,"attribute":1,"s_units_param_area":368,"s_units_cell":75,"s_units_cell_nonzero":38},{"stratum":4,"attribute":1,"s_units_param_area":74,"s_units_cell":57,"s_units_cell_nonzero":3},{"stratum":5,"attribute":1,"s_units_param_area":181,"s_units_cell":24,"s_units_cell_nonzero":8}]
+     592 |    188.1991283797 |  178079.7590496260 | [{"stratum":2,"attribute":2,"s_units_param_area":368,"s_units_cell":75,"s_units_cell_nonzero":1},{"stratum":4,"attribute":2,"s_units_param_area":74,"s_units_cell":57,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":181,"s_units_cell":24,"s_units_cell_nonzero":0}]
+     593 |  78905.1548831584 | 4259961.6452738100 | [{"stratum":2,"attribute":1,"s_units_param_area":368,"s_units_cell":368,"s_units_cell_nonzero":150},{"stratum":4,"attribute":1,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":4},{"stratum":5,"attribute":1,"s_units_param_area":181,"s_units_cell":181,"s_units_cell_nonzero":41}]
+     594 |   8482.9823251877 | 3192805.9212667200 | [{"stratum":2,"attribute":2,"s_units_param_area":368,"s_units_cell":368,"s_units_cell_nonzero":14},{"stratum":4,"attribute":2,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":1},{"stratum":5,"attribute":2,"s_units_param_area":181,"s_units_cell":181,"s_units_cell_nonzero":6}]
+     595 |  24469.2976676434 |  317554.8216848490 | [{"stratum":2,"attribute":1,"s_units_param_area":384,"s_units_cell":156,"s_units_cell_nonzero":60}]
+     596 |      8.0022316656 |    2358.4228702462 | [{"stratum":2,"attribute":2,"s_units_param_area":384,"s_units_cell":156,"s_units_cell_nonzero":0}]
+     597 |  52225.8991549375 | 1176079.5223644400 | [{"stratum":2,"attribute":1,"s_units_param_area":384,"s_units_cell":384,"s_units_cell_nonzero":124}]
+     598 |    842.7037368228 |  349812.3467738200 | [{"stratum":2,"attribute":2,"s_units_param_area":384,"s_units_cell":384,"s_units_cell_nonzero":2}]
+     599 |                   |                    | 
+     600 |                   |                    | 
+     601 |                   |                    | 
+     602 |                   |                    | 
+     603 |   7424.5980738685 |  534295.1351479920 | [{"stratum":5,"attribute":1,"s_units_param_area":146,"s_units_cell":39,"s_units_cell_nonzero":18}]
+     604 |   1232.0933891403 |  424586.7561711510 | [{"stratum":5,"attribute":2,"s_units_param_area":146,"s_units_cell":39,"s_units_cell_nonzero":3}]
+     605 |  30758.2303988555 | 2549189.1614960600 | [{"stratum":5,"attribute":1,"s_units_param_area":146,"s_units_cell":146,"s_units_cell_nonzero":72}]
+     606 |   4275.6677476396 | 1618895.6302687200 | [{"stratum":5,"attribute":2,"s_units_param_area":146,"s_units_cell":146,"s_units_cell_nonzero":10}]
+     607 |  30815.7755728771 | 2149502.1149733400 | [{"stratum":2,"attribute":1,"s_units_param_area":13,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":524,"s_units_cell":159,"s_units_cell_nonzero":76}]
+     608 |   4854.2431111655 | 1701443.2925121800 | [{"stratum":2,"attribute":2,"s_units_param_area":13,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":524,"s_units_cell":159,"s_units_cell_nonzero":12}]
+     609 |  88501.1696519015 | 5877688.8720485400 | [{"stratum":2,"attribute":1,"s_units_param_area":13,"s_units_cell":13,"s_units_cell_nonzero":2},{"stratum":5,"attribute":1,"s_units_param_area":524,"s_units_cell":524,"s_units_cell_nonzero":208}]
+     610 |  11762.1681668532 | 4457455.5575322000 | [{"stratum":2,"attribute":2,"s_units_param_area":13,"s_units_cell":13,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":524,"s_units_cell":524,"s_units_cell_nonzero":28}]
+     611 |   8477.7196424833 |  874999.9429771780 | [{"stratum":2,"attribute":1,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":14},{"stratum":5,"attribute":1,"s_units_param_area":81,"s_units_cell":44,"s_units_cell_nonzero":2}]
+     612 |   1797.5470200410 |  686565.9045068860 | [{"stratum":2,"attribute":2,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":1},{"stratum":5,"attribute":2,"s_units_param_area":81,"s_units_cell":44,"s_units_cell_nonzero":2}]
+     613 |  10545.4544776327 | 1589989.6474283700 | [{"stratum":2,"attribute":1,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":14},{"stratum":5,"attribute":1,"s_units_param_area":81,"s_units_cell":81,"s_units_cell_nonzero":7}]
+     614 |   3419.4849327155 | 1373298.9355799400 | [{"stratum":2,"attribute":2,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":1},{"stratum":5,"attribute":2,"s_units_param_area":81,"s_units_cell":81,"s_units_cell_nonzero":6}]
+     615 |   2899.6760471810 |  157575.2910850640 | [{"stratum":5,"attribute":1,"s_units_param_area":41,"s_units_cell":12,"s_units_cell_nonzero":6}]
+     616 |    853.9513815967 |  321148.9715301380 | [{"stratum":5,"attribute":2,"s_units_param_area":41,"s_units_cell":12,"s_units_cell_nonzero":2}]
+     617 |   7758.9463693940 |  432304.6943908140 | [{"stratum":5,"attribute":1,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":19}]
+     618 |   1217.7205873927 |  464164.2067472970 | [{"stratum":5,"attribute":2,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":3}]
+     619 |  27835.3331559231 | 1585378.8045847400 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":155,"s_units_cell_nonzero":63}]
+     620 |   4116.6801541960 | 1532840.7220797200 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":155,"s_units_cell_nonzero":10}]
+     621 |  37375.1375678389 |  782760.2009957430 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":154,"s_units_cell_nonzero":86}]
+     622 |    136.2790944474 |   24977.3568603293 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":154,"s_units_cell_nonzero":0}]
+     623 |   7989.7210132960 |  291067.4170894400 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":167,"s_units_cell_nonzero":16}]
+     624 |    871.5408229089 |  313248.4726926120 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":167,"s_units_cell_nonzero":2}]
+     625 | 105880.6065511710 | 3909813.2238869500 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":677,"s_units_cell_nonzero":256}]
+     626 |   6955.6413292508 | 2658257.0925962200 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":677,"s_units_cell_nonzero":17}]
+     627 |  86854.0212419964 | 3013184.3242819800 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":436,"s_units_cell_nonzero":223}]
+     628 |   3094.5104406765 | 1216785.3574972100 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":436,"s_units_cell_nonzero":8}]
+     629 |  55044.6279617787 |  837937.3194137370 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":162,"s_units_cell_nonzero":124}]
+     630 |   1847.2981271732 |  651335.8294499100 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":162,"s_units_cell_nonzero":4}]
+     631 |  38263.8494941869 | 3011585.9052687000 | [{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":9,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":783,"s_units_cell_nonzero":91}]
+     632 |   5438.2822947898 | 1982366.3992905400 | [{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":9,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":783,"s_units_cell_nonzero":13}]
+     633 |  12207.0165160617 |  728686.7623186120 | [{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":14,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":443,"s_units_cell_nonzero":25}]
+     634 |   1093.2573639169 |  335955.5681425980 | [{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":14,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":443,"s_units_cell_nonzero":2}]
+     635 |  30819.1155227843 | 2143543.1922757800 | [{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":159,"s_units_cell_nonzero":76}]
+     636 |   4848.7602029156 | 1704522.4531284500 | [{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":159,"s_units_cell_nonzero":12}]
+     637 |  32743.5450990116 | 1560553.7965648100 | [{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":156,"s_units_cell_nonzero":88}]
+     638 |    930.1614735721 |  515107.8749876260 | [{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":156,"s_units_cell_nonzero":3}]
+     639 |  69536.2635784712 | 3996663.1716806200 | [{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":330,"s_units_cell_nonzero":178}]
+     640 |   6619.4857908223 | 2474580.6197631700 | [{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":330,"s_units_cell_nonzero":17}]
+     641 |  62091.2958084207 | 2056422.7636552500 | [{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":209,"s_units_cell_nonzero":151}]
+     642 |   4175.2709599987 | 1608065.5370169700 | [{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":209,"s_units_cell_nonzero":10}]
+     643 |  26000.7796336135 | 4153000.9165010900 | [{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":446,"s_units_cell_nonzero":47}]
+     644 |  10391.0812149385 | 3467419.5785099200 | [{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":446,"s_units_cell_nonzero":24}]
+     645 |  56791.0792381024 | 3556766.5563755800 | [{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":410,"s_units_cell_nonzero":139}]
+     646 |   8132.7872887923 | 2986098.8461851800 | [{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":410,"s_units_cell_nonzero":20}]
+     647 |   7679.4177049772 |  423775.4514339190 | [{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":107,"s_units_cell_nonzero":22}]
+     648 |    278.4661659761 |  163741.6031451060 | [{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":107,"s_units_cell_nonzero":1}]
+     649 |  39861.9202188428 | 1154822.1611121800 | [{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":312,"s_units_cell_nonzero":99}]
+     650 |   2022.5336995469 |  828576.8277684280 | [{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":312,"s_units_cell_nonzero":5}]
+     651 |   9989.8803262308 | 1459460.7753162200 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":13,"s_units_cell_nonzero":2},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":144,"s_units_cell_nonzero":22}]
+     652 |   2435.8892968624 |  854303.4052463420 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":13,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":144,"s_units_cell_nonzero":6}]
+     653 |  30829.4404499676 | 2170230.4412903100 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":159,"s_units_cell_nonzero":76}]
+     654 |   4840.6378116456 | 1729859.7862496800 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":159,"s_units_cell_nonzero":12}]
+     655 |  18917.2012831263 |  849685.0889908270 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":130,"s_units_cell_nonzero":45},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":26,"s_units_cell_nonzero":0}]
+     656 |   2076.7052340555 |  752980.4587114930 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":130,"s_units_cell_nonzero":3},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":26,"s_units_cell_nonzero":2}]
+     657 |  15032.0367698265 | 1327986.6488344600 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":8,"s_units_cell_nonzero":4},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":17,"s_units_cell_nonzero":1},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":131,"s_units_cell_nonzero":33}]
+     658 |   1983.8667197793 |  724520.9616499810 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":8,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":17,"s_units_cell_nonzero":1},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":131,"s_units_cell_nonzero":4}]
+     659 |  32667.1856789386 | 1559720.2363552200 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":156,"s_units_cell_nonzero":88}]
+     660 |    990.2317361487 |  489111.6864547000 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":156,"s_units_cell_nonzero":3}]
+     661 |  27717.1975392350 | 1520464.4573704200 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":155,"s_units_cell_nonzero":63},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     662 |   4202.5392055942 | 1484471.5732016800 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":155,"s_units_cell_nonzero":10},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     663 |  17254.4404598998 |  479792.0902021900 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":75,"s_units_cell_nonzero":38},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":57,"s_units_cell_nonzero":3},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":24,"s_units_cell_nonzero":8}]
+     664 |    210.7303822619 |  177754.4564824540 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":75,"s_units_cell_nonzero":1},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":57,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":24,"s_units_cell_nonzero":0}]
+     665 |  11181.1271717949 |  431400.1849686200 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":52,"s_units_cell_nonzero":8},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":109,"s_units_cell_nonzero":20}]
+     666 |    801.6142175928 |  323936.8368658110 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":52,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":109,"s_units_cell_nonzero":2}]
+     667 |  15603.4310814711 | 1068321.3810035700 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":34,"s_units_cell_nonzero":2},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":124,"s_units_cell_nonzero":37}]
+     668 |   1591.4357645828 |  582492.4727025280 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":34,"s_units_cell_nonzero":2},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":124,"s_units_cell_nonzero":2}]
+     669 |  37241.5177735163 |  821732.7883292290 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":154,"s_units_cell_nonzero":86},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     670 |    233.3917951738 |   70667.8549413140 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":154,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     671 |  17967.4431591802 |  475571.5689694790 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":31,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":128,"s_units_cell_nonzero":44}]
+     672 |   1229.2699240903 |  475639.3981756070 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":31,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":128,"s_units_cell_nonzero":3}]
+     673 |  78919.7279559481 | 4180771.4325669100 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":368,"s_units_cell_nonzero":150},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":74,"s_units_cell_nonzero":4},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":181,"s_units_cell_nonzero":41}]
+     674 |   8473.7483153538 | 3140015.1652553900 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":368,"s_units_cell_nonzero":14},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":74,"s_units_cell_nonzero":1},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":181,"s_units_cell_nonzero":6}]
+     675 |  69481.0292370365 | 4032256.6343319800 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":330,"s_units_cell_nonzero":178}]
+     676 |   6662.9374224618 | 2494820.4623057900 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":330,"s_units_cell_nonzero":17}]
+     677 |  62137.5853460520 | 1977019.2347163900 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":209,"s_units_cell_nonzero":151}]
+     678 |   4138.8560071690 | 1566687.1676357500 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":209,"s_units_cell_nonzero":10}]
+     679 |  26215.5592564369 | 4202871.7925269000 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":446,"s_units_cell_nonzero":47}]
+     680 |  10222.1188481900 | 3473994.7710213200 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":446,"s_units_cell_nonzero":24}]
+     681 |  56822.7081333938 | 3572236.1326080800 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":410,"s_units_cell_nonzero":139}]
+     682 |   8107.9055382062 | 2988624.4068310000 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":410,"s_units_cell_nonzero":20}]
+     683 |   7645.1230837742 |  423018.9475523780 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":107,"s_units_cell_nonzero":22}]
+     684 |    305.4449840271 |  157762.6333749810 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":107,"s_units_cell_nonzero":1}]
+     685 |  39866.8428023802 | 1099072.7610075300 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":312,"s_units_cell_nonzero":99}]
+     686 |   2018.6612122315 |  799332.6513588580 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":312,"s_units_cell_nonzero":5}]
+     687 |  38429.1099200849 | 2838247.1960837900 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":9,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":783,"s_units_cell_nonzero":91},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     688 |   5340.7998644141 | 1847658.2613532900 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":9,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":783,"s_units_cell_nonzero":13},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     689 |  12376.7710852551 |  669620.4495762280 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":14,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":443,"s_units_cell_nonzero":25},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     690 |    993.1239660847 |  295665.3127757900 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":14,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":443,"s_units_cell_nonzero":2},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     691 |   7918.8297484711 |  286106.1867667000 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":167,"s_units_cell_nonzero":16},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     692 |    923.0634451367 |  312389.0136035480 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":167,"s_units_cell_nonzero":2},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     693 | 105721.6574121930 | 3876733.0562882800 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":677,"s_units_cell_nonzero":256},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     694 |   7071.1629871191 | 2630731.2375268900 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":677,"s_units_cell_nonzero":17},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     695 |  86954.4664639746 | 3080201.4080979600 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":436,"s_units_cell_nonzero":223},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     696 |   3021.5084814173 | 1275183.5106860300 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":436,"s_units_cell_nonzero":8},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     697 |  54800.6625928593 |  910790.8414609950 | [{"stratum":2,"attribute":1,"s_units_param_area":1442,"s_units_cell":162,"s_units_cell_nonzero":124},{"stratum":3,"attribute":1,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     698 |   2024.6082029713 |  663959.8432418350 | [{"stratum":2,"attribute":2,"s_units_param_area":1442,"s_units_cell":162,"s_units_cell_nonzero":4},{"stratum":3,"attribute":2,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     699 |  57067.8641387635 |  197371.6796059090 | [{"stratum":2,"attribute":3,"s_units_param_area":162,"s_units_cell":162,"s_units_cell_nonzero":128}]
+     700 |  89987.8629695191 | 1869006.0288482500 | [{"stratum":2,"attribute":3,"s_units_param_area":436,"s_units_cell":436,"s_units_cell_nonzero":231}]
+     701 |  31956.4700904431 |  804352.4533724390 | [{"stratum":2,"attribute":3,"s_units_param_area":677,"s_units_cell":155,"s_units_cell_nonzero":73}]
+     702 | 112842.2443903220 | 2128275.8089777400 | [{"stratum":2,"attribute":3,"s_units_param_area":677,"s_units_cell":677,"s_units_cell_nonzero":273}]
+     703 |   8829.5579206612 |  392091.6306579340 | [{"stratum":2,"attribute":3,"s_units_param_area":167,"s_units_cell":167,"s_units_cell_nonzero":18}]
+     704 |  13224.3872657277 |  648248.8197948080 | [{"stratum":3,"attribute":3,"s_units_param_area":14,"s_units_cell":14,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":443,"s_units_cell":443,"s_units_cell_nonzero":27}]
+     705 |  43722.2338589809 | 1354773.3990052600 | [{"stratum":3,"attribute":3,"s_units_param_area":9,"s_units_cell":9,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":783,"s_units_cell":783,"s_units_cell_nonzero":104}]
+     706 |  41889.3678622577 |  634020.6360321080 | [{"stratum":5,"attribute":3,"s_units_param_area":312,"s_units_cell":312,"s_units_cell_nonzero":104}]
+     707 |   7992.7669537327 |  222328.9056679530 | [{"stratum":5,"attribute":3,"s_units_param_area":107,"s_units_cell":107,"s_units_cell_nonzero":23}]
+     708 |  64915.6080981307 | 2210268.3590037800 | [{"stratum":5,"attribute":3,"s_units_param_area":410,"s_units_cell":410,"s_units_cell_nonzero":159}]
+     709 |  35864.5739209331 | 2548080.3077409700 | [{"stratum":5,"attribute":3,"s_units_param_area":446,"s_units_cell":446,"s_units_cell_nonzero":71}]
+     710 |  66308.8304523761 | 1144676.9897381600 | [{"stratum":5,"attribute":3,"s_units_param_area":209,"s_units_cell":209,"s_units_cell_nonzero":161}]
+     711 |  76155.2114434479 | 1748937.8805624600 | [{"stratum":5,"attribute":3,"s_units_param_area":330,"s_units_cell":330,"s_units_cell_nonzero":195}]
+     712 |   1314.4155519550 |     184.7702046369 | [{"stratum":3,"attribute":3,"s_units_param_area":168,"s_units_cell":7,"s_units_cell_nonzero":2},{"stratum":4,"attribute":3,"s_units_param_area":217,"s_units_cell":28,"s_units_cell_nonzero":2}]
+     713 |  29237.2952536837 |  182337.6904492610 | [{"stratum":3,"attribute":3,"s_units_param_area":168,"s_units_cell":168,"s_units_cell_nonzero":68},{"stratum":4,"attribute":3,"s_units_param_area":217,"s_units_cell":217,"s_units_cell_nonzero":16}]
+     714 |  89165.6753528101 | 1162214.3619548900 | [{"stratum":1,"attribute":3,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":38},{"stratum":3,"attribute":3,"s_units_param_area":532,"s_units_cell":532,"s_units_cell_nonzero":242},{"stratum":4,"attribute":3,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":0}]
+     715 |   2968.8118133848 |    2881.3728950904 | [{"stratum":4,"attribute":3,"s_units_param_area":346,"s_units_cell":27,"s_units_cell_nonzero":6}]
+     716 |  28798.5557198841 |  590666.3138373130 | [{"stratum":4,"attribute":3,"s_units_param_area":346,"s_units_cell":346,"s_units_cell_nonzero":73}]
+     717 |   6360.0973539221 |  156822.2815415180 | [{"stratum":3,"attribute":3,"s_units_param_area":205,"s_units_cell":19,"s_units_cell_nonzero":11},{"stratum":4,"attribute":3,"s_units_param_area":218,"s_units_cell":106,"s_units_cell_nonzero":1},{"stratum":5,"attribute":3,"s_units_param_area":198,"s_units_cell":27,"s_units_cell_nonzero":6}]
+     718 |  78511.8752974008 |  784938.3208709920 | [{"stratum":3,"attribute":3,"s_units_param_area":205,"s_units_cell":205,"s_units_cell_nonzero":148},{"stratum":4,"attribute":3,"s_units_param_area":218,"s_units_cell":218,"s_units_cell_nonzero":1},{"stratum":5,"attribute":3,"s_units_param_area":198,"s_units_cell":198,"s_units_cell_nonzero":67}]
+     719 |  79165.1358966913 |  665835.2499302610 | [{"stratum":2,"attribute":3,"s_units_param_area":79,"s_units_cell":79,"s_units_cell_nonzero":39},{"stratum":3,"attribute":3,"s_units_param_area":328,"s_units_cell":328,"s_units_cell_nonzero":166},{"stratum":4,"attribute":3,"s_units_param_area":232,"s_units_cell":232,"s_units_cell_nonzero":14}]
+     720 |  22187.7732815520 |  775577.5049648050 | [{"stratum":2,"attribute":3,"s_units_param_area":489,"s_units_cell":122,"s_units_cell_nonzero":49},{"stratum":3,"attribute":3,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":10},{"stratum":4,"attribute":3,"s_units_param_area":7,"s_units_cell":7,"s_units_cell_nonzero":0}]
+     721 | 121302.4239733680 | 2181351.0220148000 | [{"stratum":2,"attribute":3,"s_units_param_area":489,"s_units_cell":489,"s_units_cell_nonzero":284},{"stratum":3,"attribute":3,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":10},{"stratum":4,"attribute":3,"s_units_param_area":7,"s_units_cell":7,"s_units_cell_nonzero":0}]
+     722 |  56854.9668376414 |  205320.5234551200 | [{"stratum":2,"attribute":3,"s_units_param_area":489,"s_units_cell":162,"s_units_cell_nonzero":128},{"stratum":3,"attribute":3,"s_units_param_area":21,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":7,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     723 |   5482.1615273243 |       0.0000000000 | [{"stratum":2,"attribute":3,"s_units_param_area":47,"s_units_cell":34,"s_units_cell_nonzero":15}]
+     724 |   6766.8769730961 |       0.0000000000 | [{"stratum":2,"attribute":3,"s_units_param_area":47,"s_units_cell":47,"s_units_cell_nonzero":20}]
+     725 |  18799.8424412522 |  978431.6334133770 | [{"stratum":4,"attribute":3,"s_units_param_area":25,"s_units_cell":25,"s_units_cell_nonzero":10},{"stratum":5,"attribute":3,"s_units_param_area":100,"s_units_cell":100,"s_units_cell_nonzero":29}]
+     726 |  17195.2472123283 |  580389.3348794100 | [{"stratum":4,"attribute":3,"s_units_param_area":86,"s_units_cell":34,"s_units_cell_nonzero":4},{"stratum":5,"attribute":3,"s_units_param_area":543,"s_units_cell":124,"s_units_cell_nonzero":39}]
+     727 |  89063.7898320008 | 2589429.9938363500 | [{"stratum":4,"attribute":3,"s_units_param_area":86,"s_units_cell":86,"s_units_cell_nonzero":12},{"stratum":5,"attribute":3,"s_units_param_area":543,"s_units_cell":543,"s_units_cell_nonzero":217}]
+     728 |  17478.1983118213 |  292543.1748930600 | [{"stratum":2,"attribute":3,"s_units_param_area":368,"s_units_cell":75,"s_units_cell_nonzero":39},{"stratum":4,"attribute":3,"s_units_param_area":74,"s_units_cell":57,"s_units_cell_nonzero":3},{"stratum":5,"attribute":3,"s_units_param_area":181,"s_units_cell":24,"s_units_cell_nonzero":8}]
+     729 |  87388.1372083461 | 2342846.3209301700 | [{"stratum":2,"attribute":3,"s_units_param_area":368,"s_units_cell":368,"s_units_cell_nonzero":164},{"stratum":4,"attribute":3,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":5},{"stratum":5,"attribute":3,"s_units_param_area":181,"s_units_cell":181,"s_units_cell_nonzero":47}]
+     730 |  24477.2998993091 |  315573.6889477060 | [{"stratum":2,"attribute":3,"s_units_param_area":384,"s_units_cell":156,"s_units_cell_nonzero":60}]
+     731 |  53068.6028917603 |  848302.5990094410 | [{"stratum":2,"attribute":3,"s_units_param_area":384,"s_units_cell":384,"s_units_cell_nonzero":126}]
+     732 |                   |                    | 
+     733 |                   |                    | 
+     734 |   8656.6914630087 |  157807.7949901590 | [{"stratum":5,"attribute":3,"s_units_param_area":146,"s_units_cell":39,"s_units_cell_nonzero":21}]
+     735 |  35033.8981464951 | 1182588.9541263600 | [{"stratum":5,"attribute":3,"s_units_param_area":146,"s_units_cell":146,"s_units_cell_nonzero":82}]
+     736 |  35670.0186840425 |  620948.3994265260 | [{"stratum":2,"attribute":3,"s_units_param_area":13,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":524,"s_units_cell":159,"s_units_cell_nonzero":88}]
+     737 | 100263.3378187550 | 2511821.7979876300 | [{"stratum":2,"attribute":3,"s_units_param_area":13,"s_units_cell":13,"s_units_cell_nonzero":2},{"stratum":5,"attribute":3,"s_units_param_area":524,"s_units_cell":524,"s_units_cell_nonzero":236}]
+     738 |  10275.2666625244 |  617587.8819366530 | [{"stratum":2,"attribute":3,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":15},{"stratum":5,"attribute":3,"s_units_param_area":81,"s_units_cell":44,"s_units_cell_nonzero":4}]
+     739 |  13964.9394103482 |  842215.4198916400 | [{"stratum":2,"attribute":3,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":15},{"stratum":5,"attribute":3,"s_units_param_area":81,"s_units_cell":81,"s_units_cell_nonzero":13}]
+     740 |   3753.6274287776 |  164000.3946004800 | [{"stratum":5,"attribute":3,"s_units_param_area":41,"s_units_cell":12,"s_units_cell_nonzero":8}]
+     741 |   8976.6669567868 |  320062.6419503590 | [{"stratum":5,"attribute":3,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":22}]
+     742 |  31952.0133101191 |  789736.4903399850 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":155,"s_units_cell_nonzero":73}]
+     743 |  37511.4166622863 |  778467.0077482530 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":154,"s_units_cell_nonzero":86}]
+     744 |   8861.2618362048 |  313771.5278048590 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":167,"s_units_cell_nonzero":18}]
+     745 | 112836.2478804210 | 2064673.6858022900 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":677,"s_units_cell_nonzero":273}]
+     746 |  89948.5316826729 | 1939237.8471334800 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":436,"s_units_cell_nonzero":231}]
+     747 |  56891.9260889518 |  184661.8903612250 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":162,"s_units_cell_nonzero":128}]
+     748 |  43702.1317889767 | 1326802.1674126400 | [{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":9,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":783,"s_units_cell_nonzero":104}]
+     749 |  13300.2738799786 |  473648.3917376780 | [{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":14,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":443,"s_units_cell_nonzero":27}]
+     750 |  35667.8757256999 |  618754.8182227130 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":159,"s_units_cell_nonzero":88}]
+     751 |  33673.7065725837 | 1170647.6330880200 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":156,"s_units_cell_nonzero":91}]
+     752 |  76155.7493692934 | 1811597.7553629600 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":330,"s_units_cell_nonzero":195}]
+     753 |  66266.5667684194 | 1122949.9252872100 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":209,"s_units_cell_nonzero":161}]
+     754 |  36391.8608485520 | 1889714.9025337400 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":446,"s_units_cell_nonzero":71}]
+     755 |  64923.8665268948 | 2167920.9227835400 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":410,"s_units_cell_nonzero":159}]
+     756 |   7957.8838709533 |  296159.7555259980 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":107,"s_units_cell_nonzero":23}]
+     757 |  41884.4539183898 |  640445.1481674280 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":312,"s_units_cell_nonzero":104}]
+     758 |  12425.7696230932 |  755121.6881938940 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":13,"s_units_cell_nonzero":2},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":144,"s_units_cell_nonzero":28}]
+     759 |  35670.0782616132 |  616693.9679756280 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":159,"s_units_cell_nonzero":88}]
+     760 |  20993.9065171817 |  469623.8998593230 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":130,"s_units_cell_nonzero":48},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":26,"s_units_cell_nonzero":2}]
+     761 |  17015.9034896058 |  742642.2606110500 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":8,"s_units_cell_nonzero":4},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":17,"s_units_cell_nonzero":2},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":131,"s_units_cell_nonzero":37}]
+     762 |  33657.4174150873 | 1187599.8051429700 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":156,"s_units_cell_nonzero":91}]
+     763 |  31919.7367448291 |  784103.1893318060 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":155,"s_units_cell_nonzero":73},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     764 |  17465.1708421616 |  305711.9960880100 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":75,"s_units_cell_nonzero":39},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":57,"s_units_cell_nonzero":3},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":24,"s_units_cell_nonzero":8}]
+     765 |  11982.7413893877 |  454917.4882465800 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":52,"s_units_cell_nonzero":8},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":109,"s_units_cell_nonzero":22}]
+     766 |  17194.8668460539 |  586570.3924049190 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":34,"s_units_cell_nonzero":4},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":124,"s_units_cell_nonzero":39}]
+     767 |  37474.9095686901 |  763973.9128526560 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":154,"s_units_cell_nonzero":86},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     768 |  19196.7130832705 |  323655.5843016060 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":31,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":128,"s_units_cell_nonzero":47}]
+     769 |  87393.4762713019 | 2306515.8281178400 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":368,"s_units_cell_nonzero":164},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":74,"s_units_cell_nonzero":5},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":181,"s_units_cell_nonzero":47}]
+     770 |  76143.9666594982 | 1825034.5749718200 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":330,"s_units_cell_nonzero":195}]
+     771 |  66276.4413532210 | 1112663.2676683800 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":209,"s_units_cell_nonzero":161}]
+     772 |  36437.6781046268 | 1857003.4726604200 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":446,"s_units_cell_nonzero":71}]
+     773 |  64930.6136716000 | 2164475.5315363500 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":410,"s_units_cell_nonzero":159}]
+     774 |   7950.5680678013 |  298735.7951324700 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":107,"s_units_cell_nonzero":23}]
+     775 |  41885.5040146117 |  636202.9634840790 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":312,"s_units_cell_nonzero":104}]
+     776 |  43769.9097844989 | 1233942.9611370600 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":9,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":783,"s_units_cell_nonzero":104},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     777 |  13369.8950513397 |  439551.9287813040 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":14,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":443,"s_units_cell_nonzero":27},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     778 |   8841.8931936078 |  311723.8799754870 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":167,"s_units_cell_nonzero":18},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     779 | 112792.8203993130 | 2042623.7625085300 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":677,"s_units_cell_nonzero":273},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     780 |  89975.9749453920 | 1952174.9024644300 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":436,"s_units_cell_nonzero":231},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
+     781 |  56825.2707958306 |  194305.1920704470 | [{"stratum":2,"attribute":3,"s_units_param_area":1442,"s_units_cell":162,"s_units_cell_nonzero":128},{"stratum":3,"attribute":3,"s_units_param_area":23,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":1226,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":0,"s_units_cell_nonzero":0}]
 (249 rows)
 
