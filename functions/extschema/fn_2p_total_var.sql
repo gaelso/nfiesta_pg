@@ -17,7 +17,8 @@
 -- DROP FUNCTION @extschema@.fn_2p_total_var(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_2p_total_var(
-    IN conf_id integer
+    IN conf_id integer,
+    IN force_synthetic boolean default 'false'
 )
   RETURNS TABLE(
 	attribute integer,
@@ -38,7 +39,13 @@ BEGIN
 -------------------------------------------------------------------------------
 
 	with w_data as (
-		select * from @extschema@.fn_2p_data(' || conf_id || ') where is_target
+		select 
+			gid, cluster, attribute, stratum, plots_per_cluster, plcount, 
+			case when ' || force_synthetic || ' then false else cluster_is_in_cell end as cluster_is_in_cell, 
+			ldsity_d, ldsity_d_plus, is_aux, is_target, geom, ldsity_res_d, 
+			ldsity_res_d_plus, pix, sweight, delta_t__g_beta, nb_sampling_units, 
+			sweight_strata_sum, lambda_d_plus, sigma
+		from @extschema@.fn_2p_data(' || conf_id || ') where is_target
 	)
 	, w_I AS (
 	        SELECT distinct
@@ -278,4 +285,4 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_2p_total_var(integer) IS 'Function computing total and variance using regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_2p_total_var(integer, boolean) IS 'Function computing total and variance using regression estimate.';

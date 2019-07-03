@@ -18,7 +18,8 @@
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_1p2p_ratio_var(
     IN conf_id integer,
-    IN conf_id__denom integer
+    IN conf_id__denom integer,
+    IN force_synthetic boolean default 'false'
 )
   RETURNS TABLE(
 	attribute integer,
@@ -70,7 +71,13 @@ BEGIN
 	)
 ------------------------------------denominator-----------------------------------
         , w_data__denom as (
-		select * from (select (@extschema@.fn_2p_data(denom_conf_id)).* from w_conf) as alldata where is_target
+		select
+			gid, cluster, attribute, stratum, plots_per_cluster, plcount, 
+			case when ' || force_synthetic || ' then false else cluster_is_in_cell end as cluster_is_in_cell, 
+			ldsity_d, ldsity_d_plus, is_aux, is_target, geom, ldsity_res_d, 
+			ldsity_res_d_plus, pix, sweight, delta_t__g_beta, nb_sampling_units, 
+			sweight_strata_sum, lambda_d_plus, sigma
+		from (select (@extschema@.fn_2p_data(denom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_I__denom AS (
 	        SELECT distinct
@@ -339,4 +346,4 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_1p2p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_1p2p_ratio_var(integer, integer, boolean) IS 'Function computing ratio and variance using regression estimate.';
