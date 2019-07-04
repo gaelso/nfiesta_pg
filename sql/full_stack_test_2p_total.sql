@@ -13,7 +13,7 @@
 --
 refresh materialized view nfiesta_test.v_ldsity_conf;
 with w_conf as (
-		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total_no_sigma'
+		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' and sigma = False
 			and param_area <= 48
 )
 , w_conf_info as (
@@ -35,5 +35,5 @@ from w_res
 select v_conf_overview.conf_id, round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
 from nfiesta_test.t_result 
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.conf_id) 
-where estimate_type_str = '2p_total_no_sigma' 
+where estimate_type_str = '2p_total' and sigma = False
 order by v_conf_overview.conf_id;

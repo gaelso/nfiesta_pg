@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
---drop view if exists @extschema@.v_conf_overview;
+-- drop view if exists @extschema@.v_conf_overview;
 create or replace view @extschema@.v_conf_overview as (
 with w_confs as (
 	select
@@ -41,60 +41,30 @@ with w_confs as (
 				ted_2ndph.id is not null and 
 				ted_0thph.id is not null and 
 				ted_2ndph_denom.id is null and 
-				ted_0thph_denom.id is null and
-				t_aux_conf.sigma = false
-			then '2p_total_no_sigma'
-			when 
-				ted_2ndph.id is not null and 
-				ted_0thph.id is not null and 
-				ted_2ndph_denom.id is null and 
-				ted_0thph_denom.id is null and
-				t_aux_conf.sigma = true
-			then '2p_total_with_sigma'
+				ted_0thph_denom.id is null
+			then '2p_total'
 			when 
 				ted_2ndph.id is not null and 
 				ted_0thph.id is not null and 
 				ted_2ndph_denom.id is not null and 
-				ted_0thph_denom.id is null and 
-				t_aux_conf.sigma = false
-			then '2p1p_ratio_no_sigma'
-			when 
-				ted_2ndph.id is not null and 
-				ted_0thph.id is not null and 
-				ted_2ndph_denom.id is not null and 
-				ted_0thph_denom.id is null and
-				t_aux_conf.sigma = true
-			then '2p1p_ratio_with_sigma'
+				ted_0thph_denom.id is null
+			then '2p1p_ratio'
 			when 
 				ted_2ndph.id is not null and 
 				ted_0thph.id is null and 
 				ted_2ndph_denom.id is not null and 
-				ted_0thph_denom.id is not null and 
-				t_aux_conf_denom.sigma = false
-			then '1p2p_ratio_no_sigma'
-			when 
-				ted_2ndph.id is not null and 
-				ted_0thph.id is null and 
-				ted_2ndph_denom.id is not null and 
-				ted_0thph_denom.id is not null and
-				t_aux_conf_denom.sigma = true
-			then '1p2p_ratio_with_sigma'
+				ted_0thph_denom.id is not null
+			then '1p2p_ratio'
 			when 
 				ted_2ndph.id is not null and 
 				ted_0thph.id is not null and 
 				ted_2ndph_denom.id is not null and 
-				ted_0thph_denom.id is not null and 
-				t_aux_conf.sigma = false
-			then '2p2p_ratio_no_sigma'
-			when 
-				ted_2ndph.id is not null and 
-				ted_0thph.id is not null and 
-				ted_2ndph_denom.id is not null and 
-				ted_0thph_denom.id is not null and
-				t_aux_conf.sigma = true
-			then '2p2p_ratio_with_sigma'
+				ted_0thph_denom.id is not null
+			then '2p2p_ratio'
 			else 'unknown'
 		end as estimate_type_str,
+		coalesce(t_aux_conf.sigma, t_aux_conf_denom.sigma) as sigma,
+		coalesce(t_total_estimate_conf.force_synthetic, t_total_estimate_conf_denom.force_synthetic) as force_synthetic,
 ------------------------additional info begin-----------------------------------
 		coalesce(t_aux_conf.param_area, t_aux_conf_denom.param_area) as param_area, 
 		coalesce(f_a_param_area.param_area_code, f_a_param_area_denom.param_area_code) as param_area_code,
@@ -133,7 +103,8 @@ with w_confs as (
 		array_agg(t_panel2total_2ndph_est_data.reference_year_set order by t_panel2total_2ndph_est_data.panel) as est_data_2ndph_ref_year_sets
 	from w_confs
 	inner join @extschema@.t_panel2total_2ndph_est_data on (t_panel2total_2ndph_est_data.total_estimate_data = w_confs.ted_2ndph_id)
-	group by conf_id, tec_id, ted_2ndph_id, ted_0thph_id, tac_id, tec_d_id, ted_2ndph_d_id, ted_0thph_d_id, tac_d_id, estimate_type_str,
+	group by conf_id, tec_id, ted_2ndph_id, ted_0thph_id, tac_id, tec_d_id, ted_2ndph_d_id, ted_0thph_d_id, tac_d_id,
+			estimate_type_str, sigma, force_synthetic,
 			param_area, param_area_code, 
 			model, model_description, 
 			estimation_cell, estimation_cell_label, target_variable, target_variable_label, 
@@ -143,7 +114,8 @@ with w_confs as (
 		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
 	from w_confs_2nd_panels
 	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.tac_id)
-	group by conf_id, tec_id, ted_2ndph_id, ted_0thph_id, tac_id, tec_d_id, ted_2ndph_d_id, ted_0thph_d_id, tac_d_id, estimate_type_str,
+	group by conf_id, tec_id, ted_2ndph_id, ted_0thph_id, tac_id, tec_d_id, ted_2ndph_d_id, ted_0thph_d_id, tac_d_id,
+			estimate_type_str, sigma, force_synthetic,
 			param_area, param_area_code, 
 			model, model_description, 
 			estimation_cell, estimation_cell_label, target_variable, target_variable_label, 

@@ -61484,559 +61484,559 @@ COPY nfiesta_test.t_variable  FROM stdin;
 --
 
 COPY nfiesta_test.t_total_estimate_conf  FROM stdin;
-5	2	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-6	2	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-7	2	2011-01-01	2015-12-31	1p,forest area,	3	1
-8	2	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-9	3	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-10	3	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-11	3	2011-01-01	2015-12-31	1p,forest area,	3	1
-12	3	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-13	4	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-14	4	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-15	4	2011-01-01	2015-12-31	1p,forest area,	3	1
-16	4	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-25	7	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-26	7	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-27	7	2011-01-01	2015-12-31	1p,forest area,	3	1
-28	7	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-962	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO27	1	2
-963	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO27	2	2
-965	3	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO28	1	2
-33	9	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-34	9	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-35	9	2011-01-01	2015-12-31	1p,forest area,	3	1
-36	9	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-37	10	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-38	10	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-39	10	2011-01-01	2015-12-31	1p,forest area,	3	1
-40	10	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-41	11	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-42	11	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-43	11	2011-01-01	2015-12-31	1p,forest area,	3	1
-44	11	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-45	12	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-46	12	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-47	12	2011-01-01	2015-12-31	1p,forest area,	3	1
-48	12	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-49	13	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-50	13	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-51	13	2011-01-01	2015-12-31	1p,forest area,	3	1
-52	13	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-53	14	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-54	14	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-55	14	2011-01-01	2015-12-31	1p,forest area,	3	1
-56	14	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-57	15	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-58	15	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-59	15	2011-01-01	2015-12-31	1p,forest area,	3	1
-60	15	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-61	16	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-62	16	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-63	16	2011-01-01	2015-12-31	1p,forest area,	3	1
-64	16	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-966	3	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO28	2	2
-968	101	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO29	1	2
-969	101	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO29	2	2
-971	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO29	1	2
-972	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO29	2	2
-983	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO32	1	2
-984	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO32	2	2
-101	26	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-102	26	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-103	26	2011-01-01	2015-12-31	1p,forest area,	3	1
-104	26	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-105	27	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-106	27	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-107	27	2011-01-01	2015-12-31	1p,forest area,	3	1
-108	27	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-989	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO34	1	2
-990	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO34	2	2
-992	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO35	1	2
-993	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO35	2	2
-117	30	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-118	30	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-119	30	2011-01-01	2015-12-31	1p,forest area,	3	1
-120	30	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-121	31	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-122	31	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-123	31	2011-01-01	2015-12-31	1p,forest area,	3	1
-124	31	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-125	32	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-126	32	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-127	32	2011-01-01	2015-12-31	1p,forest area,	3	1
-128	32	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-129	33	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-130	33	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-131	33	2011-01-01	2015-12-31	1p,forest area,	3	1
-132	33	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-133	34	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-134	34	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-135	34	2011-01-01	2015-12-31	1p,forest area,	3	1
-136	34	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-137	35	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-138	35	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-139	35	2011-01-01	2015-12-31	1p,forest area,	3	1
-140	35	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-141	36	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-142	36	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-143	36	2011-01-01	2015-12-31	1p,forest area,	3	1
-144	36	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-145	37	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-146	37	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-147	37	2011-01-01	2015-12-31	1p,forest area,	3	1
-148	37	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-149	38	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-150	38	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-151	38	2011-01-01	2015-12-31	1p,forest area,	3	1
-152	38	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-153	39	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-154	39	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-155	39	2011-01-01	2015-12-31	1p,forest area,	3	1
-156	39	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-157	40	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-158	40	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-159	40	2011-01-01	2015-12-31	1p,forest area,	3	1
-160	40	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-161	41	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-162	41	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-163	41	2011-01-01	2015-12-31	1p,forest area,	3	1
-164	41	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-165	42	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-166	42	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-167	42	2011-01-01	2015-12-31	1p,forest area,	3	1
-168	42	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-169	43	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-170	43	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-171	43	2011-01-01	2015-12-31	1p,forest area,	3	1
-172	43	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-995	11	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO36	1	2
-996	11	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO36	2	2
-998	12	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO37	1	2
-999	12	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO37	2	2
-1001	13	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO38	1	2
-1002	13	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO38	2	2
-1004	14	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO39	1	2
-1005	14	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO39	2	2
-1007	15	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO40	1	2
-1008	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO40	2	2
-1010	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO41	1	2
-1011	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO41	2	2
-1052	65	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N285	1	2
-1053	65	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N285	2	2
-1055	26	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N285	1	2
-257	65	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-258	65	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-259	65	2011-01-01	2015-12-31	1p,forest area,	3	1
-260	65	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-261	66	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-262	66	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-263	66	2011-01-01	2015-12-31	1p,forest area,	3	1
-264	66	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-285	72	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-286	72	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-287	72	2011-01-01	2015-12-31	1p,forest area,	3	1
-288	72	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-289	73	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-290	73	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-291	73	2011-01-01	2015-12-31	1p,forest area,	3	1
-292	73	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-293	74	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-294	74	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-295	74	2011-01-01	2015-12-31	1p,forest area,	3	1
-296	74	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-1056	26	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N285	2	2
-1061	27	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N290	1	2
-1062	27	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N290	2	2
-313	79	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-314	79	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-315	79	2011-01-01	2015-12-31	1p,forest area,	3	1
-316	79	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-317	80	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-318	80	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-319	80	2011-01-01	2015-12-31	1p,forest area,	3	1
-320	80	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-321	81	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-322	81	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-323	81	2011-01-01	2015-12-31	1p,forest area,	3	1
-324	81	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-325	82	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-326	82	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-327	82	2011-01-01	2015-12-31	1p,forest area,	3	1
-328	82	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-333	84	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-334	84	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-335	84	2011-01-01	2015-12-31	1p,forest area,	3	1
-336	84	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-337	85	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-338	85	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-339	85	2011-01-01	2015-12-31	1p,forest area,	3	1
-340	85	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-341	86	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-342	86	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-343	86	2011-01-01	2015-12-31	1p,forest area,	3	1
-344	86	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-345	87	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-346	87	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-347	87	2011-01-01	2015-12-31	1p,forest area,	3	1
-348	87	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-349	88	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-350	88	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-351	88	2011-01-01	2015-12-31	1p,forest area,	3	1
-352	88	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-353	89	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-354	89	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-355	89	2011-01-01	2015-12-31	1p,forest area,	3	1
-356	89	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-357	90	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-358	90	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-359	90	2011-01-01	2015-12-31	1p,forest area,	3	1
-360	90	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-361	91	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-362	91	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-363	91	2011-01-01	2015-12-31	1p,forest area,	3	1
-364	91	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-365	92	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-366	92	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-367	92	2011-01-01	2015-12-31	1p,forest area,	3	1
-368	92	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-369	93	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-370	93	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-371	93	2011-01-01	2015-12-31	1p,forest area,	3	1
-372	93	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-373	94	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-374	94	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-375	94	2011-01-01	2015-12-31	1p,forest area,	3	1
-376	94	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-377	95	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-378	95	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-379	95	2011-01-01	2015-12-31	1p,forest area,	3	1
-380	95	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-381	96	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-382	96	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-383	96	2011-01-01	2015-12-31	1p,forest area,	3	1
-384	96	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-385	97	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-386	97	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-387	97	2011-01-01	2015-12-31	1p,forest area,	3	1
-388	97	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-389	98	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-390	98	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-391	98	2011-01-01	2015-12-31	1p,forest area,	3	1
-392	98	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-393	99	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-394	99	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-395	99	2011-01-01	2015-12-31	1p,forest area,	3	1
-396	99	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-397	100	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-398	100	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-399	100	2011-01-01	2015-12-31	1p,forest area,	3	1
-400	100	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-401	101	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-402	101	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-403	101	2011-01-01	2015-12-31	1p,forest area,	3	1
-404	101	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-405	102	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-406	102	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-407	102	2011-01-01	2015-12-31	1p,forest area,	3	1
-408	102	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-409	103	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-410	103	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-411	103	2011-01-01	2015-12-31	1p,forest area,	3	1
-412	103	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-413	104	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-414	104	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-415	104	2011-01-01	2015-12-31	1p,forest area,	3	1
-416	104	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-417	105	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-418	105	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-419	105	2011-01-01	2015-12-31	1p,forest area,	3	1
-420	105	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-421	106	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-422	106	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-423	106	2011-01-01	2015-12-31	1p,forest area,	3	1
-424	106	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-425	107	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-426	107	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-427	107	2011-01-01	2015-12-31	1p,forest area,	3	1
-428	107	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-429	108	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-430	108	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-431	108	2011-01-01	2015-12-31	1p,forest area,	3	1
-432	108	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-433	109	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-434	109	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-435	109	2011-01-01	2015-12-31	1p,forest area,	3	1
-436	109	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-437	110	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-438	110	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-439	110	2011-01-01	2015-12-31	1p,forest area,	3	1
-440	110	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-441	111	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-442	111	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-443	111	2011-01-01	2015-12-31	1p,forest area,	3	1
-444	111	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-445	112	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-446	112	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-447	112	2011-01-01	2015-12-31	1p,forest area,	3	1
-448	112	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-449	113	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-450	113	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-451	113	2011-01-01	2015-12-31	1p,forest area,	3	1
-452	113	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-453	114	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-454	114	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-455	114	2011-01-01	2015-12-31	1p,forest area,	3	1
-456	114	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-457	115	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-458	115	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-459	115	2011-01-01	2015-12-31	1p,forest area,	3	1
-460	115	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-461	116	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-462	116	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-463	116	2011-01-01	2015-12-31	1p,forest area,	3	1
-464	116	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-465	117	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-466	117	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-467	117	2011-01-01	2015-12-31	1p,forest area,	3	1
-468	117	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-469	118	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-470	118	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-471	118	2011-01-01	2015-12-31	1p,forest area,	3	1
-472	118	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-473	119	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-474	119	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-475	119	2011-01-01	2015-12-31	1p,forest area,	3	1
-476	119	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-477	120	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-478	120	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-479	120	2011-01-01	2015-12-31	1p,forest area,	3	1
-480	120	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-481	121	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-482	121	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-483	121	2011-01-01	2015-12-31	1p,forest area,	3	1
-484	121	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-485	122	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1
-486	122	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1
-487	122	2011-01-01	2015-12-31	1p,forest area,	3	1
-488	122	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1
-1076	79	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N285	1	2
-1077	79	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N285	2	2
-1079	30	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N285	1	2
-1080	30	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N285	2	2
-1082	81	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N290	1	2
-1083	81	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N290	2	2
-1085	31	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N290	1	2
-1086	31	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N290	2	2
-1091	32	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N295	1	2
-1092	32	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N295	2	2
-1094	85	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2
-1095	85	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2
-1097	33	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2
-1098	33	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2
-1100	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2
-1101	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2
-1103	87	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N305	1	2
-1104	87	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N305	2	2
-1106	34	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N305	1	2
-1107	34	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N305	2	2
-1109	35	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N285	1	2
-1110	35	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N285	2	2
-1112	98	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N290	1	2
-1113	98	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N290	2	2
-1115	36	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N290	1	2
-1116	36	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N290	2	2
-1118	100	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N295	1	2
-1119	100	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N295	2	2
-1121	37	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N295	1	2
-1122	37	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N295	2	2
-1124	102	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N300	1	2
-1125	102	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N300	2	2
-1127	38	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N300	1	2
-1128	38	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N300	2	2
-1130	104	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N305	1	2
-1131	104	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N305	2	2
-1133	39	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N305	1	2
-1134	39	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N305	2	2
-1136	112	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N290	1	2
-1137	112	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N290	2	2
-1139	40	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N290	1	2
-1140	40	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N290	2	2
-1142	114	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N295	1	2
-1143	114	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N295	2	2
-1145	41	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N295	1	2
-1146	41	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N295	2	2
-1148	116	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N300	1	2
-1149	116	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N300	2	2
-1151	42	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N300	1	2
-1152	42	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N300	2	2
-1154	121	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE495N295	1	2
-1155	121	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE495N295	2	2
-1157	43	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE495N295	1	2
-1158	43	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE495N295	2	2
-1175	101	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2
-1176	101	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2
-1178	94	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2
-1179	94	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2
-1181	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2
-1182	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2
-1184	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2
-1185	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2
-1187	3	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2
-1188	3	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2
-1190	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2
-1191	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2
-1214	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO13	1	2
-1215	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO13	2	2
-1217	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO13	1	2
-1218	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO13	2	2
-1223	114	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2
-1224	114	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2
-1226	107	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2
-1227	107	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2
-1229	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2
-1230	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2
-1232	15	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2
-1233	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2
-1235	14	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2
-1236	14	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2
-1238	13	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2
-1239	13	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2
-1241	12	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2
-1242	12	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2
-1244	11	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2
-1245	11	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2
-1256	115	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1257	115	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1259	114	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1260	114	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1262	109	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1263	109	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1265	108	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1266	108	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1268	107	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1269	107	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1271	101	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1272	101	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1274	100	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1275	100	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1277	99	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1278	99	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1280	98	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1281	98	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1283	94	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1284	94	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1286	90	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1287	90	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1289	37	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1290	37	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1292	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1293	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1295	15	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1296	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1298	14	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1299	14	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1301	13	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1302	13	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1304	12	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1305	12	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1307	11	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1308	11	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1310	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1311	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1313	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1314	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1316	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1317	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1319	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1320	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1322	3	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1323	3	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1325	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2
-1326	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2
-1327	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO27	3	2
-1328	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO28	3	2
-1329	101	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO29	3	2
-1330	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO29	3	2
-1331	7	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO32	3	2
-1332	9	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO34	3	2
-1333	10	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO35	3	2
-1334	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO36	3	2
-1335	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO37	3	2
-1336	13	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO38	3	2
-1337	14	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO39	3	2
-1338	15	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO40	3	2
-1339	16	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO41	3	2
-1340	65	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE475N285	3	2
-1341	26	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE475N285	3	2
-1342	27	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE475N290	3	2
-1343	79	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N285	3	2
-1344	30	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N285	3	2
-1345	81	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N290	3	2
-1346	31	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N290	3	2
-1347	32	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N295	3	2
-1348	85	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N300	3	2
-1349	33	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N300	3	2
-1350	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N300	3	2
-1351	87	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N305	3	2
-1352	34	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N305	3	2
-1353	35	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N285	3	2
-1354	98	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N290	3	2
-1355	36	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N290	3	2
-1356	100	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N295	3	2
-1357	37	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N295	3	2
-1358	102	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N300	3	2
-1359	38	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N300	3	2
-1360	104	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N305	3	2
-1361	39	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N305	3	2
-1362	112	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N290	3	2
-1363	40	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N290	3	2
-1364	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N295	3	2
-1365	41	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N295	3	2
-1366	116	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N300	3	2
-1367	42	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N300	3	2
-1368	121	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE495N295	3	2
-1369	43	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE495N295	3	2
-1370	101	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2
-1371	94	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2
-1372	7	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2
-1373	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2
-1374	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2
-1375	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2
-1376	10	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO13	3	2
-1377	9	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO13	3	2
-1378	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2
-1379	107	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2
-1380	16	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2
-1381	15	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2
-1382	14	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2
-1383	13	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2
-1384	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2
-1385	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2
-1386	115	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1387	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1388	109	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1389	108	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1390	107	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1391	101	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1392	100	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1393	99	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1394	98	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1395	94	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1396	90	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1397	37	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1398	16	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1399	15	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1400	14	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1401	13	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1402	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1403	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1404	10	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1405	9	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1406	7	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1407	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1408	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
-1409	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2
+5	2	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+6	2	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+7	2	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+8	2	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+9	3	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+10	3	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+11	3	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+12	3	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+13	4	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+14	4	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+15	4	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+16	4	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+25	7	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+26	7	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+27	7	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+28	7	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+33	9	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+34	9	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+35	9	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+36	9	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+37	10	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+38	10	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+39	10	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+40	10	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+41	11	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+42	11	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+43	11	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+44	11	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+45	12	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+46	12	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+47	12	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+48	12	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+49	13	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+50	13	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+51	13	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+52	13	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+53	14	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+54	14	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+55	14	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+56	14	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+57	15	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+58	15	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+59	15	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+60	15	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+61	16	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+62	16	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+63	16	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+64	16	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+101	26	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+102	26	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+103	26	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+104	26	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+105	27	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+106	27	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+107	27	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+108	27	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+117	30	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+118	30	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+119	30	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+120	30	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+121	31	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+122	31	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+123	31	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+124	31	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+125	32	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+126	32	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+127	32	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+128	32	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+129	33	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+130	33	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+131	33	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+132	33	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+133	34	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+134	34	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+135	34	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+136	34	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+137	35	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+138	35	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+139	35	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+140	35	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+141	36	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+142	36	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+143	36	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+144	36	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+145	37	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+146	37	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+147	37	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+148	37	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+149	38	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+150	38	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+151	38	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+152	38	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+153	39	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+154	39	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+155	39	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+156	39	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+157	40	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+158	40	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+159	40	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+160	40	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+161	41	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+162	41	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+163	41	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+164	41	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+165	42	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+166	42	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+167	42	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+168	42	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+169	43	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+170	43	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+171	43	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+172	43	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+257	65	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+258	65	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+259	65	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+260	65	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+261	66	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+262	66	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+263	66	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+264	66	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+285	72	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+286	72	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+287	72	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+288	72	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+289	73	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+290	73	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+291	73	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+292	73	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+293	74	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+294	74	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+295	74	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+296	74	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+313	79	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+314	79	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+315	79	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+316	79	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+317	80	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+318	80	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+319	80	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+320	80	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+321	81	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+322	81	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+323	81	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+324	81	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+325	82	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+326	82	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+327	82	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+328	82	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+333	84	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+334	84	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+335	84	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+336	84	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+337	85	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+338	85	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+339	85	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+340	85	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+341	86	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+342	86	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+343	86	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+344	86	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+345	87	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+346	87	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+347	87	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+348	87	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+349	88	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+350	88	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+351	88	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+352	88	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+353	89	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+354	89	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+355	89	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+356	89	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+357	90	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+358	90	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+359	90	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+360	90	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+361	91	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+362	91	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+363	91	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+364	91	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+365	92	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+366	92	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+367	92	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+368	92	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+369	93	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+370	93	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+371	93	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+372	93	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+373	94	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+374	94	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+375	94	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+376	94	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+377	95	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+378	95	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+379	95	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+380	95	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+381	96	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+382	96	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+383	96	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+384	96	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+385	97	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+386	97	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+387	97	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+388	97	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+389	98	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+390	98	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+391	98	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+392	98	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+393	99	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+394	99	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+395	99	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+396	99	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+397	100	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+398	100	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+399	100	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+400	100	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+401	101	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+402	101	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+403	101	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+404	101	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+405	102	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+406	102	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+407	102	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+408	102	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+409	103	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+410	103	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+411	103	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+412	103	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+413	104	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+414	104	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+415	104	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+416	104	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+417	105	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+418	105	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+419	105	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+420	105	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+421	106	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+422	106	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+423	106	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+424	106	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+425	107	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+426	107	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+427	107	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+428	107	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+429	108	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+430	108	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+431	108	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+432	108	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+433	109	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+434	109	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+435	109	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+436	109	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+437	110	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+438	110	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+439	110	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+440	110	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+441	111	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+442	111	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+443	111	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+444	111	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+445	112	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+446	112	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+447	112	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+448	112	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+449	113	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+450	113	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+451	113	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+452	113	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+453	114	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+454	114	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+455	114	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+456	114	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+457	115	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+458	115	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+459	115	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+460	115	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+461	116	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+462	116	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+463	116	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+464	116	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+465	117	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+466	117	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+467	117	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+468	117	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+469	118	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+470	118	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+471	118	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+472	118	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+473	119	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+474	119	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+475	119	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+476	119	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+477	120	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+478	120	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+479	120	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+480	120	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+481	121	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+482	121	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+483	121	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+484	121	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+485	122	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
+486	122	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
+487	122	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
+488	122	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
+962	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO27	1	2	f
+963	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO27	2	2	f
+965	3	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO28	1	2	f
+966	3	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO28	2	2	f
+968	101	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO29	1	2	f
+969	101	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO29	2	2	f
+971	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO29	1	2	f
+972	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO29	2	2	f
+983	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO32	1	2	f
+984	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO32	2	2	f
+989	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO34	1	2	f
+990	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO34	2	2	f
+992	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO35	1	2	f
+993	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO35	2	2	f
+995	11	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO36	1	2	f
+996	11	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO36	2	2	f
+998	12	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO37	1	2	f
+999	12	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO37	2	2	f
+1001	13	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO38	1	2	f
+1002	13	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO38	2	2	f
+1004	14	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO39	1	2	f
+1005	14	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO39	2	2	f
+1007	15	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO40	1	2	f
+1008	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO40	2	2	f
+1010	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO41	1	2	f
+1011	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO41	2	2	f
+1052	65	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N285	1	2	f
+1053	65	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N285	2	2	f
+1055	26	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N285	1	2	f
+1056	26	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N285	2	2	f
+1061	27	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N290	1	2	f
+1062	27	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N290	2	2	f
+1076	79	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N285	1	2	f
+1077	79	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N285	2	2	f
+1079	30	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N285	1	2	f
+1080	30	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N285	2	2	f
+1082	81	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N290	1	2	f
+1083	81	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N290	2	2	f
+1085	31	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N290	1	2	f
+1086	31	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N290	2	2	f
+1091	32	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N295	1	2	f
+1092	32	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N295	2	2	f
+1094	85	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2	f
+1095	85	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2	f
+1097	33	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2	f
+1098	33	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2	f
+1100	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2	f
+1101	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2	f
+1103	87	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N305	1	2	f
+1104	87	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N305	2	2	f
+1106	34	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N305	1	2	f
+1107	34	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N305	2	2	f
+1109	35	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N285	1	2	f
+1110	35	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N285	2	2	f
+1112	98	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N290	1	2	f
+1113	98	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N290	2	2	f
+1115	36	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N290	1	2	f
+1116	36	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N290	2	2	f
+1118	100	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N295	1	2	f
+1119	100	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N295	2	2	f
+1121	37	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N295	1	2	f
+1122	37	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N295	2	2	f
+1124	102	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N300	1	2	f
+1125	102	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N300	2	2	f
+1127	38	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N300	1	2	f
+1128	38	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N300	2	2	f
+1130	104	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N305	1	2	f
+1131	104	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N305	2	2	f
+1133	39	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N305	1	2	f
+1134	39	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N305	2	2	f
+1136	112	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N290	1	2	f
+1137	112	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N290	2	2	f
+1139	40	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N290	1	2	f
+1140	40	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N290	2	2	f
+1142	114	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N295	1	2	f
+1143	114	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N295	2	2	f
+1145	41	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N295	1	2	f
+1146	41	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N295	2	2	f
+1148	116	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N300	1	2	f
+1149	116	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N300	2	2	f
+1151	42	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N300	1	2	f
+1152	42	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N300	2	2	f
+1154	121	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE495N295	1	2	f
+1155	121	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE495N295	2	2	f
+1157	43	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE495N295	1	2	f
+1158	43	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE495N295	2	2	f
+1175	101	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
+1176	101	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
+1178	94	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
+1179	94	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
+1181	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
+1182	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
+1184	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
+1185	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
+1187	3	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
+1188	3	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
+1190	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
+1191	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
+1214	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO13	1	2	f
+1215	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO13	2	2	f
+1217	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO13	1	2	f
+1218	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO13	2	2	f
+1223	114	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
+1224	114	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
+1226	107	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
+1227	107	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
+1229	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
+1230	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
+1232	15	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
+1233	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
+1235	14	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
+1236	14	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
+1238	13	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
+1239	13	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
+1241	12	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
+1242	12	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
+1244	11	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
+1245	11	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
+1256	115	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1257	115	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1259	114	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1260	114	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1262	109	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1263	109	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1265	108	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1266	108	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1268	107	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1269	107	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1271	101	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1272	101	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1274	100	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1275	100	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1277	99	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1278	99	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1280	98	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1281	98	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1283	94	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1284	94	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1286	90	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1287	90	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1289	37	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1290	37	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1292	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1293	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1295	15	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1296	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1298	14	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1299	14	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1301	13	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1302	13	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1304	12	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1305	12	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1307	11	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1308	11	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1310	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1311	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1313	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1314	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1316	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1317	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1319	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1320	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1322	3	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1323	3	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1325	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
+1326	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1327	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO27	3	2	f
+1328	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO28	3	2	f
+1329	101	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO29	3	2	f
+1330	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO29	3	2	f
+1331	7	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO32	3	2	f
+1332	9	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO34	3	2	f
+1333	10	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO35	3	2	f
+1334	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO36	3	2	f
+1335	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO37	3	2	f
+1336	13	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO38	3	2	f
+1337	14	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO39	3	2	f
+1338	15	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO40	3	2	f
+1339	16	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO41	3	2	f
+1340	65	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE475N285	3	2	f
+1341	26	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE475N285	3	2	f
+1342	27	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE475N290	3	2	f
+1343	79	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N285	3	2	f
+1344	30	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N285	3	2	f
+1345	81	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N290	3	2	f
+1346	31	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N290	3	2	f
+1347	32	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N295	3	2	f
+1348	85	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N300	3	2	f
+1349	33	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N300	3	2	f
+1350	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N300	3	2	f
+1351	87	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N305	3	2	f
+1352	34	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N305	3	2	f
+1353	35	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N285	3	2	f
+1354	98	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N290	3	2	f
+1355	36	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N290	3	2	f
+1356	100	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N295	3	2	f
+1357	37	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N295	3	2	f
+1358	102	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N300	3	2	f
+1359	38	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N300	3	2	f
+1360	104	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N305	3	2	f
+1361	39	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N305	3	2	f
+1362	112	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N290	3	2	f
+1363	40	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N290	3	2	f
+1364	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N295	3	2	f
+1365	41	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N295	3	2	f
+1366	116	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N300	3	2	f
+1367	42	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N300	3	2	f
+1368	121	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE495N295	3	2	f
+1369	43	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE495N295	3	2	f
+1370	101	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
+1371	94	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
+1372	7	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
+1373	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
+1374	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
+1375	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
+1376	10	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO13	3	2	f
+1377	9	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO13	3	2	f
+1378	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
+1379	107	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
+1380	16	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
+1381	15	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
+1382	14	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
+1383	13	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
+1384	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
+1385	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
+1386	115	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1387	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1388	109	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1389	108	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1390	107	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1391	101	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1392	100	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1393	99	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1394	98	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1395	94	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1396	90	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1397	37	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1398	16	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1399	15	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1400	14	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1401	13	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1402	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1403	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1404	10	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1405	9	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1406	7	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1407	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1408	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1409	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
 \.
 
 
