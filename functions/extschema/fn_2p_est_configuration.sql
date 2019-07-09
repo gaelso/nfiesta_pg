@@ -14,7 +14,7 @@
 
 -- Function: @extschema@.fn_2p_est_configuration(integer, regclass)
 --DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,date,date,character varying,integer,integer);
-CREATE OR REPLACE FUNCTION @extschema@.fn_2p_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _aux_conf integer)
+CREATE OR REPLACE FUNCTION @extschema@.fn_2p_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
 RETURNS integer
 AS
 $function$
@@ -55,9 +55,9 @@ _param_area_code := (SELECT param_area_code FROM @extschema@.f_a_param_area WHER
 _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 
 -- insert into table t_total_estimate_conf
-INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type)
+INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic )
 VALUES
-	($1, $2, $3, concat('2p;T=',_target_label,';Cell=',_cell,';PA_code=',_param_area_code, ';model=',_model,_note), $5, 2 )
+	($1, $2, $3, concat('2p;T=',_target_label,';Cell=',_cell,';PA_code=',_param_area_code, ';model=',_model,_note), $5, 2, $7 )
 RETURNING id
 INTO _total_estimate_conf;
 

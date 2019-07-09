@@ -61814,14 +61814,14 @@ COPY nfiesta_test.t_total_estimate_conf  FROM stdin;
 1008	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO40	2	2	f
 1010	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO41	1	2	f
 1011	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO41	2	2	f
-1052	65	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N285	1	2	t
+1052	65	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N285	1	2	f
 1053	65	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N285	2	2	f
 1055	26	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N285	1	2	f
 1056	26	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N285	2	2	f
 1061	27	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N290	1	2	f
 1062	27	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N290	2	2	f
 1076	79	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N285	1	2	f
-1077	79	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N285	2	2	t
+1077	79	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N285	2	2	f
 1079	30	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N285	1	2	f
 1080	30	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N285	2	2	f
 1082	81	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N290	1	2	f
