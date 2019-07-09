@@ -216,5 +216,8 @@ order by v_conf_overview.conf_id;
      755 |  64923.8665268948 | 2167920.9227835400 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":410,"s_units_cell_nonzero":159}]
      756 |   7957.8838709533 |  296159.7555259980 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":107,"s_units_cell_nonzero":23}]
      757 |  41884.4539183898 |  640445.1481674280 | [{"stratum":5,"attribute":3,"s_units_param_area":1814,"s_units_cell":312,"s_units_cell_nonzero":104}]
-(177 rows)
+    1563 |    107.2036083538 |      22.9604114264 | [{"stratum":3,"attribute":1,"s_units_param_area":168,"s_units_cell":0,"s_units_cell_nonzero":2},{"stratum":4,"attribute":1,"s_units_param_area":217,"s_units_cell":0,"s_units_cell_nonzero":2}]
+    1564 |     14.2205158991 |      21.6739438072 | [{"stratum":3,"attribute":2,"s_units_param_area":168,"s_units_cell":0,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":217,"s_units_cell":0,"s_units_cell_nonzero":0}]
+    1565 |    121.4241242529 |       1.9568340591 | [{"stratum":3,"attribute":3,"s_units_param_area":168,"s_units_cell":0,"s_units_cell_nonzero":2},{"stratum":4,"attribute":3,"s_units_param_area":217,"s_units_cell":0,"s_units_cell_nonzero":2}]
+(180 rows)
 
