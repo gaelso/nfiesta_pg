@@ -18,4 +18,6 @@
 
 ALTER TABLE @extschema@.t_auxiliary_data ADD CONSTRAINT uidx__t_auxiliary_data__plot_aux_cat UNIQUE (plot, auxiliary_variable_category);
 
+ALTER TABLE @extschema@.t_target_data ALTER COLUMN target_variable SET NOT NULL;
+CREATE UNIQUE INDEX uidx__t_target_data__all_columns ON @extschema@.t_target_data (plot, target_variable, coalesce(area_domain_category,0), coalesce(sub_population_category,0), coalesce(reference_year_set,0));
 
