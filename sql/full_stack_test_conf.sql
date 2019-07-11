@@ -61832,7 +61832,6 @@ COPY nfiesta_test.t_total_estimate_conf  FROM stdin;
 1092	32	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N295	2	2	f
 1094	85	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2	f
 1095	85	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2	f
-1316	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
 1097	33	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2	f
 1098	33	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2	f
 1100	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2	f
@@ -61888,7 +61887,6 @@ COPY nfiesta_test.t_total_estimate_conf  FROM stdin;
 1190	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
 1191	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
 1214	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO13	1	2	f
-1387	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
 1215	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO13	2	2	f
 1217	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO13	1	2	f
 1218	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO13	2	2	f
@@ -61948,6 +61946,7 @@ COPY nfiesta_test.t_total_estimate_conf  FROM stdin;
 1311	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
 1313	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
 1314	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
+1316	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
 1317	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
 1319	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
 1320	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
@@ -62015,6 +62014,7 @@ COPY nfiesta_test.t_total_estimate_conf  FROM stdin;
 1384	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
 1385	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
 1386	115	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
+1387	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
 1388	109	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
 1389	108	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
 1390	107	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
@@ -62037,9 +62037,6 @@ COPY nfiesta_test.t_total_estimate_conf  FROM stdin;
 1407	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
 1408	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
 1409	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1410	65	2011-01-01	2015-12-31	2p;T=forest area,forest in land register;Cell=25kmE4750N2850;PA_code=50kmE475N285;model=1my test conf	1	2	t
-1411	65	2011-01-01	2015-12-31	2p;T=forest area,non-forest in land register;Cell=25kmE4750N2850;PA_code=50kmE475N285;model=1my test conf	2	2	t
-1412	65	2011-01-01	2015-12-31	2p;T=forest area;Cell=25kmE4750N2850;PA_code=50kmE475N285;model=1my test conf	3	2	t
 \.
 
 
@@ -63410,9 +63407,6 @@ COPY nfiesta_test.t_estimate_conf  FROM stdin;
 1554	2	1323	1408
 1561	2	1325	1409
 1562	2	1326	1409
-1563	1	1410	\N
-1564	1	1411	\N
-1565	1	1412	\N
 \.
 
 
@@ -64320,12 +64314,6 @@ COPY nfiesta_test.t_total_estimate_data  FROM stdin;
 1408	1408	3	0	1	2	49
 1409	1409	3	2	\N	\N	\N
 1410	1409	3	0	1	2	49
-1411	1410	1	2	\N	\N	\N
-1412	1410	1	0	1	2	26
-1413	1411	2	2	\N	\N	\N
-1414	1411	2	0	1	2	26
-1415	1412	3	2	\N	\N	\N
-1416	1412	3	0	1	2	26
 \.
 
 
@@ -65384,12 +65372,6 @@ COPY nfiesta_test.t_panel2total_2ndph_est_data  FROM stdin;
 1040	530	2	2
 1041	1385	2	2
 1042	1282	2	2
-1043	1411	2	2
-1044	1411	8	3
-1045	1413	2	2
-1046	1413	8	3
-1047	1415	2	2
-1048	1415	8	3
 \.
 
 
@@ -65411,7 +65393,7 @@ SELECT pg_catalog.setval('nfiesta_test.cm_cell2param_area_mapping_id_seq', 148, 
 -- Name: cm_plot2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
 
-SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', 64768, false);
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', 64768, true);
 
 
 --
@@ -65439,14 +65421,14 @@ SELECT pg_catalog.setval('nfiesta_test.t_aux_conf_id_seq', 51, false);
 -- Name: t_aux_total_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', 249, false);
+SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', 249, true);
 
 
 --
 -- Name: t_estimate_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_estimate_conf_id_seq', 1565, false);
+SELECT pg_catalog.setval('nfiesta_test.t_estimate_conf_id_seq', 1563, false);
 
 
 --
@@ -65481,21 +65463,21 @@ SELECT pg_catalog.setval('nfiesta_test.t_panel2total_1stph_est_data_id_seq', 1, 
 -- Name: t_panel2total_2ndph_est_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_panel2total_2ndph_est_data_id_seq', 1048, false);
+SELECT pg_catalog.setval('nfiesta_test.t_panel2total_2ndph_est_data_id_seq', 1043, false);
 
 
 --
 -- Name: t_total_estimate_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_conf_id_seq', 1414, false);
+SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_conf_id_seq', 1410, false);
 
 
 --
 -- Name: t_total_estimate_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_data_id_seq', 1420, false);
+SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_data_id_seq', 1411, false);
 
 
 --

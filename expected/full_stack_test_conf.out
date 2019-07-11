@@ -116,7 +116,7 @@ SELECT pg_catalog.setval('nfiesta_test.cm_cell2param_area_mapping_id_seq', 148, 
 --
 -- Name: cm_plot2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', 64768, false);
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', 64768, true);
  setval 
 --------
   64768
@@ -152,7 +152,7 @@ SELECT pg_catalog.setval('nfiesta_test.t_aux_conf_id_seq', 51, false);
 --
 -- Name: t_aux_total_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', 249, false);
+SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', 249, true);
  setval 
 --------
     249
@@ -161,10 +161,10 @@ SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', 249, false);
 --
 -- Name: t_estimate_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.t_estimate_conf_id_seq', 1565, false);
+SELECT pg_catalog.setval('nfiesta_test.t_estimate_conf_id_seq', 1563, false);
  setval 
 --------
-   1565
+   1563
 (1 row)
 
 --
@@ -206,28 +206,28 @@ SELECT pg_catalog.setval('nfiesta_test.t_panel2total_1stph_est_data_id_seq', 1, 
 --
 -- Name: t_panel2total_2ndph_est_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.t_panel2total_2ndph_est_data_id_seq', 1048, false);
+SELECT pg_catalog.setval('nfiesta_test.t_panel2total_2ndph_est_data_id_seq', 1043, false);
  setval 
 --------
-   1048
+   1043
 (1 row)
 
 --
 -- Name: t_total_estimate_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_conf_id_seq', 1414, false);
+SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_conf_id_seq', 1410, false);
  setval 
 --------
-   1414
+   1410
 (1 row)
 
 --
 -- Name: t_total_estimate_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
-SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_data_id_seq', 1420, false);
+SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_data_id_seq', 1411, false);
  setval 
 --------
-   1420
+   1411
 (1 row)
 
 --
