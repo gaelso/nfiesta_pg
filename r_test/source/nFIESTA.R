@@ -72,7 +72,7 @@
 					"g.plots_per_cluster                            AS k,",
 					"0.0001 * s.area_m2                             AS lambda_s,",
 					"0.0001 * s.buffered_area_m2                    AS lambda_f,",
-					"CASE WHEN (g.plots_per_cluster IS NOT DISTINCT FROM 1)", 
+					"CASE WHEN (g.plots_per_cluster IS NOT DISTINCT FROM 1)",
 					"     THEN 0.0001 * s.area_m2",
 					"	ELSE 0.0001 * s.buffered_area_m2 END      AS lambda,",
 					"l.id                                           AS panel_id,",
@@ -85,7 +85,7 @@
 					"p.plot                                         AS plot_name,",
 					"l.panel                                        AS panel_name,",
 					"s.stratum                                      AS stratum_name,",
-		    			"u.strata_set                                   AS strata_set_name,",
+					"u.strata_set                                   AS strata_set_name,",
 					"a.label                                        AS country_name,",
 					"y.label                                        AS ref_year_name,",
 					"i.label                                        AS inventory_name",
@@ -152,7 +152,7 @@
 			"FROM w_target_data",
 			"ORDER BY plot_id;");
 
-		# Auxiliary variables plot level local densities 
+		# Auxiliary variables plot level local densities
 		a$SqlAux <- paste(
 			"WITH w_auxiliary_data AS",
 			"(",
@@ -217,7 +217,7 @@
 					"w.id                                           AS var_id,",
 					"xc.id                                          AS aux_cat_id,",
 					"d.id                                           AS cell_id,",
-    					"xt.aux_total                                   AS total,",
+					"xt.aux_total                                   AS total,",
 					"m.description                                  AS model_name,",
 					"xc.label                                       AS aux_cat_name,",
 					"d.label                                        AS cell_name",
@@ -270,7 +270,7 @@
 					"coalesce(ax.model, 0)                       AS model_id,",
 					"coalesce(ax.param_area, 0)                  AS param_id,",
 					"coalesce(ec.denominator, 0)                 AS denom_id,",
-					"CASE WHEN (ax.sigma IS NULL)                    THEN 0", 
+					"CASE WHEN (ax.sigma IS NULL)                    THEN 0",
 					"     WHEN (ax.sigma IS NOT DISTINCT FROM TRUE)  THEN 1",
 					"     WHEN (ax.sigma IS NOT DISTINCT FROM FALSE) THEN 0",
 					"	ELSE 0 END                             AS sigma,",
@@ -397,7 +397,7 @@
 
 		# This code checks unique constraint of primary key (est_id - estimate identifier) in estimates configuration data.frame (est_id):
 		if ( length(conf$est_id) != length(unique(conf$est_id)) ) {
-			warning("Estimate identifier have to be unique in estimates configuration data.frame!");		
+			warning("Estimate identifier have to be unique in estimates configuration data.frame!");
 		}
 
 		# This code checks unique constraint of total estimate identifier inside total estimates configurations subset
@@ -504,7 +504,7 @@
 			stop (paste("There are more estimate configurations than one for given estimate identifier!",
 					"(est_id = ", a$EstimateId, ")", sep = ""));
 		}
-		
+
 		# This code checks that one or more panels exists for estimate identifier
 		if ( nrow(a$Panel) < 1 ) {
 			stop (paste("There are no panels for given estimate identifier!",
@@ -538,7 +538,7 @@
 			stop (paste("Reference year set identifier in inventory plots data.frame may not be NULL!",
 				      "(est_id = ", a$EstimateId, ")", sep = ""));
 		}
-		
+
 		# This code selects inventory plots for each panel and reference year set in estimate configuration
 		a$Plots <- data$Plots[FALSE,];
 		for (id in a$Panel$id) {
@@ -552,14 +552,14 @@
 						data$Plots[ (data$Plots$panel_id      == a$Panel[id,]$panel_id)     &
 								(data$Plots$ref_year_id   == a$Panel[id,]$ref_year_id),] );
 		}
-		
+
 		# Original plot and cluster indentifier is unique within one panel, but one plot or cluster can be part of more panels.
-		# Estimate computation can be done from more panels than one, 
+		# Estimate computation can be done from more panels than one,
 		# therefore original plot and cluster identifier is no longer unique for one estimate.
-		
+
 		# This code adds unique cluster identifier as composition of original cluster identifier and panel identifier
 		a$Plots$cluster_cid <- as.character(paste(a$Plots$cluster_id, a$Plots$panel_id, sep = "|"));
-		
+
 		# This code adds unique plot identifier as composition of original plot identifier and panel identifier
 		a$Plots$plot_cid <- as.character(paste(a$Plots$plot_id, a$Plots$panel_id, sep = "|"));
 
@@ -573,7 +573,6 @@
 		a$ClusterList 		<- sort(unique(a$Plots[!is.na(a$Plots$cluster_id),]$cluster_id));
 		a$ClusterIdentifierList	<- sort(unique(paste(a$Plots[!is.na(a$Plots$cluster_id)&!is.na(a$Plots$panel_id),]$cluster_cid)));
 
-		
 		# This code checks data of inventory plots data.frame (not null constraints)
 		if ( any(is.na(a$Plots$plot_id)) ) {
 			warning(paste("Inventory plot identifier in inventory plots data.frame may not be NULL!",
@@ -596,7 +595,7 @@
 					  "(est_id = ", a$EstimateId, ")", sep = ""));
 		}
 		if ( any(is.na(a$Plots$stratum_id)) ) {
-			warning(paste("Stratum identifier in inventory plots data.frame may not be NULL!", 
+			warning(paste("Stratum identifier in inventory plots data.frame may not be NULL!",
 					  "(est_id = ", a$EstimateId, ")", sep = ""));
 		}
 		if ( any(is.na(a$Plots$chi)) ) {
@@ -612,7 +611,7 @@
 					  "(est_id = ", a$EstimateId, ")", sep = ""));
 		}
 		if ( any(is.na(a$Plots$cluster_name)) ) {
-			warning(paste("Cluster name in inventory plots data.frame may not be NULL!", 
+			warning(paste("Cluster name in inventory plots data.frame may not be NULL!",
 					  "(est_id = ", a$EstimateId, ")", sep = ""));
 		}
 		if ( any(is.na(a$Plots$plot_name)) ) {
@@ -652,25 +651,25 @@
 			stop (paste("Inventory plot identifier in main variable local densities data.frame may not be NULL!",
 					"(est_id = ", a$EstimateId, ")", sep = ""));
 		}
-		
+
 		# This code checks not null constraint on reference year set identifier
 		if ( any(is.na(data$Target$ref_year_id)) ) {
 			stop (paste("Reference year set identifier in main variable local densities data.frame may not be NULL!",
 					"(est_id = ", a$EstimateId, ")", sep = ""));
 		}
-		
+
 		# This code checks not null constraint on main variable identifier
 		if ( any(is.na(data$Target$var_id)) ) {
 			stop (paste("Main variable identifier in main variable local densities data.frame may not be NULL!",
 					"(est_id = ", a$EstimateId, ")", sep = ""));
 		}
-		
+
 		# This code checks not null constraint on area domain category identifier
 		if ( any(is.na(data$Target$area_dom_cat_id)) )  {
 			stop (paste("Area domain category identifier in main variable local densities data.frame may not be NULL!",
 					"(est_id = ", a$EstimateId, ")", sep = ""));
 		}
-		
+
 		# This code checks not null constraint on subpopulation category identifier
 		if ( any(is.na(data$Target$subpop_cat_id)) ) {
 			stop (paste("Subpopulation category identifier in main variable local densities data.frame may not be NULL!",
@@ -716,7 +715,7 @@
 					  "(est_id = ", a$EstimateId, ")", sep = ""));
 		}
 
-		# Checks accordance between inventory plots data.frame and main variable local densities data.frame 
+		# Checks accordance between inventory plots data.frame and main variable local densities data.frame
 		# Just one and only one main variable local density value have to exists for each inventory plot in inventory plots data.frame
 		if ( any(a$PlotList != a$TargetPlotList) ) {
 			warning(paste("Some inventory plot(s) in inventory plots data.frame have none or more than one value of main variable local density",
@@ -831,7 +830,7 @@
 
 		# This code adds estimation cell identifier into inventory plots data.frame
 		a$Plots <- merge(a$Plots, a$Cell, by = "plot_id", all.x = TRUE);
-		
+
 		# There may be some plots having no entry in plot to cell mapping table in database.
 		# The estimation cell identifier of these plots is set to zero.
 		a$Plots$cell_id <- ifelse(is.na(a$Plots$cell_id), 0, a$Plots$cell_id);
@@ -895,7 +894,7 @@
 
 		# This code adds parametrization area identifier into inventory plots data.frame
 		a$Plots <- merge(a$Plots, a$Param, by = "plot_id", all.x = TRUE);
-		
+
 		# There may be some plots having no entry in plot to parametrization area mapping table in database.
 		# The parametrization area identifier of these plots is set to zero.
 		a$Plots$param_id <- ifelse(is.na(a$Plots$param_id), 0, a$Plots$param_id);
@@ -911,7 +910,7 @@
 		}
 
 		# This code selects inventory plot data.frame columns
-		a$Plots <- a$Plots[,c("plot_id", "plot_cid", "cluster_id", "cluster_cid", "panel_id", "stratum_id", "param_id", "cell_id", "IP", "ID", 
+		a$Plots <- a$Plots[,c("plot_id", "plot_cid", "cluster_id", "cluster_cid", "panel_id", "stratum_id", "param_id", "cell_id", "IP", "ID",
 					    "chi", "k", "lambda", "cluster_name", "plot_name")];
 
 		# head(a$Param);
@@ -930,7 +929,7 @@
 
 		# This code selects model values in estimation cells for model identifier defined in estimate configuration
 		a$Model <- data$Model[(data$Model$model_id == a$ModelId),];
-					        
+
 		# This code selects model data.frame columns
 		a$Model <- a$Model[,c("model_id", "var_id", "cell_id", "total")];
 
@@ -1132,7 +1131,7 @@
 
 		# This code adds indicator column ItP into data.frame (0 - cluster is outside parametrization area, 1- cluster is inside parametrization area)
 		result$ItP <- ifelse(result$insideP, 1, 0);
-		
+
 		# This code adds indicator column ItD into data.frame (0 - cluster is outside estimation cell, 1- cluster is inside estimation cell)
 		result$ItD <- ifelse(result$insideD, 1, 0);
 
@@ -1173,12 +1172,12 @@
 		#	rm(data, cell, stratum);
 		#	rm(plots, s, result);
 
-	  	plots <- data$Plots;
+		plots <- data$Plots;
 
 		if( !is.na(stratum) ) {
 			# Subset of plots inside estimation cell and stratum intersection
 			if( !is.na(cell) ) { s <- plots[plots$stratum_id == stratum & plots$cell_id == cell,]; }
-			
+
 			# Subset of plots inside stratum
 			else { s <- plots[plots$stratum_id == stratum,]; }
 		}
@@ -1189,13 +1188,13 @@
 		result <- length(unique(s$cluster_cid));
 
 		return (result);
-		
+
 		# Function returns number of clusters inside estimation cell and stratum intersection or inside stratum.
 	}
 
 #	Examples:
 
-#	fnClusterCount (data = fnSelectData(data = NFiestaData, estimate =   1), cell =   2, stratum = 2);	
+#	fnClusterCount (data = fnSelectData(data = NFiestaData, estimate =   1), cell =   2, stratum = 2);
 #	fnClusterCount (data = fnSelectData(data = NFiestaData, estimate =   1), cell =  NA, stratum = 2);
 
 
@@ -1217,7 +1216,7 @@
 		if( !is.na(stratum) ) {
 			# Subset of plots inside estimation cell and stratum intersection
 			if( !is.na(cell) ) { s <- plots[plots$stratum_id == stratum & plots$cell_id == cell,]; }
-			
+
 			# Subset of plots inside stratum
 			else { s <- plots[plots$stratum_id == stratum,]; }
 
@@ -1230,11 +1229,11 @@
 		# Aggregation function returns relative weight for cluster
 		w <- aggregate(s$chi, by = list(s$cluster_cid), FUN = function(chi){return(chi[1]);});
 		names(w) = c("cluster_cid", "chi");
-		
+
 		result <- sum(w$chi);
 
 		return (result);
-		
+
 		# Function returns sum of cluster relative weights inside estimation cell and stratum intersection or inside stratum
 	}
 
@@ -1333,7 +1332,7 @@
 	fnPairwiseInclusionDensity <- function(ldsity, idsity)
 	{
 		#	Function parameters:
-		#	ldsity <- fnClusterLocalDensity(data = fnSelectData(data = NFiestaData, estimate = 3), stratum = 2);		# Data.frame of cluster level local densities 
+		#	ldsity <- fnClusterLocalDensity(data = fnSelectData(data = NFiestaData, estimate = 3), stratum = 2);		# Data.frame of cluster level local densities
 		#	idsity <- fnClusterInclusionDensity(data = fnSelectData(data = NFiestaData, estimate = 3));			# Data.frame of cluster level inclusion densities
 
 		#	rm(ldsity, idsity);
@@ -1344,17 +1343,17 @@
 		clusters <- clusters[c("cluster_cid", "stratum_id", "inside", "nf", "wf", "chi", "lambda", "yt", "pix")];
 
 		# Computation speed optimalization by omission clusters with zero local density
-		# In equation number 30 - the result of multiplication pairwise inclusion densitity pi(x,x') with zero local density ytd(x) or ytd(x') is zero. 
-		# Cluster pair that contains cluster with zero local density does not contribute to the sum in variance estimation. 
+		# In equation number 30 - the result of multiplication pairwise inclusion densitity pi(x,x') with zero local density ytd(x) or ytd(x') is zero.
+		# Cluster pair that contains cluster with zero local density does not contribute to the sum in variance estimation.
 		# Therefore there is no need to compute pairwise inclusion density pi(x,x') for cluster pairs, that contains clusters with zero local density ytd(x) or ytd(x')
 		clusters <- clusters[clusters$yt!= 0,];
 
 		# Creating pairs of clusters with none zero local density (cartesian product):
 		pair <- merge(clusters, clusters, by = NULL);
-		pair <- pair [c(	"cluster_cid.x", "cluster_cid.y", "stratum_id.x", "stratum_id.y", 
+		pair <- pair [c(	"cluster_cid.x", "cluster_cid.y", "stratum_id.x", "stratum_id.y",
 					"inside.x", "inside.y", "yt.x", "yt.y",
 					"nf.x", "wf.x", "lambda.x", "chi.x", "chi.y", "pix.x", "pix.y")];
-		names(pair) <- c("clusterA", "clusterB", "stratumA", "stratumB", 
+		names(pair) <- c("clusterA", "clusterB", "stratumA", "stratumB",
 					"inA", "inB", "ytA", "ytB",
 					 "nf", "wf", "lambda", "chiA", "chiB", "piA", "piB");
 
@@ -1378,7 +1377,7 @@
 		pair$component <-  pair$ytA * pair$ytB * ((pair$piAB - (pair$piA * pair$piB)) / (pair$piA * pair$piB * pair$piAB));
 
 		return(pair);
-		
+
 		# Function returns cluster level pairwise inclusion densities as data.frame of cluster pairs with columns:
 		# clusterA - Composite cluster identifier (cluster identifier + panel identifier) of the first member in pair
 		# clusterB - Composite cluster identifier (cluster identifier + panel identifier) of the second member in pair
@@ -1446,7 +1445,7 @@
 		a$var			<- NA;			# Single-phase estimation of the total variance
 
 		########################################################################################
-		
+
 		a$time_start 	<- Sys.time();
 
 		a$data  		<- fnSelectData(data = data, estimate = estimate);
@@ -1494,7 +1493,7 @@
 			else {
 				a$ldsity         <- merge(a$ldsity, ldsity, by = "cluster_cid");
 				a$ldsity$inside  <- a$ldsity$inside.x | a$ldsity$inside.y;
-				a$ldsity$yt      <- ifelse(a$ldsity$inside.x, a$ldsity$yt.x, 
+				a$ldsity$yt      <- ifelse(a$ldsity$inside.x, a$ldsity$yt.x,
 							  ifelse(a$ldsity$inside.y, a$ldsity$yt.y, a$ldsity$yt.x));
 				a$ldsity$cell_id <- a$ldsity$cell_id.x;
 				a$ldsity$plot_id <- a$ldsity$plot_id.x;
@@ -1593,7 +1592,7 @@
 		#	verbose  <- FALSE;		# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
 		#	inList   <- FALSE;		# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 								#	    - FALSE (default) - function returns only main result (single-phase estimation of the total and variance) in data.frame object
-									
+
 		#	rm(data, estimate, aux, verbose, inList);
 		#	rm(fnVariabilitySumA, fnVariabilitySumB);
 		#	rm(a, i, ldsity, pwsity);
@@ -1734,16 +1733,17 @@
 	####################################################################################################
 	# [68] [ty]		Generalized regression estimator of the total (point estimate)
 
-	fnGregTotalPointEst <- function (data, estimate, verbose = FALSE, inList = FALSE)
+	fnGregTotalPointEst <- function (data, estimate, synthetic = FALSE, verbose = FALSE, inList = FALSE)
 	{
 		# 	Function parameters:
-		#	data     <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
-		#	estimate <- 563;					# Estimate identifier
-		#	verbose  <- FALSE;				# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
-		#	inList   <- FALSE;				# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
+		#	data      <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
+		#	estimate  <- 533;					# Estimate identifier
+		#	synthetic <- FALSE;
+		#	verbose   <- FALSE;				# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
+		#	inList    <- FALSE;				# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 										#	    - FALSE (default) - function returns only main result (generalized regression estimator of the total) in data.frame object
 
-		#	rm(data, estimate, verbose, inList);
+		#	rm(data, estimate, synthetic, verbose, inList);
 		#	rm(a, aux, auxdsity, i, stratum);
 
 		########################################################################################
@@ -1765,10 +1765,11 @@
 		a$XtD			<- NA;			# (p x nD+)   Matrix of cluster level local densities of auxiliary variables inside estimation cell
 		a$XtP			<- NA;			# (p x nD+)   Matrix of cluster level local densities of auxiliary variables inside parametrization area
 		a$ty			<- NA;			# (1 x 1)     Matrix of single-phase estimator of the total of the main variable
+		a$reg			<- NA;			# (1 x 1)	  Matrix of regression part of the total of the main variable
 		a$tx			<- NA;			# (1 x p)	  Row matrix of the known totals of the auxiliary variables
 		a$txm			<- NA;			# (1 x p)	  Row matrix of single-phase estimators of the totals of the auxiliary variables
 		a$Delta		<- NA;			# (1 x p)	  Row matrix of differences between known totals and single-phase estimators of the totals of the auxiliary variables
-		a$Regular		<- NA;			# (p x p) Regular matrix for calculation inverse matrix
+		a$Regular		<- NA;			# (p x p) 	  Regular matrix for calculation inverse matrix
 		a$Inv			<- NA;			# (p x p)	  Inverse matrix
 		a$Beta		<- NA;			# (1 x p)     Row matrix of regression coeficients
 		a$GBeta		<- NA;			# (p x nD+)	  GBeta matrix
@@ -1848,7 +1849,12 @@
 		# a$ItD[1, 1:15];
 		# ncol(a$ItD);
 
-		a$ItD <- matrix(data = a$clusters[a$clusters$insideP,]$ItD, nrow = 1, ncol = nrow(a$clusters[a$clusters$insideP,]));
+		if (!synthetic) {
+			a$ItD <- matrix(data = a$clusters[a$clusters$insideP,]$ItD, nrow = 1, ncol = nrow(a$clusters[a$clusters$insideP,]));
+		}
+		else {
+			a$ItD <- matrix(data = 0, nrow = 1, ncol = nrow(a$clusters[a$clusters$insideP,]));
+		}
 
 		########################################################################################
 		# Matix Pi+    - (nD+ x nD+) Diagnoal matrix of sampling weights
@@ -1930,8 +1936,8 @@
 		}
 
 		########################################################################################
-		# Matrix txm 	- (1 x p) Row matrix of single-phase estimators of the totals of the auxiliary variables
-		# Matrix Delta  - (1 x p) Row matrix of differences between known totals and single-phase estimators of the totals of the auxiliary variables 
+		# Matrix txm    - (1 x p) Row matrix of single-phase estimators of the totals of the auxiliary variables
+		# Matrix Delta  - (1 x p) Row matrix of differences between known totals and single-phase estimators of the totals of the auxiliary variables
 		# fnHtcTotalPointEst(data = NFiestaData, estimate = estimate, aux = 5)$total;
 		# a$txm;
 		# a$Delta;
@@ -1962,12 +1968,14 @@
 			a$GBeta  <- a$Inv %*% a$XtP %*% a$Sigma;
 
 			# [Vzorec 68]
-			a$total <- ( a$ty + t(a$Delta) %*% a$Beta )[1,1];
+			a$reg <- t(a$Delta) %*% a$Beta;
+			a$total <- ( a$ty + a$reg )[1,1];
 		}
 		else {
 			a$Inv   <- NA;
 			a$Beta  <- NA;
 			a$GBeta <- NA;
+			a$reg   <- NA;
 			a$total <- NA;
 		}
 		a$string_beta <- paste(c(a$Beta), collapse = ",");
@@ -1980,8 +1988,8 @@
 		a$sum_sweights_d	<- sum(a$clusters[a$clusters$insideD,]$sigma);
 		a$sum_sweights_p	<- sum(a$clusters[a$clusters$insideP,]$sigma);
 		a$sum_pix_d		<- sum(a$clusters[a$clusters$insideD,]$pix);
-		a$sum_pix_p		<- sum(a$clusters[a$clusters$insideP,]$pix);	
-	 	a$sum_gbeta 	<- sum(a$GBeta);
+		a$sum_pix_p		<- sum(a$clusters[a$clusters$insideP,]$pix);
+		a$sum_gbeta 	<- sum(a$GBeta);
 
 		for ( stratum in sort(unique(a$clusters[a$clusters$insideD,]$stratum_id)) ) {
 			a$strata <- rbind(a$strata, data.frame(
@@ -2016,7 +2024,7 @@
 			cat(paste("param_id:                ", a$param_id,      	          "\n"));
 			cat(paste("param_name:              ", a$param_name,    	          "\n"));
 			cat(paste("var_id:                  ", a$var_id,                      "\n"));
-			cat(paste("var_name:                ", a$var_name,                    "\n")); 
+			cat(paste("var_name:                ", a$var_name,                    "\n"));
 			cat(paste("------------------------------------------------------------\n"));
 			cat(paste("sum_ldsity_d:            ", a$sum_ldsity_d, 	          "\n"));
 			cat(paste("sum_ldsity_d_plus:       ", a$sum_ldsity_p,                "\n"));
@@ -2026,6 +2034,7 @@
 			cat(paste("sum_pix_d_plus:          ", a$sum_pix_p,                   "\n"));
 			cat(paste("sum_gbeta:               ", a$sum_gbeta,                   "\n"));
 			cat(paste("1stph_est:               ", a$ty,                          "\n"));
+			cat(paste("reg_part:                ", a$reg,                         "\n"));
 			cat(paste("Delta:                   ", a$string_delta,                "\n"));
 			cat(paste("Beta:                    ", a$string_beta,                 "\n"));
 			cat(paste("------------------------------------------------------------\n"));
@@ -2049,36 +2058,55 @@
 
 
 #	Examples:
-							   							#			total
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 533, verbose = TRUE);	# PLO27: 		55284.4933844272  ha
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 534, verbose = TRUE);	# PLO27: 		 1783.37075433636 ha
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 699, verbose = TRUE);	# PLO27: 		57067.8641387635  ha
+																		#			total
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 533, verbose = TRUE);	      			# PLO27: 		55284.4933844272  ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 533, synthetic = TRUE, verbose = TRUE);	      # PLO27: 		55284.4933844272  ha
 
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 697, verbose = TRUE);	# PLO27/MS: 	54801.6261897777  ha
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 698, verbose = TRUE);	# PLO27/MS: 	 2024.60820297128 ha
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 781, verbose = TRUE);	# PLO27/MS: 	56826.2343927489  ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 534, verbose = TRUE);					# PLO27: 		 1783.37075433636 ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 534, synthetic = TRUE, verbose = TRUE);		# PLO27: 		 1783.37075433636 ha
 
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 655, verbose = TRUE);	# Cell 109/MS: 	18917.3728421405  ha
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 656, verbose = TRUE);	# Cell 109/MS: 	 2076.70523405545 ha
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 760, verbose = TRUE);	# Cell 109/MS: 	20994.078076196   ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 699, verbose = TRUE);					# PLO27: 		57067.8641387635  ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 699, synthetic = TRUE, verbose = TRUE);		# PLO27: 		57067.8641387636  ha
 
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 563, verbose = TRUE);	# Cell 27: 	      82226.0835334747  ha
-#	fnGregTotalPointEst (data = NFiestaData, estimate = 564, verbose = TRUE);	# Cell 27: 	       7766.69636314847 ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 697, verbose = TRUE);					# PLO27/MS: 	54800.6625928595  ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 697, synthetic = TRUE, verbose = TRUE);		# PLO27/MS: 	50617.7518109216  ha
+
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 698, verbose = TRUE);					# PLO27/MS: 	 2024.60820297128 ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 698, synthetic = TRUE, verbose = TRUE);		# PLO27/MS: 	 4110.20246957992 ha
+
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 781, verbose = TRUE);					# PLO27/MS: 	56825.2707958308  ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 781, synthetic = TRUE, verbose = TRUE);		# PLO27/MS: 	54727.9542805015  ha
+
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 655, verbose = TRUE);					# Cell 109/MS: 	18917.2012831264  ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 655, synthetic = TRUE, verbose = TRUE);		# Cell 109/MS: 	18872.468983498   ha
+
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 656, verbose = TRUE);					# Cell 109/MS: 	 2076.70523405545 ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 656, synthetic = TRUE, verbose = TRUE);		# Cell 109/MS: 	 1532.45977641992 ha
+
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 760, verbose = TRUE);					# Cell 109/MS: 	20993.9065171818  ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 760, synthetic = TRUE, verbose = TRUE);		# Cell 109/MS: 	20404.9287599178  ha
+
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 563, verbose = TRUE);					# Cell 27: 	      81398.9789896616  ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 563, synthetic = TRUE, verbose = TRUE);		# Cell 27: 	      82294.0925153734  ha
+
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 564, verbose = TRUE);					# Cell 27: 	       7766.69636314847 ha
+#	fnGregTotalPointEst(data = NFiestaData, estimate = 564, synthetic = TRUE, verbose = TRUE);		# Cell 27: 	       6784.8233658319  ha
 
 
 	####################################################################################################
 	# [68]+[71]  [ty]+[Vty]	Generalized regression estimator of the total (point estimate + variance estimate)
 
-	fnGregTotalEst <- function (data, estimate, verbose = FALSE, inList = FALSE)
+	fnGregTotalEst <- function (data, estimate, synthetic = FALSE, verbose = FALSE, inList = FALSE)
 	{
 		# 	Function parameters:
-		#	data     <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
-		#	estimate <- 563;					# Estimate identifier
-		#	verbose  <- FALSE;				# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
-		#	inList   <- FALSE;				# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
+		#	data      <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
+		#	estimate  <- 563;					# Estimate identifier
+		#	synthetic <- TRUE;
+		#	verbose   <- FALSE;				# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
+		#	inList    <- FALSE;				# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 										#	    - FALSE (default) - function returns only main result (single-phase estimation of the total and variance) in data.frame object
 
-		#	rm(data, estimate, verbose, inList);
+		#	rm(data, estimate, verbose, synthetic, inList);
 		#	rm(fnVariabilitySumA, fnVariabilitySumB);
 		#	rm(a, phiLdsity, phiPwsity);
 
@@ -2118,10 +2146,10 @@
 		# Cluster level residuals etD for estimation cell
 		# Cluster level residuals etP for parametrization area
 		# Corresponding density phi
-		
+
 		# head(result$clusters);
 
-		a <- fnGregTotalPointEst(data = data, estimate = estimate, verbose = FALSE, inList = TRUE);
+		a <- fnGregTotalPointEst(data = data, estimate = estimate, synthetic = synthetic, verbose = FALSE, inList = TRUE);
 
 		if ( a$IsRegular )
 		{
@@ -2136,8 +2164,14 @@
 			a$clusters[a$clusters$insideP,]$etP  <- a$clusters[a$clusters$insideP,]$ytP - (t(a$XtP) %*% a$Beta)[,1];
 
 			# [Equation number 73]
-			a$clusters[a$clusters$insideP,]$phi  <- a$clusters[a$clusters$insideP,]$ItD * a$clusters[a$clusters$insideP,]$etD + 
-										((t(a$Delta) %*% a$GBeta)[1,]) *  a$clusters[a$clusters$insideP,]$etP;
+			if (!synthetic) {
+				a$clusters[a$clusters$insideP,]$phi  <- a$clusters[a$clusters$insideP,]$ItD * a$clusters[a$clusters$insideP,]$etD +
+											((t(a$Delta) %*% a$GBeta)[1,]) *  a$clusters[a$clusters$insideP,]$etP;
+			}
+			else {
+				a$clusters[a$clusters$insideP,]$phi  <- rep(0, length(a$clusters[a$clusters$insideP,]$ItD)) * a$clusters[a$clusters$insideP,]$etD +
+											((t(a$Delta) %*% a$GBeta)[1,]) *  a$clusters[a$clusters$insideP,]$etP;
+			}
 
 		########################################################################################
 		# Variance estimate
@@ -2195,7 +2229,7 @@
 			cat(paste("param_id:                ",   a$param_id,      	          "\n"));
 			cat(paste("param_name:              ",   a$param_name,    	          "\n"));
 			cat(paste("var_id:                  ",   a$var_id,                    "\n"));
-			cat(paste("var_name:                ",   a$var_name,                  "\n")); 
+			cat(paste("var_name:                ",   a$var_name,                  "\n"));
 			cat(paste("------------------------------------------------------------\n"));
 			cat(paste("sum_ldsity_d:            ",   a$sum_ldsity_d, 	          "\n"));
 			cat(paste("sum_ldsity_d_plus:       ",   a$sum_ldsity_p,              "\n"));
@@ -2235,21 +2269,39 @@
 
 
 #	Examples:
-							   						#			total	     		     variance	  
-#	fnGregTotalEst(data = NFiestaData, estimate = 533, verbose = TRUE);	# PLO27: 		55284.4933844272  ha | 956019.073091122 ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 534, verbose = TRUE);	# PLO27: 		 1783.37075433636 ha | 770983.123460582 ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 699, verbose = TRUE);	# PLO27: 		57067.8641387635  ha | 197371.679605909 ha2
+																#			total	     		     variance
+#	fnGregTotalEst(data = NFiestaData, estimate = 533, verbose = TRUE);				# PLO27: 		55284.4933844272  ha | 956019.073091122  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 533, synthetic = TRUE, verbose = TRUE);				55284.4933844272  ha | 956019.073091122  ha2
 
-#	fnGregTotalEst(data = NFiestaData, estimate = 697, verbose = TRUE);	# PLO27/MS: 	54801.6261897777  ha | 910291.636628769 ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 698, verbose = TRUE);	# PLO27/MS: 	 2024.60820297128 ha | 663959.843241844 ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 781, verbose = TRUE);	# PLO27/MS: 	56826.2343927489  ha | 194054.371705542 ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 534, verbose = TRUE);				# PLO27: 		 1783.37075433636 ha | 770983.123460582  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 534, synthetic = TRUE, verbose = TRUE);	                   1783.37075433636 ha | 770983.123460582  ha2
 
-#	fnGregTotalEst(data = NFiestaData, estimate = 655, verbose = TRUE);	# Cell 109/MS: 	18917.3728421405  ha | 849681.47109465  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 656, verbose = TRUE);	# Cell 109/MS: 	 2076.70523405545 ha | 752980.458711493 ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 760, verbose = TRUE);	# Cell 109/MS: 	20994.078076196   ha | 469600.55482548  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 699, verbose = TRUE);				# PLO27: 		57067.8641387635  ha | 197371.679605909  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 699, synthetic = TRUE, verbose = TRUE);				57067.8641387636  ha | 197371.679605909  ha2
 
-#	fnGregTotalEst(data = NFiestaData, estimate = 563, verbose = TRUE);	# Cell  27: 	 82226.0835334747 ha | 2315634.96461207 ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 564, verbose = TRUE);	# Cell  27: 	 7766.69636314847 ha | 1728504.5728029  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 697, verbose = TRUE);				# PLO27/MS: 	54800.6625928595  ha | 910790.841460867  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 697, synthetic = TRUE, verbose = TRUE);				50617.7518109216  ha | 223592.090802713  ha2
+
+#	fnGregTotalEst(data = NFiestaData, estimate = 698, verbose = TRUE);				# PLO27/MS: 	 2024.60820297128 ha | 663959.843241844  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 698, synthetic = TRUE, verbose = TRUE);				 4110.20246957992 ha | 140832.618661824  ha2
+
+#	fnGregTotalEst(data = NFiestaData, estimate = 781, verbose = TRUE);				# PLO27/MS: 	56825.2707958308  ha | 194305.192070398  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 781, synthetic = TRUE, verbose = TRUE);				54727.9542805015  ha |  97886.1845067352 ha2
+
+#	fnGregTotalEst(data = NFiestaData, estimate = 655, verbose = TRUE);				# Cell 109/MS: 	18917.2012831264  ha | 849685.088990821  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 655, synthetic = TRUE, verbose = TRUE);				18872.468983498   ha |  31081.9439917585 ha2
+
+#	fnGregTotalEst(data = NFiestaData, estimate = 656, verbose = TRUE);				# Cell 109/MS: 	 2076.70523405545 ha | 752980.458711493  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 656, synthetic = TRUE, verbose = TRUE);				 1532.45977641992 ha |  19577.3989578275 ha2
+
+#	fnGregTotalEst(data = NFiestaData, estimate = 760, verbose = TRUE);				# Cell 109/MS: 	20993.9065171818  ha | 469623.899859317  ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 760, synthetic = TRUE, verbose = TRUE);				20404.9287599178  ha |  13607.3368851398 ha2
+
+#	fnGregTotalEst(data = NFiestaData, estimate = 563, verbose = TRUE);				# Cell  27: 	 81398.9789896616 ha | 2448899.4739955   ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 563, synthetic = TRUE, verbose = TRUE);				 82294.0925153734 ha | 2353628.68496075  ha2
+
+#	fnGregTotalEst(data = NFiestaData, estimate = 564, verbose = TRUE);				# Cell  27: 	 7766.69636314847 ha | 1728504.5728029   ha2
+#	fnGregTotalEst(data = NFiestaData, estimate = 564, synthetic = TRUE, verbose = TRUE);				 6784.8233658319  ha | 1676420.03534946  ha2
 
 
 	####################################################################################################
@@ -2371,7 +2423,7 @@
 				warning(paste("Numbers of clusters inside estimation cell in numerator and denominator are different! ",
 						"(estimate_id = ", estimate, ")", sep = ""));
 			} else {
-				if ( any(as.character(sort(a$theta1$clusters[a$theta1$clusters$insideD,]$cluster_cid)) != 
+				if ( any(as.character(sort(a$theta1$clusters[a$theta1$clusters$insideD,]$cluster_cid)) !=
 					   as.character(sort(a$theta2$clusters[a$theta2$clusters$insideD,]$cluster_cid))) ) {
 					warning(paste("Sets of clusters inside estimation cell in numerator and denominator are different! ",
 						"(estimate_id = ", estimate, ")", sep = ""));
@@ -2381,7 +2433,7 @@
 				warning(paste("Numbers of clusters inside parametrization area in numerator and denominator are different! ",
 						"(estimate_id = ", estimate, ")", sep = ""));
 			} else {
-				if ( any(as.character(sort(a$theta1$clusters[a$theta1$clusters$insideP,]$cluster_cid)) != 
+				if ( any(as.character(sort(a$theta1$clusters[a$theta1$clusters$insideP,]$cluster_cid)) !=
 					   as.character(sort(a$theta2$clusters[a$theta2$clusters$insideP,]$cluster_cid))) ) {
 					warning(paste("Sets of clusters inside parametrization area in numerator and denominator are different! ",
 						"(estimate_id = ", estimate, ")", sep = ""));
@@ -2415,7 +2467,7 @@
 			a$theta1 <- fnHtcTotalEst(data = data, estimate = estimate, verbose = FALSE, inList = TRUE);
 			a$theta2 <- fnGregTotalEst(data = data, estimate = denom, verbose = FALSE, inList = TRUE);
 
-			if ( !all( as.character(sort(a$theta1$clusters$cluster_cid)) %in% 
+			if ( !all( as.character(sort(a$theta1$clusters$cluster_cid)) %in%
 				     as.character(sort(a$theta2$clusters$cluster_cid))) ) {
 					warning(paste("Set of clusters in numerator (single-phase estimator) is not a subset ",
 							  "of set of clusters in denominator (regression estimator)! ",
@@ -2426,7 +2478,7 @@
 				warning(paste("Numbers of clusters inside estimation cell in numerator and denominator are different! ",
 						"(estimate_id = ", estimate, ")", sep = ""));
 			} else {
-				if ( any( as.character(sort(a$theta1$clusters[a$theta1$clusters$insideD,]$cluster_cid)) != 
+				if ( any( as.character(sort(a$theta1$clusters[a$theta1$clusters$insideD,]$cluster_cid)) !=
 					    as.character(sort(a$theta2$clusters[a$theta2$clusters$insideD,]$cluster_cid)))  ) {
 					warning(paste("Sets of clusters inside estimation cell in numerator and denominator are different! ",
 						"(estimate_id = ", estimate, ")", sep = ""));
@@ -2512,11 +2564,11 @@
 			if (a$theta2$total != 0) {
 
 				# [Equation number 82]
- 				a$ratio  <- a$theta1$total/a$theta2$total;
+				a$ratio  <- a$theta1$total/a$theta2$total;
 
 				# [Equations number 85, 86, 87, 88]
 				a$residual$z <- a$residual$phi1 - (a$ratio * a$residual$phi2);
-			
+
 			}
 			else {
 				# Division by zero is not allowed
@@ -2546,12 +2598,12 @@
 			cat(paste("cell_id:                 ",   a$theta1$cell_id,            "\n"));
 			cat(paste("cell_name:               ",   a$theta1$cell_name,          "\n"));
 			cat(paste("var_id:                  ",   a$theta1$var_id,             "\n"));
-			cat(paste("var_name:                ",   a$theta1$var_name,           "\n")); 
+			cat(paste("var_name:                ",   a$theta1$var_name,           "\n"));
 			cat(paste("------------------------------------------------------------\n"));
 			cat(paste("denominator_id:          ",   a$theta2$estimate_id,        "\n"));
 			cat(paste("denominator_name:        ",   a$theta2$estimate_name,      "\n"));
 			cat(paste("denominator_var_id:      ",   a$theta2$var_id,             "\n"));
-			cat(paste("denominator_var_name:    ",   a$theta2$var_name,           "\n")); 
+			cat(paste("denominator_var_name:    ",   a$theta2$var_name,           "\n"));
 			cat(paste("------------------------------------------------------------\n"));
 			cat(paste("numerator:               ",   a$theta1$total,              "\n"));
 			cat(paste("denominator:             ",   a$theta2$total,              "\n"));
@@ -2586,7 +2638,7 @@
 #	fnRatioPointEst(data = NFiestaData, estimate =  492, verbose = TRUE);	# Cell 109:	  	  2000.83680223921 ha | 62376.2383997578 ha | 0.0320769070654152
 #	fnRatioPointEst(data = NFiestaData, estimate =  493, verbose = TRUE);	# Cell 109:	 	 19983.7071173949  ha | 62376.2383997578 ha | 0.320373713293241
 
-#	1stph/2ndph	
+#	1stph/2ndph
 #	fnRatioPointEst(data = NFiestaData, estimate =  782, verbose = TRUE);	# PLO 27:		49552.7982017622   ha | 57067.8641387635 ha | 0.868313523724525
 #	fnRatioPointEst(data = NFiestaData, estimate =  783, verbose = TRUE);	# PLO 27:		 1598.47736134717  ha | 57067.8641387635 ha | 0.0280101136685331
 #	fnRatioPointEst(data = NFiestaData, estimate =  904, verbose = TRUE);	# Cell 109:		17982.8703151556   ha | 20994.078076196  ha | 0.856568707132009
@@ -2689,12 +2741,12 @@
 			cat(paste("cell_id:                 ",   a$theta1$cell_id,            "\n"));
 			cat(paste("cell_name:               ",   a$theta1$cell_name,          "\n"));
 			cat(paste("var_id:                  ",   a$theta1$var_id,             "\n"));
-			cat(paste("var_name:                ",   a$theta1$var_name,           "\n")); 
+			cat(paste("var_name:                ",   a$theta1$var_name,           "\n"));
 			cat(paste("------------------------------------------------------------\n"));
 			cat(paste("denominator_id:          ",   a$theta2$estimate_id,        "\n"));
 			cat(paste("denominator_name:        ",   a$theta2$estimate_name,      "\n"));
 			cat(paste("denominator_var_id:      ",   a$theta2$var_id,             "\n"));
-			cat(paste("denominator_var_name:    ",   a$theta2$var_name,           "\n")); 
+			cat(paste("denominator_var_name:    ",   a$theta2$var_name,           "\n"));
 			cat(paste("------------------------------------------------------------\n"));
 			cat(paste("numerator:               ",   a$theta1$total,              "\n"));
 			cat(paste("denominator:             ",   a$theta2$total,              "\n"));
@@ -2731,9 +2783,9 @@
 #	fnRatioEst(data = NFiestaData, estimate =  492, verbose = TRUE);	# Cell 109:	  	  2000.83680223921 ha | 62376.2383997578 ha | 0.0320769070654152 | 0.000199236978246744
 #	fnRatioEst(data = NFiestaData, estimate =  493, verbose = TRUE);	# Cell 109:	 	 19983.7071173949  ha | 62376.2383997578 ha | 0.320373713293241  | 0.00139430064397368
 
-#	1stph/2ndph	
+#	1stph/2ndph
 #	fnRatioEst(data = NFiestaData, estimate =  782, verbose = TRUE);	# PLO 27:		49552.7982017622   ha | 57067.8641387635 ha | 0.868313523724525  | 0.00551569035730599
-#	fnRatioEst(data = NFiestaData, estimate =  783, verbose = TRUE);	# PLO 27:		 1598.47736134717  ha | 57067.8641387635 ha | 0.0280101136685331 | 0.000195685724235044 
+#	fnRatioEst(data = NFiestaData, estimate =  783, verbose = TRUE);	# PLO 27:		 1598.47736134717  ha | 57067.8641387635 ha | 0.0280101136685331 | 0.000195685724235044
 #	fnRatioEst(data = NFiestaData, estimate =  904, verbose = TRUE);	# Cell 109:		17982.8703151556   ha | 20994.078076196  ha | 0.856568707132009  | 0.0152451547671902
 #	fnRatioEst(data = NFiestaData, estimate =  905, verbose = TRUE);	# Cell 109:		 2000.83680223921  ha | 20994.078076196  ha | 0.0953048185768086 | 0.00174154840208669
 
@@ -2744,7 +2796,7 @@
 #	fnRatioEst(data = NFiestaData, estimate = 1174, verbose = TRUE);	# Cell 109:		 2076.70523405545  ha | 62376.2383997578 ha |0.0332932104809885  | 0.000196271785631832
 
 #	2ndph/2ndph
-#	fnRatioEst(data = NFiestaData, estimate = 1197, verbose = TRUE);	# PLO 27:		55284.4933844272   ha | 57067.8641387635 ha | 0.96875  	     | 0.000236675360399678 
+#	fnRatioEst(data = NFiestaData, estimate = 1197, verbose = TRUE);	# PLO 27:		55284.4933844272   ha | 57067.8641387635 ha | 0.96875  	     | 0.000236675360399678
 #	fnRatioEst(data = NFiestaData, estimate = 1198, verbose = TRUE);	# PLO 27:		 1783.37075433636  ha | 57067.8641387635 ha | 0.03125 	     | 0.000236675360399678
 #	fnRatioEst(data = NFiestaData, estimate = 1455, verbose = TRUE);	# Cell 109:		18917.3728421405   ha | 20994.078076196  ha | 0.901081379876828  | 0.00163513690956547
 #	fnRatioEst(data = NFiestaData, estimate = 1456, verbose = TRUE);	# Cell 109:		 2076.70523405545  ha | 20994.078076196  ha | 0.0989186201231725 | 0.00163513690956547
@@ -2764,9 +2816,9 @@
 		#	rm (result, configurations, estimateResult);
 
 		result <- list();
-		result$Total <- setNames(data.frame(matrix(ncol = 6, nrow = 0)), 
+		result$Total <- setNames(data.frame(matrix(ncol = 6, nrow = 0)),
 				c("est_id", "est_name", "cell_id", "cell_name", "total", "var"));
-		result$Ratio <- setNames(data.frame(matrix(ncol = 9, nrow = 0)), 
+		result$Ratio <- setNames(data.frame(matrix(ncol = 9, nrow = 0)),
 				c("est_id", "est_name", "denom_id", "cell_id", "cell_name", "numerator", "denominator", "ratio", "var"));
 
 		configurations <- data$Conf[data$Conf$est_id %in% estimate,];
@@ -2775,11 +2827,11 @@
 
 			# TOTAL ESTIMATORS
 			if ( configurations$type_id[i] == 1 ) {
-				
+
 				# SINGLE-PHASE ESTIMATOR OF THE TOTAL
 				if ( configurations$phase_id[i] == 1 ) {
 					estimateResult <- fnHtcTotalEst(
-									   data = data, 
+									   data = data,
 									   estimate = configurations$est_id[i],
 									   verbose = verbose,
 									   inList = TRUE);
@@ -2787,20 +2839,20 @@
 				# GENERALIZED REGRESION ESTIMATOR OF THE TOTAL
 				else if ( configurations$phase_id[i] == 2 ) {
 					estimateResult <- fnGregTotalEst(
-									   data = data, 
+									   data = data,
 									   estimate = configurations$est_id[i],
 									   verbose = verbose,
 									   inList = TRUE);
 				}
-				else { 
+				else {
 					stop( paste ("Value of estimate phase identifier is not defined!",
 								 "(estimate_id = ", estimate, ")", sep = ""));
 				}
 
-				result$Total <- rbind(result$Total, 
+				result$Total <- rbind(result$Total,
 								data.frame(
 									est_id    = estimateResult$estimate_id,
-									est_name  = estimateResult$estimate_name, 
+									est_name  = estimateResult$estimate_name,
 									cell_id   = estimateResult$cell_id,
 									cell_name = estimateResult$cell_name,
 									total     = estimateResult$total,
@@ -2825,14 +2877,14 @@
 									ratio       = estimateResult$ratio,
 									var         = estimateResult$var));
 			}
-			else { 
+			else {
 					stop( paste ("Value of estimate type identifier is not defined!",
 								 "(estimate_id = ", estimate, ")", sep = ""));
 			}
 
 			if (!verbose) {cat(paste("est_id:", configurations$est_id[i], "|", "est_time:", estimateResult$est_time, "seconds", "\n")); }
 		}
-		
+
 		if (!verbose) { return(result); }
 	}
 
@@ -2853,7 +2905,7 @@
 	# Cell 109: 17982.8703151556 ha | 	6966873.68040824 ha2
 
 
-#	Generalized regresion estimator of the total forest area for natural forest region 27:					   									
+#	Generalized regresion estimator of the total forest area for natural forest region 27:
 #	fnEstimate(data = NFiestaData, estimate = 533, verbose = TRUE);
 
 	#		total	        		variance
@@ -2892,7 +2944,7 @@
 		df2 <- results$Ratio[,c("est_id", "ratio", "var")];
 		names(df1)<- names(df2) <- c("estimate_conf", "point", "var");
 		df <- rbind(df1, df2);
-		write.table(df, file, sep = ";", eol = "\n", na = "", dec = ".", row.names = FALSE, col.names = TRUE); 
+		write.table(df, file, sep = ";", eol = "\n", na = "", dec = ".", row.names = FALSE, col.names = TRUE);
 	}
 
 
@@ -2953,13 +3005,13 @@
 				a 			<- a[!is.na(a$point_diff),];
 				a$point_rank 	<- rank(a$point_diff);
 				a 			<- a[order(-a$point_rank),];
-			} 
+			}
 			else {
 				if (by == "var") {
 					a 		<- a[!is.na(a$var_diff),];
 					a$var_rank 	<- rank(a$var_diff);
 					a 		<- a[order(-a$var_rank),];
-				} 
+				}
 				else {
 					a <- a[order(a$est_id),];
 				}
