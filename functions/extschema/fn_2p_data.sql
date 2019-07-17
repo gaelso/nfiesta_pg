@@ -102,7 +102,7 @@ w_configuration AS (
 , w_plot AS (
 	select distinct
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
-		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, 
+		case when w_configuration.force_synthetic = True then False else cm_plot2cell_mapping.id IS NOT NULL end AS plot_is_in_cell, 
 		-- t_panel2aux_conf.reference_year_set as reference_year_set, t_panel2aux_conf.panel as panel,
 		t_panel2total_2ndph_est_data.reference_year_set as reference_year_set, t_panel2total_2ndph_est_data.panel as panel,
 		f_p_plot.geom
@@ -442,7 +442,7 @@ w_configuration AS (
 , w_2p_data_sigma as (
 	select 
 		w_2p_data.gid, w_2p_data.cluster, w_2p_data.attribute, w_2p_data.stratum, w_2p_data.plots_per_cluster, w_2p_data.plcount,
-		case when w_configuration.force_synthetic = True then False else w_2p_data.cluster_is_in_cell end as cluster_is_in_cell, 
+		w_2p_data.cluster_is_in_cell as cluster_is_in_cell, 
 		w_2p_data.ldsity_d, w_2p_data.ldsity_d_plus, w_2p_data.is_aux, w_2p_data.is_target,
 		w_2p_data.geom, w_2p_data.ldsity_res_d, w_2p_data.ldsity_res_d_plus, w_2p_data.pix, w_2p_data.sweight, w_2p_data.DELTA_T__G_beta,
 		w_2p_data.nb_sampling_units, w_2p_data.sweight_strata_sum, w_2p_data.lambda_d_plus, w_configuration.sigma
