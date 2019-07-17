@@ -20,8 +20,6 @@ AS
 $function$
 DECLARE
 _total_estimate_conf		integer;
-_total_estimate_data_2nd	integer;
-_total_estimate_data_aux	integer;
 _stratas			integer[];
 _stratas_wp			integer[];
 _panels				integer[];
@@ -55,28 +53,11 @@ _param_area_code := (SELECT param_area_code FROM @extschema@.f_a_param_area WHER
 _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 
 -- insert into table t_total_estimate_conf
-INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic )
+INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf)
 VALUES
-	($1, $2, $3, concat('2p;T=',_target_label,';Cell=',_cell,';PA_code=',_param_area_code, ';model=',_model,_note), $5, 2, $7 )
+	($1, $2, $3, concat('2p;T=',_target_label,';Cell=',_cell,';PA_code=',_param_area_code, ';model=',_model,_note), $5, 2, $7, $6)
 RETURNING id
 INTO _total_estimate_conf;
-
--- insert into table t_total_estimate_data
--- 2nd phase
-INSERT INTO @extschema@.t_total_estimate_data(total_estimate_conf, variable, phase, aux_phase_type, cor_phase, aux_conf)
-VALUES
-	(_total_estimate_conf, $5, 2, NULL, NULL, NULL)
-RETURNING id
-INTO _total_estimate_data_2nd;
-
-
--- zero phase
-INSERT INTO @extschema@.t_total_estimate_data(total_estimate_conf, variable, phase, aux_phase_type, cor_phase, aux_conf)
-VALUES
-	(_total_estimate_conf, $5, 0, 1, 2, $6)
-RETURNING id
-INTO _total_estimate_data_aux;
-
 
 -- test on param_area_coverage
 	SELECT
@@ -180,10 +161,10 @@ INTO _total_estimate_data_aux;
 		RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! total_estimate_conf: %, panels: %, panels_aux: %', _total_estimate_conf, _panels, _panels_aux;
 	END IF;
 
--- insert into table t_panel2total_2ndph_est_data
-INSERT INTO @extschema@.t_panel2total_2ndph_est_data (total_estimate_data, panel, reference_year_set)
+-- insert into table t_panel2total_2ndph_estimate_conf
+INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
 SELECT
-	_total_estimate_data_2nd, panel, reference_year_set
+	_total_estimate_conf, panel, reference_year_set
 FROM
 	unnest(_panels) WITH ORDINALITY AS t1(panel, id)
 INNER JOIN
