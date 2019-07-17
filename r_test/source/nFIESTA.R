@@ -27,7 +27,7 @@
 		#	Function parameters:
 		#	host     <- "127.0.0.1";		# IP adress of database server
 		#	port     <- "5434";			# TCP port of database server
-		#	dbname   <- "nfiesta_db";		# Database name
+		#	dbname   <- "contrib_regression";	# Database name
 		#	schema   <- "nfiesta_test";		# Database schema name
 		#	user     <- "vagrant";			# User name
 		#	password <- "vagrant";			# User password
@@ -274,6 +274,10 @@
 					"     WHEN (ax.sigma IS NOT DISTINCT FROM TRUE)  THEN 1",
 					"     WHEN (ax.sigma IS NOT DISTINCT FROM FALSE) THEN 0",
 					"	ELSE 0 END                             AS sigma,",
+					"CASE WHEN (tc.force_synthetic IS NULL)                    THEN 0",
+					"     WHEN (tc.force_synthetic IS NOT DISTINCT FROM TRUE)  THEN 1",
+					"     WHEN (tc.force_synthetic IS NOT DISTINCT FROM FALSE) THEN 0",
+					"	ELSE 0 END                             AS synthetic,",
 					"tc.total_estimate_conf                      AS est_name,",
 					"et.label                                    AS type_name,",
 					"pe.label                                    AS phase_name,",
@@ -300,7 +304,7 @@
 				"LEFT JOIN %schema%.f_a_param_area                 AS q   ON (q.gid = ax.param_area)",
 			")",
 			"SELECT est_id, total_id, type_id, phase_id, cell_id, collection_id, var_id, area_dom_cat_id, subpop_cat_id,",
-			"       model_id, param_id, denom_id, sigma,",
+			"       model_id, param_id, denom_id, sigma, synthetic,",
 			"       est_name, type_name, phase_name, cell_name, collection_name, var_name, area_dom_cat_name, subpop_cat_name,",
 			"       model_name, param_name",
 			"FROM w_config",
@@ -386,6 +390,7 @@
 		if ( any(is.na(conf$param_id)) ) 		{ warning("Parametrization area identifier in estimates configurations may not be NULL!"); }
 		if ( any(is.na(conf$denom_id)) ) 		{ warning("Denominator identifier in estimates configurations may not be NULL!"); }
 		if ( any(is.na(conf$sigma)) ) 		{ warning("Sigma value in estimates configurations may not be NULL!"); }
+		if ( any(is.na(conf$synthetic)) ) 		{ warning("Synthetic value in estimates configurations may not be NULL!"); }
 		if ( any(is.na(conf$est_name)) ) 		{ warning("Estimate name in estimates configurations may not be NULL!"); }
 		if ( any(is.na(conf$type_name)) ) 		{ warning("Estimate type name (total|ratio) in estimates configurations may not be NULL!"); }
 		if ( any(is.na(conf$phase_name)) ) 		{ warning("Estimate phase name (1p|2p_reg|2p) in estimates configurations may not be NULL!"); }
@@ -406,7 +411,10 @@
 		}
 
 		# This code converts sigma value (0,1) into boolean (FALSE, TRUE)
-		conf$sigma = ifelse(conf$sigma == 1, TRUE, FALSE);
+		conf$sigma <- ifelse(conf$sigma == 1, TRUE, FALSE);
+
+		# This code converts synthetic value (0,1) into boolean (FALSE, TRUE)
+		conf$synthetic <- ifelse(conf$synthetic== 1, TRUE, FALSE);
 
 		a$Conf <- data.frame(conf, row.names = NULL);
 
@@ -1393,7 +1401,6 @@
 		# component - Contribution of the cluster pair into the sum in variance estimation
 	}
 
-
 #	Example:
 
 #	head(fnPairwiseInclusionDensity(ldsity = fnClusterLocalDensity(fnSelectData(data = NFiestaData, estimate = 1), stratum = 2), idsity = fnClusterInclusionDensity(data = fnSelectData(data = NFiestaData, estimate = 1)) ));
@@ -1552,7 +1559,6 @@
 		}
 	}
 
-
 #	Examples:
 
 #	Main variable:
@@ -1691,7 +1697,6 @@
 		}
 	}
 
-
 #	Examples:
 
 #	Main variable:
@@ -1733,17 +1738,16 @@
 	####################################################################################################
 	# [68] [ty]		Generalized regression estimator of the total (point estimate)
 
-	fnGregTotalPointEst <- function (data, estimate, synthetic = FALSE, verbose = FALSE, inList = FALSE)
+	fnGregTotalPointEst <- function (data, estimate, verbose = FALSE, inList = FALSE)
 	{
 		# 	Function parameters:
 		#	data      <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
 		#	estimate  <- 533;					# Estimate identifier
-		#	synthetic <- FALSE;
 		#	verbose   <- FALSE;				# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
 		#	inList    <- FALSE;				# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 										#	    - FALSE (default) - function returns only main result (generalized regression estimator of the total) in data.frame object
 
-		#	rm(data, estimate, synthetic, verbose, inList);
+		#	rm(data, estimate, verbose, inList);
 		#	rm(a, aux, auxdsity, i, stratum);
 
 		########################################################################################
@@ -1801,6 +1805,7 @@
 		a$var_name		<- NA;			# Main variable name
 		a$phase_id		<- NA;			# Estimate phase identifier
 		a$phase_name	<- NA;			# Estimate phase name
+		a$synthetic		<- NA;			# Boolean - when TRUE then synthetic estimate is calculated
 		a$time_start	<- NA;			# Time when estimate computation starts
 		a$time_end		<- NA;			# Time when estimate computation ends
 		a$est_time		<- NA;			# Length of time for estimate computation
@@ -1825,6 +1830,7 @@
 		a$var_name		<- as.character(a$data$Conf$var_name[1]);
 		a$phase_id		<- as.numeric  (a$data$Conf$phase_id[1]);
 		a$phase_name	<- as.character(a$data$Conf$phase_name[1]);
+		a$synthetic		<- as.logical  (a$data$Conf$synthetic[1]);
 		a$model		<- a$data$Model[a$data$Model$model_id == a$model_id,];
 
 		if (a$phase_id != 2) { stop( paste("Phase estimate type is not regression estimate! ",
@@ -1849,7 +1855,7 @@
 		# a$ItD[1, 1:15];
 		# ncol(a$ItD);
 
-		if (!synthetic) {
+		if (!a$synthetic) {
 			a$ItD <- matrix(data = a$clusters[a$clusters$insideP,]$ItD, nrow = 1, ncol = nrow(a$clusters[a$clusters$insideP,]));
 		}
 		else {
@@ -2056,57 +2062,37 @@
 		}
 	}
 
-
 #	Examples:
 																		#			total
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 533, verbose = TRUE);	      			# PLO27: 		55284.4933844272  ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 533, synthetic = TRUE, verbose = TRUE);	      # PLO27: 		55284.4933844272  ha
-
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 534, verbose = TRUE);					# PLO27: 		 1783.37075433636 ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 534, synthetic = TRUE, verbose = TRUE);		# PLO27: 		 1783.37075433636 ha
-
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 699, verbose = TRUE);					# PLO27: 		57067.8641387635  ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 699, synthetic = TRUE, verbose = TRUE);		# PLO27: 		57067.8641387636  ha
 
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 697, verbose = TRUE);					# PLO27/MS: 	54800.6625928595  ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 697, synthetic = TRUE, verbose = TRUE);		# PLO27/MS: 	50617.7518109216  ha
-
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 698, verbose = TRUE);					# PLO27/MS: 	 2024.60820297128 ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 698, synthetic = TRUE, verbose = TRUE);		# PLO27/MS: 	 4110.20246957992 ha
-
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 781, verbose = TRUE);					# PLO27/MS: 	56825.2707958308  ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 781, synthetic = TRUE, verbose = TRUE);		# PLO27/MS: 	54727.9542805015  ha
 
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 655, verbose = TRUE);					# Cell 109/MS: 	18917.2012831264  ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 655, synthetic = TRUE, verbose = TRUE);		# Cell 109/MS: 	18872.468983498   ha
-
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 656, verbose = TRUE);					# Cell 109/MS: 	 2076.70523405545 ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 656, synthetic = TRUE, verbose = TRUE);		# Cell 109/MS: 	 1532.45977641992 ha
-
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 760, verbose = TRUE);					# Cell 109/MS: 	20993.9065171818  ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 760, synthetic = TRUE, verbose = TRUE);		# Cell 109/MS: 	20404.9287599178  ha
 
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 563, verbose = TRUE);					# Cell 27: 	      81398.9789896616  ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 563, synthetic = TRUE, verbose = TRUE);		# Cell 27: 	      82294.0925153734  ha
-
 #	fnGregTotalPointEst(data = NFiestaData, estimate = 564, verbose = TRUE);					# Cell 27: 	       7766.69636314847 ha
-#	fnGregTotalPointEst(data = NFiestaData, estimate = 564, synthetic = TRUE, verbose = TRUE);		# Cell 27: 	       6784.8233658319  ha
 
 
 	####################################################################################################
 	# [68]+[71]  [ty]+[Vty]	Generalized regression estimator of the total (point estimate + variance estimate)
 
-	fnGregTotalEst <- function (data, estimate, synthetic = FALSE, verbose = FALSE, inList = FALSE)
+	fnGregTotalEst <- function (data, estimate, verbose = FALSE, inList = FALSE)
 	{
 		# 	Function parameters:
 		#	data      <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
 		#	estimate  <- 563;					# Estimate identifier
-		#	synthetic <- TRUE;
 		#	verbose   <- FALSE;				# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
 		#	inList    <- FALSE;				# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 										#	    - FALSE (default) - function returns only main result (single-phase estimation of the total and variance) in data.frame object
 
-		#	rm(data, estimate, verbose, synthetic, inList);
+		#	rm(data, estimate, verbose, inList);
 		#	rm(fnVariabilitySumA, fnVariabilitySumB);
 		#	rm(a, phiLdsity, phiPwsity);
 
@@ -2149,7 +2135,7 @@
 
 		# head(result$clusters);
 
-		a <- fnGregTotalPointEst(data = data, estimate = estimate, synthetic = synthetic, verbose = FALSE, inList = TRUE);
+		a <- fnGregTotalPointEst(data = data, estimate = estimate, verbose = FALSE, inList = TRUE);
 
 		if ( a$IsRegular )
 		{
@@ -2164,7 +2150,7 @@
 			a$clusters[a$clusters$insideP,]$etP  <- a$clusters[a$clusters$insideP,]$ytP - (t(a$XtP) %*% a$Beta)[,1];
 
 			# [Equation number 73]
-			if (!synthetic) {
+			if (!a$synthetic) {
 				a$clusters[a$clusters$insideP,]$phi  <- a$clusters[a$clusters$insideP,]$ItD * a$clusters[a$clusters$insideP,]$etD +
 											((t(a$Delta) %*% a$GBeta)[1,]) *  a$clusters[a$clusters$insideP,]$etP;
 			}
@@ -2268,47 +2254,28 @@
 		}
 	}
 
-
 #	Examples:
 																#			total	     		     variance
 #	fnGregTotalEst(data = NFiestaData, estimate = 533, verbose = TRUE);				# PLO27: 		55284.4933844272  ha | 956019.073091122  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 533, synthetic = TRUE, verbose = TRUE);				55284.4933844272  ha | 956019.073091122  ha2
-
 #	fnGregTotalEst(data = NFiestaData, estimate = 534, verbose = TRUE);				# PLO27: 		 1783.37075433636 ha | 770983.123460582  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 534, synthetic = TRUE, verbose = TRUE);	                   1783.37075433636 ha | 770983.123460582  ha2
-
 #	fnGregTotalEst(data = NFiestaData, estimate = 699, verbose = TRUE);				# PLO27: 		57067.8641387635  ha | 197371.679605909  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 699, synthetic = TRUE, verbose = TRUE);				57067.8641387636  ha | 197371.679605909  ha2
 
 #	fnGregTotalEst(data = NFiestaData, estimate = 697, verbose = TRUE);				# PLO27/MS: 	54800.6625928595  ha | 910790.841460867  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 697, synthetic = TRUE, verbose = TRUE);				50617.7518109216  ha | 223592.090802713  ha2
-
 #	fnGregTotalEst(data = NFiestaData, estimate = 698, verbose = TRUE);				# PLO27/MS: 	 2024.60820297128 ha | 663959.843241844  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 698, synthetic = TRUE, verbose = TRUE);				 4110.20246957992 ha | 140832.618661824  ha2
-
 #	fnGregTotalEst(data = NFiestaData, estimate = 781, verbose = TRUE);				# PLO27/MS: 	56825.2707958308  ha | 194305.192070398  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 781, synthetic = TRUE, verbose = TRUE);				54727.9542805015  ha |  97886.1845067352 ha2
 
 #	fnGregTotalEst(data = NFiestaData, estimate = 655, verbose = TRUE);				# Cell 109/MS: 	18917.2012831264  ha | 849685.088990821  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 655, synthetic = TRUE, verbose = TRUE);				18872.468983498   ha |  31081.9439917585 ha2
-
 #	fnGregTotalEst(data = NFiestaData, estimate = 656, verbose = TRUE);				# Cell 109/MS: 	 2076.70523405545 ha | 752980.458711493  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 656, synthetic = TRUE, verbose = TRUE);				 1532.45977641992 ha |  19577.3989578275 ha2
-
 #	fnGregTotalEst(data = NFiestaData, estimate = 760, verbose = TRUE);				# Cell 109/MS: 	20993.9065171818  ha | 469623.899859317  ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 760, synthetic = TRUE, verbose = TRUE);				20404.9287599178  ha |  13607.3368851398 ha2
 
 #	fnGregTotalEst(data = NFiestaData, estimate = 563, verbose = TRUE);				# Cell  27: 	 81398.9789896616 ha | 2448899.4739955   ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 563, synthetic = TRUE, verbose = TRUE);				 82294.0925153734 ha | 2353628.68496075  ha2
-
 #	fnGregTotalEst(data = NFiestaData, estimate = 564, verbose = TRUE);				# Cell  27: 	 7766.69636314847 ha | 1728504.5728029   ha2
-#	fnGregTotalEst(data = NFiestaData, estimate = 564, synthetic = TRUE, verbose = TRUE);				 6784.8233658319  ha | 1676420.03534946  ha2
 
 
 	####################################################################################################
 	# [82] [R12] Ratio estimator (point estimate)
 
-	fnRatioPointEst <- function(data, estimate, synthetic = FALSE, verbose = FALSE, inList = FALSE)
+	fnRatioPointEst <- function(data, estimate, verbose = FALSE, inList = FALSE)
 	{
 		# 	Function parameters:
 		#	data <- NFiestaData;				# Input data (list of data.frames obtained by function fnLoadData)
@@ -2407,8 +2374,8 @@
 		# Ratio of generalized regression estimator of the total (numerator) and generalized regression estimator of the total (denominator)
 
 		if  ( (numData$Conf$phase_id == 2) & (denomData$Conf$phase_id == 2) ) {
-			a$theta1 <- fnGregTotalEst(data = data, estimate = estimate, synthetic = synthetic, verbose = FALSE, inList = TRUE);
-			a$theta2 <- fnGregTotalEst(data = data, estimate = denom, synthetic = synthetic, verbose = FALSE, inList = TRUE);
+			a$theta1 <- fnGregTotalEst(data = data, estimate = estimate, verbose = FALSE, inList = TRUE);
+			a$theta2 <- fnGregTotalEst(data = data, estimate = denom, verbose = FALSE, inList = TRUE);
 
 			if ( nrow(a$theta1$clusters) != nrow(a$theta2$clusters) ) {
 				warning(paste("Numbers of clusters in numerator and denominator are different! ",
@@ -2466,7 +2433,7 @@
 
 		if  ( (numData$Conf$phase_id == 1) & (denomData$Conf$phase_id == 2) ) {
 			a$theta1 <- fnHtcTotalEst(data = data, estimate = estimate, verbose = FALSE, inList = TRUE);
-			a$theta2 <- fnGregTotalEst(data = data, estimate = denom, synthetic = synthetic, verbose = FALSE, inList = TRUE);
+			a$theta2 <- fnGregTotalEst(data = data, estimate = denom, verbose = FALSE, inList = TRUE);
 
 			if ( !all( as.character(sort(a$theta1$clusters$cluster_cid)) %in%
 				     as.character(sort(a$theta2$clusters$cluster_cid))) ) {
@@ -2508,7 +2475,7 @@
 		# Ratio of generalized regression estimator of the total (numerator) and single-phase estimator of the total (denominator)
 
 		if  ( (numData$Conf$phase_id == 2) & (denomData$Conf$phase_id == 1) ) {
-			a$theta1 <- fnGregTotalEst(data = data, estimate = estimate, synthetic = synthetic, verbose = FALSE, inList = TRUE);
+			a$theta1 <- fnGregTotalEst(data = data, estimate = estimate, verbose = FALSE, inList = TRUE);
 			a$theta2 <- fnHtcTotalEst(data = data, estimate = denom, verbose = FALSE, inList = TRUE);
 
 			if ( !all( as.character(sort(a$theta2$clusters$cluster_cid)) %in%
@@ -2628,7 +2595,6 @@
 		}
 	}
 
-
 #	Examples:
 
 #	1stph/1stph														#		      	 numerator	            denominator           ratio
@@ -2645,21 +2611,11 @@
 #	fnRatioPointEst(data = NFiestaData, estimate =  904, verbose = TRUE);				# Cell 109:		17982.8703151556   ha | 20993.9065171818 ha | 0.856575706881332
 #	fnRatioPointEst(data = NFiestaData, estimate =  905, verbose = TRUE);				# Cell 109:		 2000.83680223921  ha | 20993.9065171818 ha | 0.0953055973933049
 
-#	fnRatioPointEst(data = NFiestaData, estimate =  782, synthetic = TRUE, verbose = TRUE);	# PLO 27:		49552.7982017622   ha | 57067.8641387636 ha | 0.868313523724524
-#	fnRatioPointEst(data = NFiestaData, estimate =  783, synthetic = TRUE, verbose = TRUE);	# PLO 27:		 1598.47736134717  ha | 57067.8641387636 ha | 0.028010113668533
-#	fnRatioPointEst(data = NFiestaData, estimate =  904, synthetic = TRUE, verbose = TRUE);	# Cell 109:		17982.8703151556   ha | 20404.9287599178 ha | 0.881300323404218
-#	fnRatioPointEst(data = NFiestaData, estimate =  905, synthetic = TRUE, verbose = TRUE);	# Cell 109:		 2000.83680223921  ha | 20404.9287599178 ha | 0.0980565443663557
-
 #	2ndph/1stph
 #	fnRatioPointEst(data = NFiestaData, estimate =  948, verbose = TRUE);				# PLO 27:		55284.4933844272   ha | 64738.3331345603 ha | 0.85396844045269
 #	fnRatioPointEst(data = NFiestaData, estimate =  949, verbose = TRUE);				# PLO 27:		 1783.37075433636  ha | 64738.3331345603 ha | 0.0275473690468609
 #	fnRatioPointEst(data = NFiestaData, estimate = 1173, verbose = TRUE);				# Cell 109:		18917.2012831264   ha | 62376.2383997578 ha | 0.303275762829581
 #	fnRatioPointEst(data = NFiestaData, estimate = 1174, verbose = TRUE);				# Cell 109:		 2076.70523405545  ha | 62376.2383997578 ha |0.0332932104809885
-
-#	fnRatioPointEst(data = NFiestaData, estimate =  948, synthetic = TRUE, verbose = TRUE);	# PLO 27:		55284.4933844272   ha | 64738.3331345603 ha | 0.853968440452691
-#	fnRatioPointEst(data = NFiestaData, estimate =  949, synthetic = TRUE, verbose = TRUE);	# PLO 27:		 1783.37075433636  ha | 64738.3331345603 ha | 0.0275473690468609
-#	fnRatioPointEst(data = NFiestaData, estimate = 1173, synthetic = TRUE, verbose = TRUE);	# Cell 109:		18872.468983498    ha | 62376.2383997578 ha | 0.302558625971444
-#	fnRatioPointEst(data = NFiestaData, estimate = 1174, synthetic = TRUE, verbose = TRUE);	# Cell 109:		 1532.45977641992  ha | 62376.2383997578 ha | 0.0245680056337906
 
 #	2ndph/2ndph
 #	fnRatioPointEst(data = NFiestaData, estimate = 1197, verbose = TRUE);				# PLO 27:		55284.4933844272   ha | 57067.8641387635 ha | 0.96875
@@ -2667,16 +2623,11 @@
 #	fnRatioPointEst(data = NFiestaData, estimate = 1455, verbose = TRUE);				# Cell 109:		18917.2012831264   ha | 20993.9065171818 ha | 0.901080571528894
 #	fnRatioPointEst(data = NFiestaData, estimate = 1456, verbose = TRUE);				# Cell 109:		 2076.70523405545  ha | 20993.9065171818 ha | 0.098919428471106
 
-#	fnRatioPointEst(data = NFiestaData, estimate = 1197, synthetic = TRUE, verbose = TRUE);	# PLO 27:		55284.4933844272   ha | 57067.8641387636 ha | 0.96875
-#	fnRatioPointEst(data = NFiestaData, estimate = 1198, synthetic = TRUE, verbose = TRUE);	# PLO 27:		 1783.37075433636  ha | 57067.8641387636 ha | 0.0312499999999999
-#	fnRatioPointEst(data = NFiestaData, estimate = 1455, synthetic = TRUE, verbose = TRUE);	# Cell 109:		18872.468983498    ha | 20404.9287599178 ha | 0.924897567913584
-#	fnRatioPointEst(data = NFiestaData, estimate = 1456, synthetic = TRUE, verbose = TRUE);	# Cell 109:		 1532.45977641992  ha | 20404.9287599178 ha | 0.0751024320864175
-
 
 	####################################################################################################
 	# [89] [R12],[VR12]  Ratio estimator (point estimate + variance estimate)
 
-	fnRatioEst <- function(data, estimate, synthetic = FALSE, verbose = FALSE, inList = FALSE)
+	fnRatioEst <- function(data, estimate, verbose = FALSE, inList = FALSE)
 	{
 		# 	Function parameters:
 		#	data     <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
@@ -2723,7 +2674,7 @@
 
 		########################################################################################
 
-		a <- fnRatioPointEst(data = data, estimate = estimate, synthetic = synthetic, verbose = FALSE, inList = TRUE);
+		a <- fnRatioPointEst(data = data, estimate = estimate, verbose = FALSE, inList = TRUE);
 
 		if ( !is.na(a$ratio) ) {
 			a$var_sum_a <- fnVariabilitySumA(
@@ -2788,7 +2739,6 @@
 		}
 	}
 
-
 #	Examples:
 
 #	1stph/1stph										#		       numerator	            denominator           ratio                variance
@@ -2817,16 +2767,11 @@
 #	fnRatioEst(data = NFiestaData, estimate = 1455, verbose = TRUE);	# Cell 109:		18917.3728421405   ha | 20994.078076196  ha | 0.901081379876828  | 0.00163513690956547
 #	fnRatioEst(data = NFiestaData, estimate = 1456, verbose = TRUE);	# Cell 109:		 2076.70523405545  ha | 20994.078076196  ha | 0.0989186201231725 | 0.00163513690956547
 
-#	fnRatioEst(data = NFiestaData, estimate = 1197, synthetic = TRUE, verbose = TRUE);	# PLO 27:	55284.4933844272   ha | 57067.8641387636  ha | 0.96875  	      | 0.000236675360399678
-#	fnRatioEst(data = NFiestaData, estimate = 1198, synthetic = TRUE, verbose = TRUE);	# PLO 27:	 1783.37075433636  ha | 57067.8641387636  ha | 0.0312499999999999 | 0.000236675360399678
-#	fnRatioEst(data = NFiestaData, estimate = 1455, synthetic = TRUE, verbose = TRUE);	# Cell 109:	18872.468983498    ha | 20404.9287599178  ha | 0.924897567913584  | 4.6825276986457e-05
-#	fnRatioEst(data = NFiestaData, estimate = 1456, synthetic = TRUE, verbose = TRUE);	# Cell 109:	 1532.45977641992  ha | 20404.9287599178  ha | 0.0751024320864175 | 4.6825276986457e-05
-
 
 	####################################################################################################
 	# General function for estimate computation
 
-	fnEstimate <- function (data, estimate, synthetic = FALSE, verbose = FALSE)
+	fnEstimate <- function (data, estimate, verbose = FALSE)
 	{
 		# 	Function parameters:
 		#	data <- NFiestaData;		# Input data (list of data.frames obtained by function fnLoadData)
@@ -2854,7 +2799,6 @@
 					estimateResult <- fnHtcTotalEst(
 									   data = data,
 									   estimate = configurations$est_id[i],
-									   synthetic = synthetic,
 									   verbose = verbose,
 									   inList = TRUE);
 				}
@@ -2863,7 +2807,6 @@
 					estimateResult <- fnGregTotalEst(
 									   data = data,
 									   estimate = configurations$est_id[i],
-									   synthetic = synthetic,
 									   verbose = verbose,
 									   inList = TRUE);
 				}
@@ -2887,7 +2830,6 @@
 				estimateResult <- fnRatioEst(
 									data = data,
 									estimate = configurations$est_id[i],
-									synthetic = synthetic,
 									verbose = verbose,
 									inList = TRUE);
 				result$Ratio <- rbind(result$Ratio,
