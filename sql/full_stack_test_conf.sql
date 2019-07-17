@@ -1,12 +1,5 @@
 --
 -- Copyright 2017, 2019 ÚHÚL
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
 -- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
@@ -19,7 +12,7 @@
 -- Dumped from database version 11.3 (Debian 11.3-1)
 -- Dumped by pg_dump version 11.3 (Debian 11.3-1)
 
-SET statement_timeout = 0;
+/*SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
 SET client_encoding = 'UTF8';
@@ -28,7 +21,7 @@ SELECT pg_catalog.set_config('search_path', '', false);
 SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
-SET row_security = off;
+SET row_security = off;*/
 
 --
 -- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
@@ -61480,1937 +61473,6 @@ COPY nfiesta_test.t_variable  FROM stdin;
 
 
 --
--- Data for Name: t_total_estimate_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
---
-
-COPY nfiesta_test.t_total_estimate_conf  FROM stdin;
-5	2	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-6	2	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-7	2	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-8	2	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-9	3	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-10	3	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-11	3	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-12	3	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-13	4	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-14	4	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-15	4	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-16	4	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-25	7	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-26	7	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-27	7	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-28	7	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-33	9	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-34	9	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-35	9	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-36	9	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-37	10	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-38	10	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-39	10	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-40	10	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-41	11	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-42	11	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-43	11	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-44	11	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-45	12	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-46	12	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-47	12	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-48	12	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-49	13	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-50	13	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-51	13	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-52	13	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-53	14	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-54	14	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-55	14	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-56	14	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-57	15	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-58	15	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-59	15	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-60	15	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-61	16	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-62	16	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-63	16	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-64	16	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-101	26	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-102	26	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-103	26	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-104	26	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-105	27	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-106	27	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-107	27	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-108	27	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-117	30	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-118	30	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-119	30	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-120	30	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-121	31	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-122	31	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-123	31	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-124	31	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-125	32	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-126	32	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-127	32	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-128	32	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-129	33	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-130	33	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-131	33	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-132	33	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-133	34	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-134	34	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-135	34	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-136	34	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-137	35	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-138	35	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-139	35	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-140	35	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-141	36	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-142	36	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-143	36	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-144	36	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-145	37	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-146	37	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-147	37	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-148	37	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-149	38	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-150	38	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-151	38	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-152	38	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-153	39	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-154	39	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-155	39	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-156	39	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-157	40	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-158	40	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-159	40	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-160	40	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-161	41	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-162	41	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-163	41	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-164	41	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-165	42	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-166	42	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-167	42	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-168	42	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-169	43	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-170	43	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-171	43	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-172	43	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-257	65	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-258	65	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-259	65	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-260	65	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-261	66	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-262	66	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-263	66	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-264	66	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-285	72	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-286	72	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-287	72	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-288	72	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-289	73	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-290	73	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-291	73	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-292	73	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-293	74	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-294	74	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-295	74	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-296	74	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-313	79	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-314	79	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-315	79	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-316	79	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-317	80	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-318	80	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-319	80	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-320	80	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-321	81	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-322	81	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-323	81	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-324	81	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-325	82	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-326	82	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-327	82	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-328	82	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-333	84	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-334	84	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-335	84	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-336	84	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-337	85	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-338	85	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-339	85	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-340	85	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-341	86	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-342	86	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-343	86	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-344	86	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-345	87	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-346	87	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-347	87	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-348	87	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-349	88	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-350	88	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-351	88	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-352	88	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-353	89	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-354	89	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-355	89	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-356	89	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-357	90	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-358	90	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-359	90	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-360	90	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-361	91	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-362	91	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-363	91	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-364	91	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-365	92	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-366	92	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-367	92	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-368	92	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-369	93	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-370	93	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-371	93	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-372	93	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-373	94	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-374	94	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-375	94	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-376	94	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-377	95	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-378	95	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-379	95	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-380	95	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-381	96	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-382	96	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-383	96	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-384	96	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-385	97	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-386	97	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-387	97	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-388	97	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-389	98	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-390	98	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-391	98	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-392	98	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-393	99	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-394	99	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-395	99	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-396	99	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-397	100	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-398	100	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-399	100	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-400	100	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-401	101	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-402	101	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-403	101	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-404	101	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-405	102	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-406	102	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-407	102	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-408	102	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-409	103	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-410	103	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-411	103	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-412	103	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-413	104	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-414	104	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-415	104	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-416	104	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-417	105	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-418	105	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-419	105	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-420	105	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-421	106	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-422	106	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-423	106	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-424	106	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-425	107	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-426	107	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-427	107	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-428	107	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-429	108	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-430	108	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-431	108	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-432	108	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-433	109	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-434	109	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-435	109	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-436	109	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-437	110	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-438	110	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-439	110	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-440	110	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-441	111	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-442	111	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-443	111	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-444	111	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-445	112	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-446	112	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-447	112	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-448	112	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-449	113	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-450	113	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-451	113	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-452	113	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-453	114	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-454	114	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-455	114	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-456	114	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-457	115	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-458	115	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-459	115	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-460	115	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-461	116	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-462	116	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-463	116	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-464	116	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-465	117	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-466	117	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-467	117	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-468	117	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-469	118	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-470	118	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-471	118	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-472	118	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-473	119	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-474	119	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-475	119	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-476	119	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-477	120	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-478	120	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-479	120	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-480	120	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-481	121	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-482	121	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-483	121	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-484	121	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-485	122	2011-01-01	2015-12-31	1p,forest area,forest in land register	1	1	\N
-486	122	2011-01-01	2015-12-31	1p,forest area,non-forest in land register	2	1	\N
-487	122	2011-01-01	2015-12-31	1p,forest area,	3	1	\N
-488	122	2011-01-01	2015-12-31	1p,area of gegoraphical domain,	4	1	\N
-962	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO27	1	2	f
-963	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO27	2	2	f
-965	3	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO28	1	2	f
-966	3	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO28	2	2	f
-968	101	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO29	1	2	f
-969	101	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO29	2	2	f
-971	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO29	1	2	f
-972	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO29	2	2	f
-983	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO32	1	2	f
-984	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO32	2	2	f
-989	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO34	1	2	f
-990	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO34	2	2	f
-992	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO35	1	2	f
-993	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO35	2	2	f
-995	11	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO36	1	2	f
-996	11	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO36	2	2	f
-998	12	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO37	1	2	f
-999	12	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO37	2	2	f
-1001	13	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO38	1	2	f
-1002	13	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO38	2	2	f
-1004	14	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO39	1	2	f
-1005	14	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO39	2	2	f
-1007	15	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO40	1	2	f
-1008	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO40	2	2	f
-1010	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=PLO41	1	2	f
-1011	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=PLO41	2	2	f
-1052	65	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N285	1	2	f
-1053	65	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N285	2	2	f
-1055	26	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N285	1	2	f
-1056	26	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N285	2	2	f
-1061	27	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE475N290	1	2	f
-1062	27	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE475N290	2	2	f
-1076	79	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N285	1	2	f
-1077	79	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N285	2	2	f
-1079	30	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N285	1	2	f
-1080	30	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N285	2	2	f
-1082	81	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N290	1	2	f
-1083	81	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N290	2	2	f
-1085	31	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N290	1	2	f
-1086	31	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N290	2	2	f
-1091	32	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N295	1	2	f
-1092	32	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N295	2	2	f
-1094	85	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2	f
-1095	85	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2	f
-1097	33	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2	f
-1098	33	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2	f
-1100	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N300	1	2	f
-1101	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N300	2	2	f
-1103	87	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N305	1	2	f
-1104	87	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N305	2	2	f
-1106	34	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE480N305	1	2	f
-1107	34	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE480N305	2	2	f
-1109	35	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N285	1	2	f
-1110	35	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N285	2	2	f
-1112	98	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N290	1	2	f
-1113	98	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N290	2	2	f
-1115	36	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N290	1	2	f
-1116	36	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N290	2	2	f
-1118	100	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N295	1	2	f
-1119	100	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N295	2	2	f
-1121	37	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N295	1	2	f
-1122	37	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N295	2	2	f
-1124	102	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N300	1	2	f
-1125	102	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N300	2	2	f
-1127	38	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N300	1	2	f
-1128	38	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N300	2	2	f
-1130	104	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N305	1	2	f
-1131	104	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N305	2	2	f
-1133	39	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE485N305	1	2	f
-1134	39	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE485N305	2	2	f
-1136	112	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N290	1	2	f
-1137	112	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N290	2	2	f
-1139	40	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N290	1	2	f
-1140	40	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N290	2	2	f
-1142	114	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N295	1	2	f
-1143	114	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N295	2	2	f
-1145	41	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N295	1	2	f
-1146	41	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N295	2	2	f
-1148	116	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N300	1	2	f
-1149	116	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N300	2	2	f
-1151	42	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE490N300	1	2	f
-1152	42	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE490N300	2	2	f
-1154	121	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE495N295	1	2	f
-1155	121	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE495N295	2	2	f
-1157	43	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=50kmE495N295	1	2	f
-1158	43	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=50kmE495N295	2	2	f
-1175	101	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
-1176	101	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
-1178	94	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
-1179	94	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
-1181	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
-1182	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
-1184	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
-1185	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
-1187	3	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
-1188	3	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
-1190	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO11	1	2	f
-1191	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO11	2	2	f
-1214	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO13	1	2	f
-1215	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO13	2	2	f
-1217	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO13	1	2	f
-1218	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO13	2	2	f
-1223	114	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
-1224	114	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
-1226	107	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
-1227	107	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
-1229	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
-1230	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
-1232	15	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
-1233	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
-1235	14	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
-1236	14	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
-1238	13	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
-1239	13	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
-1241	12	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
-1242	12	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
-1244	11	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=OPLO14	1	2	f
-1245	11	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=OPLO14	2	2	f
-1256	115	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1257	115	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1259	114	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1260	114	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1262	109	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1263	109	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1265	108	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1266	108	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1268	107	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1269	107	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1271	101	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1272	101	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1274	100	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1275	100	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1277	99	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1278	99	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1280	98	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1281	98	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1283	94	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1284	94	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1286	90	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1287	90	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1289	37	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1290	37	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1292	16	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1293	16	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1295	15	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1296	15	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1298	14	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1299	14	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1301	13	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1302	13	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1304	12	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1305	12	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1307	11	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1308	11	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1310	10	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1311	10	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1313	9	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1314	9	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1316	7	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1317	7	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1319	4	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1320	4	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1322	3	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1323	3	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1325	2	2011-01-01	2015-12-31	2p,forest area,forest in land register,model=forest from OLIL,param_area=MS	1	2	f
-1326	2	2011-01-01	2015-12-31	2p,forest area,non-forest in land register,model=forest from OLIL,param_area=MS	2	2	f
-1327	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO27	3	2	f
-1328	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO28	3	2	f
-1329	101	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO29	3	2	f
-1330	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO29	3	2	f
-1331	7	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO32	3	2	f
-1332	9	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO34	3	2	f
-1333	10	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO35	3	2	f
-1334	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO36	3	2	f
-1335	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO37	3	2	f
-1336	13	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO38	3	2	f
-1337	14	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO39	3	2	f
-1338	15	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO40	3	2	f
-1339	16	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=PLO41	3	2	f
-1340	65	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE475N285	3	2	f
-1341	26	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE475N285	3	2	f
-1342	27	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE475N290	3	2	f
-1343	79	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N285	3	2	f
-1344	30	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N285	3	2	f
-1345	81	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N290	3	2	f
-1346	31	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N290	3	2	f
-1347	32	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N295	3	2	f
-1348	85	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N300	3	2	f
-1349	33	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N300	3	2	f
-1350	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N300	3	2	f
-1351	87	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N305	3	2	f
-1352	34	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE480N305	3	2	f
-1353	35	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N285	3	2	f
-1354	98	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N290	3	2	f
-1355	36	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N290	3	2	f
-1356	100	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N295	3	2	f
-1357	37	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N295	3	2	f
-1358	102	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N300	3	2	f
-1359	38	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N300	3	2	f
-1360	104	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N305	3	2	f
-1361	39	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE485N305	3	2	f
-1362	112	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N290	3	2	f
-1363	40	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N290	3	2	f
-1364	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N295	3	2	f
-1365	41	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N295	3	2	f
-1366	116	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N300	3	2	f
-1367	42	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE490N300	3	2	f
-1368	121	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE495N295	3	2	f
-1369	43	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=50kmE495N295	3	2	f
-1370	101	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
-1371	94	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
-1372	7	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
-1373	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
-1374	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
-1375	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO11	3	2	f
-1376	10	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO13	3	2	f
-1377	9	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO13	3	2	f
-1378	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
-1379	107	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
-1380	16	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
-1381	15	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
-1382	14	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
-1383	13	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
-1384	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
-1385	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=OPLO14	3	2	f
-1386	115	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1387	114	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1388	109	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1389	108	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1390	107	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1391	101	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1392	100	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1393	99	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1394	98	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1395	94	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1396	90	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1397	37	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1398	16	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1399	15	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1400	14	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1401	13	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1402	12	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1403	11	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1404	10	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1405	9	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1406	7	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1407	4	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1408	3	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-1409	2	2011-01-01	2015-12-31	2p,forest area,,model=forest from OLIL,param_area=MS	3	2	f
-\.
-
-
---
--- Data for Name: t_estimate_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
---
-
-COPY nfiesta_test.t_estimate_conf  FROM stdin;
-1	1	5	\N
-2	1	6	\N
-3	1	7	\N
-4	1	8	\N
-5	1	9	\N
-6	1	10	\N
-7	1	11	\N
-8	1	12	\N
-9	1	13	\N
-10	1	14	\N
-11	1	15	\N
-12	1	16	\N
-13	1	25	\N
-14	1	26	\N
-15	1	27	\N
-16	1	28	\N
-17	1	33	\N
-18	1	34	\N
-19	1	35	\N
-20	1	36	\N
-21	1	37	\N
-22	1	38	\N
-23	1	39	\N
-24	1	40	\N
-25	1	41	\N
-26	1	42	\N
-27	1	43	\N
-28	1	44	\N
-29	1	45	\N
-30	1	46	\N
-31	1	47	\N
-32	1	48	\N
-33	1	49	\N
-34	1	50	\N
-35	1	51	\N
-36	1	52	\N
-37	1	53	\N
-38	1	54	\N
-39	1	55	\N
-40	1	56	\N
-41	1	57	\N
-42	1	58	\N
-43	1	59	\N
-44	1	60	\N
-45	1	61	\N
-46	1	62	\N
-47	1	63	\N
-48	1	64	\N
-49	1	101	\N
-50	1	102	\N
-51	1	103	\N
-52	1	104	\N
-53	1	105	\N
-54	1	106	\N
-55	1	107	\N
-56	1	108	\N
-57	1	117	\N
-58	1	118	\N
-59	1	119	\N
-60	1	120	\N
-61	1	121	\N
-62	1	122	\N
-63	1	123	\N
-64	1	124	\N
-65	1	125	\N
-66	1	126	\N
-67	1	127	\N
-68	1	128	\N
-69	1	129	\N
-70	1	130	\N
-71	1	131	\N
-72	1	132	\N
-73	1	133	\N
-74	1	134	\N
-75	1	135	\N
-76	1	136	\N
-77	1	137	\N
-78	1	138	\N
-79	1	139	\N
-80	1	140	\N
-81	1	141	\N
-82	1	142	\N
-83	1	143	\N
-84	1	144	\N
-85	1	145	\N
-86	1	146	\N
-87	1	147	\N
-88	1	148	\N
-89	1	149	\N
-90	1	150	\N
-91	1	151	\N
-92	1	152	\N
-93	1	153	\N
-94	1	154	\N
-95	1	155	\N
-96	1	156	\N
-97	1	157	\N
-98	1	158	\N
-99	1	159	\N
-100	1	160	\N
-101	1	161	\N
-102	1	162	\N
-103	1	163	\N
-104	1	164	\N
-105	1	165	\N
-106	1	166	\N
-107	1	167	\N
-108	1	168	\N
-109	1	169	\N
-110	1	170	\N
-111	1	171	\N
-112	1	172	\N
-113	1	257	\N
-114	1	258	\N
-115	1	259	\N
-116	1	260	\N
-117	1	261	\N
-118	1	262	\N
-119	1	263	\N
-120	1	264	\N
-121	1	285	\N
-122	1	286	\N
-123	1	287	\N
-124	1	288	\N
-125	1	289	\N
-126	1	290	\N
-127	1	291	\N
-128	1	292	\N
-129	1	293	\N
-130	1	294	\N
-131	1	295	\N
-132	1	296	\N
-133	1	313	\N
-134	1	314	\N
-135	1	315	\N
-136	1	316	\N
-137	1	317	\N
-138	1	318	\N
-139	1	319	\N
-140	1	320	\N
-141	1	321	\N
-142	1	322	\N
-143	1	323	\N
-144	1	324	\N
-145	1	325	\N
-146	1	326	\N
-147	1	327	\N
-148	1	328	\N
-149	1	333	\N
-150	1	334	\N
-151	1	335	\N
-152	1	336	\N
-153	1	337	\N
-154	1	338	\N
-155	1	339	\N
-156	1	340	\N
-157	1	341	\N
-158	1	342	\N
-159	1	343	\N
-160	1	344	\N
-161	1	345	\N
-162	1	346	\N
-163	1	347	\N
-164	1	348	\N
-165	1	349	\N
-166	1	350	\N
-167	1	351	\N
-168	1	352	\N
-169	1	353	\N
-170	1	354	\N
-171	1	355	\N
-172	1	356	\N
-173	1	357	\N
-174	1	358	\N
-175	1	359	\N
-176	1	360	\N
-177	1	361	\N
-178	1	362	\N
-179	1	363	\N
-180	1	364	\N
-181	1	365	\N
-182	1	366	\N
-183	1	367	\N
-184	1	368	\N
-185	1	369	\N
-186	1	370	\N
-187	1	371	\N
-188	1	372	\N
-189	1	373	\N
-190	1	374	\N
-191	1	375	\N
-192	1	376	\N
-193	1	377	\N
-194	1	378	\N
-195	1	379	\N
-196	1	380	\N
-197	1	381	\N
-198	1	382	\N
-199	1	383	\N
-200	1	384	\N
-201	1	385	\N
-202	1	386	\N
-203	1	387	\N
-204	1	388	\N
-205	1	389	\N
-206	1	390	\N
-207	1	391	\N
-208	1	392	\N
-209	1	393	\N
-210	1	394	\N
-211	1	395	\N
-212	1	396	\N
-213	1	397	\N
-214	1	398	\N
-215	1	399	\N
-216	1	400	\N
-217	1	401	\N
-218	1	402	\N
-219	1	403	\N
-220	1	404	\N
-221	1	405	\N
-222	1	406	\N
-223	1	407	\N
-224	1	408	\N
-225	1	409	\N
-226	1	410	\N
-227	1	411	\N
-228	1	412	\N
-229	1	413	\N
-230	1	414	\N
-231	1	415	\N
-232	1	416	\N
-233	1	417	\N
-234	1	418	\N
-235	1	419	\N
-236	1	420	\N
-237	1	421	\N
-238	1	422	\N
-239	1	423	\N
-240	1	424	\N
-241	1	425	\N
-242	1	426	\N
-243	1	427	\N
-244	1	428	\N
-245	1	429	\N
-246	1	430	\N
-247	1	431	\N
-248	1	432	\N
-249	1	433	\N
-250	1	434	\N
-251	1	435	\N
-252	1	436	\N
-253	1	437	\N
-254	1	438	\N
-255	1	439	\N
-256	1	440	\N
-257	1	441	\N
-258	1	442	\N
-259	1	443	\N
-260	1	444	\N
-261	1	445	\N
-262	1	446	\N
-263	1	447	\N
-264	1	448	\N
-265	1	449	\N
-266	1	450	\N
-267	1	451	\N
-268	1	452	\N
-269	1	453	\N
-270	1	454	\N
-271	1	455	\N
-272	1	456	\N
-273	1	457	\N
-274	1	458	\N
-275	1	459	\N
-276	1	460	\N
-277	1	461	\N
-278	1	462	\N
-279	1	463	\N
-280	1	464	\N
-281	1	465	\N
-282	1	466	\N
-283	1	467	\N
-284	1	468	\N
-285	1	469	\N
-286	1	470	\N
-287	1	471	\N
-288	1	472	\N
-289	1	473	\N
-290	1	474	\N
-291	1	475	\N
-292	1	476	\N
-293	1	477	\N
-294	1	478	\N
-295	1	479	\N
-296	1	480	\N
-297	1	481	\N
-298	1	482	\N
-299	1	483	\N
-300	1	484	\N
-301	1	485	\N
-302	1	486	\N
-303	1	487	\N
-304	1	488	\N
-305	2	5	8
-306	2	6	8
-307	2	7	8
-308	2	9	12
-309	2	10	12
-310	2	11	12
-311	2	13	16
-312	2	14	16
-313	2	15	16
-314	2	25	28
-315	2	26	28
-316	2	27	28
-317	2	33	36
-318	2	34	36
-319	2	35	36
-320	2	37	40
-321	2	38	40
-322	2	39	40
-323	2	41	44
-324	2	42	44
-325	2	43	44
-326	2	45	48
-327	2	46	48
-328	2	47	48
-329	2	49	52
-330	2	50	52
-331	2	51	52
-332	2	53	56
-333	2	54	56
-334	2	55	56
-335	2	57	60
-336	2	58	60
-337	2	59	60
-338	2	61	64
-339	2	62	64
-340	2	63	64
-341	2	101	104
-342	2	102	104
-343	2	103	104
-344	2	105	108
-345	2	106	108
-346	2	107	108
-347	2	117	120
-348	2	118	120
-349	2	119	120
-350	2	121	124
-351	2	122	124
-352	2	123	124
-353	2	125	128
-354	2	126	128
-355	2	127	128
-356	2	129	132
-357	2	130	132
-358	2	131	132
-359	2	133	136
-360	2	134	136
-361	2	135	136
-362	2	137	140
-363	2	138	140
-364	2	139	140
-365	2	141	144
-366	2	142	144
-367	2	143	144
-368	2	145	148
-369	2	146	148
-370	2	147	148
-371	2	149	152
-372	2	150	152
-373	2	151	152
-374	2	153	156
-375	2	154	156
-376	2	155	156
-377	2	157	160
-378	2	158	160
-379	2	159	160
-380	2	161	164
-381	2	162	164
-382	2	163	164
-383	2	165	168
-384	2	166	168
-385	2	167	168
-386	2	169	172
-387	2	170	172
-388	2	171	172
-389	2	257	260
-390	2	258	260
-391	2	259	260
-392	2	261	264
-393	2	262	264
-394	2	263	264
-395	2	285	288
-396	2	286	288
-397	2	287	288
-398	2	289	292
-399	2	290	292
-400	2	291	292
-401	2	293	296
-402	2	294	296
-403	2	295	296
-404	2	313	316
-405	2	314	316
-406	2	315	316
-407	2	317	320
-408	2	318	320
-409	2	319	320
-410	2	321	324
-411	2	322	324
-412	2	323	324
-413	2	325	328
-414	2	326	328
-415	2	327	328
-416	2	333	336
-417	2	334	336
-418	2	335	336
-419	2	337	340
-420	2	338	340
-421	2	339	340
-422	2	341	344
-423	2	342	344
-424	2	343	344
-425	2	345	348
-426	2	346	348
-427	2	347	348
-428	2	349	352
-429	2	350	352
-430	2	351	352
-431	2	353	356
-432	2	354	356
-433	2	355	356
-434	2	357	360
-435	2	358	360
-436	2	359	360
-437	2	361	364
-438	2	362	364
-439	2	363	364
-440	2	365	368
-441	2	366	368
-442	2	367	368
-443	2	369	372
-444	2	370	372
-445	2	371	372
-446	2	373	376
-447	2	374	376
-448	2	375	376
-449	2	377	380
-450	2	378	380
-451	2	379	380
-452	2	381	384
-453	2	382	384
-454	2	383	384
-455	2	385	388
-456	2	386	388
-457	2	387	388
-458	2	389	392
-459	2	390	392
-460	2	391	392
-461	2	393	396
-462	2	394	396
-463	2	395	396
-464	2	397	400
-465	2	398	400
-466	2	399	400
-467	2	401	404
-468	2	402	404
-469	2	403	404
-470	2	405	408
-471	2	406	408
-472	2	407	408
-473	2	409	412
-474	2	410	412
-475	2	411	412
-476	2	413	416
-477	2	414	416
-478	2	415	416
-479	2	417	420
-480	2	418	420
-481	2	419	420
-482	2	421	424
-483	2	422	424
-484	2	423	424
-485	2	425	428
-486	2	426	428
-487	2	427	428
-488	2	429	432
-489	2	430	432
-490	2	431	432
-491	2	433	436
-492	2	434	436
-493	2	435	436
-494	2	437	440
-495	2	438	440
-496	2	439	440
-497	2	441	444
-498	2	442	444
-499	2	443	444
-500	2	445	448
-501	2	446	448
-502	2	447	448
-503	2	449	452
-504	2	450	452
-505	2	451	452
-506	2	453	456
-507	2	454	456
-508	2	455	456
-509	2	457	460
-510	2	458	460
-511	2	459	460
-512	2	461	464
-513	2	462	464
-514	2	463	464
-515	2	465	468
-516	2	466	468
-517	2	467	468
-518	2	469	472
-519	2	470	472
-520	2	471	472
-521	2	473	476
-522	2	474	476
-523	2	475	476
-524	2	477	480
-525	2	478	480
-526	2	479	480
-527	2	481	484
-528	2	482	484
-529	2	483	484
-530	2	485	488
-531	2	486	488
-532	2	487	488
-533	1	962	\N
-534	1	963	\N
-535	1	965	\N
-536	1	966	\N
-537	1	968	\N
-538	1	969	\N
-539	1	971	\N
-540	1	972	\N
-541	1	983	\N
-542	1	984	\N
-543	1	989	\N
-544	1	990	\N
-545	1	992	\N
-546	1	993	\N
-547	1	995	\N
-548	1	996	\N
-549	1	998	\N
-550	1	999	\N
-551	1	1001	\N
-552	1	1002	\N
-553	1	1004	\N
-554	1	1005	\N
-555	1	1007	\N
-556	1	1008	\N
-557	1	1010	\N
-558	1	1011	\N
-559	1	1052	\N
-560	1	1053	\N
-561	1	1055	\N
-562	1	1056	\N
-563	1	1061	\N
-564	1	1062	\N
-565	1	1076	\N
-566	1	1077	\N
-567	1	1079	\N
-568	1	1080	\N
-569	1	1082	\N
-570	1	1083	\N
-571	1	1085	\N
-572	1	1086	\N
-573	1	1091	\N
-574	1	1092	\N
-575	1	1094	\N
-576	1	1095	\N
-577	1	1097	\N
-578	1	1098	\N
-579	1	1100	\N
-580	1	1101	\N
-581	1	1103	\N
-582	1	1104	\N
-583	1	1106	\N
-584	1	1107	\N
-585	1	1109	\N
-586	1	1110	\N
-587	1	1112	\N
-588	1	1113	\N
-589	1	1115	\N
-590	1	1116	\N
-591	1	1118	\N
-592	1	1119	\N
-593	1	1121	\N
-594	1	1122	\N
-595	1	1124	\N
-596	1	1125	\N
-597	1	1127	\N
-598	1	1128	\N
-599	1	1130	\N
-600	1	1131	\N
-601	1	1133	\N
-602	1	1134	\N
-603	1	1136	\N
-604	1	1137	\N
-605	1	1139	\N
-606	1	1140	\N
-607	1	1142	\N
-608	1	1143	\N
-609	1	1145	\N
-610	1	1146	\N
-611	1	1148	\N
-612	1	1149	\N
-613	1	1151	\N
-614	1	1152	\N
-615	1	1154	\N
-616	1	1155	\N
-617	1	1157	\N
-618	1	1158	\N
-619	1	1175	\N
-620	1	1176	\N
-621	1	1178	\N
-622	1	1179	\N
-623	1	1181	\N
-624	1	1182	\N
-625	1	1184	\N
-626	1	1185	\N
-627	1	1187	\N
-628	1	1188	\N
-629	1	1190	\N
-630	1	1191	\N
-631	1	1214	\N
-632	1	1215	\N
-633	1	1217	\N
-634	1	1218	\N
-635	1	1223	\N
-636	1	1224	\N
-637	1	1226	\N
-638	1	1227	\N
-639	1	1229	\N
-640	1	1230	\N
-641	1	1232	\N
-642	1	1233	\N
-643	1	1235	\N
-644	1	1236	\N
-645	1	1238	\N
-646	1	1239	\N
-647	1	1241	\N
-648	1	1242	\N
-649	1	1244	\N
-650	1	1245	\N
-651	1	1256	\N
-652	1	1257	\N
-653	1	1259	\N
-654	1	1260	\N
-655	1	1262	\N
-656	1	1263	\N
-657	1	1265	\N
-658	1	1266	\N
-659	1	1268	\N
-660	1	1269	\N
-661	1	1271	\N
-662	1	1272	\N
-663	1	1274	\N
-664	1	1275	\N
-665	1	1277	\N
-666	1	1278	\N
-667	1	1280	\N
-668	1	1281	\N
-669	1	1283	\N
-670	1	1284	\N
-671	1	1286	\N
-672	1	1287	\N
-673	1	1289	\N
-674	1	1290	\N
-675	1	1292	\N
-676	1	1293	\N
-677	1	1295	\N
-678	1	1296	\N
-679	1	1298	\N
-680	1	1299	\N
-681	1	1301	\N
-682	1	1302	\N
-683	1	1304	\N
-684	1	1305	\N
-685	1	1307	\N
-686	1	1308	\N
-687	1	1310	\N
-688	1	1311	\N
-689	1	1313	\N
-690	1	1314	\N
-691	1	1316	\N
-692	1	1317	\N
-693	1	1319	\N
-694	1	1320	\N
-695	1	1322	\N
-696	1	1323	\N
-697	1	1325	\N
-698	1	1326	\N
-699	1	1327	\N
-700	1	1328	\N
-701	1	1329	\N
-702	1	1330	\N
-703	1	1331	\N
-704	1	1332	\N
-705	1	1333	\N
-706	1	1334	\N
-707	1	1335	\N
-708	1	1336	\N
-709	1	1337	\N
-710	1	1338	\N
-711	1	1339	\N
-712	1	1340	\N
-713	1	1341	\N
-714	1	1342	\N
-715	1	1343	\N
-716	1	1344	\N
-717	1	1345	\N
-718	1	1346	\N
-719	1	1347	\N
-720	1	1348	\N
-721	1	1349	\N
-722	1	1350	\N
-723	1	1351	\N
-724	1	1352	\N
-725	1	1353	\N
-726	1	1354	\N
-727	1	1355	\N
-728	1	1356	\N
-729	1	1357	\N
-730	1	1358	\N
-731	1	1359	\N
-732	1	1360	\N
-733	1	1361	\N
-734	1	1362	\N
-735	1	1363	\N
-736	1	1364	\N
-737	1	1365	\N
-738	1	1366	\N
-739	1	1367	\N
-740	1	1368	\N
-741	1	1369	\N
-742	1	1370	\N
-743	1	1371	\N
-744	1	1372	\N
-745	1	1373	\N
-746	1	1374	\N
-747	1	1375	\N
-748	1	1376	\N
-749	1	1377	\N
-750	1	1378	\N
-751	1	1379	\N
-752	1	1380	\N
-753	1	1381	\N
-754	1	1382	\N
-755	1	1383	\N
-756	1	1384	\N
-757	1	1385	\N
-758	1	1386	\N
-759	1	1387	\N
-760	1	1388	\N
-761	1	1389	\N
-762	1	1390	\N
-763	1	1391	\N
-764	1	1392	\N
-765	1	1393	\N
-766	1	1394	\N
-767	1	1395	\N
-768	1	1396	\N
-769	1	1397	\N
-770	1	1398	\N
-771	1	1399	\N
-772	1	1400	\N
-773	1	1401	\N
-774	1	1402	\N
-775	1	1403	\N
-776	1	1404	\N
-777	1	1405	\N
-778	1	1406	\N
-779	1	1407	\N
-780	1	1408	\N
-781	1	1409	\N
-782	2	5	1327
-783	2	6	1327
-784	2	9	1328
-785	2	10	1328
-786	2	401	1329
-787	2	402	1329
-788	2	13	1330
-789	2	14	1330
-790	2	25	1331
-791	2	26	1331
-792	2	33	1332
-793	2	34	1332
-794	2	37	1333
-795	2	38	1333
-796	2	41	1334
-797	2	42	1334
-798	2	45	1335
-799	2	46	1335
-800	2	49	1336
-801	2	50	1336
-802	2	53	1337
-803	2	54	1337
-804	2	57	1338
-805	2	58	1338
-806	2	61	1339
-807	2	62	1339
-808	2	257	1340
-809	2	258	1340
-810	2	101	1341
-811	2	102	1341
-812	2	105	1342
-813	2	106	1342
-814	2	313	1343
-815	2	314	1343
-816	2	117	1344
-817	2	118	1344
-818	2	321	1345
-819	2	322	1345
-820	2	121	1346
-821	2	122	1346
-822	2	125	1347
-823	2	126	1347
-824	2	337	1348
-825	2	338	1348
-826	2	129	1349
-827	2	130	1349
-828	2	5	1350
-829	2	6	1350
-830	2	345	1351
-831	2	346	1351
-832	2	133	1352
-833	2	134	1352
-834	2	137	1353
-835	2	138	1353
-836	2	389	1354
-837	2	390	1354
-838	2	141	1355
-839	2	142	1355
-840	2	397	1356
-841	2	398	1356
-842	2	145	1357
-843	2	146	1357
-844	2	405	1358
-845	2	406	1358
-846	2	149	1359
-847	2	150	1359
-848	2	413	1360
-849	2	414	1360
-850	2	153	1361
-851	2	154	1361
-852	2	445	1362
-853	2	446	1362
-854	2	157	1363
-855	2	158	1363
-856	2	453	1364
-857	2	454	1364
-858	2	161	1365
-859	2	162	1365
-860	2	461	1366
-861	2	462	1366
-862	2	165	1367
-863	2	166	1367
-864	2	481	1368
-865	2	482	1368
-866	2	169	1369
-867	2	170	1369
-868	2	401	1370
-869	2	402	1370
-870	2	373	1371
-871	2	374	1371
-872	2	25	1372
-873	2	26	1372
-874	2	13	1373
-875	2	14	1373
-876	2	9	1374
-877	2	10	1374
-878	2	5	1375
-879	2	6	1375
-880	2	37	1376
-881	2	38	1376
-882	2	33	1377
-883	2	34	1377
-884	2	453	1378
-885	2	454	1378
-886	2	425	1379
-887	2	426	1379
-888	2	61	1380
-889	2	62	1380
-890	2	57	1381
-891	2	58	1381
-892	2	53	1382
-893	2	54	1382
-894	2	49	1383
-895	2	50	1383
-896	2	45	1384
-897	2	46	1384
-898	2	41	1385
-899	2	42	1385
-900	2	457	1386
-901	2	458	1386
-902	2	453	1387
-903	2	454	1387
-904	2	433	1388
-905	2	434	1388
-906	2	429	1389
-907	2	430	1389
-908	2	425	1390
-909	2	426	1390
-910	2	401	1391
-911	2	402	1391
-912	2	397	1392
-913	2	398	1392
-914	2	393	1393
-915	2	394	1393
-916	2	389	1394
-917	2	390	1394
-918	2	373	1395
-919	2	374	1395
-920	2	357	1396
-921	2	358	1396
-922	2	145	1397
-923	2	146	1397
-924	2	61	1398
-925	2	62	1398
-926	2	57	1399
-927	2	58	1399
-928	2	53	1400
-929	2	54	1400
-930	2	49	1401
-931	2	50	1401
-932	2	45	1402
-933	2	46	1402
-934	2	41	1403
-935	2	42	1403
-936	2	37	1404
-937	2	38	1404
-938	2	33	1405
-939	2	34	1405
-940	2	25	1406
-941	2	26	1406
-942	2	13	1407
-943	2	14	1407
-944	2	9	1408
-945	2	10	1408
-946	2	5	1409
-947	2	6	1409
-948	2	962	8
-949	2	963	8
-950	2	1100	8
-951	2	1101	8
-952	2	1190	8
-953	2	1191	8
-954	2	1325	8
-955	2	1326	8
-956	2	1327	8
-957	2	1350	8
-958	2	1375	8
-959	2	1409	8
-960	2	965	12
-961	2	966	12
-962	2	1187	12
-963	2	1188	12
-964	2	1322	12
-965	2	1323	12
-966	2	1328	12
-967	2	1374	12
-968	2	1408	12
-969	2	971	16
-970	2	972	16
-971	2	1184	16
-972	2	1185	16
-973	2	1319	16
-974	2	1320	16
-975	2	1330	16
-976	2	1373	16
-977	2	1407	16
-978	2	983	28
-979	2	984	28
-980	2	1181	28
-981	2	1182	28
-982	2	1316	28
-983	2	1317	28
-984	2	1331	28
-985	2	1372	28
-986	2	1406	28
-987	2	989	36
-988	2	990	36
-989	2	1217	36
-990	2	1218	36
-991	2	1313	36
-992	2	1314	36
-993	2	1332	36
-994	2	1377	36
-995	2	1405	36
-996	2	992	40
-997	2	993	40
-998	2	1214	40
-999	2	1215	40
-1000	2	1310	40
-1001	2	1311	40
-1002	2	1333	40
-1003	2	1376	40
-1004	2	1404	40
-1005	2	995	44
-1006	2	996	44
-1007	2	1244	44
-1008	2	1245	44
-1009	2	1307	44
-1010	2	1308	44
-1011	2	1334	44
-1012	2	1385	44
-1013	2	1403	44
-1014	2	998	48
-1015	2	999	48
-1016	2	1241	48
-1017	2	1242	48
-1018	2	1304	48
-1019	2	1305	48
-1020	2	1335	48
-1021	2	1384	48
-1022	2	1402	48
-1023	2	1001	52
-1024	2	1002	52
-1025	2	1238	52
-1026	2	1239	52
-1027	2	1301	52
-1028	2	1302	52
-1029	2	1336	52
-1030	2	1383	52
-1031	2	1401	52
-1032	2	1004	56
-1033	2	1005	56
-1034	2	1235	56
-1035	2	1236	56
-1036	2	1298	56
-1037	2	1299	56
-1038	2	1337	56
-1039	2	1382	56
-1040	2	1400	56
-1041	2	1007	60
-1042	2	1008	60
-1043	2	1232	60
-1044	2	1233	60
-1045	2	1295	60
-1046	2	1296	60
-1047	2	1338	60
-1048	2	1381	60
-1049	2	1399	60
-1050	2	1010	64
-1051	2	1011	64
-1052	2	1229	64
-1053	2	1230	64
-1054	2	1292	64
-1055	2	1293	64
-1056	2	1339	64
-1057	2	1380	64
-1058	2	1398	64
-1059	2	1055	104
-1060	2	1056	104
-1061	2	1341	104
-1062	2	1061	108
-1063	2	1062	108
-1064	2	1342	108
-1065	2	1079	120
-1066	2	1080	120
-1067	2	1344	120
-1068	2	1085	124
-1069	2	1086	124
-1070	2	1346	124
-1071	2	1091	128
-1072	2	1092	128
-1073	2	1347	128
-1074	2	1097	132
-1075	2	1098	132
-1076	2	1349	132
-1077	2	1106	136
-1078	2	1107	136
-1079	2	1352	136
-1080	2	1109	140
-1081	2	1110	140
-1082	2	1353	140
-1083	2	1115	144
-1084	2	1116	144
-1085	2	1355	144
-1086	2	1121	148
-1087	2	1122	148
-1088	2	1289	148
-1089	2	1290	148
-1090	2	1357	148
-1091	2	1397	148
-1092	2	1127	152
-1093	2	1128	152
-1094	2	1359	152
-1095	2	1133	156
-1096	2	1134	156
-1097	2	1361	156
-1098	2	1139	160
-1099	2	1140	160
-1100	2	1363	160
-1101	2	1145	164
-1102	2	1146	164
-1103	2	1365	164
-1104	2	1151	168
-1105	2	1152	168
-1106	2	1367	168
-1107	2	1157	172
-1108	2	1158	172
-1109	2	1369	172
-1110	2	1052	260
-1111	2	1053	260
-1112	2	1340	260
-1113	2	1076	316
-1114	2	1077	316
-1115	2	1343	316
-1116	2	1082	324
-1117	2	1083	324
-1118	2	1345	324
-1119	2	1094	340
-1120	2	1095	340
-1121	2	1348	340
-1122	2	1103	348
-1123	2	1104	348
-1124	2	1351	348
-1125	2	1286	360
-1126	2	1287	360
-1127	2	1396	360
-1128	2	1178	376
-1129	2	1179	376
-1130	2	1283	376
-1131	2	1284	376
-1132	2	1371	376
-1133	2	1395	376
-1134	2	1112	392
-1135	2	1113	392
-1136	2	1280	392
-1137	2	1281	392
-1138	2	1354	392
-1139	2	1394	392
-1140	2	1277	396
-1141	2	1278	396
-1142	2	1393	396
-1143	2	1118	400
-1144	2	1119	400
-1145	2	1274	400
-1146	2	1275	400
-1147	2	1356	400
-1148	2	1392	400
-1149	2	968	404
-1150	2	969	404
-1151	2	1175	404
-1152	2	1176	404
-1153	2	1271	404
-1154	2	1272	404
-1155	2	1329	404
-1156	2	1370	404
-1157	2	1391	404
-1158	2	1124	408
-1159	2	1125	408
-1160	2	1358	408
-1161	2	1130	416
-1162	2	1131	416
-1163	2	1360	416
-1164	2	1226	428
-1165	2	1227	428
-1166	2	1268	428
-1167	2	1269	428
-1168	2	1379	428
-1169	2	1390	428
-1170	2	1265	432
-1171	2	1266	432
-1172	2	1389	432
-1173	2	1262	436
-1174	2	1263	436
-1175	2	1388	436
-1176	2	1136	448
-1177	2	1137	448
-1178	2	1362	448
-1179	2	1142	456
-1180	2	1143	456
-1181	2	1223	456
-1182	2	1224	456
-1183	2	1259	456
-1184	2	1260	456
-1185	2	1364	456
-1186	2	1378	456
-1187	2	1387	456
-1188	2	1256	460
-1189	2	1257	460
-1190	2	1386	460
-1191	2	1148	464
-1192	2	1149	464
-1193	2	1366	464
-1194	2	1154	484
-1195	2	1155	484
-1196	2	1368	484
-1197	2	962	1327
-1198	2	963	1327
-1205	2	965	1328
-1206	2	966	1328
-1211	2	968	1329
-1212	2	969	1329
-1217	2	971	1330
-1218	2	972	1330
-1223	2	983	1331
-1224	2	984	1331
-1229	2	989	1332
-1230	2	990	1332
-1235	2	992	1333
-1236	2	993	1333
-1241	2	995	1334
-1242	2	996	1334
-1247	2	998	1335
-1248	2	999	1335
-1253	2	1001	1336
-1254	2	1002	1336
-1259	2	1004	1337
-1260	2	1005	1337
-1265	2	1007	1338
-1266	2	1008	1338
-1271	2	1010	1339
-1272	2	1011	1339
-1277	2	1052	1340
-1278	2	1053	1340
-1279	2	1055	1341
-1280	2	1056	1341
-1281	2	1061	1342
-1282	2	1062	1342
-1283	2	1076	1343
-1284	2	1077	1343
-1285	2	1079	1344
-1286	2	1080	1344
-1287	2	1082	1345
-1288	2	1083	1345
-1289	2	1085	1346
-1290	2	1086	1346
-1291	2	1091	1347
-1292	2	1092	1347
-1293	2	1094	1348
-1294	2	1095	1348
-1295	2	1097	1349
-1296	2	1098	1349
-1299	2	1100	1350
-1300	2	1101	1350
-1305	2	1103	1351
-1306	2	1104	1351
-1307	2	1106	1352
-1308	2	1107	1352
-1309	2	1109	1353
-1310	2	1110	1353
-1311	2	1112	1354
-1312	2	1113	1354
-1315	2	1115	1355
-1316	2	1116	1355
-1317	2	1118	1356
-1318	2	1119	1356
-1321	2	1121	1357
-1322	2	1122	1357
-1325	2	1124	1358
-1326	2	1125	1358
-1327	2	1127	1359
-1328	2	1128	1359
-1329	2	1130	1360
-1330	2	1131	1360
-1331	2	1133	1361
-1332	2	1134	1361
-1333	2	1136	1362
-1334	2	1137	1362
-1335	2	1139	1363
-1336	2	1140	1363
-1337	2	1142	1364
-1338	2	1143	1364
-1343	2	1145	1365
-1344	2	1146	1365
-1345	2	1148	1366
-1346	2	1149	1366
-1347	2	1151	1367
-1348	2	1152	1367
-1349	2	1154	1368
-1350	2	1155	1368
-1351	2	1157	1369
-1352	2	1158	1369
-1355	2	1175	1370
-1356	2	1176	1370
-1359	2	1178	1371
-1360	2	1179	1371
-1365	2	1181	1372
-1366	2	1182	1372
-1371	2	1184	1373
-1372	2	1185	1373
-1377	2	1187	1374
-1378	2	1188	1374
-1385	2	1190	1375
-1386	2	1191	1375
-1391	2	1214	1376
-1392	2	1215	1376
-1397	2	1217	1377
-1398	2	1218	1377
-1403	2	1223	1378
-1404	2	1224	1378
-1407	2	1226	1379
-1408	2	1227	1379
-1413	2	1229	1380
-1414	2	1230	1380
-1419	2	1232	1381
-1420	2	1233	1381
-1425	2	1235	1382
-1426	2	1236	1382
-1431	2	1238	1383
-1432	2	1239	1383
-1437	2	1241	1384
-1438	2	1242	1384
-1443	2	1244	1385
-1444	2	1245	1385
-1447	2	1256	1386
-1448	2	1257	1386
-1453	2	1259	1387
-1454	2	1260	1387
-1455	2	1262	1388
-1456	2	1263	1388
-1457	2	1265	1389
-1458	2	1266	1389
-1461	2	1268	1390
-1462	2	1269	1390
-1467	2	1271	1391
-1468	2	1272	1391
-1471	2	1274	1392
-1472	2	1275	1392
-1473	2	1277	1393
-1474	2	1278	1393
-1477	2	1280	1394
-1478	2	1281	1394
-1481	2	1283	1395
-1482	2	1284	1395
-1483	2	1286	1396
-1484	2	1287	1396
-1487	2	1289	1397
-1488	2	1290	1397
-1493	2	1292	1398
-1494	2	1293	1398
-1499	2	1295	1399
-1500	2	1296	1399
-1505	2	1298	1400
-1506	2	1299	1400
-1511	2	1301	1401
-1512	2	1302	1401
-1517	2	1304	1402
-1518	2	1305	1402
-1523	2	1307	1403
-1524	2	1308	1403
-1529	2	1310	1404
-1530	2	1311	1404
-1535	2	1313	1405
-1536	2	1314	1405
-1541	2	1316	1406
-1542	2	1317	1406
-1547	2	1319	1407
-1548	2	1320	1407
-1553	2	1322	1408
-1554	2	1323	1408
-1561	2	1325	1409
-1562	2	1326	1409
-\.
-
-
---
 -- Data for Name: t_model_variables; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
 --
 
@@ -63506,1875 +61568,6 @@ COPY nfiesta_test.t_panel2aux_conf  FROM stdin;
 80	46	2	\N
 \.
 
-
---
--- Data for Name: t_total_estimate_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
---
-
-COPY nfiesta_test.t_total_estimate_data  FROM stdin;
-5	5	1	2	\N	\N	\N
-6	6	2	2	\N	\N	\N
-7	7	3	2	\N	\N	\N
-8	8	4	2	\N	\N	\N
-9	9	1	2	\N	\N	\N
-10	10	2	2	\N	\N	\N
-11	11	3	2	\N	\N	\N
-12	12	4	2	\N	\N	\N
-13	13	1	2	\N	\N	\N
-14	14	2	2	\N	\N	\N
-15	15	3	2	\N	\N	\N
-16	16	4	2	\N	\N	\N
-25	25	1	2	\N	\N	\N
-26	26	2	2	\N	\N	\N
-27	27	3	2	\N	\N	\N
-28	28	4	2	\N	\N	\N
-33	33	1	2	\N	\N	\N
-34	34	2	2	\N	\N	\N
-35	35	3	2	\N	\N	\N
-36	36	4	2	\N	\N	\N
-37	37	1	2	\N	\N	\N
-38	38	2	2	\N	\N	\N
-39	39	3	2	\N	\N	\N
-40	40	4	2	\N	\N	\N
-41	41	1	2	\N	\N	\N
-42	42	2	2	\N	\N	\N
-43	43	3	2	\N	\N	\N
-44	44	4	2	\N	\N	\N
-45	45	1	2	\N	\N	\N
-46	46	2	2	\N	\N	\N
-47	47	3	2	\N	\N	\N
-48	48	4	2	\N	\N	\N
-49	49	1	2	\N	\N	\N
-50	50	2	2	\N	\N	\N
-51	51	3	2	\N	\N	\N
-52	52	4	2	\N	\N	\N
-53	53	1	2	\N	\N	\N
-54	54	2	2	\N	\N	\N
-55	55	3	2	\N	\N	\N
-56	56	4	2	\N	\N	\N
-57	57	1	2	\N	\N	\N
-58	58	2	2	\N	\N	\N
-59	59	3	2	\N	\N	\N
-60	60	4	2	\N	\N	\N
-61	61	1	2	\N	\N	\N
-62	62	2	2	\N	\N	\N
-63	63	3	2	\N	\N	\N
-64	64	4	2	\N	\N	\N
-101	101	1	2	\N	\N	\N
-102	102	2	2	\N	\N	\N
-103	103	3	2	\N	\N	\N
-104	104	4	2	\N	\N	\N
-105	105	1	2	\N	\N	\N
-106	106	2	2	\N	\N	\N
-107	107	3	2	\N	\N	\N
-108	108	4	2	\N	\N	\N
-117	117	1	2	\N	\N	\N
-118	118	2	2	\N	\N	\N
-119	119	3	2	\N	\N	\N
-120	120	4	2	\N	\N	\N
-121	121	1	2	\N	\N	\N
-122	122	2	2	\N	\N	\N
-123	123	3	2	\N	\N	\N
-124	124	4	2	\N	\N	\N
-125	125	1	2	\N	\N	\N
-126	126	2	2	\N	\N	\N
-127	127	3	2	\N	\N	\N
-128	128	4	2	\N	\N	\N
-129	129	1	2	\N	\N	\N
-130	130	2	2	\N	\N	\N
-131	131	3	2	\N	\N	\N
-132	132	4	2	\N	\N	\N
-133	133	1	2	\N	\N	\N
-134	134	2	2	\N	\N	\N
-135	135	3	2	\N	\N	\N
-136	136	4	2	\N	\N	\N
-137	137	1	2	\N	\N	\N
-138	138	2	2	\N	\N	\N
-139	139	3	2	\N	\N	\N
-140	140	4	2	\N	\N	\N
-141	141	1	2	\N	\N	\N
-142	142	2	2	\N	\N	\N
-143	143	3	2	\N	\N	\N
-144	144	4	2	\N	\N	\N
-145	145	1	2	\N	\N	\N
-146	146	2	2	\N	\N	\N
-147	147	3	2	\N	\N	\N
-148	148	4	2	\N	\N	\N
-149	149	1	2	\N	\N	\N
-150	150	2	2	\N	\N	\N
-151	151	3	2	\N	\N	\N
-152	152	4	2	\N	\N	\N
-153	153	1	2	\N	\N	\N
-154	154	2	2	\N	\N	\N
-155	155	3	2	\N	\N	\N
-156	156	4	2	\N	\N	\N
-157	157	1	2	\N	\N	\N
-158	158	2	2	\N	\N	\N
-159	159	3	2	\N	\N	\N
-160	160	4	2	\N	\N	\N
-161	161	1	2	\N	\N	\N
-162	162	2	2	\N	\N	\N
-163	163	3	2	\N	\N	\N
-164	164	4	2	\N	\N	\N
-165	165	1	2	\N	\N	\N
-166	166	2	2	\N	\N	\N
-167	167	3	2	\N	\N	\N
-168	168	4	2	\N	\N	\N
-169	169	1	2	\N	\N	\N
-170	170	2	2	\N	\N	\N
-171	171	3	2	\N	\N	\N
-172	172	4	2	\N	\N	\N
-257	257	1	2	\N	\N	\N
-258	258	2	2	\N	\N	\N
-259	259	3	2	\N	\N	\N
-260	260	4	2	\N	\N	\N
-261	261	1	2	\N	\N	\N
-262	262	2	2	\N	\N	\N
-263	263	3	2	\N	\N	\N
-264	264	4	2	\N	\N	\N
-285	285	1	2	\N	\N	\N
-286	286	2	2	\N	\N	\N
-287	287	3	2	\N	\N	\N
-288	288	4	2	\N	\N	\N
-289	289	1	2	\N	\N	\N
-290	290	2	2	\N	\N	\N
-291	291	3	2	\N	\N	\N
-292	292	4	2	\N	\N	\N
-293	293	1	2	\N	\N	\N
-294	294	2	2	\N	\N	\N
-295	295	3	2	\N	\N	\N
-296	296	4	2	\N	\N	\N
-313	313	1	2	\N	\N	\N
-314	314	2	2	\N	\N	\N
-315	315	3	2	\N	\N	\N
-316	316	4	2	\N	\N	\N
-317	317	1	2	\N	\N	\N
-318	318	2	2	\N	\N	\N
-319	319	3	2	\N	\N	\N
-320	320	4	2	\N	\N	\N
-321	321	1	2	\N	\N	\N
-322	322	2	2	\N	\N	\N
-323	323	3	2	\N	\N	\N
-324	324	4	2	\N	\N	\N
-325	325	1	2	\N	\N	\N
-326	326	2	2	\N	\N	\N
-327	327	3	2	\N	\N	\N
-328	328	4	2	\N	\N	\N
-333	333	1	2	\N	\N	\N
-334	334	2	2	\N	\N	\N
-335	335	3	2	\N	\N	\N
-336	336	4	2	\N	\N	\N
-337	337	1	2	\N	\N	\N
-338	338	2	2	\N	\N	\N
-339	339	3	2	\N	\N	\N
-340	340	4	2	\N	\N	\N
-341	341	1	2	\N	\N	\N
-342	342	2	2	\N	\N	\N
-343	343	3	2	\N	\N	\N
-344	344	4	2	\N	\N	\N
-345	345	1	2	\N	\N	\N
-346	346	2	2	\N	\N	\N
-347	347	3	2	\N	\N	\N
-348	348	4	2	\N	\N	\N
-349	349	1	2	\N	\N	\N
-350	350	2	2	\N	\N	\N
-351	351	3	2	\N	\N	\N
-352	352	4	2	\N	\N	\N
-353	353	1	2	\N	\N	\N
-354	354	2	2	\N	\N	\N
-355	355	3	2	\N	\N	\N
-356	356	4	2	\N	\N	\N
-357	357	1	2	\N	\N	\N
-358	358	2	2	\N	\N	\N
-359	359	3	2	\N	\N	\N
-360	360	4	2	\N	\N	\N
-361	361	1	2	\N	\N	\N
-362	362	2	2	\N	\N	\N
-363	363	3	2	\N	\N	\N
-364	364	4	2	\N	\N	\N
-365	365	1	2	\N	\N	\N
-366	366	2	2	\N	\N	\N
-367	367	3	2	\N	\N	\N
-368	368	4	2	\N	\N	\N
-369	369	1	2	\N	\N	\N
-370	370	2	2	\N	\N	\N
-371	371	3	2	\N	\N	\N
-372	372	4	2	\N	\N	\N
-373	373	1	2	\N	\N	\N
-374	374	2	2	\N	\N	\N
-375	375	3	2	\N	\N	\N
-376	376	4	2	\N	\N	\N
-377	377	1	2	\N	\N	\N
-378	378	2	2	\N	\N	\N
-379	379	3	2	\N	\N	\N
-380	380	4	2	\N	\N	\N
-381	381	1	2	\N	\N	\N
-382	382	2	2	\N	\N	\N
-383	383	3	2	\N	\N	\N
-384	384	4	2	\N	\N	\N
-385	385	1	2	\N	\N	\N
-386	386	2	2	\N	\N	\N
-387	387	3	2	\N	\N	\N
-388	388	4	2	\N	\N	\N
-389	389	1	2	\N	\N	\N
-390	390	2	2	\N	\N	\N
-391	391	3	2	\N	\N	\N
-392	392	4	2	\N	\N	\N
-393	393	1	2	\N	\N	\N
-394	394	2	2	\N	\N	\N
-395	395	3	2	\N	\N	\N
-396	396	4	2	\N	\N	\N
-397	397	1	2	\N	\N	\N
-398	398	2	2	\N	\N	\N
-399	399	3	2	\N	\N	\N
-400	400	4	2	\N	\N	\N
-401	401	1	2	\N	\N	\N
-402	402	2	2	\N	\N	\N
-403	403	3	2	\N	\N	\N
-404	404	4	2	\N	\N	\N
-405	405	1	2	\N	\N	\N
-406	406	2	2	\N	\N	\N
-407	407	3	2	\N	\N	\N
-408	408	4	2	\N	\N	\N
-409	409	1	2	\N	\N	\N
-410	410	2	2	\N	\N	\N
-411	411	3	2	\N	\N	\N
-412	412	4	2	\N	\N	\N
-413	413	1	2	\N	\N	\N
-414	414	2	2	\N	\N	\N
-415	415	3	2	\N	\N	\N
-416	416	4	2	\N	\N	\N
-417	417	1	2	\N	\N	\N
-418	418	2	2	\N	\N	\N
-419	419	3	2	\N	\N	\N
-420	420	4	2	\N	\N	\N
-421	421	1	2	\N	\N	\N
-422	422	2	2	\N	\N	\N
-423	423	3	2	\N	\N	\N
-424	424	4	2	\N	\N	\N
-425	425	1	2	\N	\N	\N
-426	426	2	2	\N	\N	\N
-427	427	3	2	\N	\N	\N
-428	428	4	2	\N	\N	\N
-429	429	1	2	\N	\N	\N
-430	430	2	2	\N	\N	\N
-431	431	3	2	\N	\N	\N
-432	432	4	2	\N	\N	\N
-433	433	1	2	\N	\N	\N
-434	434	2	2	\N	\N	\N
-435	435	3	2	\N	\N	\N
-436	436	4	2	\N	\N	\N
-437	437	1	2	\N	\N	\N
-438	438	2	2	\N	\N	\N
-439	439	3	2	\N	\N	\N
-440	440	4	2	\N	\N	\N
-441	441	1	2	\N	\N	\N
-442	442	2	2	\N	\N	\N
-443	443	3	2	\N	\N	\N
-444	444	4	2	\N	\N	\N
-445	445	1	2	\N	\N	\N
-446	446	2	2	\N	\N	\N
-447	447	3	2	\N	\N	\N
-448	448	4	2	\N	\N	\N
-449	449	1	2	\N	\N	\N
-450	450	2	2	\N	\N	\N
-451	451	3	2	\N	\N	\N
-452	452	4	2	\N	\N	\N
-453	453	1	2	\N	\N	\N
-454	454	2	2	\N	\N	\N
-455	455	3	2	\N	\N	\N
-456	456	4	2	\N	\N	\N
-457	457	1	2	\N	\N	\N
-458	458	2	2	\N	\N	\N
-459	459	3	2	\N	\N	\N
-460	460	4	2	\N	\N	\N
-461	461	1	2	\N	\N	\N
-462	462	2	2	\N	\N	\N
-463	463	3	2	\N	\N	\N
-464	464	4	2	\N	\N	\N
-465	465	1	2	\N	\N	\N
-466	466	2	2	\N	\N	\N
-467	467	3	2	\N	\N	\N
-468	468	4	2	\N	\N	\N
-469	469	1	2	\N	\N	\N
-470	470	2	2	\N	\N	\N
-471	471	3	2	\N	\N	\N
-472	472	4	2	\N	\N	\N
-473	473	1	2	\N	\N	\N
-474	474	2	2	\N	\N	\N
-475	475	3	2	\N	\N	\N
-476	476	4	2	\N	\N	\N
-477	477	1	2	\N	\N	\N
-478	478	2	2	\N	\N	\N
-479	479	3	2	\N	\N	\N
-480	480	4	2	\N	\N	\N
-481	481	1	2	\N	\N	\N
-482	482	2	2	\N	\N	\N
-483	483	3	2	\N	\N	\N
-484	484	4	2	\N	\N	\N
-485	485	1	2	\N	\N	\N
-486	486	2	2	\N	\N	\N
-487	487	3	2	\N	\N	\N
-488	488	4	2	\N	\N	\N
-740	1235	1	2	\N	\N	\N
-741	1319	1	2	\N	\N	\N
-1156	1080	2	0	1	2	30
-1157	1283	1	0	1	2	49
-744	1115	1	2	\N	\N	\N
-1158	1179	2	0	1	2	45
-1159	1295	1	0	1	2	49
-1160	1313	1	0	1	2	49
-1161	1086	2	0	1	2	31
-1162	1107	2	0	1	2	34
-750	966	2	2	\N	\N	\N
-751	1322	1	2	\N	\N	\N
-1163	1082	1	0	1	2	31
-1164	1305	2	0	1	2	49
-754	1113	2	2	\N	\N	\N
-755	1257	2	2	\N	\N	\N
-756	1106	1	2	\N	\N	\N
-757	1290	2	2	\N	\N	\N
-1165	1262	1	0	1	2	49
-1166	1304	1	0	1	2	49
-760	1056	2	2	\N	\N	\N
-1167	1260	2	0	1	2	49
-762	1134	2	2	\N	\N	\N
-763	1218	2	2	\N	\N	\N
-764	984	2	2	\N	\N	\N
-765	1289	1	2	\N	\N	\N
-1168	1097	1	0	1	2	33
-1169	1298	1	0	1	2	49
-1170	1127	1	0	1	2	38
-769	1133	1	2	\N	\N	\N
-770	1308	2	2	\N	\N	\N
-1171	1109	1	0	1	2	35
-772	1139	1	2	\N	\N	\N
-489	1233	2	2	\N	\N	\N
-490	1154	1	2	\N	\N	\N
-491	992	1	2	\N	\N	\N
-492	1224	2	2	\N	\N	\N
-1079	1233	2	0	1	2	48
-494	999	2	2	\N	\N	\N
-495	993	2	2	\N	\N	\N
-496	1061	1	2	\N	\N	\N
-497	1244	1	2	\N	\N	\N
-1080	1154	1	0	1	2	43
-499	971	1	2	\N	\N	\N
-1081	992	1	0	1	2	10
-1082	1224	2	0	1	2	48
-502	1001	1	2	\N	\N	\N
-503	1128	2	2	\N	\N	\N
-504	1124	1	2	\N	\N	\N
-1083	999	2	0	1	2	12
-1084	993	2	0	1	2	10
-1085	1061	1	0	1	2	27
-1086	1244	1	0	1	2	48
-509	1122	2	2	\N	\N	\N
-1087	971	1	0	1	2	4
-511	1226	1	2	\N	\N	\N
-512	1302	2	2	\N	\N	\N
-1088	1001	1	0	1	2	13
-514	1230	2	2	\N	\N	\N
-1089	1128	2	0	1	2	38
-516	1239	2	2	\N	\N	\N
-1090	1124	1	0	1	2	38
-518	1176	2	2	\N	\N	\N
-1091	1122	2	0	1	2	37
-520	1229	1	2	\N	\N	\N
-521	1281	2	2	\N	\N	\N
-522	1083	2	2	\N	\N	\N
-1092	1226	1	0	1	2	48
-524	1055	1	2	\N	\N	\N
-525	1232	1	2	\N	\N	\N
-1093	1302	2	0	1	2	49
-527	1155	2	2	\N	\N	\N
-1094	1230	2	0	1	2	48
-529	1136	1	2	\N	\N	\N
-530	1296	2	2	\N	\N	\N
-1095	1239	2	0	1	2	48
-1096	1176	2	0	1	2	45
-1097	1229	1	0	1	2	48
-534	1103	1	2	\N	\N	\N
-535	1293	2	2	\N	\N	\N
-536	1178	1	2	\N	\N	\N
-1098	1281	2	0	1	2	49
-1099	1083	2	0	1	2	31
-539	1245	2	2	\N	\N	\N
-1100	1055	1	0	1	2	26
-541	1091	1	2	\N	\N	\N
-542	1095	2	2	\N	\N	\N
-1101	1232	1	0	1	2	48
-1102	1155	2	0	1	2	43
-545	1116	2	2	\N	\N	\N
-1103	1136	1	0	1	2	40
-547	1269	2	2	\N	\N	\N
-548	1278	2	2	\N	\N	\N
-1104	1296	2	0	1	2	49
-550	1125	2	2	\N	\N	\N
-1105	1103	1	0	1	2	34
-552	1191	2	2	\N	\N	\N
-553	1175	1	2	\N	\N	\N
-554	1284	2	2	\N	\N	\N
-1106	1293	2	0	1	2	49
-556	1187	1	2	\N	\N	\N
-557	1185	2	2	\N	\N	\N
-1107	1178	1	0	1	2	45
-1108	1245	2	0	1	2	48
-560	1110	2	2	\N	\N	\N
-561	1316	1	2	\N	\N	\N
-1109	1091	1	0	1	2	32
-565	1104	2	2	\N	\N	\N
-567	1307	1	2	\N	\N	\N
-570	1094	1	2	\N	\N	\N
-571	962	1	2	\N	\N	\N
-572	1121	1	2	\N	\N	\N
-573	1311	2	2	\N	\N	\N
-574	1002	2	2	\N	\N	\N
-575	983	1	2	\N	\N	\N
-576	1271	1	2	\N	\N	\N
-578	1215	2	2	\N	\N	\N
-579	1085	1	2	\N	\N	\N
-580	1274	1	2	\N	\N	\N
-582	1157	1	2	\N	\N	\N
-583	1238	1	2	\N	\N	\N
-585	1119	2	2	\N	\N	\N
-586	1005	2	2	\N	\N	\N
-588	972	2	2	\N	\N	\N
-589	1325	1	2	\N	\N	\N
-590	1188	2	2	\N	\N	\N
-591	1236	2	2	\N	\N	\N
-595	1320	2	2	\N	\N	\N
-596	1217	1	2	\N	\N	\N
-597	1101	2	2	\N	\N	\N
-1110	1095	2	0	1	2	33
-599	1259	1	2	\N	\N	\N
-1111	1116	2	0	1	2	36
-1112	1269	2	0	1	2	49
-602	1268	1	2	\N	\N	\N
-603	1277	1	2	\N	\N	\N
-604	1326	2	2	\N	\N	\N
-605	1077	2	2	\N	\N	\N
-1113	1278	2	0	1	2	49
-607	1310	1	2	\N	\N	\N
-1114	1125	2	0	1	2	38
-1115	1191	2	0	1	2	45
-1116	1175	1	0	1	2	45
-1117	1284	2	0	1	2	49
-612	1227	2	2	\N	\N	\N
-1118	1187	1	0	1	2	45
-614	1286	1	2	\N	\N	\N
-1119	1185	2	0	1	2	45
-616	1100	1	2	\N	\N	\N
-1120	1110	2	0	1	2	35
-618	1184	1	2	\N	\N	\N
-619	1062	2	2	\N	\N	\N
-1121	1316	1	0	1	2	49
-621	1080	2	2	\N	\N	\N
-622	1283	1	2	\N	\N	\N
-623	1179	2	2	\N	\N	\N
-624	1295	1	2	\N	\N	\N
-1122	1104	2	0	1	2	34
-626	1313	1	2	\N	\N	\N
-627	1086	2	2	\N	\N	\N
-1123	1307	1	0	1	2	49
-1124	1094	1	0	1	2	33
-1125	962	1	0	1	2	2
-1126	1121	1	0	1	2	37
-632	1107	2	2	\N	\N	\N
-633	1082	1	2	\N	\N	\N
-634	1305	2	2	\N	\N	\N
-1127	1311	2	0	1	2	49
-1128	1002	2	0	1	2	13
-637	1262	1	2	\N	\N	\N
-638	1304	1	2	\N	\N	\N
-1129	983	1	0	1	2	7
-640	1260	2	2	\N	\N	\N
-641	1097	1	2	\N	\N	\N
-642	1298	1	2	\N	\N	\N
-643	1127	1	2	\N	\N	\N
-644	1109	1	2	\N	\N	\N
-1130	1271	1	0	1	2	49
-646	1323	2	2	\N	\N	\N
-647	1140	2	2	\N	\N	\N
-1131	1215	2	0	1	2	47
-1132	1085	1	0	1	2	31
-1133	1274	1	0	1	2	49
-651	1137	2	2	\N	\N	\N
-652	1299	2	2	\N	\N	\N
-1134	1157	1	0	1	2	43
-654	1280	1	2	\N	\N	\N
-655	996	2	2	\N	\N	\N
-656	1011	2	2	\N	\N	\N
-657	1079	1	2	\N	\N	\N
-658	1098	2	2	\N	\N	\N
-659	1076	1	2	\N	\N	\N
-1135	1238	1	0	1	2	48
-661	1007	1	2	\N	\N	\N
-662	995	1	2	\N	\N	\N
-1136	1119	2	0	1	2	37
-1137	1005	2	0	1	2	14
-665	1130	1	2	\N	\N	\N
-666	1149	2	2	\N	\N	\N
-1138	972	2	0	1	2	4
-668	969	2	2	\N	\N	\N
-669	1053	2	2	\N	\N	\N
-1139	1325	1	0	1	2	49
-1140	1188	2	0	1	2	45
-1141	1236	2	0	1	2	48
-1142	1320	2	0	1	2	49
-674	1146	2	2	\N	\N	\N
-1143	1217	1	0	1	2	47
-676	963	2	2	\N	\N	\N
-1144	1101	2	0	1	2	33
-678	989	1	2	\N	\N	\N
-679	1223	1	2	\N	\N	\N
-1145	1259	1	0	1	2	49
-681	1287	2	2	\N	\N	\N
-682	998	1	2	\N	\N	\N
-683	1272	2	2	\N	\N	\N
-1146	1268	1	0	1	2	49
-685	1275	2	2	\N	\N	\N
-1147	1277	1	0	1	2	49
-1148	1326	2	0	1	2	49
-688	1181	1	2	\N	\N	\N
-1149	1077	2	0	1	2	30
-690	1118	1	2	\N	\N	\N
-691	1142	1	2	\N	\N	\N
-692	1158	2	2	\N	\N	\N
-694	1152	2	2	\N	\N	\N
-697	1242	2	2	\N	\N	\N
-700	1008	2	2	\N	\N	\N
-703	1190	1	2	\N	\N	\N
-705	1266	2	2	\N	\N	\N
-707	1214	1	2	\N	\N	\N
-709	1301	1	2	\N	\N	\N
-714	1004	1	2	\N	\N	\N
-1150	1310	1	0	1	2	49
-1151	1227	2	0	1	2	48
-719	1131	2	2	\N	\N	\N
-720	1112	1	2	\N	\N	\N
-721	968	1	2	\N	\N	\N
-1152	1286	1	0	1	2	49
-723	1182	2	2	\N	\N	\N
-724	1265	1	2	\N	\N	\N
-1153	1100	1	0	1	2	33
-726	965	1	2	\N	\N	\N
-1154	1184	1	0	1	2	45
-728	1092	2	2	\N	\N	\N
-729	1292	1	2	\N	\N	\N
-730	1241	1	2	\N	\N	\N
-731	1143	2	2	\N	\N	\N
-732	990	2	2	\N	\N	\N
-1155	1062	2	0	1	2	27
-734	1151	1	2	\N	\N	\N
-735	1145	1	2	\N	\N	\N
-737	1148	1	2	\N	\N	\N
-738	1317	2	2	\N	\N	\N
-773	1256	1	2	\N	\N	\N
-1172	1323	2	0	1	2	49
-1173	1140	2	0	1	2	40
-1174	1137	2	0	1	2	40
-777	1010	1	2	\N	\N	\N
-1175	1299	2	0	1	2	49
-779	1052	1	2	\N	\N	\N
-1176	1280	1	0	1	2	49
-781	1263	2	2	\N	\N	\N
-782	1314	2	2	\N	\N	\N
-1177	996	2	0	1	2	11
-1178	1011	2	0	1	2	16
-1179	1079	1	0	1	2	30
-1180	1098	2	0	1	2	33
-1181	1076	1	0	1	2	30
-1182	1007	1	0	1	2	15
-1183	995	1	0	1	2	11
-1184	1130	1	0	1	2	39
-1185	1149	2	0	1	2	42
-1186	969	2	0	1	2	4
-1187	1053	2	0	1	2	26
-1188	1146	2	0	1	2	41
-1189	963	2	0	1	2	2
-1190	989	1	0	1	2	9
-1191	1223	1	0	1	2	48
-1192	1287	2	0	1	2	49
-1193	998	1	0	1	2	12
-1194	1272	2	0	1	2	49
-1195	1275	2	0	1	2	49
-1196	1181	1	0	1	2	45
-1197	1118	1	0	1	2	37
-1198	1142	1	0	1	2	41
-1199	1158	2	0	1	2	43
-1200	1152	2	0	1	2	42
-1201	1242	2	0	1	2	48
-1202	1008	2	0	1	2	15
-1203	1190	1	0	1	2	45
-1204	1266	2	0	1	2	49
-1205	1214	1	0	1	2	47
-1206	1301	1	0	1	2	49
-1207	1004	1	0	1	2	14
-1208	1131	2	0	1	2	39
-1209	1112	1	0	1	2	36
-1210	968	1	0	1	2	4
-1211	1182	2	0	1	2	45
-1212	1265	1	0	1	2	49
-1213	965	1	0	1	2	3
-1214	1092	2	0	1	2	32
-1215	1292	1	0	1	2	49
-1216	1241	1	0	1	2	48
-1217	1143	2	0	1	2	41
-1218	990	2	0	1	2	9
-1219	1151	1	0	1	2	42
-1220	1145	1	0	1	2	41
-1221	1148	1	0	1	2	42
-1222	1317	2	0	1	2	49
-1223	1235	1	0	1	2	48
-1224	1319	1	0	1	2	49
-1225	1115	1	0	1	2	36
-1226	966	2	0	1	2	3
-1227	1322	1	0	1	2	49
-1228	1113	2	0	1	2	36
-1229	1257	2	0	1	2	49
-1230	1106	1	0	1	2	34
-1231	1290	2	0	1	2	49
-1232	1056	2	0	1	2	26
-1233	1134	2	0	1	2	39
-1234	1218	2	0	1	2	47
-1235	984	2	0	1	2	7
-1236	1289	1	0	1	2	49
-1237	1133	1	0	1	2	39
-1238	1308	2	0	1	2	49
-1239	1139	1	0	1	2	40
-1240	1256	1	0	1	2	49
-1241	1010	1	0	1	2	16
-1242	1052	1	0	1	2	26
-1243	1263	2	0	1	2	49
-1244	1314	2	0	1	2	49
-1245	1327	3	2	\N	\N	\N
-1246	1327	3	0	1	2	2
-1247	1328	3	2	\N	\N	\N
-1248	1328	3	0	1	2	3
-1249	1329	3	2	\N	\N	\N
-1250	1329	3	0	1	2	4
-1251	1330	3	2	\N	\N	\N
-1252	1330	3	0	1	2	4
-1253	1331	3	2	\N	\N	\N
-1254	1331	3	0	1	2	7
-1255	1332	3	2	\N	\N	\N
-1256	1332	3	0	1	2	9
-1257	1333	3	2	\N	\N	\N
-1258	1333	3	0	1	2	10
-1259	1334	3	2	\N	\N	\N
-1260	1334	3	0	1	2	11
-1261	1335	3	2	\N	\N	\N
-1262	1335	3	0	1	2	12
-1263	1336	3	2	\N	\N	\N
-1264	1336	3	0	1	2	13
-1265	1337	3	2	\N	\N	\N
-1266	1337	3	0	1	2	14
-1267	1338	3	2	\N	\N	\N
-1268	1338	3	0	1	2	15
-1269	1339	3	2	\N	\N	\N
-1270	1339	3	0	1	2	16
-1271	1340	3	2	\N	\N	\N
-1272	1340	3	0	1	2	26
-1273	1341	3	2	\N	\N	\N
-1274	1341	3	0	1	2	26
-1275	1342	3	2	\N	\N	\N
-1276	1342	3	0	1	2	27
-1277	1343	3	2	\N	\N	\N
-1278	1343	3	0	1	2	30
-1279	1344	3	2	\N	\N	\N
-1280	1344	3	0	1	2	30
-1281	1345	3	0	1	2	31
-1282	1345	3	2	\N	\N	\N
-1283	1346	3	2	\N	\N	\N
-1284	1346	3	0	1	2	31
-1285	1347	3	2	\N	\N	\N
-1286	1347	3	0	1	2	32
-1287	1348	3	2	\N	\N	\N
-1288	1348	3	0	1	2	33
-1289	1349	3	0	1	2	33
-1290	1349	3	2	\N	\N	\N
-1291	1350	3	2	\N	\N	\N
-1292	1350	3	0	1	2	33
-1293	1351	3	2	\N	\N	\N
-1294	1351	3	0	1	2	34
-1295	1352	3	2	\N	\N	\N
-1296	1352	3	0	1	2	34
-1297	1353	3	0	1	2	35
-1298	1353	3	2	\N	\N	\N
-1299	1354	3	2	\N	\N	\N
-1300	1354	3	0	1	2	36
-1301	1355	3	2	\N	\N	\N
-1302	1355	3	0	1	2	36
-1303	1356	3	2	\N	\N	\N
-1304	1356	3	0	1	2	37
-1305	1357	3	2	\N	\N	\N
-1306	1357	3	0	1	2	37
-1307	1358	3	2	\N	\N	\N
-1308	1358	3	0	1	2	38
-1309	1359	3	0	1	2	38
-1310	1359	3	2	\N	\N	\N
-1311	1360	3	2	\N	\N	\N
-1312	1360	3	0	1	2	39
-1313	1361	3	2	\N	\N	\N
-1314	1361	3	0	1	2	39
-1315	1362	3	2	\N	\N	\N
-1316	1362	3	0	1	2	40
-1317	1363	3	2	\N	\N	\N
-1318	1363	3	0	1	2	40
-1319	1364	3	2	\N	\N	\N
-1320	1364	3	0	1	2	41
-1321	1365	3	2	\N	\N	\N
-1322	1365	3	0	1	2	41
-1323	1366	3	2	\N	\N	\N
-1324	1366	3	0	1	2	42
-1325	1367	3	2	\N	\N	\N
-1326	1367	3	0	1	2	42
-1327	1368	3	2	\N	\N	\N
-1328	1368	3	0	1	2	43
-1329	1369	3	2	\N	\N	\N
-1330	1369	3	0	1	2	43
-1331	1370	3	2	\N	\N	\N
-1332	1370	3	0	1	2	45
-1333	1371	3	2	\N	\N	\N
-1334	1371	3	0	1	2	45
-1335	1372	3	2	\N	\N	\N
-1336	1372	3	0	1	2	45
-1337	1373	3	2	\N	\N	\N
-1338	1373	3	0	1	2	45
-1339	1374	3	2	\N	\N	\N
-1340	1374	3	0	1	2	45
-1341	1375	3	2	\N	\N	\N
-1342	1375	3	0	1	2	45
-1343	1376	3	2	\N	\N	\N
-1344	1376	3	0	1	2	47
-1345	1377	3	2	\N	\N	\N
-1346	1377	3	0	1	2	47
-1347	1378	3	2	\N	\N	\N
-1348	1378	3	0	1	2	48
-1349	1379	3	2	\N	\N	\N
-1350	1379	3	0	1	2	48
-1351	1380	3	2	\N	\N	\N
-1352	1380	3	0	1	2	48
-1353	1381	3	2	\N	\N	\N
-1354	1381	3	0	1	2	48
-1355	1382	3	2	\N	\N	\N
-1356	1382	3	0	1	2	48
-1357	1383	3	2	\N	\N	\N
-1358	1383	3	0	1	2	48
-1359	1384	3	2	\N	\N	\N
-1360	1384	3	0	1	2	48
-1361	1385	3	2	\N	\N	\N
-1362	1385	3	0	1	2	48
-1363	1386	3	2	\N	\N	\N
-1364	1386	3	0	1	2	49
-1365	1387	3	2	\N	\N	\N
-1366	1387	3	0	1	2	49
-1367	1388	3	0	1	2	49
-1368	1388	3	2	\N	\N	\N
-1369	1389	3	2	\N	\N	\N
-1370	1389	3	0	1	2	49
-1371	1390	3	2	\N	\N	\N
-1372	1390	3	0	1	2	49
-1373	1391	3	2	\N	\N	\N
-1374	1391	3	0	1	2	49
-1375	1392	3	2	\N	\N	\N
-1376	1392	3	0	1	2	49
-1377	1393	3	2	\N	\N	\N
-1378	1393	3	0	1	2	49
-1379	1394	3	2	\N	\N	\N
-1380	1394	3	0	1	2	49
-1381	1395	3	0	1	2	49
-1382	1395	3	2	\N	\N	\N
-1383	1396	3	2	\N	\N	\N
-1384	1396	3	0	1	2	49
-1385	1397	3	2	\N	\N	\N
-1386	1397	3	0	1	2	49
-1387	1398	3	2	\N	\N	\N
-1388	1398	3	0	1	2	49
-1389	1399	3	0	1	2	49
-1390	1399	3	2	\N	\N	\N
-1391	1400	3	0	1	2	49
-1392	1400	3	2	\N	\N	\N
-1393	1401	3	2	\N	\N	\N
-1394	1401	3	0	1	2	49
-1395	1402	3	0	1	2	49
-1396	1402	3	2	\N	\N	\N
-1397	1403	3	2	\N	\N	\N
-1398	1403	3	0	1	2	49
-1399	1404	3	2	\N	\N	\N
-1400	1404	3	0	1	2	49
-1401	1405	3	0	1	2	49
-1402	1405	3	2	\N	\N	\N
-1403	1406	3	2	\N	\N	\N
-1404	1406	3	0	1	2	49
-1405	1407	3	2	\N	\N	\N
-1406	1407	3	0	1	2	49
-1407	1408	3	2	\N	\N	\N
-1408	1408	3	0	1	2	49
-1409	1409	3	2	\N	\N	\N
-1410	1409	3	0	1	2	49
-\.
-
-
---
--- Data for Name: t_panel2total_1stph_est_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
---
-
-COPY nfiesta_test.t_panel2total_1stph_est_data  FROM stdin;
-\.
-
-
---
--- Data for Name: t_panel2total_2ndph_est_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
---
-
-COPY nfiesta_test.t_panel2total_2ndph_est_data  FROM stdin;
-25	41	5	3
-26	42	5	3
-27	43	5	3
-28	44	5	3
-29	45	5	3
-30	46	5	3
-31	47	5	3
-32	48	5	3
-33	49	5	3
-34	50	5	3
-35	51	5	3
-36	52	5	3
-37	53	5	3
-38	54	5	3
-39	55	5	3
-40	56	5	3
-41	57	5	3
-42	58	5	3
-43	59	5	3
-44	60	5	3
-45	61	5	3
-46	62	5	3
-47	63	5	3
-48	64	5	3
-62	121	5	3
-64	122	5	3
-66	123	5	3
-68	124	5	3
-90	137	5	3
-92	138	5	3
-94	139	5	3
-96	140	5	3
-98	141	5	3
-100	142	5	3
-102	143	5	3
-104	144	5	3
-107	145	5	3
-110	146	5	3
-113	147	5	3
-116	148	5	3
-125	157	5	3
-126	158	5	3
-127	159	5	3
-128	160	5	3
-130	161	5	3
-132	162	5	3
-134	163	5	3
-136	164	5	3
-138	165	5	3
-140	166	5	3
-142	167	5	3
-144	168	5	3
-145	169	5	3
-146	170	5	3
-147	171	5	3
-148	172	5	3
-178	321	5	3
-180	322	5	3
-182	323	5	3
-184	324	5	3
-17	33	8	3
-18	34	8	3
-19	35	8	3
-20	36	8	3
-21	37	8	3
-22	38	8	3
-23	39	8	3
-24	40	8	3
-49	101	8	3
-50	102	8	3
-51	103	8	3
-52	104	8	3
-53	105	8	3
-54	106	8	3
-55	107	8	3
-56	108	8	3
-57	117	8	3
-58	118	8	3
-59	119	8	3
-60	120	8	3
-61	121	8	3
-63	122	8	3
-65	123	8	3
-67	124	8	3
-70	125	8	3
-72	126	8	3
-74	127	8	3
-76	128	8	3
-78	129	8	3
-80	130	8	3
-82	131	8	3
-84	132	8	3
-89	137	8	3
-91	138	8	3
-93	139	8	3
-95	140	8	3
-97	141	8	3
-99	142	8	3
-101	143	8	3
-103	144	8	3
-106	145	8	3
-109	146	8	3
-112	147	8	3
-115	148	8	3
-222	357	5	3
-224	358	5	3
-226	359	5	3
-228	360	5	3
-230	361	5	3
-232	362	5	3
-234	363	5	3
-236	364	5	3
-266	385	5	3
-268	386	5	3
-270	387	5	3
-272	388	5	3
-274	389	5	3
-276	390	5	3
-278	391	5	3
-280	392	5	3
-282	393	5	3
-284	394	5	3
-286	395	5	3
-288	396	5	3
-291	397	5	3
-294	398	5	3
-297	399	5	3
-300	400	5	3
-317	417	5	3
-318	418	5	3
-319	419	5	3
-320	420	5	3
-321	421	5	3
-322	422	5	3
-323	423	5	3
-324	424	5	3
-325	425	5	3
-326	426	5	3
-327	427	5	3
-328	428	5	3
-331	429	5	3
-334	430	5	3
-337	431	5	3
-340	432	5	3
-342	433	5	3
-344	434	5	3
-346	435	5	3
-348	436	5	3
-357	445	5	3
-358	446	5	3
-359	447	5	3
-360	448	5	3
-361	449	5	3
-362	450	5	3
-363	451	5	3
-364	452	5	3
-365	453	5	3
-366	454	5	3
-367	455	5	3
-368	456	5	3
-370	457	5	3
-186	326	8	3
-187	327	8	3
-188	328	8	3
-190	333	8	3
-192	334	8	3
-194	335	8	3
-196	336	8	3
-198	337	8	3
-200	338	8	3
-202	339	8	3
-204	340	8	3
-213	349	8	3
-214	350	8	3
-215	351	8	3
-216	352	8	3
-217	353	8	3
-218	354	8	3
-219	355	8	3
-220	356	8	3
-221	357	8	3
-223	358	8	3
-225	359	8	3
-227	360	8	3
-229	361	8	3
-231	362	8	3
-233	363	8	3
-235	364	8	3
-238	365	8	3
-240	366	8	3
-242	367	8	3
-244	368	8	3
-246	369	8	3
-248	370	8	3
-250	371	8	3
-252	372	8	3
-265	385	8	3
-267	386	8	3
-269	387	8	3
-271	388	8	3
-273	389	8	3
-275	390	8	3
-277	391	8	3
-279	392	8	3
-281	393	8	3
-283	394	8	3
-285	395	8	3
-287	396	8	3
-290	397	8	3
-293	398	8	3
-296	399	8	3
-299	400	8	3
-330	429	8	3
-333	430	8	3
-336	431	8	3
-339	432	8	3
-372	458	5	3
-374	459	5	3
-376	460	5	3
-378	461	5	3
-380	462	5	3
-382	463	5	3
-384	464	5	3
-385	465	5	3
-386	466	5	3
-387	467	5	3
-388	468	5	3
-389	469	5	3
-390	470	5	3
-391	471	5	3
-392	472	5	3
-393	473	5	3
-394	474	5	3
-395	475	5	3
-396	476	5	3
-397	477	5	3
-398	478	5	3
-399	479	5	3
-400	480	5	3
-401	481	5	3
-402	482	5	3
-403	483	5	3
-404	484	5	3
-405	485	5	3
-406	486	5	3
-407	487	5	3
-408	488	5	3
-409	489	5	3
-410	490	5	3
-412	492	5	3
-413	494	5	3
-416	497	5	3
-418	502	5	3
-423	509	5	3
-424	511	5	3
-425	512	5	3
-426	514	5	3
-427	516	5	3
-429	520	5	3
-431	521	5	3
-433	522	5	3
-435	525	5	3
-436	527	5	3
-437	529	5	3
-438	530	5	3
-440	535	5	3
-442	539	5	3
-448	545	5	3
-449	547	5	3
-451	548	5	3
-459	560	5	3
-462	567	5	3
-468	572	5	3
-470	574	5	3
-475	579	5	3
-478	580	5	3
-479	582	5	3
-480	583	5	3
-483	585	5	3
-484	586	5	3
-488	591	5	3
-492	599	5	3
-493	602	5	3
-495	603	5	3
-499	612	5	3
-501	614	5	3
-508	624	5	3
-511	627	5	3
-514	633	5	3
-515	634	5	3
-517	637	5	3
-518	638	5	3
-519	640	5	3
-522	642	5	3
-525	644	5	3
-527	647	5	3
-528	651	5	3
-529	652	5	3
-531	654	5	3
-532	655	5	3
-533	656	5	3
-538	661	5	3
-539	662	5	3
-542	666	5	3
-546	674	5	3
-549	679	5	3
-551	681	5	3
-552	682	5	3
-411	491	8	3
-414	495	8	3
-415	496	8	3
-422	509	8	3
-430	521	8	3
-432	522	8	3
-434	524	8	3
-444	541	8	3
-446	542	8	3
-447	545	8	3
-450	548	8	3
-458	560	8	3
-464	570	8	3
-467	572	8	3
-469	573	8	3
-473	578	8	3
-474	579	8	3
-477	580	8	3
-482	585	8	3
-490	596	8	3
-494	603	8	3
-497	605	8	3
-498	607	8	3
-500	614	8	3
-504	619	8	3
-505	621	8	3
-509	626	8	3
-510	627	8	3
-513	633	8	3
-521	641	8	3
-524	644	8	3
-530	654	8	3
-534	657	8	3
-536	658	8	3
-537	659	8	3
-544	669	8	3
-548	678	8	3
-550	681	8	3
-555	685	8	3
-556	685	5	3
-560	690	5	3
-561	691	5	3
-562	692	5	3
-564	694	5	3
-565	697	5	3
-566	700	5	3
-570	705	5	3
-572	709	5	3
-573	714	5	3
-576	720	5	3
-581	724	5	3
-585	729	5	3
-586	730	5	3
-587	731	5	3
-590	734	5	3
-592	735	5	3
-594	737	5	3
-596	740	5	3
-599	744	5	3
-603	754	5	3
-605	755	5	3
-609	757	5	3
-616	765	5	3
-618	770	5	3
-619	772	5	3
-621	773	5	3
-622	777	5	3
-625	781	5	3
-1	5	6	3
-2	6	6	3
-3	7	6	3
-4	8	6	3
-5	9	6	3
-6	10	6	3
-7	11	6	3
-8	12	6	3
-9	13	6	3
-10	14	6	3
-11	15	6	3
-12	16	6	3
-13	25	6	3
-14	26	6	3
-15	27	6	3
-16	28	6	3
-69	125	6	3
-71	126	6	3
-73	127	6	3
-75	128	6	3
-77	129	6	3
-79	130	6	3
-81	131	6	3
-83	132	6	3
-85	133	6	3
-86	134	6	3
-87	135	6	3
-88	136	6	3
-105	145	6	3
-108	146	6	3
-111	147	6	3
-114	148	6	3
-117	149	6	3
-118	150	6	3
-119	151	6	3
-120	152	6	3
-121	153	6	3
-122	154	6	3
-123	155	6	3
-124	156	6	3
-129	161	6	3
-131	162	6	3
-133	163	6	3
-135	164	6	3
-137	165	6	3
-139	166	6	3
-141	167	6	3
-143	168	6	3
-189	333	6	3
-191	334	6	3
-193	335	6	3
-195	336	6	3
-197	337	6	3
-199	338	6	3
-201	339	6	3
-203	340	6	3
-205	341	6	3
-206	342	6	3
-207	343	6	3
-208	344	6	3
-209	345	6	3
-210	346	6	3
-211	347	6	3
-212	348	6	3
-237	365	6	3
-239	366	6	3
-241	367	6	3
-243	368	6	3
-245	369	6	3
-247	370	6	3
-249	371	6	3
-251	372	6	3
-253	373	6	3
-254	374	6	3
-255	375	6	3
-256	376	6	3
-257	377	6	3
-258	378	6	3
-259	379	6	3
-260	380	6	3
-261	381	6	3
-262	382	6	3
-263	383	6	3
-264	384	6	3
-289	397	6	3
-292	398	6	3
-295	399	6	3
-298	400	6	3
-301	401	6	3
-302	402	6	3
-303	403	6	3
-304	404	6	3
-305	405	6	3
-306	406	6	3
-307	407	6	3
-308	408	6	3
-309	409	6	3
-310	410	6	3
-311	411	6	3
-312	412	6	3
-313	413	6	3
-314	414	6	3
-315	415	6	3
-316	416	6	3
-329	429	6	3
-332	430	6	3
-335	431	6	3
-338	432	6	3
-341	433	6	3
-343	434	6	3
-345	435	6	3
-347	436	6	3
-349	437	6	3
-350	438	6	3
-559	690	8	3
-569	705	8	3
-571	707	8	3
-575	720	8	3
-580	724	8	3
-584	728	8	3
-588	732	8	3
-598	744	8	3
-602	754	8	3
-608	757	8	3
-610	760	8	3
-612	763	8	3
-615	765	8	3
-623	779	8	3
-626	782	8	3
-351	439	6	3
-352	440	6	3
-353	441	6	3
-354	442	6	3
-355	443	6	3
-356	444	6	3
-369	457	6	3
-371	458	6	3
-373	459	6	3
-375	460	6	3
-377	461	6	3
-379	462	6	3
-381	463	6	3
-383	464	6	3
-417	499	6	3
-419	503	6	3
-420	504	6	3
-421	509	6	3
-428	518	6	3
-439	534	6	3
-441	536	6	3
-443	541	6	3
-445	542	6	3
-452	550	6	3
-453	552	6	3
-454	553	6	3
-455	554	6	3
-456	556	6	3
-457	557	6	3
-460	561	6	3
-461	565	6	3
-463	570	6	3
-465	571	6	3
-466	572	6	3
-471	575	6	3
-472	576	6	3
-476	580	6	3
-481	585	6	3
-485	588	6	3
-486	589	6	3
-487	590	6	3
-489	595	6	3
-491	597	6	3
-496	604	6	3
-502	616	6	3
-503	618	6	3
-506	622	6	3
-507	623	6	3
-512	632	6	3
-516	637	6	3
-520	641	6	3
-523	643	6	3
-526	646	6	3
-535	658	6	3
-540	665	6	3
-541	666	6	3
-543	668	6	3
-545	674	6	3
-547	676	6	3
-553	683	6	3
-554	685	6	3
-557	688	6	3
-558	690	6	3
-563	694	6	3
-567	703	6	3
-568	705	6	3
-574	719	6	3
-577	721	6	3
-578	723	6	3
-579	724	6	3
-582	726	6	3
-583	728	6	3
-589	734	6	3
-591	735	6	3
-593	737	6	3
-595	738	6	3
-597	741	6	3
-600	750	6	3
-601	751	6	3
-604	755	6	3
-606	756	6	3
-607	757	6	3
-611	762	6	3
-613	764	6	3
-614	765	6	3
-617	769	6	3
-620	773	6	3
-624	781	6	3
-149	257	8	3
-150	258	8	3
-151	259	8	3
-152	260	8	3
-153	261	8	3
-154	262	8	3
-155	263	8	3
-156	264	8	3
-157	285	8	3
-158	286	8	3
-159	287	8	3
-160	288	8	3
-161	289	8	3
-162	290	8	3
-163	291	8	3
-164	292	8	3
-165	293	8	3
-166	294	8	3
-167	295	8	3
-168	296	8	3
-169	313	8	3
-170	314	8	3
-171	315	8	3
-172	316	8	3
-173	317	8	3
-174	318	8	3
-175	319	8	3
-176	320	8	3
-177	321	8	3
-179	322	8	3
-181	323	8	3
-183	324	8	3
-185	325	8	3
-627	1245	6	3
-628	1247	6	3
-629	1249	6	3
-630	1251	6	3
-631	1253	6	3
-632	1255	8	3
-633	1257	8	3
-634	1259	5	3
-635	1261	5	3
-636	1263	5	3
-637	1265	5	3
-638	1267	5	3
-639	1269	5	3
-640	1271	8	3
-641	1273	8	3
-642	1275	8	3
-643	1277	8	3
-644	1279	8	3
-645	1282	5	3
-646	1282	8	3
-647	1283	5	3
-648	1283	8	3
-649	1285	8	3
-650	1285	6	3
-651	1287	6	3
-652	1287	8	3
-653	1290	8	3
-654	1290	6	3
-655	1291	6	3
-656	1293	6	3
-657	1295	6	3
-658	1298	8	3
-659	1298	5	3
-660	1299	8	3
-661	1299	5	3
-662	1301	8	3
-663	1301	5	3
-664	1303	5	3
-665	1303	8	3
-666	1303	6	3
-667	1305	6	3
-668	1305	5	3
-669	1305	8	3
-670	1307	6	3
-671	1310	6	3
-672	1311	6	3
-673	1313	6	3
-674	1315	5	3
-675	1317	5	3
-676	1319	5	3
-677	1321	6	3
-678	1321	5	3
-679	1323	5	3
-680	1323	6	3
-681	1325	6	3
-682	1325	5	3
-683	1327	5	3
-684	1329	5	3
-685	1331	6	3
-686	1333	6	3
-687	1335	6	3
-688	1337	6	3
-689	1339	6	3
-690	1341	6	3
-691	1343	8	3
-692	1345	8	3
-693	1347	5	3
-694	1349	5	3
-695	1351	5	3
-696	1353	5	3
-697	1355	5	3
-698	1357	5	3
-699	1359	5	3
-700	1361	5	3
-701	1363	5	3
-702	1363	6	3
-703	1365	5	3
-704	1368	6	3
-705	1368	5	3
-706	1369	8	3
-707	1369	5	3
-708	1369	6	3
-709	1371	5	3
-710	1373	6	3
-711	1375	5	3
-712	1375	8	3
-713	1375	6	3
-714	1377	5	3
-715	1377	8	3
-716	1379	8	3
-717	1379	5	3
-718	1382	6	3
-719	1383	5	3
-720	1383	8	3
-721	1385	8	3
-722	1385	5	3
-723	1385	6	3
-724	1387	5	3
-725	1390	5	3
-726	1392	5	3
-727	1393	5	3
-728	1396	5	3
-729	1397	5	3
-730	1399	8	3
-731	1402	8	3
-732	1403	6	3
-733	1405	6	3
-734	1407	6	3
-735	1409	6	3
-736	741	5	3
-737	741	8	3
-738	576	5	3
-739	576	8	3
-740	729	6	3
-741	729	8	3
-742	535	6	3
-743	535	8	3
-744	604	5	3
-745	604	8	3
-746	1379	6	3
-747	1405	5	3
-748	1405	8	3
-749	603	6	3
-750	1392	6	3
-751	1392	8	3
-752	1393	6	3
-753	1393	8	3
-754	597	8	3
-755	646	5	3
-756	646	8	3
-757	634	6	3
-758	634	8	3
-759	554	5	3
-760	554	8	3
-761	599	6	3
-762	599	8	3
-763	1387	6	3
-764	1387	8	3
-765	691	6	3
-766	1363	8	3
-767	738	5	3
-768	738	8	3
-769	781	8	3
-770	782	5	3
-771	782	6	3
-772	1403	5	3
-773	1403	8	3
-774	770	6	3
-775	770	8	3
-776	595	5	3
-777	595	8	3
-778	1373	5	3
-779	1373	8	3
-780	530	6	3
-781	530	8	3
-782	622	5	3
-783	622	8	3
-784	1365	6	3
-785	1365	8	3
-786	626	5	3
-787	626	6	3
-788	624	6	3
-789	624	8	3
-790	1383	6	3
-791	614	6	3
-792	642	6	3
-793	642	8	3
-794	1409	5	3
-795	1409	8	3
-796	1399	5	3
-797	1399	6	3
-798	616	8	3
-799	652	6	3
-800	652	8	3
-801	1382	5	3
-802	1382	8	3
-803	561	5	3
-804	561	8	3
-805	521	6	3
-806	567	6	3
-807	567	8	3
-808	1407	5	3
-809	1407	8	3
-810	1291	8	3
-811	683	5	3
-812	683	8	3
-813	640	6	3
-814	640	8	3
-815	681	6	3
-816	547	6	3
-817	547	8	3
-818	573	5	3
-819	573	6	3
-820	654	6	3
-821	1397	6	3
-822	1397	8	3
-823	1390	6	3
-824	1390	8	3
-825	709	6	3
-826	709	8	3
-827	1396	6	3
-828	1396	8	3
-829	731	6	3
-830	589	5	3
-831	589	8	3
-832	1319	6	3
-833	1368	8	3
-834	755	8	3
-835	637	8	3
-836	773	8	3
-837	751	5	3
-838	751	8	3
-839	607	5	3
-840	607	6	3
-841	638	6	3
-842	638	8	3
-843	512	6	3
-844	512	8	3
-845	1402	5	3
-846	1402	6	3
-847	1371	6	3
-848	1371	8	3
-849	602	6	3
-850	602	8	3
-851	548	6	3
-852	1377	6	3
-853	35	2	2
-854	371	2	2
-855	327	2	2
-856	107	1	2
-857	340	2	2
-858	107	2	2
-859	36	2	2
-860	127	2	2
-861	324	2	2
-862	363	2	2
-863	339	2	2
-864	369	2	2
-865	108	2	2
-866	321	2	2
-867	372	2	2
-868	264	2	2
-869	123	2	2
-870	126	2	2
-871	262	2	2
-872	338	2	2
-873	328	2	2
-874	40	2	2
-875	370	2	2
-876	289	2	2
-877	105	1	2
-878	294	2	2
-879	37	2	2
-880	33	2	2
-881	257	2	2
-882	336	2	2
-883	39	2	2
-884	335	2	2
-885	263	2	2
-886	325	2	2
-887	259	2	2
-888	333	2	2
-889	292	2	2
-890	365	2	2
-891	337	2	2
-892	124	2	2
-893	106	2	2
-894	132	2	2
-895	128	2	2
-896	258	2	2
-897	295	2	2
-898	106	1	2
-899	323	2	2
-900	34	2	2
-901	103	2	2
-902	296	2	2
-903	131	2	2
-904	104	2	2
-905	101	2	2
-906	290	2	2
-907	361	2	2
-908	364	2	2
-909	366	2	2
-910	102	2	2
-911	129	2	2
-912	261	2	2
-913	322	2	2
-914	334	2	2
-915	293	2	2
-916	105	2	2
-917	38	2	2
-918	368	2	2
-919	130	2	2
-920	362	2	2
-921	367	2	2
-922	125	2	2
-923	260	2	2
-924	326	2	2
-925	108	1	2
-926	291	2	2
-927	121	2	2
-928	122	2	2
-929	554	2	2
-930	634	2	2
-931	729	2	2
-932	603	2	2
-933	522	2	2
-934	724	2	2
-935	622	2	2
-936	1390	2	2
-937	614	2	2
-938	512	2	2
-939	491	2	2
-940	1403	2	2
-941	642	2	2
-942	597	2	2
-943	1291	2	2
-944	1285	2	2
-945	633	2	2
-946	1379	2	2
-947	1345	2	2
-948	548	2	2
-949	1397	2	2
-950	589	2	2
-951	678	2	2
-952	1396	2	2
-953	579	2	2
-954	652	2	2
-955	607	2	2
-956	1393	2	2
-957	782	2	2
-958	624	2	2
-959	541	2	2
-960	547	2	2
-961	1375	2	2
-962	683	2	2
-963	1287	2	2
-964	1409	2	2
-965	1399	2	2
-966	658	2	2
-967	1283	2	2
-968	521	2	2
-969	1382	2	2
-970	770	2	2
-971	627	2	2
-972	637	2	2
-973	646	2	2
-974	1369	2	2
-975	1371	2	2
-976	1273	2	2
-977	755	2	2
-978	561	2	2
-979	496	2	2
-980	1257	2	2
-981	1383	2	2
-982	573	2	2
-983	638	2	2
-984	773	2	2
-985	640	2	2
-986	765	2	2
-987	1365	2	2
-988	602	2	2
-989	738	2	2
-990	707	2	2
-991	619	2	2
-992	496	1	2
-993	595	2	2
-994	654	2	2
-995	1392	2	2
-996	1275	1	2
-997	1290	2	2
-998	1377	2	2
-999	570	2	2
-1000	732	2	2
-1001	580	2	2
-1002	626	2	2
-1003	1407	2	2
-1004	685	2	2
-1005	1275	2	2
-1006	1402	2	2
-1007	760	2	2
-1008	1343	2	2
-1009	576	2	2
-1010	1271	2	2
-1011	709	2	2
-1012	542	2	2
-1013	1368	2	2
-1014	1405	2	2
-1015	757	2	2
-1016	619	1	2
-1017	681	2	2
-1018	578	2	2
-1019	1363	2	2
-1020	728	2	2
-1021	495	2	2
-1022	524	2	2
-1023	763	2	2
-1024	604	2	2
-1025	596	2	2
-1026	1373	2	2
-1027	751	2	2
-1028	641	2	2
-1029	567	2	2
-1030	781	2	2
-1031	616	2	2
-1032	741	2	2
-1033	1255	2	2
-1034	779	2	2
-1035	705	2	2
-1036	599	2	2
-1037	535	2	2
-1038	1387	2	2
-1039	669	2	2
-1040	530	2	2
-1041	1385	2	2
-1042	1282	2	2
-\.
-
-
 --
 -- Name: c_param_area_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
@@ -65425,13 +61618,6 @@ SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', 249, true);
 
 
 --
--- Name: t_estimate_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
---
-
-SELECT pg_catalog.setval('nfiesta_test.t_estimate_conf_id_seq', 1563, false);
-
-
---
 -- Name: t_model_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
 
@@ -65451,35 +61637,6 @@ SELECT pg_catalog.setval('nfiesta_test.t_model_variables_id_seq', 2, false);
 
 SELECT pg_catalog.setval('nfiesta_test.t_panel2aux_conf_id_seq', 81, false);
 
-
---
--- Name: t_panel2total_1stph_est_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
---
-
-SELECT pg_catalog.setval('nfiesta_test.t_panel2total_1stph_est_data_id_seq', 1, false);
-
-
---
--- Name: t_panel2total_2ndph_est_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
---
-
-SELECT pg_catalog.setval('nfiesta_test.t_panel2total_2ndph_est_data_id_seq', 1043, false);
-
-
---
--- Name: t_total_estimate_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
---
-
-SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_conf_id_seq', 1410, false);
-
-
---
--- Name: t_total_estimate_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
---
-
-SELECT pg_catalog.setval('nfiesta_test.t_total_estimate_data_id_seq', 1411, false);
-
-
 --
 -- Name: t_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
 --
@@ -65490,4 +61647,705 @@ SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', 6, false);
 --
 -- PostgreSQL database dump complete
 --
+
+------------------------------------------------------------------------------------------------------------------------------------------
+
+/*
+with w_conf as (
+select 
+	v_conf_overview.estimation_cell, 
+	t_total_estimate_conf.estimate_date_begin, 
+	t_total_estimate_conf.estimate_date_end, 
+	'' as note,
+	t_variable.id as target_variable
+from nfiesta_test.v_conf_overview
+inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.tec_id = t_total_estimate_conf.id)
+inner join nfiesta_test.t_variable on (
+	v_conf_overview.target_variable = t_variable.target_variable and
+        case when (t_variable.sub_population_category is not null) then
+	v_conf_overview.sub_population_category = t_variable.sub_population_category
+        else v_conf_overview.sub_population_category is null end and
+        case when (t_variable.area_domain_category is not null) then
+        v_conf_overview.area_domain_category = t_variable.area_domain_category
+        else v_conf_overview.area_domain_category is null end
+	)
+where estimate_type_str = '1p_total'
+order by estimation_cell, t_variable.id, tac_id
+)
+select format('select nfiesta_test.fn_1p_est_configuration(%s::integer, %s::date, %s::date, %s::varchar, %s::integer, NULL::integer);'
+, estimation_cell, quote_literal(estimate_date_begin), quote_literal(estimate_date_end), quote_literal(note), target_variable)
+from w_conf
+;
+*/
+--:r ! psql -d contrib_regression --tuples-only --no-psqlrc -f addconfs.sql
+ select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+
+with w_1pt as (
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+)
+, w_1pr as (
+	select 
+		nom.tec_id as nom__tec_id,
+		denom.tec_id as denom__tec_id
+	from 
+	w_1pt as nom
+	inner join w_1pt as denom on (nom.estimation_cell = denom.estimation_cell and nom.target_variable = 1 and denom.target_variable = 2)
+)
+insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
+select 2, nom__tec_id, denom__tec_id
+from w_1pr;
+
+/*
+with w_conf as (
+select 
+	v_conf_overview.estimation_cell, 
+	t_total_estimate_conf.estimate_date_begin, 
+	t_total_estimate_conf.estimate_date_end, 
+	'' as note,
+	t_variable.id as target_variable,
+	v_conf_overview.tac_id as aux_conf,
+	false as force_synthetic --v_conf_overview.force_synthetic
+from nfiesta_test.v_conf_overview
+inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.tec_id = t_total_estimate_conf.id)
+inner join nfiesta_test.t_variable on (
+	v_conf_overview.target_variable = t_variable.target_variable and
+        case when (t_variable.sub_population_category is not null) then
+	v_conf_overview.sub_population_category = t_variable.sub_population_category
+        else v_conf_overview.sub_population_category is null end and
+        case when (t_variable.area_domain_category is not null) then
+        v_conf_overview.area_domain_category = t_variable.area_domain_category
+        else v_conf_overview.area_domain_category is null end
+	)
+where estimate_type_str = '2p_total'
+order by estimation_cell, t_variable.id, tac_id
+)
+select format('select nfiesta_test.fn_2p_est_configuration(%s::integer, %s::date, %s::date, %s::varchar, %s::integer, %s::integer, %s::boolean);'
+, estimation_cell, quote_literal(estimate_date_begin), quote_literal(estimate_date_end), quote_literal(note), target_variable, aux_conf, force_synthetic::varchar)
+from w_conf
+;
+*/
+--:r ! psql -d contrib_regression --tuples-only --no-psqlrc -f addconfs.sql
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 2::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 2::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 2::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 3::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 3::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 3::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 4::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 4::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 4::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 7::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 7::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 7::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 9::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 47::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 9::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 47::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 9::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 47::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 10::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 47::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 10::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 47::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 10::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 47::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 11::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 11::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 11::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 12::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 12::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 12::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 13::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 13::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 13::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 14::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 14::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 14::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 15::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 15::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 15::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 16::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 16::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 16::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 26::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 26::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 26::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 27::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 27::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 27::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 30::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 30::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 30::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 31::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 31::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 31::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 32::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 32::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 32::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 34::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 34::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 34::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 35::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 35::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 35::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 36::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 36::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 36::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 37::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 37::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 37::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 38::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 38::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 38::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 39::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 39::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 39::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 40::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 40::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 40::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 41::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 41::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 41::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 42::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 42::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 42::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 43::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 43::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 43::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 26::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 26::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 26::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 30::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 30::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 30::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 31::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 31::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 31::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 34::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 34::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 34::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 36::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 36::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 36::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 37::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 37::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 37::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 4::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 4::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 4::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 38::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 38::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 38::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 39::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 39::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 39::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 40::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 40::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 40::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 41::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 41::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 41::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 42::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 42::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 42::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 43::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 43::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 43::integer, false::boolean);
+
+ select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 26::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 26::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 26::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 31::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 31::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 31::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 34::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 34::integer, true::boolean);
+ select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 34::integer, true::boolean);
+
+------------------------------------------2p/2p
+with w_2pt as (
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id 
+)
+, w_2pr as (
+	select 
+		nom.tec_id as nom__tec_id,
+		denom.tec_id as denom__tec_id
+	from 
+	w_2pt as nom
+	inner join w_2pt as denom on (nom.estimation_cell = denom.estimation_cell 
+		and nom.param_area = denom.param_area
+		and nom.target_variable = 1 and nom.area_domain_category in (1, 2) and denom.target_variable = 1 and denom.area_domain_category is null
+	)
+)
+insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
+select 2, nom__tec_id, denom__tec_id
+from w_2pr;
+------------------------------------------2p/1p
+with w_1pt as (
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+)
+, w_2pt as (
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id
+)
+, w_21pr as (
+	select 
+		nom.tec_id as nom__tec_id,
+		denom.tec_id as denom__tec_id
+	from 
+	w_2pt as nom
+	inner join w_1pt as denom on (nom.estimation_cell = denom.estimation_cell 
+		and nom.target_variable = 1 and denom.target_variable = 2)
+)
+insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
+select 2, nom__tec_id, denom__tec_id
+from w_21pr;
+
+------------------------------------------1p/2p
+with w_1pt as (
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+)
+, w_2pt as (
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id
+)
+, w_12pr as (
+	select 
+		nom.tec_id as nom__tec_id,
+		denom.tec_id as denom__tec_id
+	from 
+	w_1pt as nom
+	inner join w_2pt as denom on (nom.estimation_cell = denom.estimation_cell 
+		and nom.target_variable = 1 and nom.area_domain_category in (1, 2) and denom.target_variable = 1 and denom.area_domain_category is null)
+)
+insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
+select 2, nom__tec_id, denom__tec_id
+from w_12pr;
 

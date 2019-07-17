@@ -160,8 +160,8 @@ INTO _total_estimate_data_aux;
 	)
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
-		array_agg(panel) AS panels,
-		array_agg(reference_year_set) AS refyearsets
+		array_agg(panel ORDER BY panel) AS panels,
+		array_agg(reference_year_set ORDER BY panel) AS refyearsets
 	FROM
 		(SELECT
 			stratum, panel, reference_year_set,
@@ -177,7 +177,7 @@ INTO _total_estimate_data_aux;
 
 	IF _panels != _panels_aux
 	THEN
-		RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable!';
+		RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! total_estimate_conf: %, panels: %, panels_aux: %', _total_estimate_conf, _panels, _panels_aux;
 	END IF;
 
 -- insert into table t_panel2total_2ndph_est_data
@@ -191,6 +191,7 @@ INNER JOIN
 ON
 	t1.id = t2.id;
 
+-- insert into table t_estimate_conf
 INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 SELECT 1, _total_estimate_conf, NULL;
 
