@@ -163,7 +163,7 @@ INNER JOIN
 ON
 	t1.id = t2.id;
 
-
+-- insert into table t_estimate_conf
 INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 SELECT 1, _total_estimate_conf, NULL;
 
