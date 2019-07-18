@@ -19,14 +19,16 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.0.19--2.1.0.sql \
 	nfiesta--2.1.0--2.1.1.sql \
 	nfiesta--2.1.1--2.1.2.sql \
-	nfiesta--2.1.2--2.1.3.sql
+	nfiesta--2.1.2--2.1.3.sql \
+	nfiesta--2.1.3--2.1.4.sql
 
 REGRESS = install_test \
 	fn_inverse \
-	full_stack_test_data full_stack_test_conf full_stack_test_analyze \
-	full_stack_test_1p_data full_stack_test_1p_total full_stack_test_1p_ratio \
-	full_stack_test_2p_gbeta \
-	full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio 
+	full_stack_test_data full_stack_test_conf full_stack_test_v_conf_overview \
+	 full_stack_test_analyze \
+	 full_stack_test_1p_data full_stack_test_1p_total full_stack_test_1p_ratio \
+	 full_stack_test_2p_gbeta \
+	 full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio 
 	# full_stack_test_2p_data_complete full_stack_test_2p_total_complete full_stack_test_2p_ratio_complete 
 
 # postgres build stuff

@@ -55,7 +55,8 @@ WITH
 w_configuration AS (
 	with w_a as (
 		select
-			t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.sigma, t_aux_conf.param_area,
+			t_total_estimate_conf.estimation_cell, t_aux_conf.model, 
+			t_aux_conf.sigma, t_total_estimate_conf.force_synthetic, t_aux_conf.param_area,
 			array_agg(t_total_estimate_conf.id order by t_total_estimate_data.variable) as t_total_estimate_conf__id,
 			array_agg(t_aux_conf.id order by t_total_estimate_data.variable) as t_aux_conf__id,
 			array_agg(t_total_estimate_data.variable order by t_total_estimate_data.variable) as target_attributes,
@@ -64,19 +65,19 @@ w_configuration AS (
 		inner join @extschema@.t_total_estimate_data ON t_total_estimate_data.total_estimate_conf = t_total_estimate_conf.id
 		inner join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_data.aux_conf
 		where t_total_estimate_conf.id = ' || conf_id || '
-		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.sigma,
+		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.sigma, t_total_estimate_conf.force_synthetic,
 			t_aux_conf.param_area, t_total_estimate_data.aux_conf
 	)
 	select
 		t_total_estimate_conf__id[1] as id,
 		w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id,
-		w_a.param_area, w_a.estimation_cell as cell, w_a.model, w_a.sigma,
+		w_a.param_area, w_a.estimation_cell as cell, w_a.model, w_a.sigma, w_a.force_synthetic,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
 	from w_a
 	inner join @extschema@.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
 	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
-	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
+	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
 	order by id limit 1
 )
 , w_param_area_selection AS (
@@ -101,7 +102,7 @@ w_configuration AS (
 , w_plot AS (
 	select distinct
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
-		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, 
+		case when w_configuration.force_synthetic = True then False else cm_plot2cell_mapping.id IS NOT NULL end AS plot_is_in_cell, 
 		-- t_panel2aux_conf.reference_year_set as reference_year_set, t_panel2aux_conf.panel as panel,
 		t_panel2total_2ndph_est_data.reference_year_set as reference_year_set, t_panel2total_2ndph_est_data.panel as panel,
 		f_p_plot.geom
@@ -441,7 +442,8 @@ w_configuration AS (
 , w_2p_data_sigma as (
 	select 
 		w_2p_data.gid, w_2p_data.cluster, w_2p_data.attribute, w_2p_data.stratum, w_2p_data.plots_per_cluster, w_2p_data.plcount,
-		w_2p_data.cluster_is_in_cell, w_2p_data.ldsity_d, w_2p_data.ldsity_d_plus, w_2p_data.is_aux, w_2p_data.is_target,
+		w_2p_data.cluster_is_in_cell as cluster_is_in_cell, 
+		w_2p_data.ldsity_d, w_2p_data.ldsity_d_plus, w_2p_data.is_aux, w_2p_data.is_target,
 		w_2p_data.geom, w_2p_data.ldsity_res_d, w_2p_data.ldsity_res_d_plus, w_2p_data.pix, w_2p_data.sweight, w_2p_data.DELTA_T__G_beta,
 		w_2p_data.nb_sampling_units, w_2p_data.sweight_strata_sum, w_2p_data.lambda_d_plus, w_configuration.sigma
 	from w_2p_data 
