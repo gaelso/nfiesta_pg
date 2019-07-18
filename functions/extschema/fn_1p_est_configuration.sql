@@ -20,7 +20,6 @@ AS
 $function$
 DECLARE
 _total_estimate_conf		integer;
-_total_estimate_data_2nd	integer;
 _stratas			integer[];
 _stratas_wp			integer[];
 _panels				integer[];
@@ -46,19 +45,11 @@ _target_label := (
 _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 
 -- insert into table t_total_estimate_conf
-INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type)
+INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, aux_conf)
 VALUES
-	($1, $2, $3, concat('1p;T=',_target_label,';Cell=',_cell,_note), $5, 1)
+	($1, $2, $3, concat('1p;T=',_target_label,';Cell=',_cell,_note), $5, 1, NULL)
 RETURNING id
 INTO _total_estimate_conf;
-
--- insert into table t_total_estimate_data
-INSERT INTO @extschema@.t_total_estimate_data(total_estimate_conf, variable, phase, aux_phase_type, cor_phase, aux_conf)
-VALUES
-	(_total_estimate_conf, $5, 2, NULL, NULL, NULL)
-RETURNING id
-INTO _total_estimate_data_2nd;
-
 
 -- test on cell coverage
 
@@ -152,10 +143,10 @@ INTO _total_estimate_data_2nd;
 		RAISE EXCEPTION 'Not all stratas are covered with the specified target variable!';
 	END IF;
 
--- insert into table t_panel2total_2ndph_est_data
-INSERT INTO @extschema@.t_panel2total_2ndph_est_data (total_estimate_data, panel, reference_year_set)
+-- insert into table t_panel2total_2ndph_estimate_conf
+INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
 SELECT
-	_total_estimate_data_2nd, panel, reference_year_set
+	_total_estimate_conf, panel, reference_year_set
 FROM
 	unnest(_panels) WITH ORDINALITY AS t1(panel, id)
 INNER JOIN

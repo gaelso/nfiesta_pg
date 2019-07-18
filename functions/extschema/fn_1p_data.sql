@@ -55,16 +55,15 @@ w_configuration AS (
 	with w_a as (
 		select
 			t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.param_area,
-			array_agg(t_total_estimate_conf.id order by t_total_estimate_data.variable) as t_total_estimate_conf__id,
-			array_agg(t_aux_conf.id order by t_total_estimate_data.variable) as t_aux_conf__id,
-			array_agg(t_total_estimate_data.variable order by t_total_estimate_data.variable) as target_attributes,
-			t_total_estimate_data.aux_conf
+			array_agg(t_total_estimate_conf.id order by t_total_estimate_conf.target_variable) as t_total_estimate_conf__id,
+			array_agg(t_aux_conf.id order by t_total_estimate_conf.target_variable) as t_aux_conf__id,
+			array_agg(t_total_estimate_conf.target_variable order by t_total_estimate_conf.target_variable) as target_attributes,
+			t_total_estimate_conf.aux_conf
 		from @extschema@.t_total_estimate_conf
-		inner join @extschema@.t_total_estimate_data ON t_total_estimate_data.total_estimate_conf = t_total_estimate_conf.id
-		left join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_data.aux_conf
+		left join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
 		where t_total_estimate_conf.id = ' || conf_id || '
 		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model,
-			t_aux_conf.param_area, t_total_estimate_data.aux_conf
+			t_aux_conf.param_area, t_total_estimate_conf.aux_conf
 	)
 	select
 		t_total_estimate_conf__id[1] as id,
@@ -92,13 +91,12 @@ w_configuration AS (
 , w_plot AS (
 	select distinct
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
-		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2total_2ndph_est_data.reference_year_set,
-		t_panel2total_2ndph_est_data.panel,
+		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2total_2ndph_estimate_conf.reference_year_set,
+		t_panel2total_2ndph_estimate_conf.panel,
 		f_p_plot.geom
 	from w_configuration
-	inner join @extschema@.t_total_estimate_data on w_configuration.t_total_estimate_conf__id[1] = t_total_estimate_data.total_estimate_conf
-	inner join @extschema@.t_panel2total_2ndph_est_data on t_total_estimate_data.id = t_panel2total_2ndph_est_data.total_estimate_data
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2total_2ndph_est_data.panel
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
+	inner join @extschema@.t_panel ON t_panel.id = t_panel2total_2ndph_estimate_conf.panel
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
 	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
@@ -162,9 +160,8 @@ w_configuration AS (
 		t_stratum.id as f_a_sampling_stratum_gid, coalesce(buffered_area_m2, area_m2)/10000 as lambda_d_plus, plots_per_cluster, 
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
-	inner join @extschema@.t_total_estimate_data on t_total_estimate_data.total_estimate_conf = ANY (w_configuration.t_total_estimate_conf__id)
-	inner join @extschema@.t_panel2total_2ndph_est_data ON t_panel2total_2ndph_est_data.total_estimate_data = t_total_estimate_data.id
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2total_2ndph_est_data.panel
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
+	inner join @extschema@.t_panel ON t_panel.id = t_panel2total_2ndph_estimate_conf.panel
 	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
