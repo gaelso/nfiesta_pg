@@ -104,7 +104,7 @@ a$initialized <- TRUE;
 else {
 a$ldsity         <- merge(a$ldsity, ldsity, by = "cluster_cid");
 a$ldsity$inside  <- a$ldsity$inside.x | a$ldsity$inside.y;
-a$ldsity$yt      <- ifelse(a$ldsity$inside.x, a$ldsity$yt.x, 
+a$ldsity$yt      <- ifelse(a$ldsity$inside.x, a$ldsity$yt.x,
   ifelse(a$ldsity$inside.y, a$ldsity$yt.y, a$ldsity$yt.x));
 a$ldsity$cell_id <- a$ldsity$cell_id.x;
 a$ldsity$plot_id <- a$ldsity$plot_id.x;

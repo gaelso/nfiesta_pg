@@ -131,7 +131,7 @@ data$Plots[ (data$Plots$panel_id      == a$Panel[id,]$panel_id)     &
 }
 
 # Original plot and cluster indentifier is unique within one panel, but one plot or cluster can be part of more panels.
-# Estimate computation can be done from more panels than one, 
+# Estimate computation can be done from more panels than one,
 # therefore original plot and cluster identifier is no longer unique for one estimate.
 
 # This code adds unique cluster identifier as composition of original cluster identifier and panel identifier
@@ -149,7 +149,6 @@ a$PlotList    <- sort(unique(a$Plots[!is.na(a$Plots$plot_id),]$plot_id));
 a$PlotIdentifierList<- sort(unique(paste(a$Plots[!is.na(a$Plots$plot_id)&!is.na(a$Plots$panel_id),]$plot_cid)));
 a$ClusterList <- sort(unique(a$Plots[!is.na(a$Plots$cluster_id),]$cluster_id));
 a$ClusterIdentifierList<- sort(unique(paste(a$Plots[!is.na(a$Plots$cluster_id)&!is.na(a$Plots$panel_id),]$cluster_cid)));
-
 
 # This code checks data of inventory plots data.frame (not null constraints)
 if ( any(is.na(a$Plots$plot_id)) ) {
@@ -173,7 +172,7 @@ warning(paste("Panel identifier in inventory plots data.frame may not be NULL!",
   "(est_id = ", a$EstimateId, ")", sep = ""));
 }
 if ( any(is.na(a$Plots$stratum_id)) ) {
-warning(paste("Stratum identifier in inventory plots data.frame may not be NULL!", 
+warning(paste("Stratum identifier in inventory plots data.frame may not be NULL!",
   "(est_id = ", a$EstimateId, ")", sep = ""));
 }
 if ( any(is.na(a$Plots$chi)) ) {
@@ -189,7 +188,7 @@ warning(paste("Total area of the sampling frame in inventory plots data.frame ma
   "(est_id = ", a$EstimateId, ")", sep = ""));
 }
 if ( any(is.na(a$Plots$cluster_name)) ) {
-warning(paste("Cluster name in inventory plots data.frame may not be NULL!", 
+warning(paste("Cluster name in inventory plots data.frame may not be NULL!",
   "(est_id = ", a$EstimateId, ")", sep = ""));
 }
 if ( any(is.na(a$Plots$plot_name)) ) {
@@ -293,7 +292,7 @@ warning(paste("Inventory plot identifier in main variable local densities data.f
   "(est_id = ", a$EstimateId, ")", sep = ""));
 }
 
-# Checks accordance between inventory plots data.frame and main variable local densities data.frame 
+# Checks accordance between inventory plots data.frame and main variable local densities data.frame
 # Just one and only one main variable local density value have to exists for each inventory plot in inventory plots data.frame
 if ( any(a$PlotList != a$TargetPlotList) ) {
 warning(paste("Some inventory plot(s) in inventory plots data.frame have none or more than one value of main variable local density",
@@ -488,7 +487,7 @@ a$Plots$IP <- 0;
 }
 
 # This code selects inventory plot data.frame columns
-a$Plots <- a$Plots[,c("plot_id", "plot_cid", "cluster_id", "cluster_cid", "panel_id", "stratum_id", "param_id", "cell_id", "IP", "ID", 
+a$Plots <- a$Plots[,c("plot_id", "plot_cid", "cluster_id", "cluster_cid", "panel_id", "stratum_id", "param_id", "cell_id", "IP", "ID",
     "chi", "k", "lambda", "cluster_name", "plot_name")];
 
 # head(a$Param);
@@ -507,7 +506,7 @@ stop (paste("Model identifier in model data.frame may not be NULL!",
 
 # This code selects model values in estimation cells for model identifier defined in estimate configuration
 a$Model <- data$Model[(data$Model$model_id == a$ModelId),];
-        
+
 # This code selects model data.frame columns
 a$Model <- a$Model[,c("model_id", "var_id", "cell_id", "total")];
 

@@ -18,7 +18,7 @@ function(host = NA, port = NA, dbname = NA, schema = NA, user = NA, password = N
 #Function parameters:
 #host     <- "127.0.0.1";# IP adress of database server
 #port     <- "5434";# TCP port of database server
-#dbname   <- "nfiesta_db";# Database name
+#dbname   <- "contrib_regression";# Database name
 #schema   <- "nfiesta_test";# Database schema name
 #user     <- "vagrant";# User name
 #password <- "vagrant";# User password
@@ -63,7 +63,7 @@ a$SqlPlots <- paste(
 "g.plots_per_cluster                            AS k,",
 "0.0001 * s.area_m2                             AS lambda_s,",
 "0.0001 * s.buffered_area_m2                    AS lambda_f,",
-"CASE WHEN (g.plots_per_cluster IS NOT DISTINCT FROM 1)", 
+"CASE WHEN (g.plots_per_cluster IS NOT DISTINCT FROM 1)",
 "     THEN 0.0001 * s.area_m2",
 "ELSE 0.0001 * s.buffered_area_m2 END      AS lambda,",
 "l.id                                           AS panel_id,",
@@ -76,7 +76,7 @@ a$SqlPlots <- paste(
 "p.plot                                         AS plot_name,",
 "l.panel                                        AS panel_name,",
 "s.stratum                                      AS stratum_name,",
-    "u.strata_set                                   AS strata_set_name,",
+"u.strata_set                                   AS strata_set_name,",
 "a.label                                        AS country_name,",
 "y.label                                        AS ref_year_name,",
 "i.label                                        AS inventory_name",
@@ -143,7 +143,7 @@ a$SqlTarget <- paste(
 "FROM w_target_data",
 "ORDER BY plot_id;");
 
-# Auxiliary variables plot level local densities 
+# Auxiliary variables plot level local densities
 a$SqlAux <- paste(
 "WITH w_auxiliary_data AS",
 "(",
@@ -208,7 +208,7 @@ a$SqlModel <- paste(
 "w.id                                           AS var_id,",
 "xc.id                                          AS aux_cat_id,",
 "d.id                                           AS cell_id,",
-    "xt.aux_total                                   AS total,",
+"xt.aux_total                                   AS total,",
 "m.description                                  AS model_name,",
 "xc.label                                       AS aux_cat_name,",
 "d.label                                        AS cell_name",
@@ -261,10 +261,14 @@ a$SqlConf <- paste(
 "coalesce(ax.model, 0)                       AS model_id,",
 "coalesce(ax.param_area, 0)                  AS param_id,",
 "coalesce(ec.denominator, 0)                 AS denom_id,",
-"CASE WHEN (ax.sigma IS NULL)                    THEN 0", 
+"CASE WHEN (ax.sigma IS NULL)                    THEN 0",
 "     WHEN (ax.sigma IS NOT DISTINCT FROM TRUE)  THEN 1",
 "     WHEN (ax.sigma IS NOT DISTINCT FROM FALSE) THEN 0",
 "ELSE 0 END                             AS sigma,",
+"CASE WHEN (tc.force_synthetic IS NULL)                    THEN 0",
+"     WHEN (tc.force_synthetic IS NOT DISTINCT FROM TRUE)  THEN 1",
+"     WHEN (tc.force_synthetic IS NOT DISTINCT FROM FALSE) THEN 0",
+"ELSE 0 END                             AS synthetic,",
 "tc.total_estimate_conf                      AS est_name,",
 "et.label                                    AS type_name,",
 "pe.label                                    AS phase_name,",
@@ -291,7 +295,7 @@ a$SqlConf <- paste(
 "LEFT JOIN %schema%.f_a_param_area                 AS q   ON (q.gid = ax.param_area)",
 ")",
 "SELECT est_id, total_id, type_id, phase_id, cell_id, collection_id, var_id, area_dom_cat_id, subpop_cat_id,",
-"       model_id, param_id, denom_id, sigma,",
+"       model_id, param_id, denom_id, sigma, synthetic,",
 "       est_name, type_name, phase_name, cell_name, collection_name, var_name, area_dom_cat_name, subpop_cat_name,",
 "       model_name, param_name",
 "FROM w_config",
@@ -377,6 +381,7 @@ if ( any(is.na(conf$model_id)) ) { warning("Model identifier in estimates config
 if ( any(is.na(conf$param_id)) ) { warning("Parametrization area identifier in estimates configurations may not be NULL!"); }
 if ( any(is.na(conf$denom_id)) ) { warning("Denominator identifier in estimates configurations may not be NULL!"); }
 if ( any(is.na(conf$sigma)) ) { warning("Sigma value in estimates configurations may not be NULL!"); }
+if ( any(is.na(conf$synthetic)) ) { warning("Synthetic value in estimates configurations may not be NULL!"); }
 if ( any(is.na(conf$est_name)) ) { warning("Estimate name in estimates configurations may not be NULL!"); }
 if ( any(is.na(conf$type_name)) ) { warning("Estimate type name (total|ratio) in estimates configurations may not be NULL!"); }
 if ( any(is.na(conf$phase_name)) ) { warning("Estimate phase name (1p|2p_reg|2p) in estimates configurations may not be NULL!"); }
@@ -397,7 +402,10 @@ warning("Total estimate identifier in estimates configurations have to be unique
 }
 
 # This code converts sigma value (0,1) into boolean (FALSE, TRUE)
-conf$sigma = ifelse(conf$sigma == 1, TRUE, FALSE);
+conf$sigma <- ifelse(conf$sigma == 1, TRUE, FALSE);
+
+# This code converts synthetic value (0,1) into boolean (FALSE, TRUE)
+conf$synthetic <- ifelse(conf$synthetic== 1, TRUE, FALSE);
 
 a$Conf <- data.frame(conf, row.names = NULL);
 

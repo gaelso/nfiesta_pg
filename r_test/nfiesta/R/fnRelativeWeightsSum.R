@@ -46,5 +46,5 @@ result <- sum(w$chi);
 
 return (result);
 
-# Returns sum of cluster relative weights inside estimation cell and stratum intersection or inside stratum
+# Function returns sum of cluster relative weights inside estimation cell and stratum intersection or inside stratum
 }

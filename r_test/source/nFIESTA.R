@@ -2944,9 +2944,9 @@
 	# Function fnCompareResults - compares and validates nfiesta system results with control results
 	# calculated in R
 
-	fnCompareResults <- function(results, test, by = NA)
+	fnCompareResults <- function(results, test, by = NA, omit_na = FALSE)
 	{
-		# results <- Results1stph;
+		# results <- Result2pTotal;
 		# test    <- FullStackTest;
 		# rm(results, test, by);
 		# rm (a, total, ratio);
@@ -2959,6 +2959,18 @@
 		a <- rbind(total, ratio);
 		a <- merge(a, test, by = "est_id", all.x = TRUE);
 		names(a) <- c("est_id", "point", "var", "point_test", "var_test");
+
+		if (omit_na)
+		{
+			if (by == "point")
+			{
+				a <- a[!is.na(a$point - a$point_test),];
+			}
+			if (by == "var")
+			{
+				a <- a[!is.na(a$var - a$var_test),];
+			}
+		}
 
 		a$point_diff <- abs(ifelse(is.na(a$point), 0, a$point) - ifelse(is.na(a$point_test), 0, a$point_test));
 		a$var_diff   <- abs(ifelse(is.na(a$var), 0, a$var)     - ifelse(is.na(a$var_test), 0, a$var_test));
@@ -3019,32 +3031,32 @@
 
 #	fnWrite2Csv(results = Result1pTotal, file = "D:/Result1pTotal.csv");
 #	fnWrite2Csv(results = Result1pRatio, file = "D:/Result1pRatio.csv");
-#	fnWrite2Csv(results = Result2pTotal, file = "D:/Result2pTotal.csv");
-#	fnWrite2Csv(results = Result2pRatio, file = "D:/Result2pRatio.csv");
+#	fnWrite2Csv(results = Result2pTotal, file = "D:/Result2pTotalx.csv");
+#	fnWrite2Csv(results = Result2pRatio, file = "D:/Result2pRatiox.csv");
 
 
 #	This code loads files with results that comes from nfiesta system for comparison and validation:
 
-#	FullStackTest <- rbind(	fnReadTestResults(file = "D:/GITLAB/nfiesta_pg_uhul/expected/full_stack_test_1p_total.out"),
-#					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg_uhul/expected/full_stack_test_1p_ratio.out"),
-#					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg_uhul/expected/full_stack_test_2p_total.out"),
-#					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg_uhul/expected/full_stack_test_2p_ratio.out") );
+#	FullStackTest <- rbind(	fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_1p_total.out"),
+#					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_1p_ratio.out"),
+#					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_2p_total.out"),
+#					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_2p_ratio.out") );
 
 
 #	This code compares results from nfiesta system with result of estimate calculation in R
 #	and prints first 20 that are the most different on R console
 
-#	head(fnCompareResults(results = Result1pTotal, test = FullStackTest, by = "point"), n = 20);	#   12 (2.910383e-09)
-#	head(fnCompareResults(results = Result1pTotal, test = FullStackTest, by = "var"),   n = 20);	#   24 (6.365180e-04)
+#	head(fnCompareResults(results = Result1pTotal, test = FullStackTest, by = "point", omit_na = TRUE), n = 20);	#   12 (2.910383e-09)
+#	head(fnCompareResults(results = Result1pTotal, test = FullStackTest, by = "var", omit_na = TRUE),   n = 20);	#   24 (6.365180e-04)
 
-#	head(fnCompareResults(results = Result1pRatio, test = FullStackTest, by = "point"), n = 20);	#  366 (4.993027e-11)
-#	head(fnCompareResults(results = Result1pRatio, test = FullStackTest, by = "var"),   n = 20);  	#  346 (3.829764e-06)
+#	head(fnCompareResults(results = Result1pRatio, test = FullStackTest, by = "point", omit_na = TRUE), n = 20);	#  366 (4.993027e-11)
+#	head(fnCompareResults(results = Result1pRatio, test = FullStackTest, by = "var", omit_na = TRUE),   n = 20);  	#  346 (3.829764e-06)
 
-#	head(fnCompareResults(results = Result2pTotal, test = FullStackTest, by = "point"), n = 20);	#  577 (8.440111e-10)
-#	head(fnCompareResults(results = Result2pTotal, test = FullStackTest, by = "var"),   n = 20);	#  679 (2.915040e-07)
+#	head(fnCompareResults(results = Result2pTotal, test = FullStackTest, by = "point", omit_na = TRUE), n = 20);	#  577 (8.440111e-10)
+#	head(fnCompareResults(results = Result2pTotal, test = FullStackTest, by = "var", omit_na = TRUE),   n = 20);	#  679 (2.915040e-07)
 
-#	head(fnCompareResults(results = Result2pRatio, test = FullStackTest, by = "point"), n = 20);	#  781 (3.346941e-10)
-#	head(fnCompareResults(results = Result2pRatio, test = FullStackTest, by = "var"),   n = 20);    #  812 (2.392025e-03)
+#	head(fnCompareResults(results = Result2pRatio, test = FullStackTest, by = "point", omit_na = TRUE), n = 20);	#  781 (3.346941e-10)
+#	head(fnCompareResults(results = Result2pRatio, test = FullStackTest, by = "var", omit_na = TRUE),   n = 20);    	#  812 (2.392025e-03)
 
 
 #	This code saves R-WorkSpace:

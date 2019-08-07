@@ -24,9 +24,9 @@ function (data, estimate, verbose = FALSE)
 #rm (result, configurations, estimateResult);
 
 result <- list();
-result$Total <- setNames(data.frame(matrix(ncol = 6, nrow = 0)), 
+result$Total <- setNames(data.frame(matrix(ncol = 6, nrow = 0)),
 c("est_id", "est_name", "cell_id", "cell_name", "total", "var"));
-result$Ratio <- setNames(data.frame(matrix(ncol = 9, nrow = 0)), 
+result$Ratio <- setNames(data.frame(matrix(ncol = 9, nrow = 0)),
 c("est_id", "est_name", "denom_id", "cell_id", "cell_name", "numerator", "denominator", "ratio", "var"));
 
 configurations <- data$Conf[data$Conf$est_id %in% estimate,];
@@ -39,7 +39,7 @@ if ( configurations$type_id[i] == 1 ) {
 # SINGLE-PHASE ESTIMATOR OF THE TOTAL
 if ( configurations$phase_id[i] == 1 ) {
 estimateResult <- fnHtcTotalEst(
-   data = data, 
+   data = data,
    estimate = configurations$est_id[i],
    verbose = verbose,
    inList = TRUE);
@@ -47,20 +47,20 @@ estimateResult <- fnHtcTotalEst(
 # GENERALIZED REGRESION ESTIMATOR OF THE TOTAL
 else if ( configurations$phase_id[i] == 2 ) {
 estimateResult <- fnGregTotalEst(
-   data = data, 
+   data = data,
    estimate = configurations$est_id[i],
    verbose = verbose,
    inList = TRUE);
 }
-else { 
+else {
 stop( paste ("Value of estimate phase identifier is not defined!",
  "(estimate_id = ", estimate, ")", sep = ""));
 }
 
-result$Total <- rbind(result$Total, 
+result$Total <- rbind(result$Total,
 data.frame(
 est_id    = estimateResult$estimate_id,
-est_name  = estimateResult$estimate_name, 
+est_name  = estimateResult$estimate_name,
 cell_id   = estimateResult$cell_id,
 cell_name = estimateResult$cell_name,
 total     = estimateResult$total,
@@ -85,7 +85,7 @@ denominator = estimateResult$theta2$total,
 ratio       = estimateResult$ratio,
 var         = estimateResult$var));
 }
-else { 
+else {
 stop( paste ("Value of estimate type identifier is not defined!",
  "(estimate_id = ", estimate, ")", sep = ""));
 }
