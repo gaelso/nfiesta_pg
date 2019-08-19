@@ -21,7 +21,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.1.1--2.1.2.sql \
 	nfiesta--2.1.2--2.1.3.sql \
 	nfiesta--2.1.3--2.1.4.sql \
-	nfiesta--2.1.4--2.2.0.sql
+	nfiesta--2.1.4--2.2.0.sql \
+	nfiesta--2.2.0--2.2.1.sql
 
 REGRESS = install_test \
 	fn_inverse \
@@ -29,8 +30,9 @@ REGRESS = install_test \
 	 full_stack_test_analyze \
 	 full_stack_test_1p_data full_stack_test_1p_total full_stack_test_1p_ratio \
 	 full_stack_test_2p_gbeta \
-	 full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio 
-	# full_stack_test_2p_data_complete full_stack_test_2p_total_complete full_stack_test_2p_ratio_complete 
+	 full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio \
+	 full_stack_test_remove_param_area
+	# full_stack_test_2p_data_complete full_stack_test_2p_total_complete full_stack_test_2p_ratio_complete
 
 # postgres build stuff
 PG_CONFIG = pg_config
