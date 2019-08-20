@@ -36,7 +36,7 @@ WHERE	aux_conf = $1;
 -- 1st order table
 -- t_aux_conf
 DELETE FROM @extschema@.t_aux_conf WHERE id = $1;
-RAISE NOTICE 'Deleting auxiliary configuration.';
+RAISE NOTICE 'Deleting auxiliary configuration = %.', $1;
 
 RETURN;
 

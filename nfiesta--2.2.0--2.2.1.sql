@@ -30,11 +30,12 @@
 
 -- Function: @extschema@.fn_delete_total_estimate_conf(integer)
 --DROP FUNCTION @extschema@.fn_delete_total_estimate_conf(integer);
-CREATE OR REPLACE FUNCTION @extschema@.fn_delete_total_estimate_conf(_aux_conf integer)
+CREATE OR REPLACE FUNCTION @extschema@.fn_delete_total_estimate_conf(_total_estimate_conf integer)
 RETURNS void
 AS
 $function$
 DECLARE
+_estimate_conf integer[];
 BEGIN
 
 -- 3rd order tables
@@ -52,14 +53,14 @@ DELETE FROM @extschema@.t_panel2total_2ndph_estimate_conf WHERE total_estimate_c
 DELETE FROM @extschema@.t_panel2total_1stph_estimate_conf WHERE total_estimate_conf = $1;
 RAISE NOTICE 'Deleting panel to total_estimate_conf mapping...';
 -- t_estimate_conf
-DELETE FROM @extschema@.t_estimate_conf WHERE total_estimate_conf = $1;
-DELETE FROM @extschema@.t_estimate_conf WHERE denominator = $1;
-RAISE NOTICE 'Deleting estimate configurations...';
+WITH w AS (DELETE FROM @extschema@.t_estimate_conf WHERE total_estimate_conf = $1 OR denominator = $1 RETURNING id)
+SELECT array_agg(id) FROM w INTO _estimate_conf;
+RAISE NOTICE 'Deleting estimate configurations (%).', _estimate_conf;
 
 -- 1st order table
 -- t_total_estimate_conf
 DELETE FROM @extschema@.t_total_estimate_conf WHERE id = $1;
-RAISE NOTICE 'Deleting total estimate configuration.';
+RAISE NOTICE 'Deleting total estimate configuration = %.', $1;
 
 RETURN;
 END;
@@ -110,7 +111,7 @@ WHERE	aux_conf = $1;
 -- 1st order table
 -- t_aux_conf
 DELETE FROM @extschema@.t_aux_conf WHERE id = $1;
-RAISE NOTICE 'Deleting auxiliary configuration.';
+RAISE NOTICE 'Deleting auxiliary configuration = %.', $1;
 
 RETURN;
 
@@ -163,7 +164,7 @@ RAISE NOTICE 'Deleting plot to parametrization area mapping...';
 -- 1st order table
 -- t_aux_conf
 DELETE FROM @extschema@.f_a_param_area WHERE gid = $1;
-RAISE NOTICE 'Deleting parametrization area.';
+RAISE NOTICE 'Deleting parametrization area = %.', $1;
 
 RETURN;
 END;

@@ -37,7 +37,7 @@ RAISE NOTICE 'Deleting plot to parametrization area mapping...';
 -- 1st order table
 -- t_aux_conf
 DELETE FROM @extschema@.f_a_param_area WHERE gid = $1;
-RAISE NOTICE 'Deleting parametrization area.';
+RAISE NOTICE 'Deleting parametrization area = %.', $1;
 
 RETURN;
 END;
