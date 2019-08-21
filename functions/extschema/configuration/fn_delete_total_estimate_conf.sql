@@ -50,6 +50,6 @@ RETURN;
 END;
 $function$
 LANGUAGE plpgsql
-PARALLEL SAFE;
+PARALLEL UNSAFE;
 
 COMMENT ON FUNCTION @extschema@.fn_delete_total_estimate_conf(integer) IS 'Function for auxiliary configuration deletion with all records in referenced tables.';

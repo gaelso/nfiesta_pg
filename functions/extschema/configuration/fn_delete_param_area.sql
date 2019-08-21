@@ -43,7 +43,7 @@ RETURN;
 END;
 $function$
 LANGUAGE plpgsql
-PARALLEL SAFE;
+PARALLEL UNSAFE;
 
 COMMENT ON FUNCTION @extschema@.fn_delete_param_area(integer) IS 'Function for deleting the parametrization area and all records in referenced tables.';
 
