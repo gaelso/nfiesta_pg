@@ -15,3 +15,8 @@ test1:
     - su postgres -c 'psql -c "create role vagrant superuser login;"'
     - make install
     - sudo -u vagrant make installcheck
+  artifacts:
+    when: on_failure
+    paths:
+      - regression.*
+      - results/
