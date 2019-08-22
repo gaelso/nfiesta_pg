@@ -27,3 +27,18 @@ NOTICE:  Deleting parametrization area = 2.
  
 (1 row)
 
+SELECT nfiesta_test.fn_create_param_area(3, estimation_cells, 'OPLOs')
+FROM
+	(SELECT array_agg(id) AS estimation_cells 
+	FROM nfiesta_test.c_estimation_cell
+	WHERE array[id] <@ array[44,45,46,47,48]) AS t1
+;
+ fn_create_param_area 
+----------------------
+                   51
+(1 row)
+
+SELECT nfiesta_test.fn_create_param_area(3, ARRAY[47,48,131], 'OPLOs')
+;
+ERROR:  Estimation cell does not exist in lookup c_estimation_cell ({131})!
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_create_param_area(integer,integer[],character varying) line 18 at RAISE
