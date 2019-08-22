@@ -66,7 +66,7 @@ with w_confs as (
 		coalesce(f_a_param_area.param_area_code, f_a_param_area_denom.param_area_code) as param_area_code,
 		coalesce(t_aux_conf.model, t_aux_conf_denom.model) as model, 
 		coalesce(t_model.description, t_model_denom.description) as model_description,
-		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, --f_a_cell.geom,
+		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
 		t_variable.target_variable, c_target_variable.label as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
 		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label
@@ -99,7 +99,7 @@ with w_confs as (
 			estimate_type_str, sigma, force_synthetic,
 			param_area, param_area_code, 
 			model, model_description, 
-			estimation_cell, estimation_cell_label, target_variable, target_variable_label, 
+			estimation_cell, estimation_cell_label, estimation_cell_collection, target_variable, target_variable_label, 
 			sub_population_category, sub_population_category_label, area_domain_category, area_domain_category_label
 )
 	select w_confs_2nd_panels.*,
@@ -110,7 +110,7 @@ with w_confs as (
 			estimate_type_str, sigma, force_synthetic,
 			param_area, param_area_code, 
 			model, model_description, 
-			estimation_cell, estimation_cell_label, target_variable, target_variable_label, 
+			estimation_cell, estimation_cell_label, estimation_cell_collection, target_variable, target_variable_label, 
 			sub_population_category, sub_population_category_label, area_domain_category, area_domain_category_label,
 			t_panel2total_2ndph_estimate_conf_panels, est_data_2ndph_ref_year_sets
 
