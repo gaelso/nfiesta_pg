@@ -24,5 +24,5 @@ df1 <- results$Total[,c("est_id", "total", "var")];
 df2 <- results$Ratio[,c("est_id", "ratio", "var")];
 names(df1)<- names(df2) <- c("estimate_conf", "point", "var");
 df <- rbind(df1, df2);
-write.table(df, file, sep = ";", eol = "\n", na = "", dec = ".", row.names = FALSE, col.names = TRUE); 
+write.table(df, file, sep = ";", eol = "\n", na = "", dec = ".", row.names = FALSE, col.names = TRUE);
 }

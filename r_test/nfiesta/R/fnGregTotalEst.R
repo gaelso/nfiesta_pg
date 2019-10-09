@@ -16,10 +16,10 @@ fnGregTotalEst <-
 function (data, estimate, verbose = FALSE, inList = FALSE)
 {
 # Function parameters:
-#data     <- NFiestaData;# Input data (list of data.frames obtained by function fnLoadData)
-#estimate <- 563;# Estimate identifier
-#verbose  <- FALSE;# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
-#inList   <- FALSE;# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
+#data      <- NFiestaData;# Input data (list of data.frames obtained by function fnLoadData)
+#estimate  <- 563;# Estimate identifier
+#verbose   <- FALSE;# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
+#inList    <- FALSE;# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 #    - FALSE (default) - function returns only main result (single-phase estimation of the total and variance) in data.frame object
 
 #rm(data, estimate, verbose, inList);
@@ -80,8 +80,14 @@ a$clusters[a$clusters$insideP,]$etD  <- a$clusters[a$clusters$insideP,]$ytD - (t
 a$clusters[a$clusters$insideP,]$etP  <- a$clusters[a$clusters$insideP,]$ytP - (t(a$XtP) %*% a$Beta)[,1];
 
 # [Equation number 73]
-a$clusters[a$clusters$insideP,]$phi  <- a$clusters[a$clusters$insideP,]$ItD * a$clusters[a$clusters$insideP,]$etD + 
+if (!a$synthetic) {
+a$clusters[a$clusters$insideP,]$phi  <- a$clusters[a$clusters$insideP,]$ItD * a$clusters[a$clusters$insideP,]$etD +
 ((t(a$Delta) %*% a$GBeta)[1,]) *  a$clusters[a$clusters$insideP,]$etP;
+}
+else {
+a$clusters[a$clusters$insideP,]$phi  <- rep(0, length(a$clusters[a$clusters$insideP,]$ItD)) * a$clusters[a$clusters$insideP,]$etD +
+((t(a$Delta) %*% a$GBeta)[1,]) *  a$clusters[a$clusters$insideP,]$etP;
+}
 
 ########################################################################################
 # Variance estimate
@@ -139,7 +145,7 @@ cat(paste("cell_name:               ",   a$cell_name,              "\n"));
 cat(paste("param_id:                ",   a$param_id,                "\n"));
 cat(paste("param_name:              ",   a$param_name,              "\n"));
 cat(paste("var_id:                  ",   a$var_id,                    "\n"));
-cat(paste("var_name:                ",   a$var_name,                  "\n")); 
+cat(paste("var_name:                ",   a$var_name,                  "\n"));
 cat(paste("------------------------------------------------------------\n"));
 cat(paste("sum_ldsity_d:            ",   a$sum_ldsity_d,           "\n"));
 cat(paste("sum_ldsity_d_plus:       ",   a$sum_ldsity_p,              "\n"));
@@ -154,6 +160,7 @@ cat(paste("sum_phi                  ",   a$sum_phi,                   "\n"));
 cat(paste("sum_var_a                ",   a$sum_var_a,                 "\n"));
 cat(paste("sum_var_b                ",   a$sum_var_b,                 "\n"));
 cat(paste("1stph_est:               ",   a$ty,                        "\n"));
+cat(paste("reg_part:                ",   a$reg,                       "\n"));
 cat(paste("Delta:                   ",   a$string_delta,              "\n"));
 cat(paste("Beta:                    ",   a$string_beta,               "\n"));
 cat(paste("------------------------------------------------------------\n"));

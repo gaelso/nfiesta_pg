@@ -13,9 +13,9 @@
 #
 
 fnCompareResults <-
-function(results, test, by = NA)
+function(results, test, by = NA, omit_na = FALSE)
 {
-# results <- Results1stph;
+# results <- Result2pTotal;
 # test    <- FullStackTest;
 # rm(results, test, by);
 # rm (a, total, ratio);
@@ -29,6 +29,18 @@ a <- rbind(total, ratio);
 a <- merge(a, test, by = "est_id", all.x = TRUE);
 names(a) <- c("est_id", "point", "var", "point_test", "var_test");
 
+if (omit_na)
+{
+if (by == "point")
+{
+a <- a[!is.na(a$point - a$point_test),];
+}
+if (by == "var")
+{
+a <- a[!is.na(a$var - a$var_test),];
+}
+}
+
 a$point_diff <- abs(ifelse(is.na(a$point), 0, a$point) - ifelse(is.na(a$point_test), 0, a$point_test));
 a$var_diff   <- abs(ifelse(is.na(a$var), 0, a$var)     - ifelse(is.na(a$var_test), 0, a$var_test));
 
@@ -40,13 +52,13 @@ if (by == "point") {
 a <- a[!is.na(a$point_diff),];
 a$point_rank <- rank(a$point_diff);
 a <- a[order(-a$point_rank),];
-} 
+}
 else {
 if (by == "var") {
 a <- a[!is.na(a$var_diff),];
 a$var_rank <- rank(a$var_diff);
 a <- a[order(-a$var_rank),];
-} 
+}
 else {
 a <- a[order(a$est_id),];
 }

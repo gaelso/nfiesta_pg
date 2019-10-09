@@ -16,7 +16,7 @@ fnPairwiseInclusionDensity <-
 function(ldsity, idsity)
 {
 #Function parameters:
-#ldsity <- fnClusterLocalDensity(data = fnSelectData(data = NFiestaData, estimate = 3), stratum = 2);# Data.frame of cluster level local densities 
+#ldsity <- fnClusterLocalDensity(data = fnSelectData(data = NFiestaData, estimate = 3), stratum = 2);# Data.frame of cluster level local densities
 #idsity <- fnClusterInclusionDensity(data = fnSelectData(data = NFiestaData, estimate = 3));# Data.frame of cluster level inclusion densities
 
 #rm(ldsity, idsity);
@@ -27,17 +27,17 @@ clusters <- merge(ldsity, idsity, by = "cluster_cid", all.x = TRUE);
 clusters <- clusters[c("cluster_cid", "stratum_id", "inside", "nf", "wf", "chi", "lambda", "yt", "pix")];
 
 # Computation speed optimalization by omission clusters with zero local density
-# In equation number 30 - the result of multiplication pairwise inclusion densitity pi(x,x') with zero local density ytd(x) or ytd(x') is zero. 
-# Cluster pair that contains cluster with zero local density does not contribute to the sum in variance estimation. 
+# In equation number 30 - the result of multiplication pairwise inclusion densitity pi(x,x') with zero local density ytd(x) or ytd(x') is zero.
+# Cluster pair that contains cluster with zero local density does not contribute to the sum in variance estimation.
 # Therefore there is no need to compute pairwise inclusion density pi(x,x') for cluster pairs, that contains clusters with zero local density ytd(x) or ytd(x')
 clusters <- clusters[clusters$yt!= 0,];
 
 # Creating pairs of clusters with none zero local density (cartesian product):
 pair <- merge(clusters, clusters, by = NULL);
-pair <- pair [c("cluster_cid.x", "cluster_cid.y", "stratum_id.x", "stratum_id.y", 
+pair <- pair [c("cluster_cid.x", "cluster_cid.y", "stratum_id.x", "stratum_id.y",
 "inside.x", "inside.y", "yt.x", "yt.y",
 "nf.x", "wf.x", "lambda.x", "chi.x", "chi.y", "pix.x", "pix.y")];
-names(pair) <- c("clusterA", "clusterB", "stratumA", "stratumB", 
+names(pair) <- c("clusterA", "clusterB", "stratumA", "stratumB",
 "inA", "inB", "ytA", "ytB",
  "nf", "wf", "lambda", "chiA", "chiB", "piA", "piB");
 

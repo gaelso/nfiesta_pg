@@ -76,7 +76,7 @@ result <- result[,c("cluster_cid", "ytP", "ytD", "k", "m", "insideP", "insideD",
 
 return(result);
 
-# Returns cluster level local densities as data.frame with columns:
+# Function returns cluster level local densities as data.frame with columns:
 # cluster_cidComposite cluster identifier (cluster identifier + panel identifier)
 # ytPCluster level local density for parametrization area
 # ytDCluster level local density for estimation cell

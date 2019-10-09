@@ -23,7 +23,7 @@ function(data, cell, stratum)
 #rm(data, cell, stratum);
 #rm(plots, s, result);
 
-  plots <- data$Plots;
+plots <- data$Plots;
 
 if( !is.na(stratum) ) {
 # Subset of plots inside estimation cell and stratum intersection
@@ -40,5 +40,5 @@ result <- length(unique(s$cluster_cid));
 
 return (result);
 
-# Returns number of clusters inside estimation cell and stratum intersection or inside stratum.
+# Function returns number of clusters inside estimation cell and stratum intersection or inside stratum.
 }

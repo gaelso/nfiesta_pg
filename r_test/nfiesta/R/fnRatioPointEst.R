@@ -129,7 +129,7 @@ if ( nrow(a$theta1$clusters[a$theta1$clusters$insideD,]) != nrow(a$theta2$cluste
 warning(paste("Numbers of clusters inside estimation cell in numerator and denominator are different! ",
 "(estimate_id = ", estimate, ")", sep = ""));
 } else {
-if ( any(as.character(sort(a$theta1$clusters[a$theta1$clusters$insideD,]$cluster_cid)) != 
+if ( any(as.character(sort(a$theta1$clusters[a$theta1$clusters$insideD,]$cluster_cid)) !=
    as.character(sort(a$theta2$clusters[a$theta2$clusters$insideD,]$cluster_cid))) ) {
 warning(paste("Sets of clusters inside estimation cell in numerator and denominator are different! ",
 "(estimate_id = ", estimate, ")", sep = ""));
@@ -139,7 +139,7 @@ if ( nrow(a$theta1$clusters[a$theta1$clusters$insideP,]) != nrow(a$theta2$cluste
 warning(paste("Numbers of clusters inside parametrization area in numerator and denominator are different! ",
 "(estimate_id = ", estimate, ")", sep = ""));
 } else {
-if ( any(as.character(sort(a$theta1$clusters[a$theta1$clusters$insideP,]$cluster_cid)) != 
+if ( any(as.character(sort(a$theta1$clusters[a$theta1$clusters$insideP,]$cluster_cid)) !=
    as.character(sort(a$theta2$clusters[a$theta2$clusters$insideP,]$cluster_cid))) ) {
 warning(paste("Sets of clusters inside parametrization area in numerator and denominator are different! ",
 "(estimate_id = ", estimate, ")", sep = ""));
@@ -173,7 +173,7 @@ if  ( (numData$Conf$phase_id == 1) & (denomData$Conf$phase_id == 2) ) {
 a$theta1 <- fnHtcTotalEst(data = data, estimate = estimate, verbose = FALSE, inList = TRUE);
 a$theta2 <- fnGregTotalEst(data = data, estimate = denom, verbose = FALSE, inList = TRUE);
 
-if ( !all( as.character(sort(a$theta1$clusters$cluster_cid)) %in% 
+if ( !all( as.character(sort(a$theta1$clusters$cluster_cid)) %in%
      as.character(sort(a$theta2$clusters$cluster_cid))) ) {
 warning(paste("Set of clusters in numerator (single-phase estimator) is not a subset ",
   "of set of clusters in denominator (regression estimator)! ",
@@ -184,7 +184,7 @@ if ( nrow(a$theta1$clusters[a$theta1$clusters$insideD,]) != nrow(a$theta2$cluste
 warning(paste("Numbers of clusters inside estimation cell in numerator and denominator are different! ",
 "(estimate_id = ", estimate, ")", sep = ""));
 } else {
-if ( any( as.character(sort(a$theta1$clusters[a$theta1$clusters$insideD,]$cluster_cid)) != 
+if ( any( as.character(sort(a$theta1$clusters[a$theta1$clusters$insideD,]$cluster_cid)) !=
     as.character(sort(a$theta2$clusters[a$theta2$clusters$insideD,]$cluster_cid)))  ) {
 warning(paste("Sets of clusters inside estimation cell in numerator and denominator are different! ",
 "(estimate_id = ", estimate, ")", sep = ""));
@@ -270,7 +270,7 @@ if ( !(is.na(a$theta1$total) | is.na(a$theta2$total)) ) {
 if (a$theta2$total != 0) {
 
 # [Equation number 82]
- a$ratio  <- a$theta1$total/a$theta2$total;
+a$ratio  <- a$theta1$total/a$theta2$total;
 
 # [Equations number 85, 86, 87, 88]
 a$residual$z <- a$residual$phi1 - (a$ratio * a$residual$phi2);
@@ -304,12 +304,12 @@ cat(paste("estimate_name:           ",   a$theta1$estimate_name,      "\n"));
 cat(paste("cell_id:                 ",   a$theta1$cell_id,            "\n"));
 cat(paste("cell_name:               ",   a$theta1$cell_name,          "\n"));
 cat(paste("var_id:                  ",   a$theta1$var_id,             "\n"));
-cat(paste("var_name:                ",   a$theta1$var_name,           "\n")); 
+cat(paste("var_name:                ",   a$theta1$var_name,           "\n"));
 cat(paste("------------------------------------------------------------\n"));
 cat(paste("denominator_id:          ",   a$theta2$estimate_id,        "\n"));
 cat(paste("denominator_name:        ",   a$theta2$estimate_name,      "\n"));
 cat(paste("denominator_var_id:      ",   a$theta2$var_id,             "\n"));
-cat(paste("denominator_var_name:    ",   a$theta2$var_name,           "\n")); 
+cat(paste("denominator_var_name:    ",   a$theta2$var_name,           "\n"));
 cat(paste("------------------------------------------------------------\n"));
 cat(paste("numerator:               ",   a$theta1$total,              "\n"));
 cat(paste("denominator:             ",   a$theta2$total,              "\n"));

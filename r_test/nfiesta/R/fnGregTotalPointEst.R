@@ -16,10 +16,10 @@ fnGregTotalPointEst <-
 function (data, estimate, verbose = FALSE, inList = FALSE)
 {
 # Function parameters:
-#data     <- NFiestaData;# Input data (list of data.frames obtained by function fnLoadData)
-#estimate <- 563;# Estimate identifier
-#verbose  <- FALSE;# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
-#inList   <- FALSE;# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
+#data      <- NFiestaData;# Input data (list of data.frames obtained by function fnLoadData)
+#estimate  <- 533;# Estimate identifier
+#verbose   <- FALSE;# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
+#inList    <- FALSE;# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 #    - FALSE (default) - function returns only main result (generalized regression estimator of the total) in data.frame object
 
 #rm(data, estimate, verbose, inList);
@@ -44,10 +44,11 @@ a$YtP<- NA;# (1 x nD+)   Row matrix of cluster level local densities of main var
 a$XtD<- NA;# (p x nD+)   Matrix of cluster level local densities of auxiliary variables inside estimation cell
 a$XtP<- NA;# (p x nD+)   Matrix of cluster level local densities of auxiliary variables inside parametrization area
 a$ty<- NA;# (1 x 1)     Matrix of single-phase estimator of the total of the main variable
+a$reg<- NA;# (1 x 1)  Matrix of regression part of the total of the main variable
 a$tx<- NA;# (1 x p)  Row matrix of the known totals of the auxiliary variables
 a$txm<- NA;# (1 x p)  Row matrix of single-phase estimators of the totals of the auxiliary variables
 a$Delta<- NA;# (1 x p)  Row matrix of differences between known totals and single-phase estimators of the totals of the auxiliary variables
-a$Regular<- NA;# (p x p) Regular matrix for calculation inverse matrix
+a$Regular<- NA;# (p x p)   Regular matrix for calculation inverse matrix
 a$Inv<- NA;# (p x p)  Inverse matrix
 a$Beta<- NA;# (1 x p)     Row matrix of regression coeficients
 a$GBeta<- NA;# (p x nD+)  GBeta matrix
@@ -79,6 +80,7 @@ a$var_id<- NA;# Main variable identifier
 a$var_name<- NA;# Main variable name
 a$phase_id<- NA;# Estimate phase identifier
 a$phase_name<- NA;# Estimate phase name
+a$synthetic<- NA;# Boolean - when TRUE then synthetic estimate is calculated
 a$time_start<- NA;# Time when estimate computation starts
 a$time_end<- NA;# Time when estimate computation ends
 a$est_time<- NA;# Length of time for estimate computation
@@ -103,6 +105,7 @@ a$var_id<- as.numeric  (a$data$Conf$var_id[1]);
 a$var_name<- as.character(a$data$Conf$var_name[1]);
 a$phase_id<- as.numeric  (a$data$Conf$phase_id[1]);
 a$phase_name<- as.character(a$data$Conf$phase_name[1]);
+a$synthetic<- as.logical  (a$data$Conf$synthetic[1]);
 a$model<- a$data$Model[a$data$Model$model_id == a$model_id,];
 
 if (a$phase_id != 2) { stop( paste("Phase estimate type is not regression estimate! ",
@@ -127,7 +130,12 @@ c("stratum_id", "nf", "wf", "sum_ldsity_d", "sum_ldsity_p", "sum_ldsity_res_d", 
 # a$ItD[1, 1:15];
 # ncol(a$ItD);
 
+if (!a$synthetic) {
 a$ItD <- matrix(data = a$clusters[a$clusters$insideP,]$ItD, nrow = 1, ncol = nrow(a$clusters[a$clusters$insideP,]));
+}
+else {
+a$ItD <- matrix(data = 0, nrow = 1, ncol = nrow(a$clusters[a$clusters$insideP,]));
+}
 
 ########################################################################################
 # Matix Pi+    - (nD+ x nD+) Diagnoal matrix of sampling weights
@@ -209,8 +217,8 @@ sum_pix_p          = sum(auxdsity[auxdsity$insideP & auxdsity$stratum_id == stra
 }
 
 ########################################################################################
-# Matrix txm - (1 x p) Row matrix of single-phase estimators of the totals of the auxiliary variables
-# Matrix Delta  - (1 x p) Row matrix of differences between known totals and single-phase estimators of the totals of the auxiliary variables 
+# Matrix txm    - (1 x p) Row matrix of single-phase estimators of the totals of the auxiliary variables
+# Matrix Delta  - (1 x p) Row matrix of differences between known totals and single-phase estimators of the totals of the auxiliary variables
 # fnHtcTotalPointEst(data = NFiestaData, estimate = estimate, aux = 5)$total;
 # a$txm;
 # a$Delta;
@@ -241,12 +249,14 @@ a$Beta   <- a$Inv %*% a$XtP %*% a$Sigma %*% a$Pip %*% t(a$YtP);
 a$GBeta  <- a$Inv %*% a$XtP %*% a$Sigma;
 
 # [Vzorec 68]
-a$total <- ( a$ty + t(a$Delta) %*% a$Beta )[1,1];
+a$reg <- t(a$Delta) %*% a$Beta;
+a$total <- ( a$ty + a$reg )[1,1];
 }
 else {
 a$Inv   <- NA;
 a$Beta  <- NA;
 a$GBeta <- NA;
+a$reg   <- NA;
 a$total <- NA;
 }
 a$string_beta <- paste(c(a$Beta), collapse = ",");
@@ -260,7 +270,7 @@ a$sum_sweights_d<- sum(a$clusters[a$clusters$insideD,]$sigma);
 a$sum_sweights_p<- sum(a$clusters[a$clusters$insideP,]$sigma);
 a$sum_pix_d<- sum(a$clusters[a$clusters$insideD,]$pix);
 a$sum_pix_p<- sum(a$clusters[a$clusters$insideP,]$pix);
- a$sum_gbeta <- sum(a$GBeta);
+a$sum_gbeta <- sum(a$GBeta);
 
 for ( stratum in sort(unique(a$clusters[a$clusters$insideD,]$stratum_id)) ) {
 a$strata <- rbind(a$strata, data.frame(
@@ -295,7 +305,7 @@ cat(paste("cell_name:               ", a$cell_name,              "\n"));
 cat(paste("param_id:                ", a$param_id,                "\n"));
 cat(paste("param_name:              ", a$param_name,              "\n"));
 cat(paste("var_id:                  ", a$var_id,                      "\n"));
-cat(paste("var_name:                ", a$var_name,                    "\n")); 
+cat(paste("var_name:                ", a$var_name,                    "\n"));
 cat(paste("------------------------------------------------------------\n"));
 cat(paste("sum_ldsity_d:            ", a$sum_ldsity_d,           "\n"));
 cat(paste("sum_ldsity_d_plus:       ", a$sum_ldsity_p,                "\n"));
@@ -305,6 +315,7 @@ cat(paste("sum_pix_d:               ", a$sum_pix_d,                   "\n"));
 cat(paste("sum_pix_d_plus:          ", a$sum_pix_p,                   "\n"));
 cat(paste("sum_gbeta:               ", a$sum_gbeta,                   "\n"));
 cat(paste("1stph_est:               ", a$ty,                          "\n"));
+cat(paste("reg_part:                ", a$reg,                         "\n"));
 cat(paste("Delta:                   ", a$string_delta,                "\n"));
 cat(paste("Beta:                    ", a$string_beta,                 "\n"));
 cat(paste("------------------------------------------------------------\n"));
