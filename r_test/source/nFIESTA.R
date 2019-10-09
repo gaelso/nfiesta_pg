@@ -2913,6 +2913,30 @@
 		write.table(df, file, sep = ";", eol = "\n", na = "", dec = ".", row.names = FALSE, col.names = TRUE);
 	}
 
+	fnReadCsv <- function(file, is_total = TRUE)
+	{
+		# file <- "D://Gitlab//nfiesta_pg//r_test//validation//Result1pRatio.csv";
+		# rm (df, result, file);
+
+		df <- read.table(file, header = TRUE, sep = ';');
+
+		result <- list();
+		result$Total <- setNames(data.frame(matrix(ncol = 3, nrow = 0)), c("est_id", "total", "var"));
+		result$Ratio <- setNames(data.frame(matrix(ncol = 3, nrow = 0)), c("est_id", "ratio", "var"));
+
+		if (is_total)
+		{
+			names(df) <- c("est_id", "total", "var");
+			result$Total <- df;
+		}
+		else
+		{
+			names(df) <- c("est_id", "ratio", "var");
+			result$Ratio <- df;
+		}
+
+		return(result);
+	}
 
 #	Examples:
 
@@ -3034,13 +3058,20 @@
 #	fnWrite2Csv(results = Result2pTotal, file = "D:/Result2pTotalx.csv");
 #	fnWrite2Csv(results = Result2pRatio, file = "D:/Result2pRatiox.csv");
 
+#	This code loads results of estimate calculation from csv files:
+
+#	Result1pTotal <- fnReadCsv(file = "D://Gitlab//nfiesta_pg//r_test//validation//Result1pRatio.csv", is_total = TRUE);
+#	Result1pRatio <- fnReadCsv(file = "D://Gitlab//nfiesta_pg//r_test//validation//Result1pRatio.csv", is_total = FALSE);
+#	Result2pTotal <- fnReadCsv(file = "D://Gitlab//nfiesta_pg//r_test//validation//Result2pTotal.csv", is_total = TRUE);
+#	Result2pRatio <- fnReadCsv(file = "D://Gitlab//nfiesta_pg//r_test//validation//Result2pRatio.csv", is_total = FALSE);
+
 
 #	This code loads files with results that comes from nfiesta system for comparison and validation:
 
-#	FullStackTest <- rbind(	fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_1p_total.out"),
-#					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_1p_ratio.out"),
-#					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_2p_total.out"),
-#					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_2p_ratio.out") );
+	FullStackTest <- rbind(	fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_1p_total.out"),
+					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_1p_ratio.out"),
+					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_2p_total.out"),
+					fnReadTestResults(file = "D:/GITLAB/nfiesta_pg/expected/full_stack_test_2p_ratio.out") );
 
 
 #	This code compares results from nfiesta system with result of estimate calculation in R
