@@ -26,7 +26,7 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.2.1--2.2.2.sql \
 	nfiesta--2.2.2--2.2.3.sql
 
-REGRESS = install_test \
+REGRESS = install_test so_version \
 	fn_inverse \
 	full_stack_test_data full_stack_test_conf full_stack_test_v_conf_overview \
 	 full_stack_test_analyze \
