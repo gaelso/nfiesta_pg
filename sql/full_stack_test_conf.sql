@@ -61996,7 +61996,8 @@ with w_1pt as (
 )
 insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
 select 2, nom__tec_id, denom__tec_id
-from w_1pr;
+from w_1pr
+order by nom__tec_id, denom__tec_id;
 
 /*
 with w_conf as (
@@ -62308,7 +62309,8 @@ with w_2pt as (
 )
 insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
 select 2, nom__tec_id, denom__tec_id
-from w_2pr;
+from w_2pr
+order by nom__tec_id, denom__tec_id;
 ------------------------------------------2p/1p
 with w_1pt as (
 	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
@@ -62327,7 +62329,8 @@ with w_1pt as (
 )
 insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
 select 2, nom__tec_id, denom__tec_id
-from w_21pr;
+from w_21pr
+order by nom__tec_id, denom__tec_id;
 
 ------------------------------------------1p/2p
 with w_1pt as (
@@ -62347,5 +62350,5 @@ with w_1pt as (
 )
 insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
 select 2, nom__tec_id, denom__tec_id
-from w_12pr;
-
+from w_12pr
+order by nom__tec_id, denom__tec_id;
