@@ -133,7 +133,7 @@ INTO _total_estimate_conf;
 			t8.id = t9.reference_year_set
 		WHERE
 			array[t1.id] <@ _stratas AND
-			t7.id = 1 AND 
+			t7.id = $5 AND 
 			(t8.reference_date_begin >= $2 AND
 			t8.reference_date_end <= $3)
 		GROUP BY
