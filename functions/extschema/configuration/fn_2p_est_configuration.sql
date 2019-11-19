@@ -53,7 +53,7 @@ _param_area_code := (SELECT param_area_code FROM @extschema@.f_a_param_area WHER
 _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 
 -- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
-PERFORM setval('@extschema@t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@t_total_estimate_conf), FALSE);
+PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
 
 -- insert into table t_total_estimate_conf
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf)
