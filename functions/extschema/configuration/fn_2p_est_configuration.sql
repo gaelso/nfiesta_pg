@@ -52,6 +52,9 @@ _model := (SELECT model FROM @extschema@.t_aux_conf WHERE id = $6);
 _param_area_code := (SELECT param_area_code FROM @extschema@.f_a_param_area WHERE gid = _param_area);
 _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 
+-- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
+PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
+
 -- insert into table t_total_estimate_conf
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf)
 VALUES
@@ -75,6 +78,10 @@ INTO _total_estimate_conf;
 		t2.gid = _param_area
 	INTO _stratas;
 
+	IF _stratas IS NULL
+	THEN
+		RAISE EXCEPTION 'The specified cell is not intersected by any stratum. Choose another estimation cell.';
+	END IF;
 
 -- existing panels configured in panel2aux_conf
 	SELECT
@@ -156,7 +163,7 @@ INTO _total_estimate_conf;
 		total = max_total
 	INTO _stratas_wp, _panels, _refyearsets;
 
-	IF _panels != _panels_aux
+	IF _panels != _panels_aux OR _panels IS NULL
 	THEN
 		RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! total_estimate_conf: %, panels: %, panels_aux: %', _total_estimate_conf, _panels, _panels_aux;
 	END IF;

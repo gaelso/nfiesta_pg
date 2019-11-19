@@ -55,6 +55,9 @@ _change_variable := (
 
 _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 
+-- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
+PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
+
 -- insert into table t_total_estimate_conf
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, aux_conf)
 VALUES
@@ -64,7 +67,7 @@ INTO _total_estimate_conf;
 
 
 -- panels order
-IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnes(_panels) AS t(panel));
+IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
 END IF;
 
 -- test on cell coverage
@@ -84,6 +87,11 @@ END IF;
 	WHERE
 		t2.estimation_cell = $1
 	INTO _stratas;
+
+	IF _stratas IS NULL
+	THEN
+		RAISE EXCEPTION 'The specified cell is not intersected by any stratum. Choose another estimation cell.';
+	END IF;
 
 	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
 
@@ -151,7 +159,7 @@ END IF;
 		) AS t1
 	WHERE
 		-- pick up the most dense panel with target variable
-		CASE WHEN _panels IS NOT NULL THEN panels = _panels ELSE
+		CASE WHEN _panels IS NOT NULL THEN ARRAY[panel] <@ _panels ELSE
 		total = max_total
 		END
 	INTO _stratas_wp, _panels_used, _refyearsets;
@@ -182,12 +190,18 @@ END IF;
 		INTO _stratas_wp, _panels_used;			-- resulted list of panels used for calculation
 	END IF;
 
+	-- simple check if panels found are the same as panels required
+	IF _panels IS NOT NULL AND (_panels != _panels_used OR _panels_used IS NULL)
+	THEN
+		RAISE EXCEPTION 'Required panels does not meet the computation criteria (measured target variable for given estimation period)!
+Only these panels from specified array can be used: (%). Or You can try to not specify panels, the function will try to find the maximum of possible panels.', _panels_used;
+	END IF;
 
-	-- estimate cannot be computed
+	-- estimate cannot be computed (if panels are not specified)
 	-- for some reason the target variable is not available for all stratas
 	-- the estimation period is not compatible with the measured period of target variable
 	-- or the target variable is not available itself
-	IF _stratas != _stratas_wp
+	IF _stratas != _stratas_wp OR _stratas_wp IS NULL
 	THEN
 		RAISE EXCEPTION 'Not all stratas are covered with the specified target variable for given estimation period!';
 	END IF;
