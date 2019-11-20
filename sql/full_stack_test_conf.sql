@@ -1,5 +1,12 @@
 --
 -- Copyright 2017, 2019 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
 -- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
@@ -9,10 +16,10 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 11.3 (Debian 11.3-1)
--- Dumped by pg_dump version 11.3 (Debian 11.3-1)
+-- Dumped from database version 12.1 (Debian 12.1-1.pgdg100+1)
+-- Dumped by pg_dump version 12.1 (Debian 12.1-1.pgdg100+1)
 
-/*SET statement_timeout = 0;
+SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
 SET client_encoding = 'UTF8';
@@ -21,10 +28,10 @@ SELECT pg_catalog.set_config('search_path', '', false);
 SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
-SET row_security = off;*/
+SET row_security = off;
 
 --
--- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.c_param_area_type  FROM stdin;
@@ -35,7 +42,7 @@ COPY nfiesta_test.c_param_area_type  FROM stdin;
 
 
 --
--- Data for Name: f_a_param_area; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: f_a_param_area; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.f_a_param_area  FROM stdin;
@@ -93,7 +100,7 @@ COPY nfiesta_test.f_a_param_area  FROM stdin;
 
 
 --
--- Data for Name: cm_cell2param_area_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: cm_cell2param_area_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.cm_cell2param_area_mapping  FROM stdin;
@@ -248,7 +255,7 @@ COPY nfiesta_test.cm_cell2param_area_mapping  FROM stdin;
 
 
 --
--- Data for Name: cm_plot2param_area_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: cm_plot2param_area_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.cm_plot2param_area_mapping  FROM stdin;
@@ -61123,7 +61130,7 @@ COPY nfiesta_test.cm_plot2param_area_mapping  FROM stdin;
 
 
 --
--- Data for Name: f_a_cell; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: f_a_cell; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.f_a_cell  FROM stdin;
@@ -61258,7 +61265,7 @@ COPY nfiesta_test.f_a_cell  FROM stdin;
 
 
 --
--- Data for Name: t_model; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: t_model; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.t_model  FROM stdin;
@@ -61267,7 +61274,7 @@ COPY nfiesta_test.t_model  FROM stdin;
 
 
 --
--- Data for Name: t_aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: t_aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.t_aux_conf  FROM stdin;
@@ -61325,142 +61332,142 @@ COPY nfiesta_test.t_aux_conf  FROM stdin;
 
 
 --
--- Data for Name: t_aux_total; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: t_aux_total; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.t_aux_total  FROM stdin;
-123	17	1	4077.69014171556773
-124	18	1	9.26479569086830246
-125	19	1	9537.17427180823142
-126	20	1	49142.1529789683118
-127	21	1	26739.8459194000498
-128	22	1	32062.6553084056322
-129	23	1	83635.5879120602185
-130	24	1	63956.102604969703
-131	25	1	10.1864103119685314
-132	26	1	30102.3811994993448
-133	27	1	92973.4170963373763
-134	28	1	87421.8581112646643
-135	29	1	10919.4658151466665
-136	30	1	30376.5587730284169
-137	31	1	79704.9002770014486
-138	32	1	81146.3472169700253
-139	33	1	126899.936834363703
-140	34	1	6766.87697309614396
-141	35	1	19467.5103922839953
-142	36	1	93670.8375182213495
-143	37	1	91046.6280445688317
-144	38	1	54354.3910250691042
-145	39	1	44.3480679412348238
+123	17	1	4077.6901417155677
+124	18	1	9.264795690868302
+125	19	1	9537.174271808231
+126	20	1	49142.15297896831
+127	21	1	26739.84591940005
+128	22	1	32062.655308405632
+129	23	1	83635.58791206022
+130	24	1	63956.1026049697
+131	25	1	10.186410311968531
+132	26	1	30102.381199499345
+133	27	1	92973.41709633738
+134	28	1	87421.85811126466
+135	29	1	10919.465815146667
+136	30	1	30376.558773028417
+137	31	1	79704.90027700145
+138	32	1	81146.34721697003
+139	33	1	126899.9368343637
+140	34	1	6766.876973096144
+141	35	1	19467.510392283995
+142	36	1	93670.83751822135
+143	37	1	91046.62804456883
+144	38	1	54354.391025069104
+145	39	1	44.348067941234824
 146	40	1	37198.309404464424
-147	41	1	104118.918594122428
-148	42	1	15073.5332165084146
+147	41	1	104118.91859412243
+148	42	1	15073.533216508415
 149	43	1	8984.043164561499
-150	44	1	4077.63816044667146
-151	45	1	9.25581728909782164
-152	46	1	1018.52891714762984
-153	47	1	8935.54074627296723
-154	48	1	7845.85307703658509
-155	49	1	9536.24958177768531
-156	50	1	17445.9048067642507
-157	51	1	21741.2870971734883
-158	52	1	11186.0498692401525
-159	53	1	7705.69714870491953
-160	54	1	16137.1531040421269
-161	55	1	22761.5203241104355
+150	44	1	4077.6381604466715
+151	45	1	9.255817289097822
+152	46	1	1018.5289171476298
+153	47	1	8935.540746272967
+154	48	1	7845.853077036585
+155	49	1	9536.249581777685
+156	50	1	17445.90480676425
+157	51	1	21741.28709717349
+158	52	1	11186.049869240152
+159	53	1	7705.6971487049195
+160	54	1	16137.153104042127
+161	55	1	22761.520324110435
 162	56	1	23436.909488719135
-163	57	1	18687.5441241670633
-164	58	1	4103.84845107445653
-165	59	1	15926.0436505621819
-166	60	1	19127.5737848710378
-167	61	1	18309.9006356561513
-168	62	1	22904.4298195393167
-169	63	1	18257.8032842347384
-170	64	1	10.1789669658379243
+163	57	1	18687.544124167063
+164	58	1	4103.8484510744565
+165	59	1	15926.043650562182
+166	60	1	19127.573784871038
+167	61	1	18309.90063565615
+168	62	1	22904.429819539317
+169	63	1	18257.80328423474
+170	64	1	10.178966965837924
 171	65	1	1317.0774900116744
-172	66	1	20051.3770245693158
-173	67	1	18654.9717752257347
-174	68	1	19126.0845755994342
-175	69	1	25581.9401668049322
-176	70	1	15666.0341362426188
-177	71	1	3098.9288643958248
-178	72	1	1546.21746321564433
-179	73	1	7190.19260952551213
-180	74	1	24398.7252554018814
-181	75	1	30792.8021275093197
-182	76	1	25371.5633501065677
-183	77	1	20802.6267123268153
-184	78	1	7819.44415226243109
-185	79	1	3001.38387105052379
-186	80	1	9919.89533007621503
-187	81	1	6768.05523668940623
-188	82	1	40471.7602592025869
-189	83	1	29429.5101801739438
-190	84	1	27047.6574415644536
-191	85	1	24351.9071137775281
-192	86	1	20363.1693060708676
-193	87	1	5482.16152732424962
-194	88	1	5777.63707213319503
+172	66	1	20051.377024569316
+173	67	1	18654.971775225735
+174	68	1	19126.084575599434
+175	69	1	25581.940166804932
+176	70	1	15666.034136242619
+177	71	1	3098.928864395825
+178	72	1	1546.2174632156443
+179	73	1	7190.192609525512
+180	74	1	24398.72525540188
+181	75	1	30792.80212750932
+182	76	1	25371.563350106568
+183	77	1	20802.626712326815
+184	78	1	7819.444152262431
+185	79	1	3001.383871050524
+186	80	1	9919.895330076215
+187	81	1	6768.055236689406
+188	82	1	40471.76025920259
+189	83	1	29429.510180173944
+190	84	1	27047.657441564454
+191	85	1	24351.907113777528
+192	86	1	20363.169306070868
+193	87	1	5482.16152732425
+194	88	1	5777.637072133195
 195	89	1	11677.520508897851
-196	90	1	19214.5394978696277
-197	91	1	13252.0135760344838
-198	92	1	6750.50609366960816
+196	90	1	19214.539497869628
+197	91	1	13252.013576034484
+198	92	1	6750.506093669608
 199	93	1	17918.610510941915
-200	94	1	39631.1911268697586
-201	95	1	42549.1546230637105
-202	96	1	1283.37135243575767
-203	97	1	9995.88109543489918
-204	98	1	18781.6864033865168
-205	99	1	12372.9621638585886
-206	100	1	18136.3871443944518
-207	101	1	32459.2101065523857
-208	102	1	25292.5430433138827
+200	94	1	39631.19112686976
+201	95	1	42549.15462306371
+202	96	1	1283.3713524357577
+203	97	1	9995.8810954349
+204	98	1	18781.686403386517
+205	99	1	12372.962163858589
+206	100	1	18136.38714439445
+207	101	1	32459.210106552386
+208	102	1	25292.543043313883
 209	103	1	19327.233217403762
-210	104	1	44.2427563767763701
-211	105	1	9473.04376231081915
-212	106	1	25794.5976720918807
-213	107	1	36721.1471691042971
-214	108	1	19008.7585051449641
+210	104	1	44.24275637677637
+211	105	1	9473.04376231082
+212	106	1	25794.59767209188
+213	107	1	36721.1471691043
+214	108	1	19008.758505144964
 215	109	1	21443.576796528363
-216	110	1	9735.90100619464283
+216	110	1	9735.901006194643
 217	111	1	0
-218	112	1	9075.15598400137242
-219	113	1	27024.9326360034393
-220	114	1	37293.531826712082
-221	115	1	13649.0388667724546
-222	116	1	10973.8911417961626
-223	117	1	1104.09277166672996
-224	118	1	30345.9064007364941
-225	119	1	22828.5644543860399
-226	120	1	4099.14437487111809
-227	121	1	3378.62433834712738
-228	122	1	5607.92724355128576
-229	1	1	290841.319585733756
-230	2	1	57513.7068273476252
-231	3	1	95052.1149981067138
-232	4	1	115778.326605212191
-233	5	1	89214.2773605385592
-234	6	1	90924.9331329998968
-235	7	1	8925.81732034346351
-236	8	1	124372.157387340849
+218	112	1	9075.155984001372
+219	113	1	27024.93263600344
+220	114	1	37293.53182671208
+221	115	1	13649.038866772455
+222	116	1	10973.891141796163
+223	117	1	1104.09277166673
+224	118	1	30345.906400736494
+225	119	1	22828.56445438604
+226	120	1	4099.144374871118
+227	121	1	3378.6243383471274
+228	122	1	5607.927243551286
+229	1	1	290841.31958573376
+230	2	1	57513.706827347625
+231	3	1	95052.11499810671
+232	4	1	115778.32660521219
+233	5	1	89214.27736053856
+234	6	1	90924.9331329999
+235	7	1	8925.817320343464
+236	8	1	124372.15738734085
 237	9	1	14693.76362858637
-238	10	1	46478.112742565012
-239	11	1	42696.7778446037919
-240	12	1	8687.79016710074757
-241	13	1	67396.2731508777069
-242	14	1	39249.1712158811788
-243	15	1	67566.8155601769977
-244	16	1	80049.5645403652015
-245	123	1	290841.319585734163
-246	124	1	277269.965751010051
-247	125	1	304511.367880878737
-248	126	1	61171.8763711513529
-249	127	1	305646.392479005561
+238	10	1	46478.11274256501
+239	11	1	42696.77784460379
+240	12	1	8687.790167100748
+241	13	1	67396.2731508777
+242	14	1	39249.17121588118
+243	15	1	67566.815560177
+244	16	1	80049.5645403652
+245	123	1	290841.31958573416
+246	124	1	277269.96575101005
+247	125	1	304511.36788087874
+248	126	1	61171.87637115135
+249	127	1	305646.39247900556
 \.
 
 
 --
--- Data for Name: t_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: t_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.t_variable  FROM stdin;
@@ -61473,7 +61480,7 @@ COPY nfiesta_test.t_variable  FROM stdin;
 
 
 --
--- Data for Name: t_model_variables; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: t_model_variables; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.t_model_variables  FROM stdin;
@@ -61482,7 +61489,7 @@ COPY nfiesta_test.t_model_variables  FROM stdin;
 
 
 --
--- Data for Name: t_panel2aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: jura
+-- Data for Name: t_panel2aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.t_panel2aux_conf  FROM stdin;
@@ -61568,77 +61575,79 @@ COPY nfiesta_test.t_panel2aux_conf  FROM stdin;
 80	46	2	\N
 \.
 
+
 --
--- Name: c_param_area_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: c_param_area_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.c_param_area_type_id_seq', 4, false);
 
 
 --
--- Name: cm_cell2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: cm_cell2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.cm_cell2param_area_mapping_id_seq', 148, false);
 
 
 --
--- Name: cm_plot2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: cm_plot2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', 64768, true);
 
 
 --
--- Name: f_a_cell_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: f_a_cell_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.f_a_cell_gid_seq', 128, false);
 
 
 --
--- Name: f_a_param_area_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: f_a_param_area_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.f_a_param_area_gid_seq', 51, false);
 
 
 --
--- Name: t_aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: t_aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.t_aux_conf_id_seq', 51, false);
 
 
 --
--- Name: t_aux_total_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: t_aux_total_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', 249, true);
 
 
 --
--- Name: t_model_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: t_model_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.t_model_id_seq', 2, false);
 
 
 --
--- Name: t_model_variables_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: t_model_variables_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.t_model_variables_id_seq', 2, false);
 
 
 --
--- Name: t_panel2aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: t_panel2aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.t_panel2aux_conf_id_seq', 81, false);
 
+
 --
--- Name: t_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: jura
+-- Name: t_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
 SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', 6, false);
@@ -61648,707 +61657,3 @@ SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', 6, false);
 -- PostgreSQL database dump complete
 --
 
-------------------------------------------------------------------------------------------------------------------------------------------
-
-/*
-with w_conf as (
-select 
-	v_conf_overview.estimation_cell, 
-	t_total_estimate_conf.estimate_date_begin, 
-	t_total_estimate_conf.estimate_date_end, 
-	'' as note,
-	t_variable.id as target_variable
-from nfiesta_test.v_conf_overview
-inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.tec_id = t_total_estimate_conf.id)
-inner join nfiesta_test.t_variable on (
-	v_conf_overview.target_variable = t_variable.target_variable and
-        case when (t_variable.sub_population_category is not null) then
-	v_conf_overview.sub_population_category = t_variable.sub_population_category
-        else v_conf_overview.sub_population_category is null end and
-        case when (t_variable.area_domain_category is not null) then
-        v_conf_overview.area_domain_category = t_variable.area_domain_category
-        else v_conf_overview.area_domain_category is null end
-	)
-where estimate_type_str = '1p_total'
-order by estimation_cell, t_variable.id, tac_id
-)
-select format('select nfiesta_test.fn_1p_est_configuration(%s::integer, %s::date, %s::date, %s::varchar, %s::integer, NULL::integer);'
-, estimation_cell, quote_literal(estimate_date_begin), quote_literal(estimate_date_end), quote_literal(note), target_variable)
-from w_conf
-;
-*/
---:r ! psql -d contrib_regression --tuples-only --no-psqlrc -f addconfs.sql
- select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
- select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
-
-with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
-)
-, w_1pr as (
-	select 
-		nom.tec_id as nom__tec_id,
-		denom.tec_id as denom__tec_id
-	from 
-	w_1pt as nom
-	inner join w_1pt as denom on (nom.estimation_cell = denom.estimation_cell and nom.target_variable = 1 and denom.target_variable = 2)
-)
-insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
-select 2, nom__tec_id, denom__tec_id
-from w_1pr
-order by nom__tec_id, denom__tec_id;
-
-/*
-with w_conf as (
-select 
-	v_conf_overview.estimation_cell, 
-	t_total_estimate_conf.estimate_date_begin, 
-	t_total_estimate_conf.estimate_date_end, 
-	'' as note,
-	t_variable.id as target_variable,
-	v_conf_overview.tac_id as aux_conf,
-	false as force_synthetic --v_conf_overview.force_synthetic
-from nfiesta_test.v_conf_overview
-inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.tec_id = t_total_estimate_conf.id)
-inner join nfiesta_test.t_variable on (
-	v_conf_overview.target_variable = t_variable.target_variable and
-        case when (t_variable.sub_population_category is not null) then
-	v_conf_overview.sub_population_category = t_variable.sub_population_category
-        else v_conf_overview.sub_population_category is null end and
-        case when (t_variable.area_domain_category is not null) then
-        v_conf_overview.area_domain_category = t_variable.area_domain_category
-        else v_conf_overview.area_domain_category is null end
-	)
-where estimate_type_str = '2p_total'
-order by estimation_cell, t_variable.id, tac_id
-)
-select format('select nfiesta_test.fn_2p_est_configuration(%s::integer, %s::date, %s::date, %s::varchar, %s::integer, %s::integer, %s::boolean);'
-, estimation_cell, quote_literal(estimate_date_begin), quote_literal(estimate_date_end), quote_literal(note), target_variable, aux_conf, force_synthetic::varchar)
-from w_conf
-;
-*/
---:r ! psql -d contrib_regression --tuples-only --no-psqlrc -f addconfs.sql
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 2::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 2::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 2::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 3::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 3::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 3::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 4::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 4::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 4::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 7::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 7::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 7::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 9::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 47::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 9::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 47::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 9::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 47::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 10::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 47::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 10::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 47::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 10::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 47::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 11::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 11::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 11::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 12::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 12::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 12::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 13::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 13::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 13::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 14::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 14::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 14::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 15::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 15::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 15::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 16::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 16::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 16::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 26::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 26::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 26::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 27::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 27::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 27::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 30::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 30::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 30::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 31::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 31::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 31::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 32::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 32::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 32::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 34::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 34::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 34::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 35::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 35::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 35::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 36::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 36::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 36::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 37::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 37::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 37::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 38::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 38::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 38::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 39::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 39::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 39::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 40::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 40::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 40::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 41::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 41::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 41::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 42::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 42::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 42::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 43::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 43::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 43::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 26::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 26::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 26::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 30::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 30::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 30::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 31::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 31::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 31::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 34::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 34::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 34::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 36::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 36::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 36::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 37::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 37::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 37::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 4::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 4::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 4::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 38::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 38::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 38::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 39::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 39::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 39::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 40::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 40::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 40::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 41::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 41::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 41::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 42::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 42::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 42::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 43::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 43::integer, false::boolean);
- select nfiesta_test.fn_2p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 43::integer, false::boolean);
-
- select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 26::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 26::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 26::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 31::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 31::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 31::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 34::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 34::integer, true::boolean);
- select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 34::integer, true::boolean);
-
-------------------------------------------2p/2p
-with w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id 
-)
-, w_2pr as (
-	select 
-		nom.tec_id as nom__tec_id,
-		denom.tec_id as denom__tec_id
-	from 
-	w_2pt as nom
-	inner join w_2pt as denom on (nom.estimation_cell = denom.estimation_cell 
-		and nom.param_area = denom.param_area
-		and nom.target_variable = 1 and nom.area_domain_category in (1, 2) and denom.target_variable = 1 and denom.area_domain_category is null
-	)
-)
-insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
-select 2, nom__tec_id, denom__tec_id
-from w_2pr
-order by nom__tec_id, denom__tec_id;
-------------------------------------------2p/1p
-with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
-)
-, w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id
-)
-, w_21pr as (
-	select 
-		nom.tec_id as nom__tec_id,
-		denom.tec_id as denom__tec_id
-	from 
-	w_2pt as nom
-	inner join w_1pt as denom on (nom.estimation_cell = denom.estimation_cell 
-		and nom.target_variable = 1 and denom.target_variable = 2)
-)
-insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
-select 2, nom__tec_id, denom__tec_id
-from w_21pr
-order by nom__tec_id, denom__tec_id;
-
-------------------------------------------1p/2p
-with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
-)
-, w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id
-)
-, w_12pr as (
-	select 
-		nom.tec_id as nom__tec_id,
-		denom.tec_id as denom__tec_id
-	from 
-	w_1pt as nom
-	inner join w_2pt as denom on (nom.estimation_cell = denom.estimation_cell 
-		and nom.target_variable = 1 and nom.area_domain_category in (1, 2) and denom.target_variable = 1 and denom.area_domain_category is null)
-)
-insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
-select 2, nom__tec_id, denom__tec_id
-from w_12pr
-order by nom__tec_id, denom__tec_id;
