@@ -37,10 +37,10 @@ BEGIN
 ------------------------------------2p TOTAL-----------------------------------
 -------------------------------------------------------------------------------
 
-	with w_data as (
+	with w_data AS MATERIALIZED (
 		select * from @extschema@.fn_2p_data(' || conf_id || ') where is_target
 	)
-	, w_I AS (
+	, w_I AS MATERIALIZED (
 	        SELECT distinct
                         1 AS r,
                         cluster AS c,
@@ -48,7 +48,7 @@ BEGIN
                 FROM    w_data
                 order by r, c
 	)
-	, w_SIGMA AS (
+	, w_SIGMA AS MATERIALIZED (
 		SELECT distinct
 			1 as r,
 			cluster as c,
@@ -58,7 +58,7 @@ BEGIN
 		from	w_data
 		order by r, c
 	)
-	, w_PI AS (
+	, w_PI AS MATERIALIZED (
                 SELECT distinct
                         1 as r,
                         cluster as c,
@@ -66,7 +66,7 @@ BEGIN
                 from w_data
                 order by r, c
 	)
-	, w_SIGMA_PI AS (
+	, w_SIGMA_PI AS MATERIALIZED (
 		SELECT
 			1 as r,
 			A.c as c,
@@ -74,7 +74,7 @@ BEGIN
 		from w_SIGMA as A inner join w_PI as B on (A.c = B.c) 
 		order by r, c
 	)
-	, w_Y_T AS (
+	, w_Y_T AS MATERIALIZED (
                 SELECT
                         cluster as r,
                         attribute as c,
@@ -83,8 +83,8 @@ BEGIN
                 from w_data
                 order by r, c
 	)
-	, w_total_1p AS (
-                with w_I_PI AS (
+	, w_total_1p AS MATERIALIZED (
+                with w_I_PI AS MATERIALIZED (
                     select 
                         A.r, 
                         A.c AS c,
@@ -106,15 +106,15 @@ BEGIN
                         A.r, B.c
                 order by r, c
 	)
-	, w_DELTA_T__G_beta AS (
+	, w_DELTA_T__G_beta AS MATERIALIZED (
 			select distinct
 			1 AS r,
 			cluster as c,
 			delta_t__g_beta as val
 			from w_data
 	)
-	, w_correction_2p AS (
-                with w_DELTA_T__G_beta_PI AS (
+	, w_correction_2p AS MATERIALIZED (
+                with w_DELTA_T__G_beta_PI AS MATERIALIZED (
                     select
                         A.r,
                         A.c AS c,
@@ -136,7 +136,7 @@ BEGIN
                         A.r, B.c
                 order by r, c
 	)
-	, w_total_2p AS (
+	, w_total_2p AS MATERIALIZED (
             select
                 A.r,
                 A.c AS c,
@@ -149,7 +149,7 @@ BEGIN
 -------------------------------------------------------------------------------
 ------------------------------------RESIDUALS----------------------------------
 -------------------------------------------------------------------------------
-	, w_e AS (
+	, w_e AS MATERIALIZED (
                 SELECT
                         attribute as r,
                         cluster as c,
@@ -158,7 +158,7 @@ BEGIN
                 from w_data
                 order by r, c
 	)
-	, w_I_e AS (
+	, w_I_e AS MATERIALIZED (
 
                 select
                         B.r,
@@ -169,7 +169,7 @@ BEGIN
                 WHERE
                         A.c = B.c
 	)
-	, w_DELTA_T__G_beta__e AS (
+	, w_DELTA_T__G_beta__e AS MATERIALIZED (
                 select
                         B.r,
                         B.c,
@@ -179,7 +179,7 @@ BEGIN
                 WHERE
                         A.c = B.c
 	)
-	, w_PHI AS (
+	, w_PHI AS MATERIALIZED (
             select
                 A.r,
                 A.c AS c,
@@ -189,7 +189,7 @@ BEGIN
                 inner join  w_DELTA_T__G_beta__e  	AS B     on (A.r = B.r and A.c = B.c)
 		order by r, c
         )
-	, w_zeroResidualsTotalTest AS (
+	, w_zeroResidualsTotalTest AS MATERIALIZED (
                 select
                         A.r,
                         B.c,
@@ -212,7 +212,7 @@ BEGIN
 
 ------------------------------------2p var using HTC implemented in C function
 --DROP EXTENSION htc; CREATE EXTENSION htc;
-, w_data_phi AS (
+, w_data_phi AS MATERIALIZED (
 	select w_data.*, w_PHI.val as phi from w_data inner join w_PHI on (cluster = c and attribute = r)
 ) 
 , w_data_agg AS        (
@@ -246,7 +246,7 @@ BEGIN
 	    attribute, sum(total) as point_residual, sum(var) AS var2p 
 	from w_est2p_stratum group by attribute order by attribute
 )	
-, w_units_json as (
+, w_units_json AS MATERIALIZED (
 	select array_to_json(array_agg(row_to_json(t))) as s_units from
 	(
 		select

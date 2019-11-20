@@ -37,16 +37,16 @@ BEGIN
 -------------------------------------------------------------------------------
 ------------------------------------2p RATIO-----------------------------------
 -------------------------------------------------------------------------------
-	with w_conf as (
+	with w_conf AS MATERIALIZED (
             select nom.id as nom_conf_id, denom.id as denom_conf_id 
             from (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id || ') as nom 
             , (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
         )
 ------------------------------------nominator-----------------------------------
-        , w_data__nom as (
+        , w_data__nom AS MATERIALIZED (
 		select * from (select (@extschema@.fn_1p_data(nom_conf_id)).* from w_conf) as alldata where is_target
 	)
-	, w_data_agg__nom  AS (
+	, w_data_agg__nom  AS MATERIALIZED (
 		SELECT
 			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 			array_agg(cluster order by cluster) as cids,
@@ -57,7 +57,7 @@ BEGIN
 			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
 			order by attribute
 	)
-	, w_est1p_stratum__nom  AS (
+	, w_est1p_stratum__nom  AS MATERIALIZED (
 		SELECT 
 			stratum, attribute, 
 			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
@@ -69,10 +69,10 @@ BEGIN
 		from w_est1p_stratum__nom  group by attribute order by attribute
 	)	
 ------------------------------------denominator-----------------------------------
-        , w_data__denom as (
+        , w_data__denom AS MATERIALIZED (
 		select * from (select (@extschema@.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
 	)
-	, w_data_agg__denom  AS (
+	, w_data_agg__denom  AS MATERIALIZED (
 		SELECT
 			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 			array_agg(cluster order by cluster) as cids,
@@ -83,7 +83,7 @@ BEGIN
 			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
 			order by attribute
 	)
-	, w_est1p_stratum__denom  AS (
+	, w_est1p_stratum__denom  AS MATERIALIZED (
 		SELECT 
 			stratum, attribute, 
 			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
@@ -98,7 +98,7 @@ BEGIN
 ------------------------------------RESULTS------------------------------------
 -------------------------------------------------------------------------------
 ------------------------------------2p var using HTC implemented in C function
-, w_ratio_1p AS (
+, w_ratio_1p AS MATERIALIZED (
         SELECT nom.attribute as c, 
             case when denom.total = 0 then NULL::double precision else nom.total / denom.total end as val,
             denom.total as denom_total from 
@@ -117,17 +117,17 @@ BEGIN
             inner join w_ratio_1p on (nom.attribute = w_ratio_1p.c)
 	group by stratum, w_ratio_1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
-, w_est1pr_stratum AS (
+, w_est1pr_stratum AS MATERIALIZED (
 	SELECT 
             stratum, attribute, (htc_compute(cids, z, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
 	    from w_data_1pr_agg
 )
-, w_est1pr AS (
+, w_est1pr AS MATERIALIZED (
 	SELECT
 	    attribute, sum(total) as point_residual, sum(var) AS var1p 
 	    from w_est1pr_stratum group by attribute order by attribute
 )
-, w_1p_ratio_var AS (
+, w_1p_ratio_var AS MATERIALIZED (
 	select 
             w_est1pr.attribute, 
 	    w_ratio_1p.val as point1p, 
@@ -135,7 +135,7 @@ BEGIN
 	    from     	w_est1pr 
 	    inner join 	w_ratio_1p on (w_est1pr.attribute = w_ratio_1p.c)
 )
-, w_units_json as (
+, w_units_json AS MATERIALIZED (
 	select array_to_json(array_agg(row_to_json(t))) as s_units from
 	(
 		(select

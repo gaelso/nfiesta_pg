@@ -28,7 +28,7 @@ RETURN QUERY EXECUTE
 '
 WITH
 	-- cutting geometry on the fly by 50x50 inspire grid
-	w_cell AS (
+	w_cell AS MATERIALIZED (
 		SELECT
 			t2.gid,
 			ST_Intersection(t1.geom, t2.geom) AS geom
@@ -42,7 +42,7 @@ WITH
 			t2.cell_type = 300
 	),
 	-- clipping raster to the geometry area
-	w_clip AS (
+	w_clip AS MATERIALIZED (
 			SELECT
 				t2.rid,
 				ST_Clip(t2.rast, NULL::integer[], t1.geom, ARRAY[255,255,255,255], TRUE) AS rast
@@ -56,7 +56,7 @@ WITH
 				ST_Intersects(t1.geom, t2.rast)
 		)
 		-- reclassification of raster and dump bands to separate rasters
-		, w_raster_reclass AS (
+		, w_raster_reclass AS MATERIALIZED (
 			SELECT
 				rid,
 				ldsity_type,
@@ -89,7 +89,7 @@ WITH
 			ON
 				t1.band_number = t2.band_number
 		)
-		, w_value_count AS (
+		, w_value_count AS MATERIALIZED (
 			-- calculation of present values in raster
 			SELECT
 				rid,

@@ -37,7 +37,7 @@ BEGIN
 ------------------------------------2p TOTAL-----------------------------------
 -------------------------------------------------------------------------------
 
-	with w_data as (
+	with w_data AS MATERIALIZED (
 		select * from @extschema@.fn_1p_data(' || conf_id || ') where is_target
 	)
 -------------------------------------------------------------------------------
@@ -50,7 +50,7 @@ BEGIN
 
 ------------------------------------2p var using HTC implemented in C function
 --DROP EXTENSION htc; CREATE EXTENSION htc;
-	, w_data_agg AS (
+	, w_data_agg AS MATERIALIZED (
 		SELECT
 			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 			array_agg(cluster order by cluster) as cids,
@@ -61,7 +61,7 @@ BEGIN
 			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
 			order by attribute
 	)
-	, w_est1p_stratum AS (
+	, w_est1p_stratum AS MATERIALIZED (
 		SELECT 
 			stratum, attribute, 
 			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).*
@@ -72,7 +72,7 @@ BEGIN
 			attribute, sum(total) as point1p, sum(var) AS var1p
 		from w_est1p_stratum group by attribute order by attribute
 	)
-	, w_units_json as (
+	, w_units_json AS MATERIALIZED (
 		select array_to_json(array_agg(row_to_json(t))) as s_units from
 		(
 			select

@@ -14,7 +14,7 @@
 
 -- drop view if exists @extschema@.v_conf_overview;
 create or replace view @extschema@.v_conf_overview as (
-with w_confs as (
+with w_confs AS MATERIALIZED (
 	select
 		t_estimate_conf.id as conf_id,
 		t_total_estimate_conf.id as tec_id,
@@ -89,7 +89,7 @@ with w_confs as (
 ------------------------additional info end-------------------------------------
 	order by t_estimate_conf.id
 )
-, w_confs_2nd_panels as (
+, w_confs_2nd_panels AS MATERIALIZED (
 	select w_confs.*,
 		array_agg(t_panel2total_2ndph_estimate_conf.panel order by t_panel2total_2ndph_estimate_conf.panel) as t_panel2total_2ndph_estimate_conf_panels,
 		array_agg(t_panel2total_2ndph_estimate_conf.reference_year_set order by t_panel2total_2ndph_estimate_conf.panel) as est_data_2ndph_ref_year_sets
