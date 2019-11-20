@@ -14,7 +14,7 @@
 
 -- Function: @extschema@.fn_1p_est_configuration(integer, regclass)
 --DROP FUNCTION @extschema@.fn_1p_est_configuration(integer,date,date,character varying,integer,integer);
-CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _phase_estimate_type integer)
+CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _panels integer[] DEFAULT NULL)
 RETURNS integer
 AS
 $function$
@@ -22,10 +22,11 @@ DECLARE
 _total_estimate_conf		integer;
 _stratas			integer[];
 _stratas_wp			integer[];
-_panels				integer[];
+_panels_used			integer[];
 _refyearsets			integer[];
 _target_label			varchar;
 _cell				varchar;
+_change_variable		boolean;
 BEGIN
 _target_label := (
 		SELECT		replace(
@@ -42,7 +43,20 @@ _target_label := (
 			t1.id = $5
 		);
 
+
+_change_variable := (
+		SELECT		CASE WHEN t3.id = 2 THEN true ELSE false END
+		FROM 		@extschema@.t_variable AS t1
+		LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+		LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
+		WHERE t1.id = $5
+		);
+	
+
 _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
+
+-- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
+PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
 
 -- insert into table t_total_estimate_conf
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, aux_conf)
@@ -50,6 +64,11 @@ VALUES
 	($1, $2, $3, concat('1p;T=',_target_label,';Cell=',_cell,_note), $5, 1, NULL)
 RETURNING id
 INTO _total_estimate_conf;
+
+
+-- panels order
+IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
+END IF;
 
 -- test on cell coverage
 
@@ -68,6 +87,11 @@ INTO _total_estimate_conf;
 	WHERE
 		t2.estimation_cell = $1
 	INTO _stratas;
+
+	IF _stratas IS NULL
+	THEN
+		RAISE EXCEPTION 'The specified cell is not intersected by any stratum. Choose another estimation cell.';
+	END IF;
 
 	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
 
@@ -115,7 +139,7 @@ INTO _total_estimate_conf;
 			t8.id = t9.reference_year_set
 		WHERE
 			array[t1.id] <@ _stratas AND
-			t7.id = 1 AND 
+			t7.id = $5 AND 
 			(t8.reference_date_begin >= $2 AND
 			t8.reference_date_end <= $3)
 		GROUP BY
@@ -123,7 +147,7 @@ INTO _total_estimate_conf;
 	)
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
-		array_agg(panel) AS panels,
+		array_agg(panel ORDER BY panel) AS panels,
 		array_agg(reference_year_set) AS refyearsets
 	FROM
 		(SELECT
@@ -135,12 +159,51 @@ INTO _total_estimate_conf;
 		) AS t1
 	WHERE
 		-- pick up the most dense panel with target variable
+		CASE WHEN _panels IS NOT NULL THEN ARRAY[panel] <@ _panels ELSE
 		total = max_total
-	INTO _stratas_wp, _panels, _refyearsets;
+		END
+	INTO _stratas_wp, _panels_used, _refyearsets;
 
-	IF _stratas != _stratas_wp
+	-- if it is change variable, the panels resulted in previous query are those who have the target variable available,
+	-- that, they have been measured at least twice, otherwise the change target variable would not be available
+	-- but there must be also reference for the beginning of the reference period of sample panel
+	-- in other words, the sample panel must be measured twice WITHIN the given period
+
+	IF _change_variable = true
 	THEN
-		RAISE EXCEPTION 'Not all stratas are covered with the specified target variable!';
+		SELECT
+			array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
+			array_agg(t1.panel ORDER BY t1.panel) AS panels
+		FROM
+			@extschema@.t_panel AS t1
+		INNER JOIN
+			@extschema@.cm_refyearset2panel_mapping AS t2
+		ON	t1.id = t2.panel
+		INNER JOIN
+			@extschema@.t_reference_year_set AS t3
+		ON	t2.reference_year_set = t3.id
+		WHERE
+			t2.panel = ANY(_panels_used) AND	-- panels measured twice
+			NOT t3.id = ANY(_refyearsets) AND	-- give away reference year sets already accounted
+			t3.reference_date_begin >= $2 AND	-- condition for the given period
+			t3.reference_date_end <= $3
+		INTO _stratas_wp, _panels_used;			-- resulted list of panels used for calculation
+	END IF;
+
+	-- simple check if panels found are the same as panels required
+	IF _panels IS NOT NULL AND (_panels != _panels_used OR _panels_used IS NULL)
+	THEN
+		RAISE EXCEPTION 'Required panels does not meet the computation criteria (measured target variable for given estimation period)!
+Only these panels from specified array can be used: (%). Or You can try to not specify panels, the function will try to find the maximum of possible panels.', _panels_used;
+	END IF;
+
+	-- estimate cannot be computed (if panels are not specified)
+	-- for some reason the target variable is not available for all stratas
+	-- the estimation period is not compatible with the measured period of target variable
+	-- or the target variable is not available itself
+	IF _stratas != _stratas_wp OR _stratas_wp IS NULL
+	THEN
+		RAISE EXCEPTION 'Not all stratas are covered with the specified target variable for given estimation period!';
 	END IF;
 
 -- insert into table t_panel2total_2ndph_estimate_conf
@@ -148,7 +211,7 @@ INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, 
 SELECT
 	_total_estimate_conf, panel, reference_year_set
 FROM
-	unnest(_panels) WITH ORDINALITY AS t1(panel, id)
+	unnest(_panels_used) WITH ORDINALITY AS t1(panel, id)
 INNER JOIN
 	unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
 ON

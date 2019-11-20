@@ -42,1295 +42,1295 @@ from w_conf
 
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
 ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 307, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     308
+                     307
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 2::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     309
+                     308
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     310
+                     309
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 311, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 310, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     312
+                     310
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 2::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     313
+                     311
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     314
+                     312
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 315, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 313, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     313
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 3::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 314, panels: {2,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 314, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     314
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 3::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 315, panels: {2,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 315, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     315
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 3::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 316, panels: {2,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 316, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
                      316
 (1 row)
 
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 3::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 317, panels: {2,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 4::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 317, panels: {5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 317, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     317
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 4::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 318, panels: {5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
 ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 318, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     318
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 4::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 319, panels: {5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 319, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
                      319
 (1 row)
 
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 3::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 320, panels: {2,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 7::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 320, panels: {5,6}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 320, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     320
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 7::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 321, panels: {5,6}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
 ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 321, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     321
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 7::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 322, panels: {5,6}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 322, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
                      322
 (1 row)
 
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 3::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 323, panels: {2,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 324, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 9::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 323, panels: {2,5,6,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 47::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 323, panels: {2,5,6,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     323
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 9::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 324, panels: {2,5,6,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 47::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 324, panels: {2,5,6,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     324
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 9::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 325, panels: {2,5,6,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 47::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 325, panels: {2,5,6,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
                      325
 (1 row)
 
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 4::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 326, panels: {5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 327, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 10::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 326, panels: {2,5,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 47::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 326, panels: {2,5,6,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     326
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 10::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 327, panels: {2,5,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 47::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 327, panels: {2,5,6,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     327
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 10::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 328, panels: {2,5,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 47::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 328, panels: {2,5,6,8}, panels_aux: {2,8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
                      328
 (1 row)
 
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 4::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 329, panels: {5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 330, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 11::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 329, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 329, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     329
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 11::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 330, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 330, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     330
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 11::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 331, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 331, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
                      331
 (1 row)
 
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 4::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 332, panels: {5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 333, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 12::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 332, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 332, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     332
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 12::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 333, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 333, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     333
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 12::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 334, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 334, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
                      334
 (1 row)
 
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 7::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 335, panels: {5,6}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 336, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 13::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 335, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 335, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     335
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 13::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 336, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 336, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     336
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 13::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 337, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 337, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
                      337
 (1 row)
 
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 7::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 338, panels: {5,6}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 339, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 14::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 338, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 338, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     338
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 14::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 339, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 339, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
+ fn_2p_est_configuration 
+-------------------------
+                     339
+(1 row)
+
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 14::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 340, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 340, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
+ select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
                      340
 (1 row)
 
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 7::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 341, panels: {5,6}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 342, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     343
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 9::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 344, panels: {2,5,6,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 47::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 345, panels: {2,5,6,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     346
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 9::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 347, panels: {2,5,6,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 47::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 348, panels: {2,5,6,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     349
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 9::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 350, panels: {2,5,6,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 47::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 351, panels: {2,5,6,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     352
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 10::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 353, panels: {2,5,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 47::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 354, panels: {2,5,6,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     355
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 10::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 356, panels: {2,5,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 47::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 357, panels: {2,5,6,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     358
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 10::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 359, panels: {2,5,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 47::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 360, panels: {2,5,6,8}, panels_aux: {2,8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     361
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 11::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 362, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 363, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     364
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 11::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 365, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 366, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     367
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 11::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 368, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 369, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     370
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 12::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 371, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 372, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     373
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 12::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 374, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 375, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     376
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 12::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 377, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 378, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     379
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 13::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 380, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 381, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     382
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 13::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 383, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 384, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     385
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 13::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 386, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 387, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     388
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 14::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 389, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 390, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     391
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 14::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 392, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 393, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     394
-(1 row)
-
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 14::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 395, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 396, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
- select nfiesta_test.fn_2p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
- fn_2p_est_configuration 
--------------------------
-                     397
-(1 row)
-
  select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 15::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     398
+                     341
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 399, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 342, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     400
+                     342
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 15::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     401
+                     343
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 402, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 344, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     403
+                     344
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 15::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     404
+                     345
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 405, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 346, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     406
+                     346
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 16::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 407, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 347, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 408, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 347, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     409
+                     347
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 16::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 410, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 348, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 411, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 348, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     412
+                     348
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 16::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 413, panels: {5,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 349, panels: {5,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 414, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 349, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     415
+                     349
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 26::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     416
+                     350
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 26::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     417
+                     351
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 26::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     418
+                     352
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 27::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     419
+                     353
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 27::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     420
+                     354
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 27::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     421
+                     355
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 30::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 422, panels: {5,8}, panels_aux: {8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 356, panels: {5,8}, panels_aux: {8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 30::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 423, panels: {5,8}, panels_aux: {8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 356, panels: {5,8}, panels_aux: {8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 30::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 424, panels: {5,8}, panels_aux: {8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 356, panels: {5,8}, panels_aux: {8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 31::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     425
+                     356
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 31::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     426
+                     357
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 31::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     427
+                     358
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 32::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     428
+                     359
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 32::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     429
+                     360
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 32::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     430
+                     361
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     431
+                     362
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     432
+                     363
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     433
+                     364
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 34::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     434
+                     365
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 34::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     435
+                     366
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 34::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     436
+                     367
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 35::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     437
+                     368
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 35::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     438
+                     369
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 35::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     439
+                     370
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 36::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     440
+                     371
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 36::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     441
+                     372
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 36::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     442
+                     373
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 37::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     443
+                     374
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     444
+                     375
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 37::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     445
+                     376
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     446
+                     377
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 37::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     447
+                     378
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     448
+                     379
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 38::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     449
+                     380
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 38::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     450
+                     381
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 38::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     451
+                     382
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 39::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     452
+                     383
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 39::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     453
+                     384
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 39::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     454
+                     385
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 40::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     455
+                     386
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 40::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     456
+                     387
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 40::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     457
+                     388
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 41::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     458
+                     389
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 41::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     459
+                     390
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 41::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     460
+                     391
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 42::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     461
+                     392
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 42::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     462
+                     393
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 42::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     463
+                     394
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 43::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     464
+                     395
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 43::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     465
+                     396
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 43::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     466
+                     397
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 26::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     467
+                     398
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 26::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     468
+                     399
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 26::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     469
+                     400
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 30::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 470, panels: {5,8}, panels_aux: {8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 401, panels: {5,8}, panels_aux: {8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 30::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 471, panels: {5,8}, panels_aux: {8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 401, panels: {5,8}, panels_aux: {8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 30::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 472, panels: {5,8}, panels_aux: {8}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 401, panels: {5,8}, panels_aux: {8}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 31::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     473
+                     401
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 31::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     474
+                     402
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 31::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     475
+                     403
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     476
+                     404
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     477
+                     405
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     478
+                     406
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 34::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     479
+                     407
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 34::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     480
+                     408
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 34::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     481
+                     409
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     482
+                     410
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     483
+                     411
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     484
+                     412
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 485, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 413, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     486
+                     413
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 487, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 414, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     488
+                     414
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 489, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 415, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     490
+                     415
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 36::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     491
+                     416
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     492
+                     417
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 36::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     493
+                     418
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     494
+                     419
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 36::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     495
+                     420
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     496
+                     421
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     497
+                     422
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     498
+                     423
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     499
+                     424
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 37::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     500
+                     425
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     501
+                     426
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 37::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     502
+                     427
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     503
+                     428
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 37::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     504
+                     429
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     505
+                     430
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 4::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 506, panels: {5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 431, panels: {5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 507, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 431, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     508
+                     431
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 4::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 509, panels: {5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 432, panels: {5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 510, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 432, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     511
+                     432
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 4::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 512, panels: {5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 433, panels: {5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 45::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 513, panels: {2,5,6,8}, panels_aux: {6}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 433, panels: {2,5,6,8}, panels_aux: {6}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     514
+                     433
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 38::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     515
+                     434
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 38::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     516
+                     435
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 38::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     517
+                     436
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 39::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     518
+                     437
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 39::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     519
+                     438
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 39::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     520
+                     439
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 521, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 440, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     522
+                     440
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 523, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 441, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     524
+                     441
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 525, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 442, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     526
+                     442
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     527
+                     443
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     528
+                     444
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     529
+                     445
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     530
+                     446
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     531
+                     447
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     532
+                     448
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 40::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     533
+                     449
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 40::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     534
+                     450
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 40::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     535
+                     451
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 41::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     536
+                     452
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 537, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 453, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     538
+                     453
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 41::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     539
+                     454
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 540, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 455, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     541
+                     455
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 41::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     542
+                     456
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 48::integer, false::boolean);
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 543, panels: {5,6,8}, panels_aux: {5}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 142 at RAISE
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 457, panels: {5,6,8}, panels_aux: {5}
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 149 at RAISE
  select nfiesta_test.fn_2p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     544
+                     457
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     545
+                     458
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     546
+                     459
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 49::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     547
+                     460
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 42::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     548
+                     461
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 42::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     549
+                     462
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 42::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     550
+                     463
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 43::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     551
+                     464
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 43::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     552
+                     465
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 43::integer, false::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     553
+                     466
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 26::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     554
+                     467
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 26::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     555
+                     468
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 26::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     556
+                     469
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 31::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     557
+                     470
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 31::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     558
+                     471
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 31::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     559
+                     472
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 33::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     560
+                     473
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 33::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     561
+                     474
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 33::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     562
+                     475
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, 34::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     563
+                     476
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, 34::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     564
+                     477
 (1 row)
 
  select nfiesta_test.fn_2p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, 34::integer, true::boolean);
  fn_2p_est_configuration 
 -------------------------
-                     565
+                     478
 (1 row)
 
 ------------------------------------------2p/2p
