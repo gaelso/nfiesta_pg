@@ -21,15 +21,19 @@ WITH w AS (
 			array[0,0,0]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
 INFO:  ('not able to compute inversion of matrix', [[2.0, 0.0, 3.0], [3.0, 2.0, 4.0], [0.0, 0.0, 0.0]])
- fn_inverse 
-------------
- 
-(1 row)
+ val | i 
+-----+---
+(0 rows)
 
 -----------------------------------------
--- all 0 in one column
+-- all 0 in one iumn
 -----------------------------------------
 WITH w AS (
 	SELECT	array[
@@ -38,12 +42,16 @@ WITH w AS (
 			array[0,6,5]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
 INFO:  ('not able to compute inversion of matrix', [[0.0, 2.0, 3.0], [0.0, 2.0, 4.0], [0.0, 6.0, 5.0]])
- fn_inverse 
-------------
- 
-(1 row)
+ val | i 
+-----+---
+(0 rows)
 
 -----------------------------------------
 -- 1 row is a linear combination of 2 others
@@ -55,14 +63,27 @@ WITH w AS (
 			array[3,4,4]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
-                                                                                               fn_inverse                                                                                               
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- {{-4.5035996273705e+15,-4.5035996273705e+15,4.5035996273705e+15},{5.62949953421312e+15,5.62949953421312e+15,-5.62949953421312e+15},{-2.25179981368525e+15,-2.25179981368525e+15,2.25179981368525e+15}}
-(1 row)
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
+             val              | i 
+------------------------------+---
+ -4503599627370500.0000000000 | 1
+ -4503599627370500.0000000000 | 2
+  4503599627370500.0000000000 | 3
+  5629499534213120.0000000000 | 4
+  5629499534213120.0000000000 | 5
+ -5629499534213120.0000000000 | 6
+ -2251799813685250.0000000000 | 7
+ -2251799813685250.0000000000 | 8
+  2251799813685250.0000000000 | 9
+(9 rows)
 
 -----------------------------------------
--- 1 column is a linear combination of 2 others
+-- 1 iumn is a linear combination of 2 others
 -----------------------------------------
 WITH w AS (
 	SELECT	array[
@@ -71,12 +92,16 @@ WITH w AS (
 			array[1,6,-5]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
 INFO:  ('not able to compute inversion of matrix', [[2.0, 2.0, 0.0], [4.0, 2.0, 2.0], [1.0, 6.0, -5.0]])
- fn_inverse 
-------------
- 
-(1 row)
+ val | i 
+-----+---
+(0 rows)
 
 -----------------------------------------
 -- OK
@@ -88,9 +113,22 @@ WITH w AS (
 			array[0,6,3]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
-                                   fn_inverse                                   
---------------------------------------------------------------------------------
- {{0.5,0,-0.166666666666667},{0.25,-0.125,0.0416666666666667},{-0.5,0.25,0.25}}
-(1 row)
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
+      val      | i 
+---------------+---
+  0.5000000000 | 1
+  0.0000000000 | 2
+ -0.1666666667 | 3
+  0.2500000000 | 4
+ -0.1250000000 | 5
+  0.0416666667 | 6
+ -0.5000000000 | 7
+  0.2500000000 | 8
+  0.2500000000 | 9
+(9 rows)
 

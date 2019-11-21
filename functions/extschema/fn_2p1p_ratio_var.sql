@@ -37,16 +37,16 @@ BEGIN
 -------------------------------------------------------------------------------
 ------------------------------------2p RATIO-----------------------------------
 -------------------------------------------------------------------------------
-	with w_conf as (
+	with w_conf AS MATERIALIZED (
             select nom.id as nom_conf_id, denom.id as denom_conf_id 
             from (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id || ') as nom 
             , (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
         )
 ------------------------------------nominator-----------------------------------
-        , w_data__nom as (
+        , w_data__nom AS MATERIALIZED (
 		select * from (select (@extschema@.fn_2p_data(nom_conf_id)).* from w_conf) as alldata where is_target
 	)
-	, w_I__nom AS (
+	, w_I__nom AS MATERIALIZED (
 	        SELECT distinct
                         1 AS r,
                         cluster AS c,
@@ -54,7 +54,7 @@ BEGIN
                 FROM    w_data__nom
                 order by r, c
 	)
-	, w_SIGMA__nom AS (
+	, w_SIGMA__nom AS MATERIALIZED (
 		SELECT distinct
 			1 as r,
 			cluster as c,
@@ -64,7 +64,7 @@ BEGIN
 		from	w_data__nom
 		order by r, c
 	)
-	, w_PI__nom AS (
+	, w_PI__nom AS MATERIALIZED (
                 SELECT distinct
                         1 as r,
                         cluster as c,
@@ -72,7 +72,7 @@ BEGIN
                 from w_data__nom
                 order by r, c
 	)
-	, w_SIGMA_PI__nom AS (
+	, w_SIGMA_PI__nom AS MATERIALIZED (
 		SELECT
 			1 as r,
 			A.c as c,
@@ -80,7 +80,7 @@ BEGIN
 		from w_SIGMA__nom as A inner join w_PI__nom as B on (A.c = B.c) 
 		order by r, c
 	)
-	, w_Y_T__nom AS (
+	, w_Y_T__nom AS MATERIALIZED (
                 SELECT
                         cluster as r,
                         attribute as c,
@@ -89,8 +89,8 @@ BEGIN
                 from w_data__nom
                 order by r, c
 	)
-	, w_total_1p__nom AS (
-                with w_I_PI__nom AS (
+	, w_total_1p__nom AS MATERIALIZED (
+                with w_I_PI__nom AS MATERIALIZED (
                     select 
                         A.r, 
                         A.c AS c,
@@ -112,15 +112,15 @@ BEGIN
                         A.r, B.c
                 order by r, c
 	)
-	, w_DELTA_T__G_beta__nom AS (
+	, w_DELTA_T__G_beta__nom AS MATERIALIZED (
 			select distinct
 			1 AS r,
 			cluster as c,
 			delta_t__g_beta as val
 			from w_data__nom
 	)
-	, w_correction_2p__nom AS (
-                with w_DELTA_T__G_beta_PI__nom AS (
+	, w_correction_2p__nom AS MATERIALIZED (
+                with w_DELTA_T__G_beta_PI__nom AS MATERIALIZED (
                     select
                         A.r,
                         A.c AS c,
@@ -142,7 +142,7 @@ BEGIN
                         A.r, B.c
                 order by r, c
 	)
-	, w_total_2p__nom AS (
+	, w_total_2p__nom AS MATERIALIZED (
             select
                 A.r,
                 A.c AS c,
@@ -153,7 +153,7 @@ BEGIN
 		order by r, c
 	)
         ------------------------------------RESIDUALS----------------------------------
-	, w_e__nom AS (
+	, w_e__nom AS MATERIALIZED (
                 SELECT
                         attribute as r,
                         cluster as c,
@@ -162,7 +162,7 @@ BEGIN
                 from w_data__nom
                 order by r, c
 	)
-	, w_I_e__nom AS (
+	, w_I_e__nom AS MATERIALIZED (
 
                 select
                         B.r,
@@ -173,7 +173,7 @@ BEGIN
                 WHERE
                         A.c = B.c
 	)
-	, w_DELTA_T__G_beta__e__nom AS (
+	, w_DELTA_T__G_beta__e__nom AS MATERIALIZED (
                 select
                         B.r,
                         B.c,
@@ -183,7 +183,7 @@ BEGIN
                 WHERE
                         A.c = B.c
 	)
-	, w_PHI__nom AS (
+	, w_PHI__nom AS MATERIALIZED (
             select
                 A.r,
                 A.c AS c,
@@ -193,14 +193,14 @@ BEGIN
                 inner join  w_DELTA_T__G_beta__e__nom  	AS B     on (A.r = B.r and A.c = B.c)
 		order by r, c
         )
-, w_data_phi__nom AS (
+, w_data_phi__nom AS MATERIALIZED (
 	select w_data__nom.*, w_PHI__nom.val as phi from w_data__nom inner join w_PHI__nom on (cluster = c and attribute = r)
 )
 ------------------------------------denominator-----------------------------------
-        , w_data__denom as (
+        , w_data__denom AS MATERIALIZED (
 		select * from (select (@extschema@.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
 	)
-	, w_data_agg__denom  AS (
+	, w_data_agg__denom  AS MATERIALIZED (
 		SELECT
 			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 			array_agg(cluster order by cluster) as cids,
@@ -211,13 +211,13 @@ BEGIN
 			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
 			order by attribute
 	)
-	, w_est1p_stratum__denom  AS (
+	, w_est1p_stratum__denom  AS MATERIALIZED (
 		SELECT 
 			stratum, attribute, 
 			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
 		from w_data_agg__denom 
 	)
-	, w_est1p__denom  AS    (
+	, w_est1p__denom  AS MATERIALIZED (
 		SELECT
 			attribute, sum(total) as point1p, sum(var) AS var1p 
 		from w_est1p_stratum__denom  group by attribute order by attribute
@@ -226,21 +226,21 @@ BEGIN
 ------------------------------------RESULTS------------------------------------
 -------------------------------------------------------------------------------
 ------------------------------------2p var using HTC implemented in C function
-, w_ratio_1p AS (
+, w_ratio_1p AS MATERIALIZED (
         SELECT nom.attribute as c, 
             case when denom.total = 0 then NULL::double precision else nom.total / denom.total end as val,
             denom.total as denom_total from 
         (select c as attribute, val::double precision as total from w_total_1p__nom) as nom,
 	(select attribute, point1p::double precision as total from w_est1p__denom) as denom
 )
-, w_ratio_2p1p AS (
+, w_ratio_2p1p AS MATERIALIZED (
         SELECT nom.attribute as c, 
             case when denom.total = 0 then NULL::double precision else nom.total / denom.total end as val,
             denom.total as denom_total from 
         (select c as attribute, val::double precision as total from w_total_2p__nom) as nom,
 	(select attribute, point1p::double precision as total from w_est1p__denom) as denom
 )
-, w_data_1pr_agg AS        (
+, w_data_1pr_agg AS MATERIALIZED (
         SELECT
 	    stratum, w_ratio_1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
             array_agg(cluster order by cluster) as cids,
@@ -252,7 +252,7 @@ BEGIN
             inner join w_ratio_1p on (nom.attribute = w_ratio_1p.c)
 	group by stratum, w_ratio_1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
-, w_data_2p1pr_agg AS        (
+, w_data_2p1pr_agg AS MATERIALIZED (
         SELECT
 	    stratum, w_ratio_2p1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
             array_agg(cluster order by cluster) as cids,
@@ -264,27 +264,27 @@ BEGIN
             inner join w_ratio_2p1p on (nom.attribute = w_ratio_2p1p.c)
 	group by stratum, w_ratio_2p1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
-, w_est1pr_stratum AS (
+, w_est1pr_stratum AS MATERIALIZED (
 	SELECT 
             stratum, attribute, (htc_compute(cids, z, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
 	    from w_data_1pr_agg
 )
-, w_est2p1pr_stratum AS (
+, w_est2p1pr_stratum AS MATERIALIZED (
 	SELECT 
             stratum, attribute, (htc_compute(cids, z, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
 	    from w_data_2p1pr_agg
 )
-, w_est1pr AS (
+, w_est1pr AS MATERIALIZED (
 	SELECT
 	    attribute, sum(total) as point_residual, sum(var) AS var1p 
 	    from w_est1pr_stratum group by attribute order by attribute
 )
-, w_est2p1pr AS (
+, w_est2p1pr AS MATERIALIZED (
 	SELECT
 	    attribute, sum(total) as point_residual, sum(var) AS var2p1p 
 	    from w_est2p1pr_stratum group by attribute order by attribute
 )
-, w_1p_ratio_var AS (
+, w_1p_ratio_var AS MATERIALIZED (
 	select 
             w_est1pr.attribute, 
 	    w_ratio_1p.val as point1p, 
@@ -292,7 +292,7 @@ BEGIN
 	    from     	w_est1pr 
 	    inner join 	w_ratio_1p on (w_est1pr.attribute = w_ratio_1p.c)
 )
-, w_2p1p_ratio_var AS (
+, w_2p1p_ratio_var AS MATERIALIZED (
 	select 
             w_est2p1pr.attribute, 
 	    w_ratio_2p1p.val as point2p1p, 
@@ -300,7 +300,7 @@ BEGIN
 	    from     	w_est2p1pr 
 	    inner join 	w_ratio_2p1p on (w_est2p1pr.attribute = w_ratio_2p1p.c)
 )
-, w_units_json as (
+, w_units_json AS MATERIALIZED (
 	select array_to_json(array_agg(row_to_json(t))) as s_units from
 	(
 		(select

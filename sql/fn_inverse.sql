@@ -21,9 +21,14 @@ WITH w AS (
 			array[0,0,0]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
 -----------------------------------------
--- all 0 in one column
+-- all 0 in one iumn
 -----------------------------------------
 WITH w AS (
 	SELECT	array[
@@ -32,7 +37,12 @@ WITH w AS (
 			array[0,6,5]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
 -----------------------------------------
 -- 1 row is a linear combination of 2 others
 -----------------------------------------
@@ -43,9 +53,14 @@ WITH w AS (
 			array[3,4,4]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
 -----------------------------------------
--- 1 column is a linear combination of 2 others
+-- 1 iumn is a linear combination of 2 others
 -----------------------------------------
 WITH w AS (
 	SELECT	array[
@@ -54,7 +69,12 @@ WITH w AS (
 			array[1,6,-5]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
 -----------------------------------------
 -- OK
 -----------------------------------------
@@ -65,4 +85,9 @@ WITH w AS (
 			array[0,6,3]
 		] AS mat
 )
-SELECT nfiesta_test.fn_inverse(mat) FROM w;
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;

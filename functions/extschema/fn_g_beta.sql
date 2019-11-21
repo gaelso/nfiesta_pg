@@ -31,7 +31,7 @@ BEGIN
 	--------------------------------QUERY--------------------------------
 	_complete_query := '
 WITH
-w_configuration AS (
+w_configuration AS MATERIALIZED (
 	select 
 		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_aux_conf.sigma, t_model.description,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes
@@ -41,7 +41,7 @@ w_configuration AS (
         where t_aux_conf.id = ' || conf_id || '
 	group by t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_model.description
 )
-, w_param_area_selection AS (
+, w_param_area_selection AS MATERIALIZED (
 	SELECT
 		w_configuration.id as conf_id,
 		gid as param_area_gid,
@@ -49,7 +49,7 @@ w_configuration AS (
 	FROM @extschema@.f_a_param_area
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
-, w_plot AS (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
+, w_plot AS MATERIALIZED (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
 	select distinct 
 		w_param_area_selection.conf_id, f_p_plot.gid, t_cluster.id as cluster, t_panel.stratum,
 		t_panel2aux_conf.panel, 
@@ -63,7 +63,7 @@ w_configuration AS (
 	inner join @extschema@.cm_plot2param_area_mapping ON cm_plot2param_area_mapping.plot = f_p_plot.gid
 	inner join @extschema@.f_a_param_area ON (f_a_param_area.gid = cm_plot2param_area_mapping.param_area and w_param_area_selection.param_area_gid = f_a_param_area.gid)
 )
-, w_ldsity_plot AS (
+, w_ldsity_plot AS MATERIALIZED (
 	SELECT
 		w_plot.conf_id,
 		w_plot.gid,
@@ -83,7 +83,7 @@ w_configuration AS (
 	inner join w_configuration on w_plot.conf_id = w_configuration.id
 	WHERE t_variable.id = ANY (w_configuration.aux_attributes)
 )
-, w_ldsity_cluster AS (
+, w_ldsity_cluster AS MATERIALIZED (
  	SELECT
 		w_ldsity_plot.conf_id,
 		concat(w_ldsity_plot.conf_id, ROW_NUMBER() OVER ())::bigint as gid, 
@@ -100,7 +100,7 @@ w_configuration AS (
 	GROUP BY conf_id, stratum, panel, cluster, plots_per_cluster, attribute, is_aux
 	ORDER BY stratum, cluster, attribute
 )
-, w_X AS ( -------------------------AUX LOCAL DENSITY ON TRACT LEVEL
+, w_X AS MATERIALIZED ( -------------------------AUX LOCAL DENSITY ON TRACT LEVEL
 	SELECT
 		conf_id,
 		attribute AS r,
@@ -109,10 +109,10 @@ w_configuration AS (
 	FROM w_ldsity_cluster
 	WHERE is_aux
 )
-, w_clusters AS (-------------------------LIST OF TRACTS
+, w_clusters AS MATERIALIZED (-------------------------LIST OF TRACTS
 	select distinct conf_id, stratum, panel, cluster from w_ldsity_cluster
 )
-, w_strata_sum as (
+, w_strata_sum AS MATERIALIZED (
 	select
 		w_configuration.id as conf_id,
                 t_stratum.id as f_a_sampling_stratum_gid, coalesce(buffered_area_m2, area_m2)/10000 as lambda_d_plus, plots_per_cluster,
@@ -126,7 +126,7 @@ w_configuration AS (
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
 )
-, w_pix AS (-------------------------INCLUSION DENSITY PIX
+, w_pix AS MATERIALIZED (-------------------------INCLUSION DENSITY PIX
 	SELECT
 		w_clusters.conf_id,
 		w_clusters.stratum,
@@ -137,7 +137,7 @@ w_configuration AS (
 								and w_clusters.panel = cm_cluster2panel_mapping.panel)
 	INNER JOIN w_strata_sum as v_strata_sum ON w_clusters.stratum = v_strata_sum.f_a_sampling_stratum_gid
 )
-, w_SIGMA AS (
+, w_SIGMA AS MATERIALIZED (
 	SELECT
 		conf_id,
 		1 as r,
@@ -151,7 +151,7 @@ w_configuration AS (
 	inner join w_configuration on (m.conf_id = w_configuration.id)
 	order by r, c
 )
-, w_PI AS (
+, w_PI AS MATERIALIZED (
 	SELECT
 		conf_id,
 		1 as r,
@@ -160,7 +160,7 @@ w_configuration AS (
 	from w_pix
 	order by r, c
 )
-, w_SIGMA_PI AS (
+, w_SIGMA_PI AS MATERIALIZED (
 	SELECT
 		A.conf_id,
 		1 as r,
@@ -169,7 +169,7 @@ w_configuration AS (
 	from w_SIGMA as A inner join w_PI as B on (A.c = B.c and A.conf_id = B.conf_id) 
 	order by r, c
 )
-, w_XT AS (
+, w_XT AS MATERIALIZED (
 	SELECT
 		conf_id,
 		c as r,
@@ -178,7 +178,7 @@ w_configuration AS (
 	from w_X
 	order by r, c
 )
-, w_X_SIGMA_PI AS ( -- element-wise multiplication
+, w_X_SIGMA_PI AS MATERIALIZED ( -- element-wise multiplication
 	select 
 		A.conf_id,
 		A.r, 
@@ -188,7 +188,7 @@ w_configuration AS (
 	inner join w_SIGMA_PI as B on (A.c = B.c and A.conf_id = B.conf_id)
 	ORDER BY r, c
 )
-, w_X_SIGMA_PI_XT AS ( -- matrix multiplication
+, w_X_SIGMA_PI_XT AS MATERIALIZED ( -- matrix multiplication
 	SELECT 
 		A.conf_id,
 		ROW_NUMBER() OVER (partition by A.conf_id order by A.r, B.c) AS mid,
@@ -200,26 +200,26 @@ w_configuration AS (
 	GROUP BY A.r, B.c, A.conf_id
 	ORDER BY r, c
 )
-, w_agg AS (
+, w_agg AS MATERIALIZED (
 	select conf_id, r, array_agg(val order by c) as val from w_X_SIGMA_PI_XT group by conf_id, r
 )
-, w_aggagg AS (
+, w_aggagg AS MATERIALIZED (
 	select conf_id, array_agg(val order by r) as val from w_agg group by conf_id
 )
-, w_inv AS (
+, w_inv AS MATERIALIZED (
 	select conf_id, @extschema@.fn_inverse(val) AS val from w_aggagg
 )
-, w_inv_id AS (
+, w_inv_id AS MATERIALIZED (
 	select conf_id, mid, invval from w_inv, unnest(w_inv.val) WITH ORDINALITY AS t(invval, mid)
 )
-, w_X_SIGMA_PI_XT_inv AS (
+, w_X_SIGMA_PI_XT_inv AS MATERIALIZED (
 	SELECT 
 		conf_id, r, c, invval as val 
 	FROM w_X_SIGMA_PI_XT 
 	inner join w_inv_id using (conf_id, mid)
 	ORDER BY r, c
 )
-, w_X_SIGMA_PI_XT_inv_X AS (
+, w_X_SIGMA_PI_XT_inv_X AS MATERIALIZED (
 	select
 		A.conf_id,
 		A.r,
@@ -231,7 +231,7 @@ w_configuration AS (
 	GROUP BY A.r, B.c, A.conf_id
 	ORDER BY r, c
 )
-, w_G_beta AS (
+, w_G_beta AS MATERIALIZED (
 	select
 		A.conf_id,
 		A.r,
