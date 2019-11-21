@@ -12,6 +12,18 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+-- test installed PG version
+DO
+$$
+BEGIN
+        IF
+                (select split_part(version(), ' ' , 2 )::float < 12)
+        THEN
+                RAISE EXCEPTION 'This version and later are available only od PostgreSQL 12 or higher.';
+        END IF;
+END
+$$;
+
 drop function @extschema@.fn_1p_ratio_var(integer, integer);
 
 -- <function name="fn_1p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_1p_est_configuration.sql">
