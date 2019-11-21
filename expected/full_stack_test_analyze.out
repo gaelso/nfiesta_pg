@@ -1,1 +1,2 @@
 vacuum full analyze;
+NOTICE:  PostGIS: Unable to compute statistics for "f_p_plot.geom": No non-null/empty features
