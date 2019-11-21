@@ -215,7 +215,7 @@ BEGIN
 , w_data_phi AS MATERIALIZED (
 	select w_data.*, w_PHI.val as phi from w_data inner join w_PHI on (cluster = c and attribute = r)
 ) 
-, w_data_agg AS        (
+, w_data_agg AS MATERIALIZED (
         SELECT
 		stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 		array_agg(cluster order by cluster) as cids,
@@ -226,22 +226,22 @@ BEGIN
             w_data_phi
         group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
-, w_est1p_stratum AS    (
+, w_est1p_stratum AS MATERIALIZED (
         SELECT 
 		stratum, attribute, (htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
         from w_data_agg
 )
-, w_est1p AS    (
+, w_est1p AS MATERIALIZED (
 	SELECT
 	    attribute, sum(total) as point1p, sum(var) AS var1p 
 	from w_est1p_stratum group by attribute order by attribute
 )
-, w_est2p_stratum AS    (
+, w_est2p_stratum AS MATERIALIZED (
         SELECT 
 		stratum, attribute, (htc_compute(cids, residuals, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
         from w_data_agg
 )
-, w_est2p AS    (
+, w_est2p AS MATERIALIZED (
 	SELECT
 	    attribute, sum(total) as point_residual, sum(var) AS var2p 
 	from w_est2p_stratum group by attribute order by attribute

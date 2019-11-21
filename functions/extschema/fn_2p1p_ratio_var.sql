@@ -217,7 +217,7 @@ BEGIN
 			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
 		from w_data_agg__denom 
 	)
-	, w_est1p__denom  AS    (
+	, w_est1p__denom  AS MATERIALIZED (
 		SELECT
 			attribute, sum(total) as point1p, sum(var) AS var1p 
 		from w_est1p_stratum__denom  group by attribute order by attribute
@@ -240,7 +240,7 @@ BEGIN
         (select c as attribute, val::double precision as total from w_total_2p__nom) as nom,
 	(select attribute, point1p::double precision as total from w_est1p__denom) as denom
 )
-, w_data_1pr_agg AS        (
+, w_data_1pr_agg AS MATERIALIZED (
         SELECT
 	    stratum, w_ratio_1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
             array_agg(cluster order by cluster) as cids,
@@ -252,7 +252,7 @@ BEGIN
             inner join w_ratio_1p on (nom.attribute = w_ratio_1p.c)
 	group by stratum, w_ratio_1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
-, w_data_2p1pr_agg AS        (
+, w_data_2p1pr_agg AS MATERIALIZED (
         SELECT
 	    stratum, w_ratio_2p1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
             array_agg(cluster order by cluster) as cids,

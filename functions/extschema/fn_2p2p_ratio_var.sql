@@ -368,7 +368,7 @@ BEGIN
         (select c as attribute, val::double precision as total from w_total_2p__nom) as nom,
         (select c as attribute, val::double precision as total from w_total_2p__denom) as denom
 )
-, w_data_1pr_agg AS        (
+, w_data_1pr_agg AS MATERIALIZED (
         SELECT
 	    stratum, w_ratio_1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
             array_agg(cluster order by cluster) as cids,
@@ -380,7 +380,7 @@ BEGIN
             inner join w_ratio_1p on (nom.attribute = w_ratio_1p.c)
 	group by stratum, w_ratio_1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
 )
-, w_data_2pr_agg AS        (
+, w_data_2pr_agg AS MATERIALIZED (
         SELECT
 	    stratum, w_ratio_2p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
             array_agg(cluster order by cluster) as cids,
