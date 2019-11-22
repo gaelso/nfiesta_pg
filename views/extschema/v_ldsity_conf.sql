@@ -18,7 +18,7 @@
 --drop materialized view if exists @extschema@.v_ldsity_conf;
 
 CREATE MATERIALIZED VIEW @extschema@.v_ldsity_conf AS
- WITH w_target AS (
+ WITH w_target AS MATERIALIZED (
          SELECT NULL::integer AS auxiliary_variable_category,
             t1.target_variable,
             t1.area_domain_category,
@@ -34,7 +34,7 @@ CREATE MATERIALIZED VIEW @extschema@.v_ldsity_conf AS
              LEFT JOIN @extschema@.c_area_domain_category t4 ON ((t1.area_domain_category = t4.id)))
           GROUP BY t1.target_variable, t1.sub_population_category, t1.area_domain_category, t2.label, t3.label, t4.label
           ORDER BY t1.target_variable, t1.sub_population_category, t1.area_domain_category
-        ), w_aux AS (
+        ), w_aux AS MATERIALIZED (
          SELECT t1.auxiliary_variable_category,
             NULL::integer AS target_variable,
             NULL::integer AS area_domain_category,
@@ -48,7 +48,7 @@ CREATE MATERIALIZED VIEW @extschema@.v_ldsity_conf AS
              JOIN @extschema@.c_auxiliary_variable_category t2 ON ((t1.auxiliary_variable_category = t2.id)))
           GROUP BY t1.auxiliary_variable_category, t2.label
           ORDER BY t1.auxiliary_variable_category
-        ), w_all AS (
+        ), w_all AS MATERIALIZED (
          SELECT w_target.auxiliary_variable_category,
             w_target.target_variable,
             w_target.area_domain_category,

@@ -95,7 +95,7 @@ END IF;
 
 	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
 
-	WITH w_data AS (
+	WITH w_data AS MATERIALIZED (
 		SELECT
 			t1.id AS stratum, t2.id AS panel, t6.reference_year_set, count(*) AS total
 		FROM

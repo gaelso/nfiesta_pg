@@ -37,7 +37,7 @@ DELETE FROM @extschema@.t_panel2total_2ndph_estimate_conf WHERE total_estimate_c
 DELETE FROM @extschema@.t_panel2total_1stph_estimate_conf WHERE total_estimate_conf = $1;
 RAISE NOTICE 'Deleting panel to total_estimate_conf mapping...';
 -- t_estimate_conf
-WITH w AS (DELETE FROM @extschema@.t_estimate_conf WHERE total_estimate_conf = $1 OR denominator = $1 RETURNING id)
+WITH w AS MATERIALIZED (DELETE FROM @extschema@.t_estimate_conf WHERE total_estimate_conf = $1 OR denominator = $1 RETURNING id)
 SELECT array_agg(id) FROM w INTO _estimate_conf;
 RAISE NOTICE 'Deleting estimate configurations (%).', _estimate_conf;
 

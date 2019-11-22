@@ -44,7 +44,7 @@ BEGIN
 		_axis_shift := ( (_point_distance_m^2) / 2.0 )^(1/2.0);
 
 
-		WITH w_only_shifted AS (
+		WITH w_only_shifted AS MATERIALIZED (
 			SELECT
 				-- sjednoceni puvodni a posunute geometrie
 				ST_Union(
@@ -53,25 +53,25 @@ BEGIN
 					ST_Translate(_geom, -_axis_shift, -_axis_shift)
 				) AS geom
 			)
-		,w_original_points AS (
+		,w_original_points AS MATERIALIZED (
 			SELECT
 				ST_DumpPoints(geom) AS dp
 			FROM
 				(SELECT _geom AS geom) AS t1
 			)
-		,w_dump AS (
+		,w_dump AS MATERIALIZED (
 			SELECT
 				(dp).path, (dp).geom
 			FROM
 				w_original_points
 			)
-		,w_coordinates AS (
+		,w_coordinates AS MATERIALIZED (
 			SELECT
 				st_x(geom) AS x, st_y(geom) AS y, geom, path
 			FROM
 				w_dump
 			)
-		,w_shift_points AS (
+		,w_shift_points AS MATERIALIZED (
 			SELECT
 				path,
 				x, y, geom,
@@ -81,13 +81,13 @@ BEGIN
 			FROM
 				w_coordinates
 		)
-		,w_make_line AS (
+		,w_make_line AS MATERIALIZED (
 			SELECT
 				ST_Union(ST_MakeLine(geom,geom_shift)) AS line
 			FROM 
 				w_shift_points
 			)
-		,w_union_all AS (
+		,w_union_all AS MATERIALIZED (
 			SELECT
 				ST_Union(t1.line, ST_Boundary(t2.geom)) AS all_lines
 			FROM
@@ -106,7 +106,7 @@ BEGIN
 	WHEN _tract_type = 300
 	THEN
 
-		WITH w_only_shifted AS (
+		WITH w_only_shifted AS MATERIALIZED (
 			SELECT
 				-- sjednoceni puvodni a posunute geometrie
 				ST_Union(
@@ -117,29 +117,29 @@ BEGIN
 			FROM
 				(SELECT unnest(ARRAY[1,1,0]) AS x_shift, unnest(ARRAY[0,1,1]) AS y_shift) AS t1
 			)
-		,w_union_only_shifted AS (
+		,w_union_only_shifted AS MATERIALIZED (
 			SELECT ST_Union(ST_MakeValid(geom_unioned)) AS geom_unioned
 			FROM w_only_shifted
 		)
-		,w_original_points AS (
+		,w_original_points AS MATERIALIZED (
 			SELECT
 				ST_DumpPoints(geom) AS dp
 			FROM
 				(SELECT _geom AS geom) AS t1
 			)
-		,w_dump AS (
+		,w_dump AS MATERIALIZED (
 			SELECT
 				(dp).path, (dp).geom
 			FROM
 				w_original_points
 			)
-		,w_coordinates AS (
+		,w_coordinates AS MATERIALIZED (
 			SELECT
 				st_x(geom) AS x, st_y(geom) AS y, geom, path
 			FROM
 				w_dump
 			)
-		,w_shift_points AS (
+		,w_shift_points AS MATERIALIZED (
 			SELECT
 				path,
 				geom,
@@ -150,7 +150,7 @@ BEGIN
 				w_coordinates AS t1,
 				(SELECT ARRAY[1,1,0] AS x_shift, ARRAY[0,1,1] AS y_shift) AS t2
 		)
-		,w_make_line AS (
+		,w_make_line AS MATERIALIZED (
 			-- make the square from 4 lines
 			SELECT	ST_MakeLine(geom,geom_shift_l) AS line			FROM w_shift_points
 			UNION ALL
@@ -163,22 +163,22 @@ BEGIN
 			UNION ALL
 			SELECT	ST_MakeLine(geom,geom_shift_ld) AS line			FROM w_shift_points
 		)
-		,w_union_lines AS (
+		,w_union_lines AS MATERIALIZED (
 			SELECT ST_Collect(line) AS line FROM w_make_line
 		)
-		,w_area_lines AS (
+		,w_area_lines AS MATERIALIZED (
 			SELECT
 					ST_BuildArea(line) as area_lines
 			FROM
 					w_union_lines
 		)
-		,w_area_geoms AS (
+		,w_area_geoms AS MATERIALIZED (
 			SELECT
 				ST_BuildArea(ST_MakeValid(geom_unioned)) AS area_geoms
 			FROM
 				w_union_only_shifted
 		),
-		w_union_all AS (
+		w_union_all AS MATERIALIZED (
 			SELECT
 				ST_union(t1.area_lines,t2.area_geoms) AS geom
 			FROM

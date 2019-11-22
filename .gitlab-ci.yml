@@ -1,4 +1,4 @@
-image: registry.gitlab.com/nfiesta/nfiesta_devenv
+image: registry.gitlab.com/nfiesta/nfiesta_devenv:pg12
 
 stages:
   - test
@@ -12,6 +12,7 @@ test1:
     - make
     - sudo make install
     - cd ..
+    - sudo sed -i "s/#jit = on/jit = off/" /etc/postgresql/12/main/postgresql.conf
     - sudo service postgresql start
     - sudo -u postgres psql -c "CREATE USER vagrant SUPERUSER;"
     - sudo make install

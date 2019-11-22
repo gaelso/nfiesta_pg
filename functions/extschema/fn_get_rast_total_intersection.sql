@@ -25,7 +25,7 @@ AS
 $function$
 BEGIN
 RETURN QUERY EXECUTE '
-WITH w_cell_raster_reclass AS (
+WITH w_cell_raster_reclass AS MATERIALIZED (
 		SELECT
 			t1.rid,
 			t1.gid,
@@ -84,7 +84,7 @@ WITH w_cell_raster_reclass AS (
 		ON
 			t1.band_number = t2.band_number
 	-- rasters which are not fully within the cell
-	),w_not_covers AS (
+	),w_not_covers AS MATERIALIZED (
 		SELECT
 			rid,
 			gid,
@@ -100,7 +100,7 @@ WITH w_cell_raster_reclass AS (
 			NOT covers
 		)
 	-- rasters which are fully within the cell
-	,w_covers AS (
+	,w_covers AS MATERIALIZED (
 		SELECT
 			rid,
 			gid,

@@ -106,7 +106,7 @@ INTO _total_estimate_conf;
 -- check of panel2total_2ndph
 -- and addition of panels from param_area - is the target variable available not only in cell?
 
-	WITH w_data AS (
+	WITH w_data AS MATERIALIZED (
 		SELECT
 			t1.id AS stratum, t2.id AS panel, t6.reference_year_set, count(*) AS total
 		FROM
