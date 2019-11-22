@@ -32,6 +32,16 @@ _model				integer;
 _cell				varchar;
 BEGIN
 
+-- test for existing g_betas
+-- otherwise the configuration cannot be done (sometimes the g_betas cannot be computed)
+-- so this prevents to configure non-computable estimates
+
+IF (SELECT count(*) FROM @extschema@.t_g_beta WHERE aux_conf = $6) = 0
+THEN
+	RAISE EXCEPTION 'G-betas for required aux_conf are not available. The computation of it was not run or is not able to compute (mostly the problem of matrix inversion).';
+END IF;
+
+-- create the label of estimate
 _target_label := (
 		SELECT		replace(
 					replace(
