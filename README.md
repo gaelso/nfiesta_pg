@@ -1,6 +1,6 @@
 # about
 
-PostgreSQL extension containing database objects and functionality to compute forest inventory estimates.
+This PostgreSQL extension containins database objects and functionality to compute forest inventory estimates. 
 
 # installation
 
