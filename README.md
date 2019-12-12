@@ -69,8 +69,8 @@ finally you can run regression tests by
 ```bash
 make installcheck
 ```
-. This step is optional, it will create DB contrib\_regression, 
-run test from sql directory and compare results with expected directory.
+This step is optional, it will create DB contrib\_regression, 
+run tests from sql directory and compare results with expected directory.
 Command needs to be run with PostgreSQL superuser (to be able to drop and recreate contrib\_regression database).
 
 ## create functionality on production DB
@@ -83,7 +83,7 @@ CREATE EXTENSION htc;
 CREATE SCHEMA analytical;
 CREATE EXTENSION nfiesta SCHEMA analytical;
 ```
-. It will create schema "analytical" (you can change it to fit your needs) where are located all related objects.
+This will create schema 'analytical' (you can choose any other schema name to meet your needs) where all nFIESTA objects will be created.
 
 ## update
 
