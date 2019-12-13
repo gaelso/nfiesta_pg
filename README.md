@@ -4,65 +4,46 @@ This PostgreSQL extension containins database objects and functionality to compu
 
 # installation
 
-## prerequisites
+Following general instructions for manual installation ([bare-metal](https://en.wikipedia.org/wiki/Bare-metal_server)) should be similar for any Linux.
 
-Instructions are valid for Debian Stretch although it should be fine with any Linux.
-See [Dockerfile example](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L19).
+Please consult specific commands used for automatic installation on Debian Buster using Docker. See [Dockerfile](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile) and [.gitlab-ci.yml](https://gitlab.com/nfiesta/nfiesta_pg/blob/master/.gitlab-ci.yml).
 
-We will need to instal several dependencies by commands:
+## 1) prerequisites
+
+* create your linux user (we will use user vagrant) and set password [Dockerfile#L12-13](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L12)
+* set up sudo [Dockerfile#L16](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L16)
+* add your user to sudoers group and allow to act as root and postgres user without asking password [Dockerfile#L17-18](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L17)
+* fully upgrade system [Dockerfile#L4](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L4)
+* install: make, gcc, git, locales, wget, gnupg, ca-certificates [Dockerfile#L5](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L5) & [Dockerfile#L20](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L20)
+* set locales to be able to use UTF-8 [Dockerfile#L8](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L8)
+* add [pgdg](https://www.postgresql.org/download/linux/debian/) repository [Dockerfile#L22-24](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L22)
+* install latest postgres (12.1) & postgis (3), postgresql-server-dev-12, plpython3 and python3-numpy [Dockerfile#L27](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L27)
+* turn off JIT [.gitlab-ci.yml#L9](https://gitlab.com/nfiesta/nfiesta_pg/blob/master/.gitlab-ci.yml#L9)
+* start postgres [.gitlab-ci.yml#L10](https://gitlab.com/nfiesta/nfiesta_pg/blob/master/.gitlab-ci.yml#L10)
+* create DB user (preferably with same name as Linux user to bypass password provision) [.gitlab-ci.yml#L11](https://gitlab.com/nfiesta/nfiesta_pg/blob/master/.gitlab-ci.yml#L11)
+
+## 2) install [extension htc](https://gitlab.com/nfiesta/nfiesta_htc)
+
 ```bash
-sudo apt update && sudo apt full-upgrade -y
-sudo apt update && sudo apt install -y --no-install-recommends wget gnupg ca-certificates
-
-# add pgdg repository
-sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ stretch-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
-wget --quiet --no-check-certificate https://www.postgresql.org/media/keys/ACCC4CF8.asc
-sudo apt-key add ACCC4CF8.asc
-
-sudo apt update && sudo apt install -y --no-install-recommends \
-    openssh-server sudo make gcc git
-
-# install postgres & postgis
-sudo apt install -y --no-install-recommends postgresql-11 postgresql-contrib-11 \
-    postgresql-11-postgis-2.5 postgresql-11-postgis-2.5-scripts \
-    postgresql-server-dev-11 \
-    postgresql-plpython3-11 python3-numpy \
-    python3-psycopg2 \
-    && sudo apt-get clean
-
-sudo service postgresql status
-sudo service postgresql start
+sudo apt install -y git ca-certificates
+git clone https://gitlab.com/nfiesta/nfiesta_htc.git
+cd nfiesta_htc
+make
+sudo make install
+# optionally run tests by make installcheck
 ```
-.
 
+## 3) install extension nFIESTA_pg
 
-Then we need to follow [instructions](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/README.md) to install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc).
-
-## obtain source-code
-
-We can obtain source code by command: 
 ```bash
 git clone https://gitlab.com/nfiesta/nfiesta_pg.git
-```
-.
-
-## install
-
-Installation itself is done by command
-```bash
 cd nfiesta_pg
 sudo make install
 ```
-. The command will copy control-file, change-scripts and possibly tests into PostgreSQL directories
 
-## test
+## 4) run regression tests (optional)
 
-It is necessary to create DB user (preferably with same name as Linux user to bypass password provision)
 
-```bash
-sudo su - postgres
-psql -c 'create user ... with superuser;'
-```
 
 finally you can run regression tests by
 
@@ -73,7 +54,7 @@ This step is optional, it will create DB contrib\_regression,
 run tests from sql directory and compare results with expected directory.
 Command needs to be run with PostgreSQL superuser (to be able to drop and recreate contrib\_regression database).
 
-## create functionality on production DB
+## 5) create functionality on production DB
 
 Last step is to create DB objects inside you running (production) DB. You can do it by commands: 
 ```sql
@@ -85,7 +66,7 @@ CREATE EXTENSION nfiesta SCHEMA analytical;
 ```
 This will create schema 'analytical' (you can choose any other schema name to meet your needs) where all nFIESTA objects will be created.
 
-## update
+# update
 
 ```bash
 git pull
