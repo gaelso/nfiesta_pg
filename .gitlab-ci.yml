@@ -6,16 +6,24 @@ stages:
 test1:
   stage: test
   script:
+    # turn off JIT
     - sudo sed -i "s/#jit = on/jit = off/" /etc/postgresql/12/main/postgresql.conf
+    # start postgres
     - sudo service postgresql start
+    # create DB user (preferably with same name as Linux user to bypass password provision)
     - sudo -u postgres psql -c "CREATE USER vagrant SUPERUSER;"
-    - sudo apt install -y git ca-certificates
+    # build install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
     - git clone https://gitlab.com/nfiesta/nfiesta_htc.git
     - cd nfiesta_htc
     - make
     - sudo make install
+    # run regression tests
+    - make installcheck
     - cd ..
+    # install extension [nfiesta](https://gitlab.com/nfiesta/nfiesta_pg)
+    # no need to clone, sources already clonned in current directory (/builds)
     - sudo make install
+    # run regression tests
     - make installcheck
   artifacts:
     when: on_failure
