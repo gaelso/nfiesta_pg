@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -148,7 +148,7 @@ END IF;
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
 		array_agg(panel ORDER BY panel) AS panels,
-		array_agg(reference_year_set) AS refyearsets
+		array_agg(reference_year_set ORDER BY panel) AS refyearsets
 	FROM
 		(SELECT
 			stratum, panel, reference_year_set,

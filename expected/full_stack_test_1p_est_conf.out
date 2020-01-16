@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -33,1831 +33,1831 @@ inner join nfiesta_test.t_variable on (
 where estimate_type_str = '1p_total'
 order by estimation_cell, t_variable.id, tac_id
 )
-select format('select nfiesta_test.fn_1p_est_configuration(%s::integer, %s::date, %s::date, %s::varchar, %s::integer, NULL::integer);'
+select format('select nfiesta_test.fn_1p_est_configuration(%s::integer, %s::date, %s::date, %s::varchar, %s::integer);'
 , estimation_cell, quote_literal(estimate_date_begin), quote_literal(estimate_date_end), quote_literal(note), target_variable)
 from w_conf
 ;
 */
 --:r ! psql -d contrib_regression --tuples-only --no-psqlrc -f addconfs.sql
- select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                        1
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                        2
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                        3
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(2::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                        4
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                        5
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                        6
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                        7
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(3::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                        8
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                        9
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       10
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       11
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(4::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       12
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       13
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       14
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       15
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(7::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       16
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       17
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       18
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       19
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(9::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       20
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       21
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       22
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       23
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(10::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       24
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       25
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       26
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       27
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(11::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       28
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       29
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       30
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       31
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(12::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       32
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       33
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       34
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       35
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(13::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       36
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       37
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       38
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       39
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(14::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       40
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       41
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       42
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       43
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(15::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       44
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       45
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       46
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       47
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(16::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       48
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       49
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       50
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       51
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(26::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       52
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       53
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       54
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       55
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(27::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       56
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       57
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       58
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       59
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(30::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       60
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       61
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       62
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       63
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(31::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       64
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       65
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       66
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       67
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(32::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       68
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       69
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       70
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       71
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(33::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       72
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       73
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       74
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       75
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(34::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       76
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       77
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       78
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       79
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(35::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       80
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       81
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       82
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       83
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(36::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       84
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       85
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       86
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       87
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(37::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       88
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       89
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       90
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       91
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(38::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       92
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       93
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       94
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       95
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(39::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                       96
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                       97
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                       98
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                       99
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(40::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      100
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      101
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      102
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      103
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(41::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      104
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      105
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      106
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      107
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(42::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      108
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      109
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      110
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      111
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(43::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      112
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      113
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      114
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      115
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(65::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      116
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      117
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      118
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      119
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(66::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      120
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      121
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      122
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      123
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(72::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      124
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      125
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      126
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      127
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(73::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      128
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      129
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      130
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      131
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(74::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      132
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      133
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      134
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      135
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(79::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      136
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      137
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      138
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      139
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(80::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      140
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      141
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      142
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      143
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(81::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      144
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      145
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      146
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      147
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(82::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      148
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      149
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      150
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      151
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(84::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      152
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      153
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      154
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      155
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(85::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      156
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      157
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      158
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      159
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(86::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      160
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      161
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      162
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      163
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(87::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      164
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      165
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      166
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      167
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(88::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      168
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      169
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      170
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      171
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(89::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      172
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      173
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      174
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      175
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(90::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      176
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      177
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      178
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      179
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(91::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      180
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      181
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      182
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      183
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(92::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      184
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      185
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      186
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      187
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(93::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      188
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      189
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      190
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      191
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(94::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      192
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      193
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      194
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      195
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(95::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      196
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      197
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      198
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      199
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(96::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      200
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      201
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      202
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      203
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(97::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      204
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      205
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      206
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      207
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(98::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      208
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      209
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      210
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      211
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(99::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      212
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      213
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      214
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      215
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(100::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      216
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      217
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      218
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      219
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(101::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      220
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      221
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      222
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      223
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(102::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      224
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      225
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      226
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      227
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(103::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      228
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      229
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      230
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      231
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(104::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      232
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      233
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      234
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      235
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(105::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      236
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      237
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      238
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      239
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(106::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      240
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      241
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      242
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      243
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(107::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      244
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      245
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      246
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      247
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(108::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      248
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      249
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      250
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      251
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(109::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      252
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      253
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      254
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      255
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(110::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      256
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      257
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      258
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      259
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(111::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      260
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      261
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      262
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      263
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(112::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      264
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      265
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      266
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      267
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(113::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      268
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      269
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      270
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      271
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(114::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      272
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      273
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      274
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      275
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(115::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      276
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      277
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      278
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      279
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(116::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      280
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      281
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      282
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      283
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(117::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      284
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      285
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      286
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      287
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(118::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      288
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      289
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      290
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      291
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(119::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      292
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      293
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      294
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      295
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(120::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      296
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      297
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      298
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      299
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(121::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      300
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 1::integer);
  fn_1p_est_configuration 
 -------------------------
                      301
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 2::integer);
  fn_1p_est_configuration 
 -------------------------
                      302
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 3::integer);
  fn_1p_est_configuration 
 -------------------------
                      303
 (1 row)
 
- select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer, NULL::integer);
+ select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
  fn_1p_est_configuration 
 -------------------------
                      304

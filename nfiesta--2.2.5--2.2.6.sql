@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -28,7 +28,7 @@ drop function @extschema@.fn_1p_ratio_var(integer, integer);
 
 -- <function name="fn_1p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_1p_est_configuration.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -263,7 +263,7 @@ PARALLEL SAFE;
 -- </function>
 -- <function name="fn_2p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_2p_est_configuration.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -460,7 +460,7 @@ PARALLEL SAFE;
 -- </function>
 -- <function name="fn_1p1p_ratio_var" schema="extschema" src="functions/extschema/fn_1p1p_ratio_var.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -640,7 +640,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer) IS 'Function
 -- </function>
 -- <function name="fn_1p2p_ratio_var" schema="extschema" src="functions/extschema/fn_1p2p_ratio_var.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -985,7 +985,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p2p_ratio_var(integer, integer) IS 'Function
 -- </function>
 -- <function name="fn_1p_data" schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1197,7 +1197,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p_data(integer) IS 'Function preparing data 
 -- </function>
 -- <function name="fn_1p_total_var" schema="extschema" src="functions/extschema/fn_1p_total_var.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1304,7 +1304,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p_total_var(integer) IS 'Function computing 
 -- </function>
 -- <function name="fn_2p1p_ratio_var" schema="extschema" src="functions/extschema/fn_2p1p_ratio_var.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1649,7 +1649,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p1p_ratio_var(integer, integer) IS 'Function
 -- </function>
 -- <function name="fn_2p2p_ratio_var" schema="extschema" src="functions/extschema/fn_2p2p_ratio_var.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2122,7 +2122,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p2p_ratio_var(integer, integer) IS 'Function
 -- </function>
 -- <function name="fn_2p_data" schema="extschema" src="functions/extschema/fn_2p_data.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2586,7 +2586,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p_data(integer) IS 'Function preparing data 
 -- </function>
 -- <function name="fn_2p_total_var" schema="extschema" src="functions/extschema/fn_2p_total_var.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2870,7 +2870,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p_total_var(integer) IS 'Function computing 
 -- </function>
 -- <function name="fn_create_buffered_geometry" schema="extschema" src="functions/extschema/fn_create_buffered_geometry.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -3085,7 +3085,7 @@ COMMENT ON FUNCTION @extschema@.fn_create_buffered_geometry(geometry(MultiPolygo
 -- </function>
 -- <function name="fn_g_beta" schema="extschema" src="functions/extschema/fn_g_beta.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -3345,7 +3345,7 @@ COMMENT ON FUNCTION @extschema@.fn_G_beta(integer) IS 'Function computing matrix
 -- </function>
 -- <function name="fn_get_rast_total_clip" schema="extschema" src="functions/extschema/fn_get_rast_total_clip.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -3471,7 +3471,7 @@ COMMENT ON FUNCTION @extschema@.fn_get_rast_total_clip(cell_gid integer, table_n
 -- </function>
 -- <function name="fn_get_rast_total_intersection" schema="extschema" src="functions/extschema/fn_get_rast_total_intersection.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -3646,7 +3646,7 @@ COMMENT ON FUNCTION @extschema@.fn_get_rast_total_intersection(cell_gid integer,
 -- </function>
 -- <view name="v_conf_overview" schema="extschema" src="views/extschema/v_conf_overview.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -3768,7 +3768,7 @@ with w_confs AS MATERIALIZED (
 drop materialized view if exists @extschema@.v_ldsity_conf;
 -- <view name="v_ldsity_conf" schema="extschema" src="views/extschema/v_ldsity_conf.sql">
 --
--- Copyright 2017, 2019 ÚHÚL
+-- Copyright 2017, 2020 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
