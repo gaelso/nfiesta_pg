@@ -148,7 +148,7 @@ END IF;
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
 		array_agg(panel ORDER BY panel) AS panels,
-		array_agg(reference_year_set) AS refyearsets
+		array_agg(reference_year_set ORDER BY panel) AS refyearsets
 	FROM
 		(SELECT
 			stratum, panel, reference_year_set,
