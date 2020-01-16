@@ -99172,6 +99172,8 @@ COPY nfiesta_test.cm_refyearset2panel_mapping  FROM stdin;
 3	8	3
 11	6	4
 12	8	4
+13	7	4
+14	9	4
 \.
 
 
