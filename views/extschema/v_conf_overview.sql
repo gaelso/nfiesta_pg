@@ -69,7 +69,8 @@ with w_confs AS MATERIALIZED (
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
 		t_variable.target_variable, c_target_variable.label as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
-		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label
+		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end
 ------------------------additional info end-------------------------------------
 	from @extschema@.t_estimate_conf
         inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -97,10 +98,11 @@ with w_confs AS MATERIALIZED (
 	inner join @extschema@.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.tec_id)
 	group by conf_id, tec_id, tac_id, tec_d_id, tac_d_id,
 			estimate_type_str, sigma, force_synthetic,
-			param_area, param_area_code, 
-			model, model_description, 
-			estimation_cell, estimation_cell_label, estimation_cell_collection, target_variable, target_variable_label, 
-			sub_population_category, sub_population_category_label, area_domain_category, area_domain_category_label
+			param_area, param_area_code,
+			model, model_description,
+			estimation_cell, estimation_cell_label, estimation_cell_collection, target_variable, target_variable_label,
+			sub_population_category, sub_population_category_label, area_domain_category, area_domain_category_label,
+			estimate_date_begin, estimate_date_end
 )
 	select w_confs_2nd_panels.*,
 		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
@@ -108,10 +110,11 @@ with w_confs AS MATERIALIZED (
 	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.tac_id)
 	group by conf_id, tec_id, tac_id, tec_d_id, tac_d_id,
 			estimate_type_str, sigma, force_synthetic,
-			param_area, param_area_code, 
-			model, model_description, 
-			estimation_cell, estimation_cell_label, estimation_cell_collection, target_variable, target_variable_label, 
+			param_area, param_area_code,
+			model, model_description,
+			estimation_cell, estimation_cell_label, estimation_cell_collection, target_variable, target_variable_label,
 			sub_population_category, sub_population_category_label, area_domain_category, area_domain_category_label,
+			estimate_date_begin, estimate_date_end,
 			t_panel2total_2ndph_estimate_conf_panels, est_data_2ndph_ref_year_sets
 
 );
