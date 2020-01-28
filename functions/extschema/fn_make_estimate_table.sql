@@ -30,6 +30,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_make_estimate_table(
 	) AS
 $BODY$
 DECLARE
+	_calc_started		timestamp with time zone;
 	_estimate_type 		integer;
 	_total_estimate_conf	integer;
 	_denominator		integer;
@@ -41,6 +42,9 @@ DECLARE
 	_function_call		text;
 	_q 			text;
 BEGIN
+
+	_calc_started := clock_timestamp();
+
 	SELECT
 		t1.estimate_type,
 		t1.total_estimate_conf,
@@ -115,9 +119,8 @@ BEGIN
 _q :=	'WITH w AS (
 		SELECT 
 			$1 AS estimate_conf,
-			clock_timestamp() AS calc_started,
+			'||quote_literal(_calc_started)||'::timestamp with time zone AS calc_started,
 			'|| _columns ||',
-			clock_timestamp() AS calc_stopped,
 			(SELECT version FROM pg_available_extension_versions WHERE name = ''nfiesta'' AND installed) AS version
 		FROM
 			'|| _function_call || '
@@ -128,7 +131,7 @@ _q :=	'WITH w AS (
 		var,
 		version,
 		calc_started,
-		calc_stopped - calc_started AS calc_duration,
+		clock_timestamp() - calc_started AS calc_duration,
 		est_info
 	FROM
 		w
