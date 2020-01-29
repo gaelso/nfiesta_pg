@@ -17,10 +17,10 @@ create or replace view @extschema@.v_conf_overview as (
 with w_confs AS MATERIALIZED (
 	select
 		t_estimate_conf.id as conf_id,
-		t_total_estimate_conf.id as tec_id,
-		t_aux_conf.id as tac_id,
-		t_total_estimate_conf_denom.id as tec_d_id,
-		t_aux_conf_denom.id as tac_d_id,
+		t_total_estimate_conf.id as t_total_estimate_conf__id__nom,
+		t_aux_conf.id as t_aux_conf__id__nom,
+		t_total_estimate_conf_denom.id as t_total_estimate_conf__id__denom,
+		t_aux_conf_denom.id as t_aux_conf__id__denom,
 		case 	when 
 				t_total_estimate_conf.id is not null and 
 				t_aux_conf.id is null and 
@@ -95,8 +95,8 @@ with w_confs AS MATERIALIZED (
 		array_agg(t_panel2total_2ndph_estimate_conf.panel order by t_panel2total_2ndph_estimate_conf.panel) as t_panel2total_2ndph_estimate_conf_panels,
 		array_agg(t_panel2total_2ndph_estimate_conf.reference_year_set order by t_panel2total_2ndph_estimate_conf.panel) as est_data_2ndph_ref_year_sets
 	from w_confs
-	inner join @extschema@.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.tec_id)
-	group by conf_id, tec_id, tac_id, tec_d_id, tac_d_id,
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.t_total_estimate_conf__id__nom)
+	group by conf_id, t_total_estimate_conf__id__nom, t_aux_conf__id__nom, t_total_estimate_conf__id__denom, t_aux_conf__id__denom,
 			estimate_type_str, sigma, force_synthetic,
 			param_area, param_area_code,
 			model, model_description,
@@ -107,8 +107,8 @@ with w_confs AS MATERIALIZED (
 	select w_confs_2nd_panels.*,
 		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
 	from w_confs_2nd_panels
-	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.tac_id)
-	group by conf_id, tec_id, tac_id, tec_d_id, tac_d_id,
+	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.t_aux_conf__id__nom)
+	group by conf_id, t_total_estimate_conf__id__nom, t_aux_conf__id__nom, t_total_estimate_conf__id__denom, t_aux_conf__id__denom,
 			estimate_type_str, sigma, force_synthetic,
 			param_area, param_area_code,
 			model, model_description,

@@ -15,7 +15,7 @@ with w_conf as (
 		select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total'
 )
 , w_conf_info as (
-		select row_number() over() as i, conf_id, tec_id, (select count(*) as cnt from w_conf) from w_conf
+		select row_number() over() as i, conf_id, t_total_estimate_conf__id__nom, (select count(*) as cnt from w_conf) from w_conf
 )
 	SELECT nfiesta_test.fn_make_estimate(conf_id)
 	FROM w_conf_info

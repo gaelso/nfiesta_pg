@@ -20,7 +20,7 @@ select
 	'' as note,
 	t_variable.id as target_variable
 from nfiesta_test.v_conf_overview
-inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.tec_id = t_total_estimate_conf.id)
+inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.t_total_estimate_conf__id__nom = t_total_estimate_conf.id)
 inner join nfiesta_test.t_variable on (
 	v_conf_overview.target_variable = t_variable.target_variable and
         case when (t_variable.sub_population_category is not null) then
@@ -349,8 +349,8 @@ with w_1pt as (
 )
 , w_1pr as (
 	select 
-		nom.tec_id as nom__tec_id,
-		denom.tec_id as denom__tec_id
+		nom.t_total_estimate_conf__id__nom as nom__tec_id,
+		denom.t_total_estimate_conf__id__nom as denom__tec_id
 	from 
 	w_1pt as nom
 	inner join w_1pt as denom on (nom.estimation_cell = denom.estimation_cell and nom.target_variable = 1 and denom.target_variable = 2)
