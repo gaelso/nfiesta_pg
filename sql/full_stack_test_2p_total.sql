@@ -17,14 +17,14 @@ with w_conf as (
 			and param_area <= 48
 )
 , w_conf_info as (
-		select row_number() over() as i, conf_id, total_estimate_conf, (select count(*) as cnt from w_conf) from w_conf
+		select row_number() over() as i, estimate_conf, total_estimate_conf, (select count(*) as cnt from w_conf) from w_conf
 )
-	SELECT nfiesta_test.fn_make_estimate(conf_id)
+	SELECT nfiesta_test.fn_make_estimate(estimate_conf)
 	FROM w_conf_info
 ;
 
-select v_conf_overview.conf_id, round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
+select v_conf_overview.estimate_conf, round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
 from nfiesta_test.t_result 
-inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.conf_id) 
+inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf) 
 where estimate_type_str = '2p_total' and sigma = False
-order by v_conf_overview.conf_id;
+order by v_conf_overview.estimate_conf;

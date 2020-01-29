@@ -1864,7 +1864,7 @@ from w_conf
 (1 row)
 
 with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
 )
 , w_1pr as (
 	select 

@@ -12,17 +12,17 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 with w_data as (
-	select conf_id, (nfiesta_test.fn_1p_data(total_estimate_conf)).*
+	select estimate_conf, (nfiesta_test.fn_1p_data(total_estimate_conf)).*
 		from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total'
 		) as confs
 )
-select	conf_id,
+select	estimate_conf,
 	stratum, attribute, nb_sampling_units, sweight_strata_sum,
 	round(lambda_d_plus::numeric, 10) as buffered_area_ha,
 	sum(cluster) as cids_sum,
 	sum(ldsity_d) as ldsitys_sum,
 	sum(sweight) as sweights_sum,
 	round(sum(sweight_strata_sum / (lambda_d_plus * sweight))::numeric, 10) as pix_sum
-from w_data group by conf_id, stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
-order by conf_id, stratum, attribute
+from w_data group by estimate_conf, stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
+order by estimate_conf, stratum, attribute
 ;

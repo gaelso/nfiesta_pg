@@ -306,7 +306,7 @@ from w_conf
 
 ------------------------------------------2p/2p
 with w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id 
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf 
 )
 , w_2pr as (
 	select 
@@ -325,10 +325,10 @@ from w_2pr
 order by nom__tec_id, denom__tec_id;
 ------------------------------------------2p/1p
 with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
 )
 , w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf
 )
 , w_21pr as (
 	select 
@@ -346,10 +346,10 @@ order by nom__tec_id, denom__tec_id;
 
 ------------------------------------------1p/2p
 with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
 )
 , w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf
 )
 , w_12pr as (
 	select 

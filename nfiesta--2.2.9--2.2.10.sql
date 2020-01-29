@@ -20,7 +20,7 @@ drop view if exists @extschema@.v_conf_overview;
 create or replace view @extschema@.v_conf_overview as (
 with w_confs AS MATERIALIZED (
 	select
-		t_estimate_conf.id as conf_id,
+		t_estimate_conf.id as estimate_conf,
 		t_total_estimate_conf.id as total_estimate_conf,
 		t_aux_conf.id as aux_conf,
 		t_total_estimate_conf_denom.id as total_estimate_conf__denom,
@@ -100,7 +100,7 @@ with w_confs AS MATERIALIZED (
 		array_agg(t_panel2total_2ndph_estimate_conf.reference_year_set order by t_panel2total_2ndph_estimate_conf.panel) as est_data_2ndph_ref_year_sets
 	from w_confs
 	inner join @extschema@.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.total_estimate_conf)
-	group by w_confs.conf_id, w_confs.total_estimate_conf, w_confs.aux_conf, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
+	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.aux_conf, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
 			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
 			w_confs.param_area, w_confs.param_area_code,
 			w_confs.model, w_confs.model_description,
@@ -112,7 +112,7 @@ with w_confs AS MATERIALIZED (
 		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
 	from w_confs_2nd_panels
 	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.aux_conf)
-	group by w_confs_2nd_panels.conf_id, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
+	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
 			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
 			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_code,
 			w_confs_2nd_panels.model, w_confs_2nd_panels.model_description,

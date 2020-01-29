@@ -345,7 +345,7 @@ from w_conf
  select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
 
 with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
 )
 , w_1pr as (
 	select 
