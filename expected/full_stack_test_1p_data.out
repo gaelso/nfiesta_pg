@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 with w_data as (
-	select conf_id, (nfiesta_test.fn_1p_data(t_total_estimate_conf__id__nom)).*
+	select conf_id, (nfiesta_test.fn_1p_data(total_estimate_conf)).*
 		from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total'
 		) as confs
 )

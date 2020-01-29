@@ -17,12 +17,12 @@ with w_conf as (
 			--and param_area <= 48
 )
 , w_conf_info as (
-		select row_number() over() as i, conf_id, t_total_estimate_conf__id__nom, (select count(*) as cnt from w_conf) from w_conf
+		select row_number() over() as i, conf_id, total_estimate_conf, (select count(*) as cnt from w_conf) from w_conf
 )
 , w_res as (
 	select 
 		conf_id, clock_timestamp() as t_start, 
-		(select (point2p, var2p, est_info)::nfiesta_test.estimate_result from nfiesta_test.fn_2p_total_var(t_total_estimate_conf__id__nom)) as res, 
+		(select (point2p, var2p, est_info)::nfiesta_test.estimate_result from nfiesta_test.fn_2p_total_var(total_estimate_conf)) as res, 
 		clock_timestamp() as t_stop, version
 	from w_conf_info
 	, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version

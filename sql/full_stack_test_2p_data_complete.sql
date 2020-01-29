@@ -13,7 +13,7 @@
 --
 refresh materialized view nfiesta_test.v_ldsity_conf;
 with w_data as (
-	select conf_id, (nfiesta_test.fn_2p_data(t_total_estimate_conf__id__nom)).*
+	select conf_id, (nfiesta_test.fn_2p_data(total_estimate_conf)).*
 		from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total_no_sigma' 
 			--and param_area <= 48
 		) as confs

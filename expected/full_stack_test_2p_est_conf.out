@@ -22,7 +22,7 @@ select
 	v_conf_overview.tac_id as aux_conf,
 	false as force_synthetic --v_conf_overview.force_synthetic
 from nfiesta_test.v_conf_overview
-inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.t_total_estimate_conf__id__nom = t_total_estimate_conf.id)
+inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.total_estimate_conf = t_total_estimate_conf.id)
 inner join nfiesta_test.t_variable on (
 	v_conf_overview.target_variable = t_variable.target_variable and
         case when (t_variable.sub_population_category is not null) then
@@ -1334,8 +1334,8 @@ with w_2pt as (
 )
 , w_2pr as (
 	select 
-		nom.t_total_estimate_conf__id__nom as nom__tec_id,
-		denom.t_total_estimate_conf__id__nom as denom__tec_id
+		nom.total_estimate_conf as nom__tec_id,
+		denom.total_estimate_conf as denom__tec_id
 	from 
 	w_2pt as nom
 	inner join w_2pt as denom on (nom.estimation_cell = denom.estimation_cell 
@@ -1356,8 +1356,8 @@ with w_1pt as (
 )
 , w_21pr as (
 	select 
-		nom.t_total_estimate_conf__id__nom as nom__tec_id,
-		denom.t_total_estimate_conf__id__nom as denom__tec_id
+		nom.total_estimate_conf as nom__tec_id,
+		denom.total_estimate_conf as denom__tec_id
 	from 
 	w_2pt as nom
 	inner join w_1pt as denom on (nom.estimation_cell = denom.estimation_cell 
@@ -1376,8 +1376,8 @@ with w_1pt as (
 )
 , w_12pr as (
 	select 
-		nom.t_total_estimate_conf__id__nom as nom__tec_id,
-		denom.t_total_estimate_conf__id__nom as denom__tec_id
+		nom.total_estimate_conf as nom__tec_id,
+		denom.total_estimate_conf as denom__tec_id
 	from 
 	w_1pt as nom
 	inner join w_2pt as denom on (nom.estimation_cell = denom.estimation_cell 
