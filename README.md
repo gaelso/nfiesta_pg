@@ -44,6 +44,8 @@ For development / testing, it is also possible to use Windows 10 with virtualiza
 * Windows 10 other: WSL1 or Docker for windows – see https://docs.docker.com/docker-for-windows/install/ (Linux containers)
 * Linux: see https://docs.docker.com/install/linux/docker-ce/ubuntu/
 
+Instructions for using Docker can be found in [README.md](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/README.md) in repository [nfiesta_devenv](https://gitlab.com/nfiesta/nfiesta_devenv).
+
 ## Create functionality on production DB
 
 Last step is to create DB objects inside you running (production) DB. You can do it by commands:
