@@ -37,6 +37,13 @@ REMARKS:
 run tests from sql directory and compare results with expected directory.
 Command needs to be run with PostgreSQL superuser (to be able to drop and recreate contrib\_regression database).
 
+For production, it is recomended to use Linux [bare-metal](https://en.wikipedia.org/wiki/Bare-metal_server) installation.
+For development / testing, it is also possible to use Windows 10 with virtualization – preferable Docker or WSL (Windows Subsystem for Linux):
+
+* Windows 10 build 18917 or higher (not tested): WSL2 (see https://devblogs.microsoft.com/commandline/announcing-wsl-2/)
+* Windows 10 other: WSL1 or Docker for windows – see https://docs.docker.com/docker-for-windows/install/ (Linux containers)
+* Linux: see https://docs.docker.com/install/linux/docker-ce/ubuntu/
+
 ## Create functionality on production DB
 
 Last step is to create DB objects inside you running (production) DB. You can do it by commands:
