@@ -16,11 +16,11 @@
 create or replace view @extschema@.v_conf_overview as (
 with w_confs AS MATERIALIZED (
 	select
-		t_estimate_conf.id as conf_id,
-		t_total_estimate_conf.id as tec_id,
-		t_aux_conf.id as tac_id,
-		t_total_estimate_conf_denom.id as tec_d_id,
-		t_aux_conf_denom.id as tac_d_id,
+		t_estimate_conf.id as estimate_conf,
+		t_total_estimate_conf.id as total_estimate_conf,
+		t_aux_conf.id as aux_conf,
+		t_total_estimate_conf_denom.id as total_estimate_conf__denom,
+		t_aux_conf_denom.id as aux_conf__denom,
 		case 	when 
 				t_total_estimate_conf.id is not null and 
 				t_aux_conf.id is null and 
@@ -69,7 +69,8 @@ with w_confs AS MATERIALIZED (
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
 		t_variable.target_variable, c_target_variable.label as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
-		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label
+		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end
 ------------------------additional info end-------------------------------------
 	from @extschema@.t_estimate_conf
         inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -94,25 +95,27 @@ with w_confs AS MATERIALIZED (
 		array_agg(t_panel2total_2ndph_estimate_conf.panel order by t_panel2total_2ndph_estimate_conf.panel) as t_panel2total_2ndph_estimate_conf_panels,
 		array_agg(t_panel2total_2ndph_estimate_conf.reference_year_set order by t_panel2total_2ndph_estimate_conf.panel) as est_data_2ndph_ref_year_sets
 	from w_confs
-	inner join @extschema@.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.tec_id)
-	group by conf_id, tec_id, tac_id, tec_d_id, tac_d_id,
-			estimate_type_str, sigma, force_synthetic,
-			param_area, param_area_code, 
-			model, model_description, 
-			estimation_cell, estimation_cell_label, estimation_cell_collection, target_variable, target_variable_label, 
-			sub_population_category, sub_population_category_label, area_domain_category, area_domain_category_label
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.total_estimate_conf)
+	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.aux_conf, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
+			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
+			w_confs.param_area, w_confs.param_area_code,
+			w_confs.model, w_confs.model_description,
+			w_confs.estimation_cell, w_confs.estimation_cell_label, w_confs.estimation_cell_collection, w_confs.target_variable, w_confs.target_variable_label,
+			w_confs.sub_population_category, w_confs.sub_population_category_label, w_confs.area_domain_category, w_confs.area_domain_category_label,
+			w_confs.estimate_date_begin, w_confs.estimate_date_end
 )
 	select w_confs_2nd_panels.*,
 		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
 	from w_confs_2nd_panels
-	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.tac_id)
-	group by conf_id, tec_id, tac_id, tec_d_id, tac_d_id,
-			estimate_type_str, sigma, force_synthetic,
-			param_area, param_area_code, 
-			model, model_description, 
-			estimation_cell, estimation_cell_label, estimation_cell_collection, target_variable, target_variable_label, 
-			sub_population_category, sub_population_category_label, area_domain_category, area_domain_category_label,
-			t_panel2total_2ndph_estimate_conf_panels, est_data_2ndph_ref_year_sets
+	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.aux_conf)
+	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
+			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
+			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_code,
+			w_confs_2nd_panels.model, w_confs_2nd_panels.model_description,
+			w_confs_2nd_panels.estimation_cell, w_confs_2nd_panels.estimation_cell_label, w_confs_2nd_panels.estimation_cell_collection, w_confs_2nd_panels.target_variable, w_confs_2nd_panels.target_variable_label,
+			w_confs_2nd_panels.sub_population_category, w_confs_2nd_panels.sub_population_category_label, w_confs_2nd_panels.area_domain_category, w_confs_2nd_panels.area_domain_category_label,
+			w_confs_2nd_panels.estimate_date_begin, w_confs_2nd_panels.estimate_date_end,
+			w_confs_2nd_panels.t_panel2total_2ndph_estimate_conf_panels, w_confs_2nd_panels.est_data_2ndph_ref_year_sets
 
 );
 --select * from @extschema@.v_conf_overview;

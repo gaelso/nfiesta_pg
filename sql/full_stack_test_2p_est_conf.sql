@@ -22,7 +22,7 @@ select
 	v_conf_overview.tac_id as aux_conf,
 	false as force_synthetic --v_conf_overview.force_synthetic
 from nfiesta_test.v_conf_overview
-inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.tec_id = t_total_estimate_conf.id)
+inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.total_estimate_conf = t_total_estimate_conf.id)
 inner join nfiesta_test.t_variable on (
 	v_conf_overview.target_variable = t_variable.target_variable and
         case when (t_variable.sub_population_category is not null) then
@@ -306,12 +306,12 @@ from w_conf
 
 ------------------------------------------2p/2p
 with w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id 
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf 
 )
 , w_2pr as (
 	select 
-		nom.tec_id as nom__tec_id,
-		denom.tec_id as denom__tec_id
+		nom.total_estimate_conf as nom__tec_id,
+		denom.total_estimate_conf as denom__tec_id
 	from 
 	w_2pt as nom
 	inner join w_2pt as denom on (nom.estimation_cell = denom.estimation_cell 
@@ -325,15 +325,15 @@ from w_2pr
 order by nom__tec_id, denom__tec_id;
 ------------------------------------------2p/1p
 with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
 )
 , w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf
 )
 , w_21pr as (
 	select 
-		nom.tec_id as nom__tec_id,
-		denom.tec_id as denom__tec_id
+		nom.total_estimate_conf as nom__tec_id,
+		denom.total_estimate_conf as denom__tec_id
 	from 
 	w_2pt as nom
 	inner join w_1pt as denom on (nom.estimation_cell = denom.estimation_cell 
@@ -346,15 +346,15 @@ order by nom__tec_id, denom__tec_id;
 
 ------------------------------------------1p/2p
 with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
 )
 , w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf
 )
 , w_12pr as (
 	select 
-		nom.tec_id as nom__tec_id,
-		denom.tec_id as denom__tec_id
+		nom.total_estimate_conf as nom__tec_id,
+		denom.total_estimate_conf as denom__tec_id
 	from 
 	w_1pt as nom
 	inner join w_2pt as denom on (nom.estimation_cell = denom.estimation_cell 

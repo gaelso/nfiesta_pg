@@ -20,7 +20,7 @@ select
 	'' as note,
 	t_variable.id as target_variable
 from nfiesta_test.v_conf_overview
-inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.tec_id = t_total_estimate_conf.id)
+inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.total_estimate_conf = t_total_estimate_conf.id)
 inner join nfiesta_test.t_variable on (
 	v_conf_overview.target_variable = t_variable.target_variable and
         case when (t_variable.sub_population_category is not null) then
@@ -345,12 +345,12 @@ from w_conf
  select nfiesta_test.fn_1p_est_configuration(122::integer, '2011-01-01'::date, '2015-12-31'::date, ''::varchar, 4::integer);
 
 with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by conf_id
+	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
 )
 , w_1pr as (
 	select 
-		nom.tec_id as nom__tec_id,
-		denom.tec_id as denom__tec_id
+		nom.total_estimate_conf as nom__tec_id,
+		denom.total_estimate_conf as denom__tec_id
 	from 
 	w_1pt as nom
 	inner join w_1pt as denom on (nom.estimation_cell = denom.estimation_cell and nom.target_variable = 1 and denom.target_variable = 2)
