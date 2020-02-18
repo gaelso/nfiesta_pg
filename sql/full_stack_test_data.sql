@@ -11512,11 +11512,18 @@ COPY nfiesta_test.t_cluster_configuration  FROM stdin;
 -- Data for Name: t_strata_set; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
-COPY nfiesta_test.t_strata_set  FROM stdin;
-1	1	CM border	Czechia-Moravia border	Region of the border between Czechia and Moravia.
-2	1	MS	Moravian and Silesian region	Region of Silesia and central-East part of Moravia.
-\.
+CREATE EXTENSION file_fdw with schema public;
+CREATE SERVER csv_files FOREIGN DATA WRAPPER file_fdw;
+CREATE SCHEMA csv;
+CREATE FOREIGN TABLE csv.strata_sets (
+	country		integer				not null,
+	strata_set	character varying(20)		not null,
+	label		character varying(120)		not null,
+	comment		text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/strata_sets.csv' );
 
+insert into nfiesta_test.t_strata_set(country, strata_set, label, comment) select * from csv.strata_sets ;
 
 --
 -- Data for Name: t_stratum; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
