@@ -26,21 +26,16 @@ CREATE SCHEMA csv;
 --
 -- Dumped from database version 12.1 (Debian 12.1-1.pgdg100+1)
 -- Dumped by pg_dump version 12.1 (Debian 12.1-1.pgdg100+1)
-SET statement_timeout = 0;
+/*SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
- set_config 
-------------
- 
-(1 row)
-
 SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
-SET row_security = off;
+SET row_security = off;*/
 --
 -- Data for Name: c_area_domain; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -133,15 +128,104 @@ CREATE FOREIGN TABLE csv.strata_sets (
 	comment		text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/strata_sets.csv' );
-insert into nfiesta_test.t_strata_set(country, strata_set, label, comment) select * from csv.strata_sets ;
+insert into nfiesta_test.t_strata_set(country, strata_set, label, comment)
+select * from csv.strata_sets ;
 --
 -- Data for Name: t_stratum; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.t_stratum  FROM stdin;
+CREATE FOREIGN TABLE csv.strata (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	label			character varying(120)		not null,
+	stratum_geometry	text				not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/strata.csv' );
+insert into nfiesta_test.t_stratum(stratum, area_m2, comment, geom, strata_set, label)
+select
+	stratum,
+	public.ST_Area(public.ST_GeomFromEWKT(stratum_geometry)) as area_m2,
+	comment,
+	public.ST_GeomFromEWKT(stratum_geometry) as geom,
+	(select id from nfiesta_test.t_strata_set where t_strata_set.strata_set = strata.strata_set) as strata_set,
+	label
+from csv.strata ;
 --
 -- Data for Name: t_panel; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.t_panel  FROM stdin;
+CREATE FOREIGN TABLE csv.panels (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	panel			character varying(20)		not null,
+	label			character varying(120)		not null,
+	cluster_configuration	character varying(20)		not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/panels.csv' );
+insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, comment)
+select
+	(select id from nfiesta_test.t_stratum where t_stratum.stratum = panels.stratum) as stratum,
+	panel,
+	(select id from nfiesta_test.t_cluster_configuration where t_cluster_configuration.cluster_configuration = panels.cluster_configuration) as cluster_configuration,
+	label,
+	comment
+from csv.panels ;
+/*COPY nfiesta_test.t_panel  FROM stdin;
+1	1	\N	NFRD7- 2plots	2	NFRD7- 2 plots within rotated cluster	\N
+2	3	\N	NFRD12- 2plots	2	NFRD12- 2 plots within rotated cluster	\N
+5	5	\N	NFRD14- 1plot, s2a	1	NFRD14- 1 s2a center plot within cluster	\N
+6	2	\N	NFRD11- 1plot, s2a	1	NFRD11- 1 s2a center plot within cluster	\N
+7	2	\N	NFRD11- 1plot, s2b	1	NFRD11- 1 s2b center plot within cluster	\N
+8	4	\N	NFRD13- 1plot, s2a	1	NFRD13- 1 s2a center plot within cluster	\N
+9	4	\N	NFRD13- 1plot, s2b	1	NFRD13- 1 s2b center plot within cluster	\N
+\.*/
+with w_stratum as (
+	select
+		t_stratum.id,
+		t_stratum.stratum,
+		t_stratum.geom,
+		t_cluster_configuration.cluster_configuration,
+		case 	when t_cluster_configuration.cluster_configuration in ( '2p-r', '2p', '4p' ) then
+					public.st_distance(
+						public.ST_GeometryN(t_cluster_configuration.geom, 1),
+						public.ST_GeometryN(t_cluster_configuration.geom, 2))::integer
+		end as cluster_distance
+	from nfiesta_test.t_stratum
+	inner join nfiesta_test.t_panel on (t_stratum.id = t_panel.stratum)
+	inner join nfiesta_test.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+)
+, w_stratum_buff as (
+	select
+		id,
+		stratum,
+		case 	when cluster_configuration = '2p-r' then
+					nfiesta_test.fn_create_buffered_geometry(geom, 100, cluster_distance)
+				when cluster_configuration = '2p' then
+					nfiesta_test.fn_create_buffered_geometry(geom, 200, cluster_distance)
+				when cluster_configuration = '4p' then
+					nfiesta_test.fn_create_buffered_geometry(geom, 300, cluster_distance)
+				when cluster_configuration = '1p' then
+					NULL
+				else
+					nfiesta_test.fn_create_buffered_geometry(geom, 0, NULL::integer)
+		end as buff_geom
+	from w_stratum
+)
+, w_stratum_buff_area as (
+	select
+		id,
+		stratum,
+		buff_geom as geom_buffered,
+		public.st_area(buff_geom) as area_m2_buffered
+	from w_stratum_buff
+)
+update nfiesta_test.t_stratum set
+	buffered_area_m2 = w_stratum_buff_area.area_m2_buffered,
+	geom_buffered = w_stratum_buff_area.geom_buffered
+from w_stratum_buff_area where w_stratum_buff_area.id = t_stratum.id
+;
 --
 -- Data for Name: cm_cluster2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
