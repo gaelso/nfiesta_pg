@@ -19,6 +19,10 @@
 -- be it a past or future CZNFI publication.
 --
 
+CREATE EXTENSION file_fdw with schema public;
+CREATE SERVER csv_files FOREIGN DATA WRAPPER file_fdw;
+CREATE SCHEMA csv;
+
 --
 -- PostgreSQL database dump
 --
@@ -11501,20 +11505,40 @@ COPY nfiesta_test.t_cluster  FROM stdin;
 -- Data for Name: t_cluster_configuration; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
-COPY nfiesta_test.t_cluster_configuration  FROM stdin;
-1	1p	f	\N	\N	1	one point cluster	\N
-2	2p-r	t	t	010400000002000000010100000000000000000000000000000000000000010100000000000000000000000000000000005940	2	two point rotated cluster	\N
-3	4p	t	f	01040000000400000001010000000000000000000000000000000000000001010000000000000000C06240000000000000000001010000000000000000C062400000000000C06240010100000000000000000000000000000000C06240	4	four point nonrotated cluster	\N
-\.
+CREATE FOREIGN TABLE csv.cluster_configurations (
+	country			integer				not null,
+	cluster_configuration	character varying(20)		not null,
+	label			character varying(120)		not null,
+	cluster_design		boolean				not null,
+	cluster_rotation	boolean				not null,
+	cluster_geom		text,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/cluster_configurations.csv' );
 
+insert into nfiesta_test.t_cluster_configuration(cluster_configuration, cluster_design, cluster_rotation, geom, plots_per_cluster, label, comment)
+select
+	cluster_configuration as cluster_configuration,
+	cluster_design as cluster_design,
+	cluster_rotation as cluster_rotation,
+	public.ST_GeomFromText(cluster_geom)::public.geometry(MULTIPOINT) as geom,
+	case when cluster_design then
+		public.ST_NumGeometries(public.ST_GeomFromText(cluster_geom)::public.geometry(MultiPoint))
+	else
+		1
+	end as plots_per_cluster,
+	label as label,
+	comment as comment
+from csv.cluster_configurations;
+
+/*COPY nfiesta_test.t_cluster_configuration  FROM stdin;
+3	4p	t	f	01040000000400000001010000000000000000000000000000000000000001010000000000000000C06240000000000000000001010000000000000000C062400000000000C06240010100000000000000000000000000000000C06240	4	four point nonrotated cluster	\N
+\.*/
 
 --
 -- Data for Name: t_strata_set; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
-CREATE EXTENSION file_fdw with schema public;
-CREATE SERVER csv_files FOREIGN DATA WRAPPER file_fdw;
-CREATE SCHEMA csv;
 CREATE FOREIGN TABLE csv.strata_sets (
 	country		integer				not null,
 	strata_set	character varying(20)		not null,

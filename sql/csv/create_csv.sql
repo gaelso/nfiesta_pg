@@ -1,6 +1,7 @@
 \copy (
 	select country, strata_set, label, comment from nfiesta_test.t_strata_set
 ) TO '/builds/nfiesta/nfiesta_pg/sql/csv/strata_sets.csv' DELIMITER ',' CSV HEADER;
+
 \copy (
 	select
 		t_strata_set.country,
@@ -12,3 +13,24 @@
 	from nfiesta_test.t_stratum
 	inner join nfiesta_test.t_strata_set on t_strata_set.id = t_stratum.strata_set
 ) TO '/builds/nfiesta/nfiesta_pg/sql/csv/strata.csv' DELIMITER ',' CSV HEADER;
+
+\copy (
+	select
+		c_country.id as country,
+		t_cluster_configuration.cluster_configuration, t_cluster_configuration.label,
+		t_cluster_configuration.cluster_design, t_cluster_configuration.cluster_rotation,
+		st_astext(t_cluster_configuration.geom) as cluster_geom, t_cluster_configuration.comment
+	from nfiesta_test.t_cluster_configuration
+	inner join nfiesta_test.t_panel ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join nfiesta_test.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+	inner join nfiesta_test.c_country ON c_country.id = t_strata_set.country
+	group by
+		c_country.id,
+		t_cluster_configuration.cluster_configuration, t_cluster_configuration.label,
+		t_cluster_configuration.cluster_design, t_cluster_configuration.cluster_rotation,
+		st_astext(t_cluster_configuration.geom), t_cluster_configuration.comment,
+		t_cluster_configuration.id
+	order by t_cluster_configuration.id
+) TO '/builds/nfiesta/nfiesta_pg/sql/csv/cluster_configurations.csv' DELIMITER ',' CSV HEADER;
+
