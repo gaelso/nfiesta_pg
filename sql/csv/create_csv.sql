@@ -65,7 +65,7 @@
 
 \copy (
 	select
-		c_country.id,
+		c_country.id as country,
 		t_strata_set.strata_set,
 		t_stratum.stratum,
 		t_panel.panel,

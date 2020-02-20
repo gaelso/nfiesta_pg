@@ -289,7 +289,22 @@ COPY nfiesta_test.c_target_variable  FROM stdin;
 -- Data for Name: t_cluster; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
+CREATE FOREIGN TABLE csv.clusters (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	panel			character varying(20)		not null,
+	cluster			character varying(20)		not null,
+	sampling_weight		float				not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/clusters.csv' );
 
+insert into nfiesta_test.t_cluster(cluster, comment)
+select
+	cluster,
+	comment
+from csv.clusters;
 
 --
 -- Data for Name: t_cluster_configuration; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -357,9 +372,9 @@ OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/
 insert into nfiesta_test.t_stratum(stratum, area_m2, comment, geom, strata_set, label)
 select
 	stratum,
-	ST_Area(ST_Transform(ST_GeomFromEWKT(stratum_geometry), 5221)) as area_m2,
+	ST_Area(ST_GeomFromEWKT(stratum_geometry)) as area_m2,
 	comment,
-	ST_Transform(ST_GeomFromEWKT(stratum_geometry), 5221) as geom,
+	ST_GeomFromEWKT(stratum_geometry) as geom,
 	(select id from nfiesta_test.t_strata_set where t_strata_set.strata_set = strata.strata_set) as strata_set,
 	label
 from csv.strata ;
@@ -448,6 +463,12 @@ from w_stratum_buff_area where w_stratum_buff_area.id = t_stratum.id
 -- Data for Name: cm_cluster2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
+insert into nfiesta_test.cm_cluster2panel_mapping(panel, cluster, sampling_weight)
+select
+	(select id from nfiesta_test.t_panel where t_panel.panel = clusters.panel) as panel,
+	(select id from nfiesta_test.t_cluster where t_cluster.cluster = clusters.cluster) as cluster,
+	sampling_weight
+from csv.clusters;
 
 --
 -- Data for Name: f_p_plot; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant

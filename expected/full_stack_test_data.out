@@ -87,7 +87,21 @@ COPY nfiesta_test.c_target_variable  FROM stdin;
 --
 -- Data for Name: t_cluster; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.t_cluster  FROM stdin;
+CREATE FOREIGN TABLE csv.clusters (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	panel			character varying(20)		not null,
+	cluster			character varying(20)		not null,
+	sampling_weight		float				not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/clusters.csv' );
+insert into nfiesta_test.t_cluster(cluster, comment)
+select
+	cluster,
+	comment
+from csv.clusters;
 --
 -- Data for Name: t_cluster_configuration; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -106,9 +120,9 @@ select
 	cluster_configuration as cluster_configuration,
 	cluster_design as cluster_design,
 	cluster_rotation as cluster_rotation,
-	public.ST_GeomFromText(cluster_geom)::public.geometry(MULTIPOINT) as geom,
+	ST_GeomFromText(cluster_geom)::geometry(MULTIPOINT) as geom,
 	case when cluster_design then
-		public.ST_NumGeometries(public.ST_GeomFromText(cluster_geom)::public.geometry(MultiPoint))
+		ST_NumGeometries(ST_GeomFromText(cluster_geom)::geometry(MultiPoint))
 	else
 		1
 	end as plots_per_cluster,
@@ -145,9 +159,9 @@ OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/
 insert into nfiesta_test.t_stratum(stratum, area_m2, comment, geom, strata_set, label)
 select
 	stratum,
-	public.ST_Area(public.ST_GeomFromEWKT(stratum_geometry)) as area_m2,
+	ST_Area(ST_GeomFromEWKT(stratum_geometry)) as area_m2,
 	comment,
-	public.ST_GeomFromEWKT(stratum_geometry) as geom,
+	ST_GeomFromEWKT(stratum_geometry) as geom,
 	(select id from nfiesta_test.t_strata_set where t_strata_set.strata_set = strata.strata_set) as strata_set,
 	label
 from csv.strata ;
@@ -188,9 +202,9 @@ with w_stratum as (
 		t_stratum.geom,
 		t_cluster_configuration.cluster_configuration,
 		case 	when t_cluster_configuration.cluster_configuration in ( '2p-r', '2p', '4p' ) then
-					public.st_distance(
-						public.ST_GeometryN(t_cluster_configuration.geom, 1),
-						public.ST_GeometryN(t_cluster_configuration.geom, 2))::integer
+					st_distance(
+						ST_GeometryN(t_cluster_configuration.geom, 1),
+						ST_GeometryN(t_cluster_configuration.geom, 2))::integer
 		end as cluster_distance
 	from nfiesta_test.t_stratum
 	inner join nfiesta_test.t_panel on (t_stratum.id = t_panel.stratum)
@@ -218,7 +232,7 @@ with w_stratum as (
 		id,
 		stratum,
 		buff_geom as geom_buffered,
-		public.st_area(buff_geom) as area_m2_buffered
+		st_area(buff_geom) as area_m2_buffered
 	from w_stratum_buff
 )
 update nfiesta_test.t_stratum set
@@ -229,7 +243,12 @@ from w_stratum_buff_area where w_stratum_buff_area.id = t_stratum.id
 --
 -- Data for Name: cm_cluster2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.cm_cluster2panel_mapping  FROM stdin;
+insert into nfiesta_test.cm_cluster2panel_mapping(panel, cluster, sampling_weight)
+select
+	(select id from nfiesta_test.t_panel where t_panel.panel = clusters.panel) as panel,
+	(select id from nfiesta_test.t_cluster where t_cluster.cluster = clusters.cluster) as cluster,
+	sampling_weight
+from csv.clusters;
 --
 -- Data for Name: f_p_plot; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
