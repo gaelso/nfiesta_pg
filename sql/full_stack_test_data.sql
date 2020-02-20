@@ -61565,12 +61565,20 @@ COPY nfiesta_test.cm_plot2cluster_config_mapping  FROM stdin;
 -- Data for Name: t_inventory_campaign; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
-COPY nfiesta_test.t_inventory_campaign  FROM stdin;
-1	NFI1	NFI1	1. cyklus Národní inventarizace lesa (2001 - 2004)
-2	NFI2	NFI2	2. cyklus Národní inventarizace lesa (2011 - 2015)
-3	NFI3	NFI3	3. cyklus Národní inventarizace lesa (od 2016)
-\.
+CREATE FOREIGN TABLE csv.inventory_campaigns (
+	country			integer				not null,
+	inventory_campaign	character varying(20)		not null,
+	label			character varying(120)		not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/inventory_campaigns.csv' );
 
+insert into nfiesta_test.t_inventory_campaign(inventory, label, comment)
+select
+	inventory_campaign,
+	label,
+	comment
+from csv.inventory_campaigns ;
 
 --
 -- Data for Name: t_reference_year_set; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
