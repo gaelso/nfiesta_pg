@@ -252,7 +252,26 @@ from csv.clusters;
 --
 -- Data for Name: f_p_plot; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.f_p_plot  FROM stdin;
+CREATE FOREIGN TABLE csv.plots (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	panel			character varying(20)		not null,
+	cluster			character varying(20)		not null,
+	plot			character varying(20)		not null,
+	plot_geometry		text,
+	coordinates_degraded	boolean,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plots.csv' );
+insert into nfiesta_test.f_p_plot(plot, geom, cluster, coordinates_degraded, comment)
+select
+	plot,
+	ST_GeomFromEWKT(plot_geometry) as geom,
+	(select id from nfiesta_test.t_cluster where t_cluster.cluster = plots.cluster) as cluster,
+	coordinates_degraded,
+	comment
+from csv.plots ;
 --
 -- Data for Name: cm_plot2cell_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --

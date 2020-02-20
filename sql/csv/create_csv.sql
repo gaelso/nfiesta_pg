@@ -80,3 +80,24 @@
 	inner join nfiesta_test.c_country ON c_country.id = t_strata_set.country
 ) TO '/builds/nfiesta/nfiesta_pg/sql/csv/clusters.csv' DELIMITER ',' CSV HEADER
 ;
+
+\copy (
+	select
+		c_country.id as country,
+		t_strata_set.strata_set,
+		t_stratum.stratum,
+		t_panel.panel,
+		t_cluster.cluster,
+		f_p_plot.plot,
+		ST_AsEWKT(f_p_plot.geom) as plot_geometry,
+		f_p_plot.coordinates_degraded,
+		f_p_plot.comment
+	from nfiesta_test.f_p_plot
+	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+	inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join nfiesta_test.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+	inner join nfiesta_test.c_country ON c_country.id = t_strata_set.country
+) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plots.csv' DELIMITER ',' CSV HEADER
+;
