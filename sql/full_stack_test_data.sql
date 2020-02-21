@@ -61578,33 +61578,32 @@ select
 	inventory_campaign,
 	label,
 	comment
-from csv.inventory_campaigns ;
+from csv.inventory_campaigns;
 
 --
 -- Data for Name: t_reference_year_set; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
-COPY nfiesta_test.t_reference_year_set  FROM stdin;
-1	1	2001 - 2004	2001-01-01	2004-12-31	NFI1 (2001-2004)	\N
-2	2	2011 - 2014	2011-01-01	2014-12-31	NFI2 (2011-2014)	\N
-3	2	2011 - 2015	2011-01-01	2015-12-31	NFI2 (2011-2015)	\N
-4	3	2016 - 2020	2016-01-01	2020-12-31	NFI3 (2016-2020)	\N
-5	1	2001	2001-01-01	2001-12-31	2001	\N
-6	1	2002	2002-01-01	2002-12-31	2002	\N
-7	1	2003	2003-01-01	2003-12-31	2003	\N
-8	1	2004	2004-01-01	2004-12-31	2004	\N
-9	2	2011	2011-01-01	2011-12-31	2011	\N
-10	2	2012	2012-01-01	2012-12-31	2012	\N
-11	2	2013	2013-01-01	2013-12-31	2013	\N
-12	2	2014	2014-01-01	2014-12-31	2014	\N
-13	2	2015	2015-01-01	2015-12-31	2015	\N
-14	3	2016	2016-01-01	2016-12-31	2016	\N
-15	3	2017	2017-01-01	2017-12-31	2017	\N
-16	3	2018	2018-01-01	2018-12-31	2018	\N
-17	3	2019	2019-01-01	2019-12-31	2019	\N
-18	3	2020	2020-01-01	2020-12-31	2020	\N
-\.
+CREATE FOREIGN TABLE csv.reference_year_sets (
+	country			integer				not null,
+	inventory_campaign	character varying(20)		not null,
+	reference_year_set	character varying(20)		not null,
+	label			character varying(120)		not null,
+	reference_date_begin	date				not null,
+	reference_date_end	date				not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/reference_year_sets.csv' );
 
+insert into nfiesta_test.t_reference_year_set(inventory_campaign, reference_year_set, reference_date_begin, reference_date_end, label, comment)
+select
+	(select id from nfiesta_test.t_inventory_campaign where t_inventory_campaign.inventory = reference_year_sets.inventory_campaign),
+	reference_year_set,
+	reference_date_begin,
+	reference_date_end,
+	label,
+	comment
+from csv.reference_year_sets;
 
 --
 -- Data for Name: cm_refyearset2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant

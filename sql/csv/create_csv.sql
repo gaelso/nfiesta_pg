@@ -1,3 +1,4 @@
+/*
 \copy (
 	select
 		country,
@@ -122,4 +123,32 @@
 		t_inventory_campaign.comment
 	order by t_inventory_campaign.inventory
 ) TO '/builds/nfiesta/nfiesta_pg/sql/csv/inventory_campaigns.csv' DELIMITER ',' CSV HEADER
+;
+*/
+\copy (
+	select
+		c_country.id as country,
+		t_inventory_campaign.inventory as inventory_campaign,
+		t_reference_year_set.reference_year_set,
+		t_reference_year_set.label,
+		t_reference_year_set.reference_date_begin,
+		t_reference_year_set.reference_date_end,
+		t_reference_year_set.comment
+	from nfiesta_test.t_inventory_campaign
+	inner join nfiesta_test.t_reference_year_set ON t_reference_year_set.inventory_campaign = t_inventory_campaign.id
+	inner join nfiesta_test.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.reference_year_set = t_reference_year_set.id
+	inner join nfiesta_test.t_panel ON t_panel.id = cm_refyearset2panel_mapping.panel
+	inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join nfiesta_test.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+	inner join nfiesta_test.c_country ON c_country.id = t_strata_set.country
+	group by
+		c_country.id,
+		t_inventory_campaign.inventory,
+		t_reference_year_set.reference_year_set,
+		t_reference_year_set.label,
+		t_reference_year_set.reference_date_begin,
+		t_reference_year_set.reference_date_end,
+		t_reference_year_set.comment
+	order by t_reference_year_set.reference_year_set
+) TO '/builds/nfiesta/nfiesta_pg/sql/csv/reference_year_sets.csv' DELIMITER ',' CSV HEADER
 ;

@@ -295,11 +295,29 @@ select
 	inventory_campaign,
 	label,
 	comment
-from csv.inventory_campaigns ;
+from csv.inventory_campaigns;
 --
 -- Data for Name: t_reference_year_set; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.t_reference_year_set  FROM stdin;
+CREATE FOREIGN TABLE csv.reference_year_sets (
+	country			integer				not null,
+	inventory_campaign	character varying(20)		not null,
+	reference_year_set	character varying(20)		not null,
+	label			character varying(120)		not null,
+	reference_date_begin	date				not null,
+	reference_date_end	date				not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/reference_year_sets.csv' );
+insert into nfiesta_test.t_reference_year_set(inventory_campaign, reference_year_set, reference_date_begin, reference_date_end, label, comment)
+select
+	(select id from nfiesta_test.t_inventory_campaign where t_inventory_campaign.inventory = reference_year_sets.inventory_campaign),
+	reference_year_set,
+	reference_date_begin,
+	reference_date_end,
+	label,
+	comment
+from csv.reference_year_sets;
 --
 -- Data for Name: cm_refyearset2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
