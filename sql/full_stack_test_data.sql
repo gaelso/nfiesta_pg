@@ -61620,6 +61620,7 @@ CREATE FOREIGN TABLE csv.plot_measurement_dates (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_measurement_dates.csv' );
 
+create index on nfiesta_test.f_p_plot(plot);
 insert into nfiesta_test.t_plot_measurement_dates(plot, reference_year_set, measurement_date)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_measurement_dates.plot),
@@ -61631,22 +61632,22 @@ from csv.plot_measurement_dates;
 -- Data for Name: cm_refyearset2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
-/*
-COPY nfiesta_test.cm_refyearset2panel_mapping  FROM stdin;
-5	5	3
-6	5	4
-7	1	1
-8	1	2
-9	2	1
-10	2	2
-1	6	3
-3	8	3
-11	6	4
-12	8	4
-13	7	4
-14	9	4
-\.
-*/
+with w_data as (
+	select
+		t_panel.id as t_panel__id,
+		t_reference_year_set.id as t_reference_year_set__id
+	from nfiesta_test.t_panel
+	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join nfiesta_test.t_cluster ON t_cluster.id = cm_cluster2panel_mapping.cluster
+	inner join nfiesta_test.f_p_plot ON f_p_plot.cluster = t_cluster.id
+	inner join nfiesta_test.t_plot_measurement_dates ON t_plot_measurement_dates.plot = f_p_plot.gid
+	inner join nfiesta_test.t_reference_year_set ON t_reference_year_set.id = t_plot_measurement_dates.reference_year_set
+	group by t_panel.id, t_reference_year_set.id
+	order by t_panel.id, t_reference_year_set.id
+)
+insert into nfiesta_test.cm_refyearset2panel_mapping (panel, reference_year_set)
+select t_panel__id, t_reference_year_set__id from w_data;
+;
 
 --
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
