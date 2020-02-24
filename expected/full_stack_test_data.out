@@ -271,11 +271,38 @@ select
 	(select id from nfiesta_test.t_cluster where t_cluster.cluster = plots.cluster) as cluster,
 	coordinates_degraded,
 	comment
-from csv.plots ;
+from csv.plots;
+create index on nfiesta_test.f_p_plot(plot);
 --
 -- Data for Name: cm_plot2cell_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.cm_plot2cell_mapping  FROM stdin;
+CREATE FOREIGN TABLE csv.plot_cell_associations (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	cluster				character varying(20)		not null,
+	plot				character varying(20)		not null,
+	estimation_cell_collection 	character varying(20)		not null,
+	estimation_cell			character varying(20)		not null,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_cell_associations.csv' );
+CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta_test.cm_plot2cell_mapping (plot, estimation_cell);
+ALTER TABLE nfiesta_test.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
+NOTICE:  ALTER TABLE / ADD CONSTRAINT USING INDEX will rename index "cm_plot2cell_mapping_plot_estimation_cell_idx" to "cm_plot2cell_mapping__unique_estimation_cell"
+with w_dist_associations as (
+	select country, cluster, plot, estimation_cell
+	from csv.plot_cell_associations
+	group by country, cluster, plot, estimation_cell
+)
+insert into nfiesta_test.cm_plot2cell_mapping(plot, estimation_cell)
+select
+	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = w_dist_associations.plot),
+	(select id from nfiesta_test.c_estimation_cell where c_estimation_cell.label = w_dist_associations.estimation_cell)
+from w_dist_associations
+order by plot, estimation_cell
+;
 --
 -- Data for Name: cm_plot2cluster_config_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -331,7 +358,6 @@ CREATE FOREIGN TABLE csv.plot_measurement_dates (
 	comment			text*/
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_measurement_dates.csv' );
-create index on nfiesta_test.f_p_plot(plot);
 insert into nfiesta_test.t_plot_measurement_dates(plot, reference_year_set, measurement_date)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_measurement_dates.plot),
