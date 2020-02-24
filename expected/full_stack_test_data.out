@@ -319,6 +319,25 @@ select
 	comment
 from csv.reference_year_sets;
 --
+-- Data for Name: t_plot_measurement_dates; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.plot_measurement_dates (
+	country			integer				not null,
+	reference_year_set	character varying(20)		not null,
+	cluster			character varying(20)		not null,
+	plot			character varying(20)		not null,
+	label			character varying(120)		not null,
+	measurement_date	date/*,
+	comment			text*/
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_measurement_dates.csv' );
+insert into nfiesta_test.t_plot_measurement_dates(plot, reference_year_set, measurement_date)
+select
+	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_measurement_dates.plot),
+	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_measurement_dates.reference_year_set),
+	measurement_date
+from csv.plot_measurement_dates;
+--
 -- Data for Name: cm_refyearset2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 COPY nfiesta_test.cm_refyearset2panel_mapping  FROM stdin;
@@ -326,10 +345,6 @@ COPY nfiesta_test.cm_refyearset2panel_mapping  FROM stdin;
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 COPY nfiesta_test.t_auxiliary_data  FROM stdin;
---
--- Data for Name: t_plot_measurement_dates; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-COPY nfiesta_test.t_plot_measurement_dates  FROM stdin;
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
