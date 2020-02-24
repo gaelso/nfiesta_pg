@@ -243,8 +243,7 @@
 					"pt.reference_year_set                       AS ref_year_id",
 				"FROM %schema%.t_estimate_conf                     AS ec",
 				"LEFT JOIN %schema%.t_total_estimate_conf          AS tc  ON (tc.id = ec.total_estimate_conf)",
-				"LEFT JOIN %schema%.t_total_estimate_data          AS ed  ON (tc.id = ed.total_estimate_conf)",
-				"LEFT JOIN %schema%.t_panel2total_2ndph_est_data   AS pt  ON (ed.id = pt.total_estimate_data)",
+				"LEFT JOIN %schema%.t_panel2total_2ndph_estimate_conf   AS pt  ON (tc.id = pt.total_estimate_conf)",
 				"LEFT JOIN %schema%.t_panel                        AS l   ON (l.id = pt.panel)",
 				"LEFT JOIN %schema%.t_stratum                      AS s   ON (s.id = l.stratum)",
 			")",
@@ -292,14 +291,13 @@
 				"LEFT JOIN %schema%.c_estimate_type                AS et  ON (et.id = ec.estimate_type)",
 				"LEFT JOIN %schema%.t_total_estimate_conf          AS tc  ON (tc.id = ec.total_estimate_conf)",
 				"LEFT JOIN %schema%.c_phase_estimate_type          AS pe  ON (pe.id = tc.phase_estimate_type)",
-				"LEFT JOIN %schema%.t_total_estimate_data          AS ed  ON (tc.id = ed.total_estimate_conf)",
-				"LEFT JOIN %schema%.t_variable                     AS w   ON (w.id  = ed.variable)",
+				"LEFT JOIN %schema%.t_variable                     AS w   ON (w.id  = tc.target_variable)",
 				"LEFT JOIN %schema%.c_estimation_cell              AS d   ON (d.id  = tc.estimation_cell)",
 				"LEFT JOIN %schema%.c_estimation_cell_collection   AS b   ON (b.id  = d.estimation_cell_collection)",
 				"LEFT JOIN %schema%.c_target_variable              AS v   ON (v.id  = w.target_variable)",
 				"LEFT JOIN %schema%.c_area_domain_category         AS adc ON (adc.id = w.area_domain_category)",
 				"LEFT JOIN %schema%.c_sub_population_category      AS spc ON (spc.id = w.sub_population_category)",
-				"LEFT JOIN %schema%.t_aux_conf                     AS ax  ON (ax.id = ed.aux_conf)",
+				"LEFT JOIN %schema%.t_aux_conf                     AS ax  ON (ax.id = tc.aux_conf)",
 				"LEFT JOIN %schema%.t_model                        AS m   ON (m.id = ax.model)",
 				"LEFT JOIN %schema%.f_a_param_area                 AS q   ON (q.gid = ax.param_area)",
 			")",
@@ -448,7 +446,7 @@
 	{
 		#	Function parameters:
 		# 	data        <- NFiestaData;		# Input data (list of data.frames obtained by function fnLoadData)
-		#	estimate	<- 20;			# Estimate identifier
+		#	estimate	<- 533;			# Estimate identifier
 
 		#	rm (data, estimate);
 		# 	rm (a, id);
@@ -457,22 +455,22 @@
 		# Return type - initialization
 
 		a	       			<- list();
-		a$Plots	 			<- NA;
+			a$Plots	 		<- NA;
 			a$PlotList			<- NA;
 			a$PlotIdentifierList 	<- NA;
 			a$ClusterList		<- NA;
 			a$ClusterIdentifierList <- NA;
 			a$CellList			<- NA;
-		a$Target	 			<- NA;
+			a$Target	 		<- NA;
 			a$TargetPlotList  	<- NA;
-		a$Aux		 			<- NA;
-		a$Cell	 			<- NA;
-		a$Param	 			<- NA;
-		a$Model				<- NA;
-		a$Panel	 			<- NA;
+			a$Aux		 		<- NA;
+			a$Cell	 		<- NA;
+			a$Param	 		<- NA;
+			a$Model			<- NA;
+			a$Panel	 		<- NA;
 			a$PanelPlots		<- list();
 			a$PanelClusters   	<- list();
-		a$Conf	 			<- NA;
+			a$Conf	 		<- NA;
 			a$EstimateId		<- NA;
 			a$VariableId   		<- NA;
 			a$AreaDomainId 		<- NA;
@@ -491,6 +489,16 @@
 		a$Conf       <- data$Conf [data$Conf$est_id  == a$EstimateId,];
 		a$Conf	 <- data.frame(a$Conf, row.names = NULL);
 
+		# This code checks that just one and only one estimate configuration exists for estimate identifier
+		if ( nrow(a$Conf) < 1 ) {
+			stop (paste("There is no estimate configuration for given estimate identifier!",
+					"(est_id = ", a$EstimateId, ")", sep = ""));
+		}
+		if ( nrow(a$Conf) > 1 ) {
+			stop (paste("There are more estimate configurations than one for given estimate identifier!",
+					"(est_id = ", a$EstimateId, ")", sep = ""));
+		}
+
 		# This code selects panels and reference year set for estimate identifier
 		a$Panel      <- data$Panel[data$Panel$est_id == a$EstimateId,];
 		a$Panel$id	 <- 1:nrow(a$Panel);
@@ -501,16 +509,6 @@
 		if ( nrow(a$Panel) != length(unique(paste(a$Panel$panel_id, a$Panel$ref_year_id, sep = '|'))) ) {
 			warning(paste("Combination of panel identifier and reference year set identifier have to be unique for given estimate identifier!",
 					  "(est_id = ", a$EstimateId, ")", sep = ""));
-		}
-
-		# This code checks that just one and only one estimate configuration exists for estimate identifier
-		if ( nrow(a$Conf) < 1 ) {
-			stop (paste("There is no estimate configuration for given estimate identifier!",
-					"(est_id = ", a$EstimateId, ")", sep = ""));
-		}
-		if ( nrow(a$Conf) > 1 ) {
-			stop (paste("There are more estimate configurations than one for given estimate identifier!",
-					"(est_id = ", a$EstimateId, ")", sep = ""));
 		}
 
 		# This code checks that one or more panels exists for estimate identifier
