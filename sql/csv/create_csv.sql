@@ -1,4 +1,3 @@
-/*
 \copy (
 	select
 		country,
@@ -152,7 +151,6 @@
 	order by t_reference_year_set.reference_year_set
 ) TO '/builds/nfiesta/nfiesta_pg/sql/csv/reference_year_sets.csv' DELIMITER ',' CSV HEADER
 ;
-*/
 
 /*
 with w_dates as (
@@ -219,4 +217,30 @@ where w_dates.n = ((w_random.rn * (w_random.n - 1))::int + 1)
 	inner join nfiesta_test.c_estimation_cell_collection ON c_estimation_cell_collection.id = c_estimation_cell.estimation_cell_collection
 	order by c_country.id, t_cluster.cluster, f_p_plot.plot
 ) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_cell_associations.csv' DELIMITER ',' CSV HEADER
+;
+
+\copy (
+	select
+		c_country.id as country,
+		t_strata_set.strata_set,
+		t_stratum.stratum,
+		t_panel.panel,
+		t_cluster.cluster,
+		f_p_plot.plot,
+		c_auxiliary_variable.label as auxiliary_variable,
+		c_auxiliary_variable_category.label as auxiliary_variable_category,
+		t_auxiliary_data as value,
+		NULL::text as comment
+	from nfiesta_test.f_p_plot
+	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+	inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join nfiesta_test.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+	inner join nfiesta_test.c_country ON c_country.id = t_strata_set.country
+	inner join nfiesta_test.t_auxiliary_data ON t_auxiliary_data.plot = f_p_plot.gid
+	inner join nfiesta_test.c_auxiliary_variable_category ON c_auxiliary_variable_category.id = t_auxiliary_data.auxiliary_variable_category
+	inner join nfiesta_test.c_auxiliary_variable ON c_auxiliary_variable.id = c_auxiliary_variable_category.auxiliary_variable
+	order by c_country.id, t_cluster.cluster, f_p_plot.plot
+) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' DELIMITER ',' CSV HEADER
 ;
