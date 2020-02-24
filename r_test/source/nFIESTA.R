@@ -435,7 +435,7 @@
 
 #	Examples:
 
-#	NFiestaData   <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta_test", user = "vagrant", password = "vagrant");
+#	NFiestaData   <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta_test", user = "guest", password = "guest");
 #	NFiestaData   <- fnLoadData();
 
 
@@ -1162,7 +1162,7 @@
 
 # 	Example:
 
-#	head ( fnTractLocalDensity(data = fnSelectData(data = NFiestaData, estimate =   533)), n = 20);
+#	head ( fnTractLocalDensity(data = fnSelectData(data = NFiestaData, estimate =   534)), n = 20);
 
 
 	####################################################################################################
@@ -2085,7 +2085,7 @@
 	{
 		# 	Function parameters:
 		#	data      <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
-		#	estimate  <- 563;					# Estimate identifier
+		#	estimate  <- 534;					# Estimate identifier
 		#	verbose   <- FALSE;				# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
 		#	inList    <- FALSE;				# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 										#	    - FALSE (default) - function returns only main result (single-phase estimation of the total and variance) in data.frame object
@@ -2246,7 +2246,7 @@
 						cell_id   = a$cell_id,
 						cell_name = a$cell_name,
 						total     = a$total,
-						var       = a$val)
+						var       = a$var)
 				);
 			}
 		}
