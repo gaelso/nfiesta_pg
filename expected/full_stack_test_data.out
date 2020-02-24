@@ -419,7 +419,32 @@ from csv.plot_auxiliary_data;
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.t_target_data  FROM stdin;
+CREATE FOREIGN TABLE csv.plot_target_data (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	cluster				character varying(20)		not null,
+	plot				character varying(20)		not null,
+	target_variable			character varying(30)		not null,
+	reference_year_set		character varying(20)		not null,
+	sub_population			character varying(30)		not null,
+	sub_population_category		character varying(30)		not null,
+	area_domain			character varying(30)		not null,
+	area_domain_category		character varying(30)		not null,
+	value				double precision		not null,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' );
+insert into nfiesta_test.t_target_data(plot, target_variable, sub_population_category, value, area_domain_category, reference_year_set)
+select
+	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_target_data.plot),
+	(select id from nfiesta_test.c_target_variable where c_target_variable.label = plot_target_data.target_variable),
+	(select id from nfiesta_test.c_sub_population_category where c_sub_population_category.label = plot_target_data.sub_population_category),
+	value,
+	(select id from nfiesta_test.c_area_domain_category where c_area_domain_category.label = plot_target_data.area_domain_category),
+	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set)
+from csv.plot_target_data;
 --
 -- Name: c_area_domain_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
