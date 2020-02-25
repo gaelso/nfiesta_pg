@@ -17,7 +17,7 @@ function(data, estimate)
 {
 #Function parameters:
 # data        <- NFiestaData;# Input data (list of data.frames obtained by function fnLoadData)
-#estimate<- 20;# Estimate identifier
+#estimate<- 533;# Estimate identifier
 
 #rm (data, estimate);
 # rm (a, id);
@@ -60,6 +60,16 @@ a$EstimateId <- estimate;
 a$Conf       <- data$Conf [data$Conf$est_id  == a$EstimateId,];
 a$Conf <- data.frame(a$Conf, row.names = NULL);
 
+# This code checks that just one and only one estimate configuration exists for estimate identifier
+if ( nrow(a$Conf) < 1 ) {
+stop (paste("There is no estimate configuration for given estimate identifier!",
+"(est_id = ", a$EstimateId, ")", sep = ""));
+}
+if ( nrow(a$Conf) > 1 ) {
+stop (paste("There are more estimate configurations than one for given estimate identifier!",
+"(est_id = ", a$EstimateId, ")", sep = ""));
+}
+
 # This code selects panels and reference year set for estimate identifier
 a$Panel      <- data$Panel[data$Panel$est_id == a$EstimateId,];
 a$Panel$id <- 1:nrow(a$Panel);
@@ -70,16 +80,6 @@ a$Panel <- data.frame(a$Panel, row.names = NULL);
 if ( nrow(a$Panel) != length(unique(paste(a$Panel$panel_id, a$Panel$ref_year_id, sep = '|'))) ) {
 warning(paste("Combination of panel identifier and reference year set identifier have to be unique for given estimate identifier!",
   "(est_id = ", a$EstimateId, ")", sep = ""));
-}
-
-# This code checks that just one and only one estimate configuration exists for estimate identifier
-if ( nrow(a$Conf) < 1 ) {
-stop (paste("There is no estimate configuration for given estimate identifier!",
-"(est_id = ", a$EstimateId, ")", sep = ""));
-}
-if ( nrow(a$Conf) > 1 ) {
-stop (paste("There are more estimate configurations than one for given estimate identifier!",
-"(est_id = ", a$EstimateId, ")", sep = ""));
 }
 
 # This code checks that one or more panels exists for estimate identifier
