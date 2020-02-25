@@ -178,7 +178,7 @@ data.frame(
 cell_id   = a$cell_id,
 cell_name = a$cell_name,
 total     = a$total,
-var       = a$val)
+var       = a$var)
 );
 }
 }

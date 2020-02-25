@@ -1,10 +1,11 @@
 Package: nfiesta
 Type: Package
 Title: nfiesta
-Version: 1.1
-Date: 2019-08-07
+Version: 1.2
+Date: 2020-02-24
 Author: Jiri Zavodsky
 Maintainer: Jiri Zavodsky <zavodsky.j@seznam.cz>
 Description: Set of functions for validation NFIESTA system.
 License: EUPL
 Imports: RPostgreSQL
+Requirements: PostgreSQL database with extension nfiesta version 2.2.11
