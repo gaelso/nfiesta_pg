@@ -45,7 +45,7 @@ REGRESS = install_test so_version \
 	full_stack_test_2p_est_conf \
 	full_stack_test_2p_v_conf_overview \
 	full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio \
-	full_stack_test_remove_param_area \
+	full_stack_test_remove_param_area
 
 REGRESS_COMPLETE = install_test so_version \
 	fn_inverse \
@@ -58,7 +58,7 @@ REGRESS_COMPLETE = install_test so_version \
 	full_stack_test_2p_est_conf \
 	full_stack_test_2p_v_conf_overview \
 	full_stack_test_2p_data_complete full_stack_test_2p_total_complete full_stack_test_2p_ratio_complete \
-	full_stack_test_remove_param_area \
+	full_stack_test_remove_param_area
 
 installcheck-complete:
 	make installcheck REGRESS="$(REGRESS_COMPLETE)"
