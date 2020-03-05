@@ -17,12 +17,16 @@ WHERE param_area_code = 'NFR27';
 
 SELECT nfiesta_test.fn_create_param_area(3, estimation_cells, 'NFRDs')
 FROM
-	(SELECT array_agg(id) AS estimation_cells 
+	(SELECT array_agg(id) AS estimation_cells
 	FROM nfiesta_test.c_estimation_cell
-	WHERE array[id] <@ array[44,45,46,47,48]) AS t1
+	WHERE label in ('25kmE4625N2925', '25kmE4625N2950', '25kmE4650N2900', '25kmE4650N2925', '25kmE4650N2950')) AS t1
 ;
 
-SELECT nfiesta_test.fn_create_param_area(3, ARRAY[47,48,131], 'NFRDs')
+SELECT nfiesta_test.fn_create_param_area(3, estimation_cells, 'NFRDs')
+FROM
+	(SELECT array_append(array_agg(id), 131) AS estimation_cells
+	FROM nfiesta_test.c_estimation_cell
+	WHERE label in ('25kmE4650N2925', '25kmE4650N2950')) AS t1
 ;
 
 
