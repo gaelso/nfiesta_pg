@@ -70,7 +70,10 @@ INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_be
 VALUES
 	($1, $2, $3, concat('2p;T=',_target_label,';Cell=',_cell,';PA_code=',_param_area_code, ';model=',_model,_note), $5, 2, $7, $6)
 RETURNING id
+ON CONFLICT DO NOTHING
 INTO _total_estimate_conf;
+
+IF _total_estimate_conf IS NOT NULL THEN
 
 -- test on param_area_coverage
 	SELECT
@@ -192,6 +195,10 @@ ON
 -- insert into table t_estimate_conf
 INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 SELECT 1, _total_estimate_conf, NULL;
+
+ELSE
+	RAISE NOTICE 'Pro zadané parametry konfigurace již existuje.';
+END IF;
 
 RETURN _total_estimate_conf;
 

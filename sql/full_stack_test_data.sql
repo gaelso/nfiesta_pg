@@ -70,7 +70,7 @@ COPY nfiesta_test.c_auxiliary_variable  FROM stdin;
 --
 
 COPY nfiesta_test.c_auxiliary_variable_category  FROM stdin;
-1	1	forest	Forest area coming from OLIL 2013 in hectars.
+1	1	forest	Forest area coming from OLIL 2013 in hectars.	\N	\N	\N
 \.
 
 
