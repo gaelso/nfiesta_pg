@@ -181,7 +181,7 @@ COPY nfiesta_test.c_param_area_type  FROM stdin;
 /*
 select
 	format(
-		'SELECT nfiesta_test.fn_create_param_area(%s, estimation_cells, ''%s'') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_ cell WHERE label IN (SELECT UNNEST(''%s''::text[]))) AS t1;'
+		'SELECT nfiesta_test.fn_create_param_area(%s, estimation_cells, ''%s'') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST(''%s''::text[]))) AS t1;'
 		, f_a_param_area.param_area_type,
 		f_a_param_area.param_area_code,
 		array_agg(c_estimation_cell.label order by c_estimation_cell.label)
@@ -246,7 +246,8 @@ SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD11') FROM (SE
 SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD12') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4775N2975,25kmE4800N2950,NFR30,NFR31,NFR33,NFRD12}'::text[]))) AS t1;
 SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD13') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR34,NFR35,NFRD13}'::text[]))) AS t1;
 SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD14') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4875N2925,25kmE4900N2950,NFR36,NFR37,NFR38,NFR39,NFR40,NFR41,NFRD14}'::text[]))) AS t1;
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD7') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4675N2925,25kmE4700N2925,NFR16,NFRD7}'::text[]))) AS t1;SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE460N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_ cell WHERE label IN (SELECT UNNEST('{50kmE460N290}'::text[]))) AS t1;
+SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD7') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4675N2925,25kmE4700N2925,NFR16,NFRD7}'::text[]))) AS t1;
+SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE460N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{50kmE460N290}'::text[]))) AS t1;
 
 --
 -- Data for Name: t_model; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
