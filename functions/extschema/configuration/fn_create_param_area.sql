@@ -66,7 +66,8 @@ BEGIN
 	FROM
 		@extschema@.cm_plot2cell_mapping
 	WHERE
-		array[estimation_cell] <@ _estimation_cells;
+		array[estimation_cell] <@ _estimation_cells
+	GROUP BY plot, _param_area;
 
 RETURN _param_area;
 
