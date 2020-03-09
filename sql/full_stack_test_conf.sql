@@ -261,59 +261,13 @@ COPY nfiesta_test.t_model  FROM stdin;
 -- Data for Name: t_aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
-COPY nfiesta_test.t_aux_conf  FROM stdin;
-1	1	1	NFR16 - forest from OLIL	f
-2	2	1	NFR27 - forest from OLIL	f
-3	3	1	NFR28 - forest from OLIL	f
-4	4	1	NFR29 - forest from OLIL	f
-5	5	1	NFR30 - forest from OLIL	f
-6	6	1	NFR31 - forest from OLIL	f
-7	7	1	NFR32 - forest from OLIL	f
-8	8	1	NFR33 - forest from OLIL	f
-9	9	1	NFR34 - forest from OLIL	f
-10	10	1	NFR35 - forest from OLIL	f
-11	11	1	NFR36 - forest from OLIL	f
-12	12	1	NFR37 - forest from OLIL	f
-13	13	1	NFR38 - forest from OLIL	f
-14	14	1	NFR39 - forest from OLIL	f
-15	15	1	NFR40 - forest from OLIL	f
-16	16	1	NFR41 - forest from OLIL	f
-17	17	1	50kmE460N290 - forest from OLIL	f
-18	18	1	50kmE460N295 - forest from OLIL	f
-19	19	1	50kmE465N285 - forest from OLIL	f
-20	20	1	50kmE465N290 - forest from OLIL	f
-21	21	1	50kmE465N295 - forest from OLIL	f
-22	22	1	50kmE470N285 - forest from OLIL	f
-23	23	1	50kmE470N290 - forest from OLIL	f
-24	24	1	50kmE470N295 - forest from OLIL	f
-25	25	1	50kmE470N300 - forest from OLIL	f
-26	26	1	50kmE475N285 - forest from OLIL	f
-27	27	1	50kmE475N290 - forest from OLIL	f
-28	28	1	50kmE475N295 - forest from OLIL	f
-29	29	1	50kmE475N300 - forest from OLIL	f
-30	30	1	50kmE480N285 - forest from OLIL	f
-31	31	1	50kmE480N290 - forest from OLIL	f
-32	32	1	50kmE480N295 - forest from OLIL	f
-33	33	1	50kmE480N300 - forest from OLIL	f
-34	34	1	50kmE480N305 - forest from OLIL	f
-35	35	1	50kmE485N285 - forest from OLIL	f
-36	36	1	50kmE485N290 - forest from OLIL	f
-37	37	1	50kmE485N295 - forest from OLIL	f
-38	38	1	50kmE485N300 - forest from OLIL	f
-39	39	1	50kmE485N305 - forest from OLIL	f
-40	40	1	50kmE490N290 - forest from OLIL	f
-41	41	1	50kmE490N295 - forest from OLIL	f
-42	42	1	50kmE490N300 - forest from OLIL	f
-43	43	1	50kmE495N295 - forest from OLIL	f
-44	44	1	NFRD7 - forest from OLIL	f
-45	45	1	NFRD11 - forest from OLIL	f
-46	46	1	NFRD12 - forest from OLIL	f
-47	47	1	NFRD13 - forest from OLIL	f
-48	48	1	NFRD14 - forest from OLIL	f
-49	49	1	MS - forest from OLIL	f
-50	50	1	CM border - forest from OLIL	f
-\.
-
+insert into nfiesta_test.t_aux_conf( param_area, model, description, sigma)
+select
+	gid,
+	1 as model,
+	concat(param_area_code, ' - ', 'forest from OLIL') as description,
+	false as sigma
+from nfiesta_test.f_a_param_area order by gid;
 
 --
 -- Data for Name: t_aux_total; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
