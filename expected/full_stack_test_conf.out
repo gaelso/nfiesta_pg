@@ -355,12 +355,6 @@ SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD7') FROM (SEL
                    50
 (1 row)
 
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE460N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{50kmE460N290}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
-                   51
-(1 row)
-
 --
 -- Data for Name: t_model; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -532,7 +526,106 @@ COPY nfiesta_test.t_model_variables  FROM stdin;
 --
 -- Data for Name: t_panel2aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.t_panel2aux_conf  FROM stdin;
+/*
+select
+	format ('(''%s'', %s, %s, ''%s''::boolean),', t_panel.panel, t_aux_conf.param_area, t_aux_conf.model, t_aux_conf.sigma)
+from nfiesta_test.t_panel2aux_conf
+inner join nfiesta_test.t_aux_conf ON t_aux_conf.id = t_panel2aux_conf.aux_conf
+inner join nfiesta_test.t_panel ON t_panel.id = t_panel2aux_conf.panel;
+*/
+with w_data (t_panel__panel, t_aux_conf__param_area, t_aux_conf__model, t_aux_conf__sigma) as (
+	values
+		('NFRD14- 1plot, s2a', 11, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 12, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 13, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 14, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 15, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 16, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 31, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 35, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 36, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 37, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 40, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 41, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 42, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 43, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 48, 1, 'f'::boolean),
+		('NFRD14- 1plot, s2a', 49, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 2, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 3, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 4, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 7, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 32, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 33, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 34, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 37, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 38, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 39, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 41, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 42, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 45, 1, 'f'::boolean),
+		('NFRD11- 1plot, s2a', 49, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 9, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 10, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 26, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 27, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 30, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 31, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 32, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 33, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 35, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 36, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 37, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 47, 1, 'f'::boolean),
+		('NFRD13- 1plot, s2a', 49, 1, 'f'::boolean),
+		('NFRD7- 2plots', 1, 1, 'f'::boolean),
+		('NFRD12- 2plots', 6, 1, 'f'::boolean),
+		('NFRD7- 2plots', 17, 1, 'f'::boolean),
+		('NFRD12- 2plots', 22, 1, 'f'::boolean),
+		('NFRD12- 2plots', 10, 1, 'f'::boolean),
+		('NFRD12- 2plots', 47, 1, 'f'::boolean),
+		('NFRD7- 2plots', 19, 1, 'f'::boolean),
+		('NFRD12- 2plots', 29, 1, 'f'::boolean),
+		('NFRD7- 2plots', 50, 1, 'f'::boolean),
+		('NFRD7- 2plots', 44, 1, 'f'::boolean),
+		('NFRD12- 2plots', 31, 1, 'f'::boolean),
+		('NFRD12- 2plots', 8, 1, 'f'::boolean),
+		('NFRD12- 2plots', 50, 1, 'f'::boolean),
+		('NFRD12- 2plots', 23, 1, 'f'::boolean),
+		('NFRD12- 2plots', 9, 1, 'f'::boolean),
+		('NFRD7- 2plots', 22, 1, 'f'::boolean),
+		('NFRD12- 2plots', 25, 1, 'f'::boolean),
+		('NFRD7- 2plots', 27, 1, 'f'::boolean),
+		('NFRD7- 2plots', 21, 1, 'f'::boolean),
+		('NFRD12- 2plots', 5, 1, 'f'::boolean),
+		('NFRD12- 2plots', 49, 1, 'f'::boolean),
+		('NFRD12- 2plots', 1, 1, 'f'::boolean),
+		('NFRD12- 2plots', 28, 1, 'f'::boolean),
+		('NFRD7- 2plots', 46, 1, 'f'::boolean),
+		('NFRD12- 2plots', 33, 1, 'f'::boolean),
+		('NFRD7- 2plots', 20, 1, 'f'::boolean),
+		('NFRD7- 2plots', 28, 1, 'f'::boolean),
+		('NFRD12- 2plots', 24, 1, 'f'::boolean),
+		('NFRD7- 2plots', 23, 1, 'f'::boolean),
+		('NFRD12- 2plots', 44, 1, 'f'::boolean),
+		('NFRD7- 2plots', 6, 1, 'f'::boolean),
+		('NFRD7- 2plots', 24, 1, 'f'::boolean),
+		('NFRD12- 2plots', 27, 1, 'f'::boolean),
+		('NFRD12- 2plots', 26, 1, 'f'::boolean),
+		('NFRD12- 2plots', 32, 1, 'f'::boolean),
+		('NFRD7- 2plots', 8, 1, 'f'::boolean),
+		('NFRD12- 2plots', 46, 1, 'f'::boolean)
+)
+insert into nfiesta_test.t_panel2aux_conf (aux_conf, panel)
+select
+	(select id from nfiesta_test.t_aux_conf where
+		t_aux_conf.param_area = w_data.t_aux_conf__param_area and
+		t_aux_conf.model = w_data.t_aux_conf__model and
+		t_aux_conf.sigma = w_data.t_aux_conf__sigma
+	),
+	(select id from nfiesta_test.t_panel where t_panel.panel = w_data.t_panel__panel)
+from w_data
+;
 --
 -- Name: c_param_area_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
