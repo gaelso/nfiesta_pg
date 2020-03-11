@@ -13,8 +13,9 @@
 --
 refresh materialized view nfiesta_test.v_ldsity_conf;
 with w_conf as (
-		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' and sigma = False
-			and param_area <= 48
+		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total'
+			and sigma = False
+			and param_area_code not in ('MS', 'CM border')
 )
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, (select count(*) as cnt from w_conf) from w_conf

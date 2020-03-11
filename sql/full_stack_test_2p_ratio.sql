@@ -13,8 +13,9 @@
 --
 refresh materialized view nfiesta_test.v_ldsity_conf;
 with w_conf as (
-		select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p2p_ratio' and sigma = False
-			and param_area <= 48
+		select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p2p_ratio'
+			and sigma = False
+			and param_area_code not in ('MS', 'CM border')
 )
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, total_estimate_conf__denom, (select count(*) as cnt from w_conf) from w_conf
@@ -33,8 +34,9 @@ select estimate_conf, (res).point, (res).var, version, t_start as calc_started, 
 from w_res
 ;
 with w_conf as (
-		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p1p_ratio' and sigma = False
-			and param_area <= 48
+		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p1p_ratio'
+			and sigma = False
+			and param_area_code not in ('MS', 'CM border')
 )
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, total_estimate_conf__denom, (select count(*) as cnt from w_conf) from w_conf
@@ -53,8 +55,9 @@ select estimate_conf, (res).point, (res).var, version, t_start as calc_started, 
 from w_res
 ;
 with w_conf as (
-		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p2p_ratio' and sigma = False
-			and param_area <= 48
+		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p2p_ratio'
+			and sigma = False
+			and param_area_code not in ('MS', 'CM border')
 )
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, total_estimate_conf__denom, (select count(*) as cnt from w_conf) from w_conf
