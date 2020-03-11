@@ -34,4 +34,4 @@ select v_conf_overview.estimate_conf, round(point::numeric, 10) as point, round(
 from nfiesta_test.t_result 
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf) 
 where estimate_type_str = '1p1p_ratio' 
-order by v_conf_overview.estimate_conf;
+order by estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description;
