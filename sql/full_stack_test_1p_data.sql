@@ -16,13 +16,24 @@ with w_data as (
 		from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total'
 		) as confs
 )
-select	estimate_conf,
-	stratum, attribute, nb_sampling_units, sweight_strata_sum,
-	round(lambda_d_plus::numeric, 10) as buffered_area_ha,
-	sum(cluster) as cids_sum,
-	sum(ldsity_d) as ldsitys_sum,
-	sum(sweight) as sweights_sum,
-	round(sum(sweight_strata_sum / (lambda_d_plus * sweight))::numeric, 10) as pix_sum
-from w_data group by estimate_conf, stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
-order by estimate_conf, stratum, attribute
+, w_agg as (
+	select	estimate_conf, stratum, attribute,
+		nb_sampling_units, sweight_strata_sum,
+		round(lambda_d_plus::numeric, 10) as buffered_area_ha,
+		sum(cluster) as cids_sum,
+		sum(ldsity_d) as ldsitys_sum,
+		sum(sweight) as sweights_sum,
+		round(sum(sweight_strata_sum / (lambda_d_plus * sweight))::numeric, 10) as pix_sum
+	from w_data
+	group by estimate_conf, stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
+	order by estimate_conf, stratum, attribute
+)
+select
+	estimation_cell_label, t_stratum.stratum,
+	target_variable_label, area_domain_category_label, sub_population_category_label,
+	nb_sampling_units, sweight_strata_sum, buffered_area_ha, cids_sum, ldsitys_sum, sweights_sum, pix_sum
+from w_agg
+inner join nfiesta_test.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
+inner join nfiesta_test.t_stratum on (w_agg.stratum = t_stratum.id)
+order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_domain_category_label, sub_population_category_label
 ;
