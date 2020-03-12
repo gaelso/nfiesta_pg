@@ -13,4 +13,4 @@
 --
 SELECT * from nfiesta_test.v_conf_overview
 where estimate_type_str in ('2p_total', '1p2p_ratio', '2p1p_ratio', '2p2p_ratio')
-order by estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description;
+order by estimate_type_str, estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description;
