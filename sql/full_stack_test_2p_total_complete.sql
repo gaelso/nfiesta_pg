@@ -19,21 +19,14 @@ with w_conf as (
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, (select count(*) as cnt from w_conf) from w_conf
 )
-, w_res as (
-	select 
-		estimate_conf, clock_timestamp() as t_start, 
-		(select (point2p, var2p, est_info)::nfiesta_test.estimate_result from nfiesta_test.fn_2p_total_var(total_estimate_conf)) as res, 
-		clock_timestamp() as t_stop, version
-	from w_conf_info
-	, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
-	--where nfiesta_test.fn_raise_notice(concat('computing estimate, configuration: '::text, estimate_conf::text, ', ',i::text,' / ', cnt::text)) --PROGRESS MONITORING	
-)
-insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started, calc_duration, sampling_units)
-select estimate_conf, (res).point, (res).var, version, t_start as calc_started, t_stop - t_start as calc_duration, (res).est_info
-from w_res
+	SELECT nfiesta_test.fn_make_estimate(estimate_conf)
+	FROM w_conf_info
 ;
-select v_conf_overview.estimate_conf, round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
-from nfiesta_test.t_result 
-inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf) 
+
+select
+	estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description,
+	round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
+from nfiesta_test.t_result
+inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
 where estimate_type_str = '2p_total' and sigma = False
 order by estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description;
