@@ -32,13 +32,19 @@ with w_data as (
 )
 select
 	estimation_cell_label, t_stratum.stratum,
-	target_variable_label, area_domain_category_label, sub_population_category_label,
-	param_area_code, model_description,
+	c_target_variable.label as target_variable_label, c_area_domain_category.label as area_domain_category_label, c_sub_population_category.label as sub_population_category_label,
+	c_auxiliary_variable_category.label as auxiliary_variable_category_label,
+	param_area_code, model_description, force_synthetic,
 	nb_sampling_units, sweight_strata_sum, buffered_area_ha, cids_sum,
 	sum__ldsity_d, sum__ldsity_d_plus, sum__ldsity_res_d, sum__ldsity_res_d_plus,
 	sweights_sum, pix_sum
 from w_agg
 inner join nfiesta_test.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
 inner join nfiesta_test.t_stratum on (w_agg.stratum = t_stratum.id)
-order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description
+inner join nfiesta_test.t_variable on (w_agg.attribute = t_variable.id)
+left join nfiesta_test.c_target_variable on (t_variable.target_variable = c_target_variable.id)
+left join nfiesta_test.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
+left join nfiesta_test.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
+left join nfiesta_test.c_auxiliary_variable_category on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
+order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_domain_category_label, sub_population_category_label, c_auxiliary_variable_category.label, param_area_code, model_description, force_synthetic
 ;
