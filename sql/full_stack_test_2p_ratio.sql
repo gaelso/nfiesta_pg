@@ -76,9 +76,9 @@ select estimate_conf, (res).point, (res).var, version, t_start as calc_started, 
 from w_res
 ;
 select
-	estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description,
+	estimate_type_str, estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic,
 	round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
-from nfiesta_test.t_result 
+from nfiesta_test.t_result
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
 where estimate_type_str in ('1p2p_ratio', '2p1p_ratio', '2p2p_ratio') and sigma = False
-order by estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description;
+order by estimate_type_str, estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic;
