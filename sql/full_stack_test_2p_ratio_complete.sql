@@ -78,4 +78,4 @@ select
 from nfiesta_test.t_result 
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
 where estimate_type_str in ('1p2p_ratio', '2p1p_ratio', '2p2p_ratio') and sigma = False
-order by estimate_type_str, estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic;
+order by estimate_type_str, estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic, total_estimate_conf__denom;
