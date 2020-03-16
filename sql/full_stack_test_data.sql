@@ -459,6 +459,26 @@ update nfiesta_test.t_stratum set
 from w_stratum_buff_area where w_stratum_buff_area.id = t_stratum.id
 ;
 
+/*
+select stratum, area_m2, buffered_area_m2 from nfiesta_test.t_stratum order by stratum;
++-----------+-------------------+--------------------+
+| stratum   | area_m2           | buffered_area_m2   |
+|-----------+-------------------+--------------------|
+| NFRD11    | 5762510887.656536 | <null>             |
+| NFRD12    | 8025410073.69441  | 8279634668.709105  |
+| NFRD13    | 4851632964.947233 | <null>             |
+| NFRD14    | 7273947545.745548 | <null>             |
+| NFRD7     | 7822509994.809708 | 8076100362.160962  |
++-----------+-------------------+--------------------+
+SELECT 5
+*/
+
+update nfiesta_test.t_stratum set area_m2 = 5762510887.656536, buffered_area_m2 = NULL where stratum = 'NFRD11';
+update nfiesta_test.t_stratum set area_m2 = 8025410073.69441, buffered_area_m2 = 8279634668.709105 where stratum = 'NFRD12';
+update nfiesta_test.t_stratum set area_m2 = 4851632964.947233, buffered_area_m2 = NULL where stratum = 'NFRD13';
+update nfiesta_test.t_stratum set area_m2 = 7273947545.745548, buffered_area_m2 = NULL where stratum = 'NFRD14';
+update nfiesta_test.t_stratum set area_m2 = 7822509994.809708, buffered_area_m2 = 8076100362.160962 where stratum = 'NFRD7';
+
 --
 -- Data for Name: cm_cluster2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
