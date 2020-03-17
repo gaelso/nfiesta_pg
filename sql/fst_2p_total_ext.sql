@@ -15,7 +15,7 @@ refresh materialized view nfiesta_test.v_ldsity_conf;
 with w_conf as (
 		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total'
 			and sigma = False
-			--and param_area_code not in ('MS', 'CM border')
+			and param_area_code in ('MS', 'CM border')
 )
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, (select count(*) as cnt from w_conf) from w_conf
@@ -29,5 +29,5 @@ select
 	round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
 from nfiesta_test.t_result
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
-where estimate_type_str = '2p_total' and sigma = False
+where estimate_type_str = '2p_total' and sigma = False and param_area > 48
 order by estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic;

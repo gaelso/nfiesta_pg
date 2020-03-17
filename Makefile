@@ -37,31 +37,31 @@ DATA =	nfiesta--2.0.4.sql \
 
 REGRESS = install_test so_version \
 	fn_inverse \
-	full_stack_test_data full_stack_test_conf \
-	full_stack_test_analyze \
-	full_stack_test_1p_est_conf \
-	full_stack_test_1p_v_conf_overview \
-	full_stack_test_1p_data full_stack_test_1p_total full_stack_test_1p_ratio \
-	full_stack_test_2p_gbeta \
-	full_stack_test_2p_est_conf \
-	full_stack_test_2p_v_conf_overview \
-	full_stack_test_2p_data full_stack_test_2p_total full_stack_test_2p_ratio \
-	full_stack_test_remove_param_area
+	fst_data fst_conf \
+	fst_analyze \
+	fst_1p_est_conf \
+	fst_1p_v_conf_overview \
+	fst_1p_data fst_1p_total fst_1p_ratio \
+	fst_2p_gbeta \
+	fst_2p_est_conf \
+	fst_2p_v_conf_overview \
+	fst_2p_data fst_2p_total fst_2p_ratio \
+	fst_remove_param_area \
 
 REGRESS_COMPLETE = install_test so_version \
 	fn_inverse \
-	full_stack_test_data full_stack_test_conf \
-	full_stack_test_analyze \
-	full_stack_test_1p_est_conf \
-	full_stack_test_1p_v_conf_overview \
-	full_stack_test_1p_data full_stack_test_1p_total full_stack_test_1p_ratio \
-	full_stack_test_2p_gbeta \
-	full_stack_test_2p_est_conf \
-	full_stack_test_2p_v_conf_overview \
-	full_stack_test_2p_data_complete full_stack_test_2p_total_complete full_stack_test_2p_ratio_complete \
-	full_stack_test_remove_param_area
+	fst_data fst_conf \
+	fst_analyze \
+	fst_1p_est_conf \
+	fst_1p_v_conf_overview \
+	fst_1p_data fst_1p_total fst_1p_ratio \
+	fst_2p_gbeta \
+	fst_2p_est_conf \
+	fst_2p_v_conf_overview \
+	fst_2p_data fst_2p_data_ext fst_2p_total fst_2p_total_ext fst_2p_ratio fst_2p_ratio_ext \
+	fst_remove_param_area \
 
-installcheck-complete:
+installcheck-extended:
 	make installcheck REGRESS="$(REGRESS_COMPLETE)"
 
 # postgres build stuff
