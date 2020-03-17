@@ -76,9 +76,30 @@ select estimate_conf, (res).point, (res).var, version, t_start as calc_started, 
 from w_res
 ;
 select
-	estimate_type_str, estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic,
+	v_conf_overview.estimate_type_str,
+	v_conf_overview.estimation_cell_label,
+	v_conf_overview.target_variable_label,
+	v_conf_overview.area_domain_category_label,
+	v_conf_overview.sub_population_category_label,
+	v_conf_overview.param_area_code,
+	v_conf_overview.model_description,
+	v_conf_overview.force_synthetic,
+	denom.force_synthetic as force_synthetic__denom,
 	round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
-from nfiesta_test.t_result 
+from nfiesta_test.t_result
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
-where estimate_type_str in ('1p2p_ratio', '2p1p_ratio', '2p2p_ratio') and sigma = False and param_area > 48
-order by estimate_type_str, estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic, total_estimate_conf__denom;
+inner join nfiesta_test.t_total_estimate_conf as denom on (v_conf_overview.total_estimate_conf__denom = denom.id )
+where v_conf_overview.estimate_type_str in ('1p2p_ratio', '2p1p_ratio', '2p2p_ratio')
+	and v_conf_overview.sigma = False
+	and v_conf_overview.param_area > 48
+order by
+	v_conf_overview.estimate_type_str,
+	v_conf_overview.estimation_cell_label,
+	v_conf_overview.target_variable_label,
+	v_conf_overview.area_domain_category_label,
+	v_conf_overview.sub_population_category_label,
+	v_conf_overview.param_area_code,
+	v_conf_overview.model_description,
+	v_conf_overview.force_synthetic,
+	denom.force_synthetic
+;
