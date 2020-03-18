@@ -91,7 +91,7 @@ inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_over
 inner join nfiesta_test.t_total_estimate_conf as denom on (v_conf_overview.total_estimate_conf__denom = denom.id )
 where v_conf_overview.estimate_type_str in ('1p2p_ratio', '2p1p_ratio', '2p2p_ratio')
 	and v_conf_overview.sigma = False
-	and v_conf_overview.param_area > 48
+	and v_conf_overview.param_area_code in ('MS', 'CM border')
 order by
 	v_conf_overview.estimate_type_str,
 	v_conf_overview.estimation_cell_label,
