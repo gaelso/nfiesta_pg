@@ -40,14 +40,11 @@ COPY nfiesta_test.c_param_area_type  FROM stdin;
 /*
 select
 	format(
-		'SELECT nfiesta_test.fn_create_param_area(%s, estimation_cells, ''%s'') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST(''%s''::text[]))) AS t1;'
-		, f_a_param_area.param_area_type,
+		'(%s, ''%s'', ''%s''::text[]),',
+		f_a_param_area.param_area_type,
 		f_a_param_area.param_area_code,
 		array_agg(c_estimation_cell.label order by c_estimation_cell.label)
-	) as cmd--,
-	--cm_cell2param_area_mapping.id,
-	--c_estimation_cell.label,
-	--f_a_param_area.param_area_code
+	)
 from nfiesta_test.cm_cell2param_area_mapping
 inner join nfiesta_test.c_estimation_cell ON c_estimation_cell.id = cm_cell2param_area_mapping.estimation_cell
 inner join nfiesta_test.f_a_param_area ON f_a_param_area.gid = cm_cell2param_area_mapping.param_area
@@ -55,305 +52,118 @@ group by f_a_param_area.param_area_code, f_a_param_area.param_area_type
 order by f_a_param_area.param_area_code
 ;
 */
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE460N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{50kmE460N290}'::text[]))) AS t1;
+with w_data (f_a_param_area__param_area_type, f_a_param_area__param_area_code, c_estimation_cell__labels) as (
+	values
+		(1, '50kmE460N290', '{50kmE460N290}'::text[]),
+		(1, '50kmE460N295', '{50kmE460N295}'::text[]),
+		(1, '50kmE465N285', '{50kmE465N285}'::text[]),
+		(1, '50kmE465N290', '{25kmE4650N2900,50kmE465N290}'::text[]),
+		(1, '50kmE465N295', '{25kmE4650N2950,50kmE465N295}'::text[]),
+		(1, '50kmE470N285', '{50kmE470N285}'::text[]),
+		(1, '50kmE470N290', '{25kmE4700N2900,50kmE470N290}'::text[]),
+		(1, '50kmE470N295', '{25kmE4700N2950,50kmE470N295}'::text[]),
+		(1, '50kmE470N300', '{50kmE470N300}'::text[]),
+		(1, '50kmE475N285', '{25kmE4750N2850,50kmE475N285}'::text[]),
+		(1, '50kmE475N290', '{25kmE4750N2900,50kmE475N290}'::text[]),
+		(1, '50kmE475N295', '{25kmE4750N2950,50kmE475N295}'::text[]),
+		(1, '50kmE475N300', '{25kmE4750N3000,50kmE475N300}'::text[]),
+		(1, '50kmE480N285', '{25kmE4800N2850,50kmE480N285}'::text[]),
+		(1, '50kmE480N290', '{25kmE4800N2900,50kmE480N290}'::text[]),
+		(1, '50kmE480N295', '{25kmE4800N2950,50kmE480N295}'::text[]),
+		(1, '50kmE480N300', '{25kmE4800N3000,50kmE480N300,NFR27}'::text[]),
+		(1, '50kmE480N305', '{25kmE4800N3050,50kmE480N305}'::text[]),
+		(1, '50kmE485N285', '{50kmE485N285}'::text[]),
+		(1, '50kmE485N290', '{25kmE4850N2900,50kmE485N290}'::text[]),
+		(1, '50kmE485N295', '{25kmE4850N2950,50kmE485N295}'::text[]),
+		(1, '50kmE485N300', '{25kmE4850N3000,50kmE485N300}'::text[]),
+		(1, '50kmE485N305', '{25kmE4850N3050,50kmE485N305}'::text[]),
+		(1, '50kmE490N290', '{25kmE4900N2900,50kmE490N290}'::text[]),
+		(1, '50kmE490N295', '{25kmE4900N2950,50kmE490N295}'::text[]),
+		(1, '50kmE490N300', '{25kmE4900N3000,50kmE490N300}'::text[]),
+		(1, '50kmE495N295', '{25kmE4950N2950,50kmE495N295}'::text[]),
+		(3, 'CM border', '{25kmE4675N2925,25kmE4700N2900,25kmE4700N2925,25kmE4725N2900,25kmE4725N2925,25kmE4750N2900,25kmE4750N2925,25kmE4750N2950,25kmE4750N2975,25kmE4775N2925,25kmE4775N2950,25kmE4775N2975,25kmE4800N2950,50kmE470N290,50kmE475N295,NFR16,NFR30,NFR31,NFR33,NFRD12,NFRD7}'::text[]),
+		(3, 'MS', '{25kmE4825N2900,25kmE4825N3000,25kmE4850N2900,25kmE4850N2925,25kmE4850N2950,25kmE4850N2975,25kmE4875N2925,25kmE4875N2950,25kmE4875N2975,25kmE4900N2950,25kmE4900N2975,50kmE485N295,NFR27,NFR28,NFR29,NFR32,NFR34,NFR35,NFR36,NFR37,NFR38,NFR39,NFR40,NFR41,NFRD11,NFRD13,NFRD14}'::text[]),
+		(2, 'NFR16', '{25kmE4675N2925,25kmE4700N2925,NFR16,NFRD7}'::text[]),
+		(2, 'NFR27', '{NFR27}'::text[]),
+		(2, 'NFR28', '{NFR28}'::text[]),
+		(2, 'NFR29', '{25kmE4850N2975,NFR29}'::text[]),
+		(2, 'NFR30', '{NFR30}'::text[]),
+		(2, 'NFR31', '{25kmE4775N2975,NFR31}'::text[]),
+		(2, 'NFR32', '{NFR32}'::text[]),
+		(2, 'NFR33', '{NFR33}'::text[]),
+		(2, 'NFR34', '{NFR34}'::text[]),
+		(2, 'NFR35', '{NFR35}'::text[]),
+		(2, 'NFR36', '{NFR36}'::text[]),
+		(2, 'NFR37', '{NFR37}'::text[]),
+		(2, 'NFR38', '{NFR38}'::text[]),
+		(2, 'NFR39', '{NFR39}'::text[]),
+		(2, 'NFR40', '{NFR40}'::text[]),
+		(2, 'NFR41', '{NFR41}'::text[]),
+		(2, 'NFRD11', '{25kmE4825N3000,25kmE4850N2975,NFR27,NFR28,NFR29,NFR32,NFRD11}'::text[]),
+		(2, 'NFRD12', '{25kmE4775N2975,25kmE4800N2950,NFR30,NFR31,NFR33,NFRD12}'::text[]),
+		(2, 'NFRD13', '{NFR34,NFR35,NFRD13}'::text[]),
+		(2, 'NFRD14', '{25kmE4875N2925,25kmE4900N2950,NFR36,NFR37,NFR38,NFR39,NFR40,NFR41,NFRD14}'::text[]),
+		(2, 'NFRD7', '{25kmE4675N2925,25kmE4700N2925,NFR16,NFRD7}'::text[])
+)
+SELECT nfiesta_test.fn_create_param_area(
+	f_a_param_area__param_area_type,
+	(SELECT array_agg(id) FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST(c_estimation_cell__labels))),
+	f_a_param_area__param_area_code
+)
+FROM w_data;
  fn_create_param_area 
 ----------------------
                     1
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE460N295') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{50kmE460N295}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                     2
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE465N285') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{50kmE465N285}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                     3
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE465N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4650N2900,50kmE465N290}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                     4
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE465N295') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4650N2950,50kmE465N295}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                     5
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE470N285') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{50kmE470N285}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                     6
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE470N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4700N2900,50kmE470N290}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                     7
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE470N295') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4700N2950,50kmE470N295}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                     8
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE470N300') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{50kmE470N300}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                     9
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE475N285') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4750N2850,50kmE475N285}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    10
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE475N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4750N2900,50kmE475N290}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    11
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE475N295') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4750N2950,50kmE475N295}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    12
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE475N300') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4750N3000,50kmE475N300}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    13
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE480N285') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4800N2850,50kmE480N285}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    14
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE480N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4800N2900,50kmE480N290}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    15
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE480N295') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4800N2950,50kmE480N295}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    16
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE480N300') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4800N3000,50kmE480N300,NFR27}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    17
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE480N305') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4800N3050,50kmE480N305}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    18
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE485N285') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{50kmE485N285}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    19
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE485N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4850N2900,50kmE485N290}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    20
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE485N295') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4850N2950,50kmE485N295}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    21
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE485N300') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4850N3000,50kmE485N300}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    22
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE485N305') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4850N3050,50kmE485N305}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    23
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE490N290') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4900N2900,50kmE490N290}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    24
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE490N295') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4900N2950,50kmE490N295}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    25
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE490N300') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4900N3000,50kmE490N300}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    26
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(1, estimation_cells, '50kmE495N295') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4950N2950,50kmE495N295}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    27
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(3, estimation_cells, 'CM border') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4675N2925,25kmE4700N2900,25kmE4700N2925,25kmE4725N2900,25kmE4725N2925,25kmE4750N2900,25kmE4750N2925,25kmE4750N2950,25kmE4750N2975,25kmE4775N2925,25kmE4775N2950,25kmE4775N2975,25kmE4800N2950,50kmE470N290,50kmE475N295,NFR16,NFR30,NFR31,NFR33,NFRD12,NFRD7}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    28
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(3, estimation_cells, 'MS') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4825N2900,25kmE4825N3000,25kmE4850N2900,25kmE4850N2925,25kmE4850N2950,25kmE4850N2975,25kmE4875N2925,25kmE4875N2950,25kmE4875N2975,25kmE4900N2950,25kmE4900N2975,50kmE485N295,NFR27,NFR28,NFR29,NFR32,NFR34,NFR35,NFR36,NFR37,NFR38,NFR39,NFR40,NFR41,NFRD11,NFRD13,NFRD14}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    29
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR16') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4675N2925,25kmE4700N2925,NFR16,NFRD7}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    30
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR27') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR27}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    31
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR28') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR28}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    32
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR29') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4850N2975,NFR29}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    33
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR30') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR30}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    34
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR31') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4775N2975,NFR31}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    35
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR32') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR32}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    36
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR33') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR33}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    37
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR34') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR34}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    38
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR35') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR35}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    39
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR36') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR36}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    40
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR37') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR37}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    41
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR38') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR38}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    42
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR39') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR39}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    43
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR40') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR40}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    44
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFR41') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR41}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    45
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD11') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4825N3000,25kmE4850N2975,NFR27,NFR28,NFR29,NFR32,NFRD11}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    46
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD12') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4775N2975,25kmE4800N2950,NFR30,NFR31,NFR33,NFRD12}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    47
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD13') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{NFR34,NFR35,NFRD13}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    48
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD14') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4875N2925,25kmE4900N2950,NFR36,NFR37,NFR38,NFR39,NFR40,NFR41,NFRD14}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    49
-(1 row)
-
-SELECT nfiesta_test.fn_create_param_area(2, estimation_cells, 'NFRD7') FROM (SELECT array_agg(id) AS estimation_cells FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST('{25kmE4675N2925,25kmE4700N2925,NFR16,NFRD7}'::text[]))) AS t1;
- fn_create_param_area 
-----------------------
                    50
-(1 row)
+(50 rows)
 
 --
 -- Data for Name: t_model; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
