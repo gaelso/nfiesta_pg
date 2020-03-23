@@ -433,6 +433,7 @@ COPY nfiesta_test.t_variable  FROM stdin;
 3	1	\N	\N	\N
 4	2	\N	\N	\N
 5	\N	\N	\N	1
+6	\N	\N	\N	2
 \.
 
 
@@ -442,6 +443,7 @@ COPY nfiesta_test.t_variable  FROM stdin;
 
 COPY nfiesta_test.t_model_variables  FROM stdin;
 1	5	1
+2	6	1
 \.
 
 
@@ -614,7 +616,7 @@ SELECT pg_catalog.setval('nfiesta_test.t_model_id_seq', 2, false);
 -- Name: t_model_variables_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_model_variables_id_seq', 2, false);
+SELECT pg_catalog.setval('nfiesta_test.t_model_variables_id_seq', 3, false);
 
 
 --
@@ -628,7 +630,7 @@ SELECT pg_catalog.setval('nfiesta_test.t_panel2aux_conf_id_seq', 81, false);
 -- Name: t_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', 6, false);
+SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', 7, false);
 
 
 --

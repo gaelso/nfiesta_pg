@@ -731,7 +731,7 @@ SELECT pg_catalog.setval('nfiesta_test.c_area_domain_id_seq', 2, false);
 -- Name: c_auxiliary_variable_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_auxiliary_variable_category_id_seq', 2, false);
+SELECT pg_catalog.setval('nfiesta_test.c_auxiliary_variable_category_id_seq', 3, false);
 
 
 --
