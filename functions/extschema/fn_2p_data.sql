@@ -301,11 +301,15 @@ w_configuration AS MATERIALIZED (
 		w_cell_selection.conf_id,
 		w_aux_total.attribute as r,
 		1 as c,
-		w_aux_total.aux_total as val
+		coalesce(w_aux_total.aux_total,
+			@extschema@.fn_raise_notice(
+				format(''t_aux_total not found! conf_id:%s attribute:%s''),
+					w_cell_selection.conf_id, w_aux_total.attribute)::int::float
+			) as val
 	from
 	w_aux_ldsity
 	inner join w_cell_selection on (w_aux_ldsity.conf_id = w_cell_selection.conf_id)
-	inner join w_aux_total on (w_aux_ldsity.attribute = w_aux_total.attribute and w_cell_selection.estimation_cell = w_aux_total.cell)
+	left join w_aux_total on (w_aux_ldsity.attribute = w_aux_total.attribute and w_cell_selection.estimation_cell = w_aux_total.cell)
 )
 , w_DELTA_T AS MATERIALIZED (
 	select
