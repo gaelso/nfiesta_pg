@@ -12,6 +12,41 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+DROP FUNCTION IF EXISTS @extschema@.fn_raise_notice(text);
+-- <function name="fn_raise_notice.sql" schema="extschema" src="functions/extschema/fn_raise_notice.sql">
+--
+-- Copyright 2017, 2020 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+DROP FUNCTION IF EXISTS @extschema@.fn_raise_notice(text, text);
+create or replace function @extschema@.fn_raise_notice(message text, type_of_msg text DEFAULT 'notice') returns boolean as $$
+begin
+	if type_of_msg = 'notice' then
+		raise notice '%	%', clock_timestamp(), message;
+		return true;
+	elsif type_of_msg = 'exception' then
+		raise exception '%>%', clock_timestamp(), message;
+		return true;
+	else
+		raise exception 'type_of_msg not known';
+		return false;
+	end if;
+end;
+$$ language plpgsql;
+--select @extschema@.fn_raise_notice('start of ETL')
+
+-- </function>
+
 -- <function name="fn_2p_data.sql" schema="extschema" src="functions/extschema/fn_2p_data.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
@@ -318,8 +353,9 @@ w_configuration AS MATERIALIZED (
 		1 as c,
 		coalesce(w_aux_total.aux_total,
 			@extschema@.fn_raise_notice(
-				format(''t_aux_total not found! conf_id:%s attribute:%s''),
-					w_cell_selection.conf_id, w_aux_total.attribute)::int::float
+				format(''fn_2p_data.w_t: t_aux_total not found! (conf_id:%s attribute:%s)'', w_cell_selection.conf_id, w_aux_ldsity.attribute),
+				''exception''
+			)::int::float
 			) as val
 	from
 	w_aux_ldsity
