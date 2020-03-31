@@ -61,6 +61,8 @@ REGRESS_COMPLETE = install_test so_version \
 	fst_2p_data fst_2p_data_ext fst_2p_total fst_2p_total_ext fst_2p_ratio fst_2p_ratio_ext \
 	fst_remove_param_area \
 
+all:
+
 installcheck-extended:
 	make installcheck REGRESS="$(REGRESS_COMPLETE)"
 
