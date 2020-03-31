@@ -303,10 +303,12 @@ w_configuration AS MATERIALIZED (
 		1 as c,
 		coalesce(w_aux_total.aux_total,
 			@extschema@.fn_raise_notice(
-				format(''fn_2p_data.w_t: t_aux_total not found! (conf_id:%s attribute:%s)'', w_cell_selection.conf_id, w_aux_ldsity.attribute),
+				format(''fn_2p_data.w_t: t_aux_total not found! (conf_id:%s attribute:%s)'',
+					w_cell_selection.conf_id,
+					w_aux_ldsity.attribute),
 				''exception''
 			)::int::float
-			) as val
+		) as val
 	from
 	w_aux_ldsity
 	inner join w_cell_selection on (w_aux_ldsity.conf_id = w_cell_selection.conf_id)
