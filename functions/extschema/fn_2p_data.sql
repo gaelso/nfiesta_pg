@@ -289,18 +289,30 @@ w_configuration AS MATERIALIZED (
 	order by A.r
 )
 , w_t AS MATERIALIZED (
-	select 
-		w_cell_selection.conf_id,
-		attribute as r,
-		1 as c,
-		aux_total as val 
-	from
-	(select estimation_cell as cell, t_variable.id as attribute, aux_total 
-		from @extschema@.t_aux_total 
+	with w_aux_total as (
+		select estimation_cell as cell, t_variable.id as attribute, aux_total
+		from @extschema@.t_aux_total
 		inner join @extschema@.t_variable on (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
-	) as t_aux_total
-	inner join w_cell_selection on (w_cell_selection.estimation_cell = t_aux_total.cell)
-	inner join (select distinct conf_id, r from w_X) as foo on (foo.r = attribute and foo.conf_id = w_cell_selection.conf_id)
+	)
+	, w_aux_ldsity as (
+		select distinct conf_id, r as attribute from w_X
+	)
+	select
+		w_cell_selection.conf_id,
+		w_aux_total.attribute as r,
+		1 as c,
+		coalesce(w_aux_total.aux_total,
+			@extschema@.fn_raise_notice(
+				format(''fn_2p_data.w_t: t_aux_total not found! (conf_id:%s attribute:%s)'',
+					w_cell_selection.conf_id,
+					w_aux_ldsity.attribute),
+				''exception''
+			)::int::float
+		) as val
+	from
+	w_aux_ldsity
+	inner join w_cell_selection on (w_aux_ldsity.conf_id = w_cell_selection.conf_id)
+	left join w_aux_total on (w_aux_ldsity.attribute = w_aux_total.attribute and w_cell_selection.estimation_cell = w_aux_total.cell)
 )
 , w_DELTA_T AS MATERIALIZED (
 	select
