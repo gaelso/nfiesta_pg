@@ -1,5 +1,5 @@
 #
-# Copyright 2017, 2020 ÃšHÃšL
+# Copyright 2017, 2020 AšHAšL
 #
 # Licensed under the EUPL, Version 1.2 or â€“ as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 # You may not use this work except in compliance with the Licence.
@@ -1740,7 +1740,7 @@
 	{
 		# 	Function parameters:
 		#	data      <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
-		#	estimate  <- 533;					# Estimate identifier
+		#	estimate  <- 628;					# Estimate identifier
 		#	verbose   <- FALSE;				# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
 		#	inList    <- FALSE;				# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 										#	    - FALSE (default) - function returns only main result (generalized regression estimator of the total) in data.frame object
@@ -1917,7 +1917,7 @@
 			else {
 				a$XtD  <- rbind(a$XtD, matrix(data = auxdsity[auxdsity$insideP,]$ytD, nrow = 1, ncol = nrow(auxdsity[auxdsity$insideP,])));
 				a$XtP  <- rbind(a$XtP, matrix(data = auxdsity[auxdsity$insideP,]$ytP, nrow = 1, ncol = nrow(auxdsity[auxdsity$insideP,])));
-				a$tx   <- cbind(a$tx,  matrix(data = a$model[a$model$var_id == aux & a$model$cell_id == a$cell_id,]$total, nrow = 1, ncol = 1));
+				a$tx   <- rbind(a$tx,  matrix(data = a$model[a$model$var_id == aux & a$model$cell_id == a$cell_id,]$total, nrow = 1, ncol = 1));
 			}
 
 			a$aux[[paste("Var", aux, sep="")]]$strata <- setNames(data.frame(matrix(ncol = 9, nrow = 0)),
@@ -1947,7 +1947,7 @@
 		# a$Delta;
 
 		# [Equation number 70]
-		a$txm   <- a$ItD %*% a$Pip %*% t(a$XtD);
+		a$txm   <- t(a$ItD %*% a$Pip %*% t(a$XtD));
 		a$Delta <- (a$tx - a$txm);
 		a$string_delta <- paste(c(a$Delta), collapse = ",");
 
