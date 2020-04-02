@@ -1,5 +1,5 @@
 #
-# Copyright 2017, 2020 AšHAšL
+# Copyright 2017, 2020 ÃšHÃšL
 #
 # Licensed under the EUPL, Version 1.2 or â€“ as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 # You may not use this work except in compliance with the Licence.
@@ -3055,10 +3055,10 @@
 
 #	This code saves results of estimate calculation into csv files:
 
-#	fnWrite2Csv(results = Result1pTotal, file = "D:/Result1pTotal.csv");
-#	fnWrite2Csv(results = Result1pRatio, file = "D:/Result1pRatio.csv");
-#	fnWrite2Csv(results = Result2pTotal, file = "D:/Result2pTotalx.csv");
-#	fnWrite2Csv(results = Result2pRatio, file = "D:/Result2pRatiox.csv");
+#	fnWrite2Csv(results = Result1pTotal, file = "E:/Result1pTotal.csv");
+#	fnWrite2Csv(results = Result1pRatio, file = "E:/Result1pRatio.csv");
+#	fnWrite2Csv(results = Result2pTotal, file = "E:/Result2pTotal.csv");
+#	fnWrite2Csv(results = Result2pRatio, file = "E:/Result2pRatio.csv");
 
 #	This code loads results of estimate calculation from csv files:
 
