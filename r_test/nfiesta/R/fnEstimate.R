@@ -91,6 +91,10 @@ stop( paste ("Value of estimate type identifier is not defined!",
 }
 
 if (!verbose) {cat(paste("est_id:", configurations$est_id[i], "|", "est_time:", estimateResult$est_time, "seconds", "\n")); }
+
+# force R to release memory:
+rm(estimateResult);
+tmp <- gc(verbose = FALSE);
 }
 
 if (!verbose) { return(result); }

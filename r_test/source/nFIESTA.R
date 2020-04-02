@@ -2847,6 +2847,10 @@
 			}
 
 			if (!verbose) {cat(paste("est_id:", configurations$est_id[i], "|", "est_time:", estimateResult$est_time, "seconds", "\n")); }
+
+			# force R to release memory:
+			rm(estimateResult);
+			tmp <- gc(verbose = FALSE);
 		}
 
 		if (!verbose) { return(result); }
@@ -3035,10 +3039,10 @@
 
 #	This code calculates estimates that were configured in nfiesta_test database:
 
-#	Result1pTotal	<- fnEstimate (data = NFiestaData, estimate =    1:304);
-#	Result1pRatio	<- fnEstimate (data = NFiestaData, estimate =  305:532);
-#	Result2pTotal     <- fnEstimate (data = NFiestaData, estimate =  533:781);
-#	Result2pRatio     <- fnEstimate (data = NFiestaData, estimate =  781:1562);
+#	Result1pTotal	<- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 1 & NFiestaData$Conf$phase_id == 1,]$est_id) );
+#	Result1pRatio	<- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 2 & NFiestaData$Conf$phase_id == 1,]$est_id) );
+#	Result2pTotal     <- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 1 & NFiestaData$Conf$phase_id == 2,]$est_id) );
+#	Result2pRatio     <- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 2 & NFiestaData$Conf$phase_id == 2,]$est_id) );
 
 
 #	This code prints first 20 results of estimate calculation on R console:
