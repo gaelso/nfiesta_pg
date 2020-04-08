@@ -1,0 +1,711 @@
+--
+-- Copyright 2017, 2020 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+-- DATA DISCLAIMER
+-- Any results produced on the basis of openly published Czech National Forest Inventory (CZNFI) sample data
+-- do not reflect the true status or changes within any geographical area of the Czech Republic,
+-- at, during or between any time occasion(s).
+-- In particular, any such results must not be presented or interpreted as an alternative to any information published by CZNFI,
+-- be it a past or future CZNFI publication.
+--
+CREATE EXTENSION file_fdw with schema public;
+CREATE SERVER csv_files FOREIGN DATA WRAPPER file_fdw;
+CREATE SCHEMA csv;
+--
+-- PostgreSQL database dump
+--
+-- Dumped from database version 12.1 (Debian 12.1-1.pgdg100+1)
+-- Dumped by pg_dump version 12.1 (Debian 12.1-1.pgdg100+1)
+/*SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;*/
+--
+-- Data for Name: c_area_domain; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_area_domain  FROM stdin;
+--
+-- Data for Name: c_area_domain_category; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_area_domain_category  FROM stdin;
+--
+-- Data for Name: c_auxiliary_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_auxiliary_variable  FROM stdin;
+--
+-- Data for Name: c_auxiliary_variable_category; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_auxiliary_variable_category  FROM stdin;
+--
+-- Data for Name: c_country; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_country  FROM stdin;
+--
+-- Data for Name: c_estimation_cell_collection; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_estimation_cell_collection  FROM stdin;
+--
+-- Data for Name: c_estimation_cell; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_estimation_cell  FROM stdin;
+--
+-- Data for Name: c_state_or_change; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_state_or_change  FROM stdin;
+--
+-- Data for Name: c_sub_population; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_sub_population  FROM stdin;
+--
+-- Data for Name: c_sub_population_category; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_sub_population_category  FROM stdin;
+--
+-- Data for Name: c_variable_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_variable_type  FROM stdin;
+--
+-- Data for Name: c_target_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.c_target_variable  FROM stdin;
+--
+-- Data for Name: t_cluster; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.clusters (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	panel			character varying(20)		not null,
+	cluster			character varying(20)		not null,
+	sampling_weight		float				not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/clusters.csv' );
+insert into nfiesta_test.t_cluster(cluster, comment)
+select
+	cluster,
+	comment
+from csv.clusters;
+--
+-- Data for Name: t_cluster_configuration; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.cluster_configurations (
+	country			integer				not null,
+	cluster_configuration	character varying(20)		not null,
+	label			character varying(120)		not null,
+	cluster_design		boolean				not null,
+	cluster_rotation	boolean				not null,
+	cluster_geom		text,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/cluster_configurations.csv' );
+insert into nfiesta_test.t_cluster_configuration(cluster_configuration, cluster_design, cluster_rotation, geom, plots_per_cluster, label, comment)
+select
+	cluster_configuration as cluster_configuration,
+	cluster_design as cluster_design,
+	cluster_rotation as cluster_rotation,
+	ST_GeomFromText(cluster_geom)::geometry(MULTIPOINT) as geom,
+	case when cluster_design then
+		ST_NumGeometries(ST_GeomFromText(cluster_geom)::geometry(MultiPoint))
+	else
+		1
+	end as plots_per_cluster,
+	label as label,
+	comment as comment
+from csv.cluster_configurations;
+/*COPY nfiesta_test.t_cluster_configuration  FROM stdin;
+3	4p	t	f	01040000000400000001010000000000000000000000000000000000000001010000000000000000C06240000000000000000001010000000000000000C062400000000000C06240010100000000000000000000000000000000C06240	4	four point nonrotated cluster	\N
+\.*/
+--
+-- Data for Name: t_strata_set; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.strata_sets (
+	country		integer				not null,
+	strata_set	character varying(20)		not null,
+	label		character varying(120)		not null,
+	comment		text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/strata_sets.csv' );
+insert into nfiesta_test.t_strata_set(country, strata_set, label, comment)
+select * from csv.strata_sets ;
+--
+-- Data for Name: t_stratum; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.strata (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	label			character varying(120)		not null,
+	stratum_geometry	text				not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/strata.csv' );
+insert into nfiesta_test.t_stratum(stratum, area_m2, comment, geom, strata_set, label)
+select
+	stratum,
+	ST_Area(ST_GeomFromEWKT(stratum_geometry)) as area_m2,
+	comment,
+	ST_GeomFromEWKT(stratum_geometry) as geom,
+	(select id from nfiesta_test.t_strata_set where t_strata_set.strata_set = strata.strata_set) as strata_set,
+	label
+from csv.strata ;
+--
+-- Data for Name: t_panel; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.panels (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	panel			character varying(20)		not null,
+	label			character varying(120)		not null,
+	cluster_configuration	character varying(20)		not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/panels.csv' );
+insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, comment)
+select
+	(select id from nfiesta_test.t_stratum where t_stratum.stratum = panels.stratum) as stratum,
+	panel,
+	(select id from nfiesta_test.t_cluster_configuration where t_cluster_configuration.cluster_configuration = panels.cluster_configuration) as cluster_configuration,
+	label,
+	comment
+from csv.panels ;
+/*COPY nfiesta_test.t_panel  FROM stdin;
+1	1	\N	NFRD7- 2plots	2	NFRD7- 2 plots within rotated cluster	\N
+2	3	\N	NFRD12- 2plots	2	NFRD12- 2 plots within rotated cluster	\N
+5	5	\N	NFRD14- 1plot, s2a	1	NFRD14- 1 s2a center plot within cluster	\N
+6	2	\N	NFRD11- 1plot, s2a	1	NFRD11- 1 s2a center plot within cluster	\N
+7	2	\N	NFRD11- 1plot, s2b	1	NFRD11- 1 s2b center plot within cluster	\N
+8	4	\N	NFRD13- 1plot, s2a	1	NFRD13- 1 s2a center plot within cluster	\N
+9	4	\N	NFRD13- 1plot, s2b	1	NFRD13- 1 s2b center plot within cluster	\N
+\.*/
+with w_stratum as (
+	select
+		t_stratum.id,
+		t_stratum.stratum,
+		t_stratum.geom,
+		t_cluster_configuration.cluster_configuration,
+		case 	when t_cluster_configuration.cluster_configuration in ( '2p-r', '2p', '4p' ) then
+					st_distance(
+						ST_GeometryN(t_cluster_configuration.geom, 1),
+						ST_GeometryN(t_cluster_configuration.geom, 2))::integer
+		end as cluster_distance
+	from nfiesta_test.t_stratum
+	inner join nfiesta_test.t_panel on (t_stratum.id = t_panel.stratum)
+	inner join nfiesta_test.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+)
+, w_stratum_buff as (
+	select
+		id,
+		stratum,
+		case 	when cluster_configuration = '2p-r' then
+					nfiesta_test.fn_create_buffered_geometry(geom, 100, cluster_distance)
+				when cluster_configuration = '2p' then
+					nfiesta_test.fn_create_buffered_geometry(geom, 200, cluster_distance)
+				when cluster_configuration = '4p' then
+					nfiesta_test.fn_create_buffered_geometry(geom, 300, cluster_distance)
+				when cluster_configuration = '1p' then
+					NULL
+				else
+					nfiesta_test.fn_create_buffered_geometry(geom, 0, NULL::integer)
+		end as buff_geom
+	from w_stratum
+)
+, w_stratum_buff_area as (
+	select
+		id,
+		stratum,
+		buff_geom as geom_buffered,
+		st_area(buff_geom) as area_m2_buffered
+	from w_stratum_buff
+)
+update nfiesta_test.t_stratum set
+	buffered_area_m2 = w_stratum_buff_area.area_m2_buffered,
+	geom_buffered = w_stratum_buff_area.geom_buffered
+from w_stratum_buff_area where w_stratum_buff_area.id = t_stratum.id
+;
+/*
+select stratum, area_m2, buffered_area_m2 from nfiesta_test.t_stratum order by stratum;
++-----------+-------------------+--------------------+
+| stratum   | area_m2           | buffered_area_m2   |
+|-----------+-------------------+--------------------|
+| NFRD11    | 5762510887.656536 | <null>             |
+| NFRD12    | 8025410073.69441  | 8279634668.709105  |
+| NFRD13    | 4851632964.947233 | <null>             |
+| NFRD14    | 7273947545.745548 | <null>             |
+| NFRD7     | 7822509994.809708 | 8076100362.160962  |
++-----------+-------------------+--------------------+
+SELECT 5
+*/
+update nfiesta_test.t_stratum set area_m2 = 5762510887.656536, buffered_area_m2 = NULL where stratum = 'NFRD11';
+update nfiesta_test.t_stratum set area_m2 = 8025410073.69441, buffered_area_m2 = 8279634668.709105 where stratum = 'NFRD12';
+update nfiesta_test.t_stratum set area_m2 = 4851632964.947233, buffered_area_m2 = NULL where stratum = 'NFRD13';
+update nfiesta_test.t_stratum set area_m2 = 7273947545.745548, buffered_area_m2 = NULL where stratum = 'NFRD14';
+update nfiesta_test.t_stratum set area_m2 = 7822509994.809708, buffered_area_m2 = 8076100362.160962 where stratum = 'NFRD7';
+--
+-- Data for Name: cm_cluster2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+insert into nfiesta_test.cm_cluster2panel_mapping(panel, cluster, sampling_weight)
+select
+	(select id from nfiesta_test.t_panel where t_panel.panel = clusters.panel) as panel,
+	(select id from nfiesta_test.t_cluster where t_cluster.cluster = clusters.cluster) as cluster,
+	sampling_weight
+from csv.clusters;
+--
+-- Data for Name: f_p_plot; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.plots (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	panel			character varying(20)		not null,
+	cluster			character varying(20)		not null,
+	plot			character varying(20)		not null,
+	plot_geometry		text,
+	coordinates_degraded	boolean,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plots.csv' );
+insert into nfiesta_test.f_p_plot(plot, geom, cluster, coordinates_degraded, comment)
+select
+	plot,
+	ST_GeomFromEWKT(plot_geometry) as geom,
+	(select id from nfiesta_test.t_cluster where t_cluster.cluster = plots.cluster) as cluster,
+	coordinates_degraded,
+	comment
+from csv.plots;
+create index on nfiesta_test.f_p_plot(plot);
+--
+-- Data for Name: cm_plot2cell_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.plot_cell_associations (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	cluster				character varying(20)		not null,
+	plot				character varying(20)		not null,
+	estimation_cell_collection 	character varying(20)		not null,
+	estimation_cell			character varying(20)		not null,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_cell_associations.csv' );
+CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta_test.cm_plot2cell_mapping (plot, estimation_cell);
+ALTER TABLE nfiesta_test.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
+NOTICE:  ALTER TABLE / ADD CONSTRAINT USING INDEX will rename index "cm_plot2cell_mapping_plot_estimation_cell_idx" to "cm_plot2cell_mapping__unique_estimation_cell"
+with w_dist_associations as (
+	select country, cluster, plot, estimation_cell
+	from csv.plot_cell_associations
+	group by country, cluster, plot, estimation_cell
+)
+insert into nfiesta_test.cm_plot2cell_mapping(plot, estimation_cell)
+select
+	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = w_dist_associations.plot),
+	(select id from nfiesta_test.c_estimation_cell where c_estimation_cell.label = w_dist_associations.estimation_cell)
+from w_dist_associations
+order by plot, estimation_cell
+;
+--
+-- Data for Name: cm_plot2cluster_config_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+insert into nfiesta_test.cm_plot2cluster_config_mapping (cluster_configuration, plot)
+select
+	t_cluster_configuration.id,
+	f_p_plot.gid
+from nfiesta_test.f_p_plot
+inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster 
+inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+inner join nfiesta_test.t_cluster_configuration ON t_cluster_configuration.id = t_panel.cluster_configuration
+group by t_cluster_configuration.id, f_p_plot.gid
+order by t_cluster_configuration.id, f_p_plot.gid
+;
+--
+-- Data for Name: t_inventory_campaign; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.inventory_campaigns (
+	country			integer				not null,
+	inventory_campaign	character varying(20)		not null,
+	label			character varying(120)		not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/inventory_campaigns.csv' );
+insert into nfiesta_test.t_inventory_campaign(inventory, label, comment)
+select
+	inventory_campaign,
+	label,
+	comment
+from csv.inventory_campaigns;
+--
+-- Data for Name: t_reference_year_set; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.reference_year_sets (
+	country			integer				not null,
+	inventory_campaign	character varying(20)		not null,
+	reference_year_set	character varying(20)		not null,
+	label			character varying(120)		not null,
+	reference_date_begin	date				not null,
+	reference_date_end	date				not null,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/reference_year_sets.csv' );
+insert into nfiesta_test.t_reference_year_set(inventory_campaign, reference_year_set, reference_date_begin, reference_date_end, label, comment)
+select
+	(select id from nfiesta_test.t_inventory_campaign where t_inventory_campaign.inventory = reference_year_sets.inventory_campaign),
+	reference_year_set,
+	reference_date_begin,
+	reference_date_end,
+	label,
+	comment
+from csv.reference_year_sets;
+--
+-- Data for Name: t_plot_measurement_dates; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.plot_measurement_dates (
+	country			integer				not null,
+	reference_year_set	character varying(20)		not null,
+	cluster			character varying(20)		not null,
+	plot			character varying(20)		not null,
+	label			character varying(120)		not null,
+	measurement_date	date/*,
+	comment			text*/
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_measurement_dates.csv' );
+insert into nfiesta_test.t_plot_measurement_dates(plot, reference_year_set, measurement_date)
+select
+	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_measurement_dates.plot),
+	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_measurement_dates.reference_year_set),
+	measurement_date
+from csv.plot_measurement_dates;
+--
+-- Data for Name: cm_refyearset2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+with w_data as (
+	select
+		t_panel.id as t_panel__id,
+		t_reference_year_set.id as t_reference_year_set__id
+	from nfiesta_test.t_panel
+	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join nfiesta_test.t_cluster ON t_cluster.id = cm_cluster2panel_mapping.cluster
+	inner join nfiesta_test.f_p_plot ON f_p_plot.cluster = t_cluster.id
+	inner join nfiesta_test.t_plot_measurement_dates ON t_plot_measurement_dates.plot = f_p_plot.gid
+	inner join nfiesta_test.t_reference_year_set ON t_reference_year_set.id = t_plot_measurement_dates.reference_year_set
+	group by t_panel.id, t_reference_year_set.id
+	order by t_panel.id, t_reference_year_set.id
+)
+insert into nfiesta_test.cm_refyearset2panel_mapping (panel, reference_year_set)
+select t_panel__id, t_reference_year_set__id from w_data;
+;
+--
+-- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.plot_auxiliary_data (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	cluster				character varying(20)		not null,
+	plot				character varying(20)		not null,
+	auxiliary_variable		character varying(20)		not null,
+	auxiliary_variable_category	character varying(20)		not null,
+	value				double precision		not null,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' );
+insert into nfiesta_test.t_auxiliary_data(plot, auxiliary_variable_category, value)
+select
+	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
+	(select id from nfiesta_test.c_auxiliary_variable_category where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category),
+	value
+from csv.plot_auxiliary_data;
+--
+-- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+CREATE FOREIGN TABLE csv.plot_target_data (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	cluster				character varying(20)		not null,
+	plot				character varying(20)		not null,
+	target_variable			character varying(30)		not null,
+	reference_year_set		character varying(20)		not null,
+	sub_population			character varying(30)		not null,
+	sub_population_category		character varying(30)		not null,
+	area_domain			character varying(30)		not null,
+	area_domain_category		character varying(30)		not null,
+	value				double precision		not null,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' );
+insert into nfiesta_test.t_target_data(plot, target_variable, sub_population_category, value, area_domain_category, reference_year_set)
+select
+	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_target_data.plot),
+	(select id from nfiesta_test.c_target_variable where c_target_variable.label = plot_target_data.target_variable),
+	(select id from nfiesta_test.c_sub_population_category where c_sub_population_category.label = plot_target_data.sub_population_category),
+	value,
+	(select id from nfiesta_test.c_area_domain_category where c_area_domain_category.label = plot_target_data.area_domain_category),
+	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set)
+from csv.plot_target_data;
+--
+-- Name: c_area_domain_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_area_domain_category_id_seq', 3, false);
+ setval 
+--------
+      3
+(1 row)
+
+--
+-- Name: c_area_domain_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_area_domain_id_seq', 2, false);
+ setval 
+--------
+      2
+(1 row)
+
+--
+-- Name: c_auxiliary_variable_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_auxiliary_variable_category_id_seq', 2, false);
+ setval 
+--------
+      2
+(1 row)
+
+--
+-- Name: c_auxiliary_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_auxiliary_variable_id_seq', 2, false);
+ setval 
+--------
+      2
+(1 row)
+
+--
+-- Name: c_country_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_country_id_seq', 2, false);
+ setval 
+--------
+      2
+(1 row)
+
+--
+-- Name: c_estimation_cell_collection_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_collection_id_seq', 5, false);
+ setval 
+--------
+      5
+(1 row)
+
+--
+-- Name: c_estimation_cell_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_id_seq', 128, false);
+ setval 
+--------
+    128
+(1 row)
+
+--
+-- Name: c_state_or_change_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_state_or_change_id_seq', 3, false);
+ setval 
+--------
+      3
+(1 row)
+
+--
+-- Name: c_sub_population_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_sub_population_category_id_seq', 1, false);
+ setval 
+--------
+      1
+(1 row)
+
+--
+-- Name: c_sub_population_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_sub_population_id_seq', 2, false);
+ setval 
+--------
+      2
+(1 row)
+
+--
+-- Name: c_target_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_target_variable_id_seq', 5, false);
+ setval 
+--------
+      5
+(1 row)
+
+--
+-- Name: c_variable_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.c_variable_type_id_seq', 3, false);
+ setval 
+--------
+      3
+(1 row)
+
+--
+-- Name: cm_cluster2panel_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.cm_cluster2panel_mapping_id_seq', 16526, false);
+ setval 
+--------
+  16526
+(1 row)
+
+--
+-- Name: cm_plot2cell_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2cell_mapping_id_seq', 45764, true);
+ setval 
+--------
+  45764
+(1 row)
+
+--
+-- Name: cm_plot2cluster_config_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2cluster_config_mapping_id_seq', 30570, true);
+ setval 
+--------
+  30570
+(1 row)
+
+--
+-- Name: cm_refyearset2panel_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.cm_refyearset2panel_mapping_id_seq', 13, false);
+ setval 
+--------
+     13
+(1 row)
+
+--
+-- Name: f_p_plot_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.f_p_plot_gid_seq', 15285, true);
+ setval 
+--------
+  15285
+(1 row)
+
+--
+-- Name: t_auxiliary_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', 15285, true);
+ setval 
+--------
+  15285
+(1 row)
+
+--
+-- Name: t_cluster_configuration_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_cluster_configuration_id_seq', 4, false);
+ setval 
+--------
+      4
+(1 row)
+
+--
+-- Name: t_cluster_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_cluster_id_seq', 11208, true);
+ setval 
+--------
+  11208
+(1 row)
+
+--
+-- Name: t_inventory_campaign_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_inventory_campaign_id_seq', 4, false);
+ setval 
+--------
+      4
+(1 row)
+
+--
+-- Name: t_panel_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_panel_id_seq', 10, false);
+ setval 
+--------
+     10
+(1 row)
+
+--
+-- Name: t_plot_measurement_dates_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_plot_measurement_dates_id_seq', 1, false);
+ setval 
+--------
+      1
+(1 row)
+
+--
+-- Name: t_reference_year_set_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_reference_year_set_id_seq', 19, false);
+ setval 
+--------
+     19
+(1 row)
+
+--
+-- Name: t_strata_set_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_strata_set_id_seq', 3, false);
+ setval 
+--------
+      3
+(1 row)
+
+--
+-- Name: t_stratum_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_stratum_id_seq', 6, false);
+ setval 
+--------
+      6
+(1 row)
+
+--
+-- Name: t_target_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_target_data_id_seq', 89113, true);
+ setval 
+--------
+  89113
+(1 row)
+
+--
+-- PostgreSQL database dump complete
+--
