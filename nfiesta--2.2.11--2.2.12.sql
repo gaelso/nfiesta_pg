@@ -16,10 +16,13 @@
 ALTER TABLE @extschema@.c_auxiliary_variable_category ADD COLUMN aux_category_1 integer;
 ALTER TABLE @extschema@.c_auxiliary_variable_category ADD COLUMN aux_category_2 integer;
 ALTER TABLE @extschema@.c_auxiliary_variable_category ADD COLUMN operation varchar(1);
+ALTER TABLE @extschema@.c_auxiliary_variable_category ADD COLUMN aggregate integer[];
+
 
 COMMENT ON COLUMN @extschema@.c_auxiliary_variable_category.aux_category_1 IS 'Identificator of auxiliary_variable_category if the current record is a result of combination of two previously created categories.';
 COMMENT ON COLUMN @extschema@.c_auxiliary_variable_category.aux_category_2 IS 'Identificator of the second auxiliary_variable_category from the combination.';
 COMMENT ON COLUMN @extschema@.c_auxiliary_variable_category.operation IS 'The mathematical operation between two auxiliary_variable_categories (+,-,x,/).';
+COMMENT ON COLUMN @extschema@.c_auxiliary_variable_category.aggregate IS 'Array of auxiliary_variable_categories from which the currect auxiliary_variable_category resulted from as an aggregate of those categories.';
 
 ALTER TABLE @extschema@.c_auxiliary_variable_category ADD CONSTRAINT fkey__c_auxiliary_variable_category__aux_category_1
 FOREIGN KEY (aux_category_1) REFERENCES @extschema@.c_auxiliary_variable_category(id)
@@ -38,13 +41,17 @@ CHECK (CASE WHEN aux_category_1 IS NULL THEN aux_category_2 IS NULL AND operatio
 ALTER TABLE @extschema@.c_auxiliary_variable_category ADD CONSTRAINT check__c_auxiliary_variable_category__operation
 CHECK (operation IN ('+','-','x','/'));
 
-COMMENT ON CONSTRAINT check__c_auxiliary_variable_category__aux_category ON @extschema@.c_auxiliary_variable_category  IS 'Check constraint where either both aux_category foreign references are null or not null.';
+ALTER TABLE @extschema@.c_auxiliary_variable_category ADD CONSTRAINT check__c_auxiliary_variable_category__aux_category__aggregate
+CHECK (CASE WHEN operation IS NOT NULL THEN aggregate IS NULL WHEN aggregate IS NOT NULL THEN operation IS NULL ELSE true END);
+
+COMMENT ON CONSTRAINT check__c_auxiliary_variable_category__aux_category__operation ON @extschema@.c_auxiliary_variable_category  IS 'Check constraint where both aux_category foreign references and column operation are null or not null.';
 COMMENT ON CONSTRAINT check__c_auxiliary_variable_category__operation ON @extschema@.c_auxiliary_variable_category  IS 'Check constraint where operation can be only one of four basic mathematical operations.';
+COMMENT ON CONSTRAINT check__c_auxiliary_variable_category__aggregate ON @extschema@.c_auxiliary_variable_category  IS 'Check constraint where aggregate must be NULL where operation is NOT NULL and vice versa.';
 
 
 DROP INDEX uidx__t_total_estimate_conf__all_columns;
 
-CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON TABLE @extschema@.t_total_estimate_conf
+CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON @extschema@.t_total_estimate_conf
 USING btree (estimation_cell, estimate_date_begin, estimate_date_end, target_variable, phase_estimate_type, coalesce(aux_conf,0));
 
 -- <function name="fn_2p_est_configuration" schema="analytical" src="functions/extschema/configuration/fn_2p_est_configuration.sql">
@@ -119,8 +126,9 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf)
 VALUES
 	($1, $2, $3, concat('2p;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $5, 2, $7, $6)
+ON CONFLICT (estimation_cell, estimate_date_begin, estimate_date_end, target_variable, phase_estimate_type, coalesce(aux_conf,0))
+DO NOTHING
 RETURNING id
-ON CONFLICT DO NOTHING
 INTO _total_estimate_conf;
 
 IF _total_estimate_conf IS NOT NULL THEN
