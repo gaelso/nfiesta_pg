@@ -41,7 +41,7 @@ CHECK (CASE WHEN aux_category_1 IS NULL THEN aux_category_2 IS NULL AND operatio
 ALTER TABLE @extschema@.c_auxiliary_variable_category ADD CONSTRAINT check__c_auxiliary_variable_category__operation
 CHECK (operation IN ('+','-','x','/'));
 
-ALTER TABLE @extschema@.c_auxiliary_variable_category ADD CONSTRAINT check__c_auxiliary_variable_category__aux_category__aggregate
+ALTER TABLE @extschema@.c_auxiliary_variable_category ADD CONSTRAINT check__c_auxiliary_variable_category__aggregate
 CHECK (CASE WHEN operation IS NOT NULL THEN aggregate IS NULL WHEN aggregate IS NOT NULL THEN operation IS NULL ELSE true END);
 
 COMMENT ON CONSTRAINT check__c_auxiliary_variable_category__aux_category__operation ON @extschema@.c_auxiliary_variable_category  IS 'Check constraint where both aux_category foreign references and column operation are null or not null.';
