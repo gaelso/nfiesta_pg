@@ -441,7 +441,7 @@ inner join nfiesta_test.t_aux_conf ON (
 inner join nfiesta_test.c_estimation_cell ON (c_estimation_cell.label = w_data.v_conf_overview__estimation_cell_label)
 ;
 ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 473, panels: {2,3,4,6}, panels_aux: {4}
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 179 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 159 at RAISE
 ------------------------------------------2p/2p
 with w_2pt as (
 	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf 
