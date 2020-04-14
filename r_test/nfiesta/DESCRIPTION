@@ -1,8 +1,8 @@
 Package: nfiesta
 Type: Package
 Title: nfiesta
-Version: 1.2
-Date: 2020-02-24
+Version: 1.3
+Date: 2020-04-02
 Author: Jiri Zavodsky
 Maintainer: Jiri Zavodsky <zavodsky.j@seznam.cz>
 Description: Set of functions for validation NFIESTA system.
