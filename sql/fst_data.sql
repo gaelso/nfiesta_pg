@@ -42,32 +42,75 @@ SET client_min_messages = warning;
 SET row_security = off;*/
 
 --
+-- Data for Name: c_state_or_change; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+COPY nfiesta_test.c_state_or_change  FROM stdin;
+1	state	State variable.
+2	change	Change variable - difference of two states.
+\.
+
+--
+-- Data for Name: c_variable_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+COPY nfiesta_test.c_variable_type  FROM stdin;
+1	areal variable	Areal variable.
+2	productive indicators	Indicators of productivity.
+\.
+
+--
+-- Data for Name: c_target_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+COPY nfiesta_test.c_target_variable  FROM stdin;
+1	1	1	forest area	Forest area according to FAO's definition.
+2	1	1	area of gegoraphical domain	Area of geographical domain.
+3	1	2	forest biomass	Forest biomass.
+4	1	2	growing stock	Growing stock of living trees.
+\.
+
+--
+-- Data for Name: c_sub_population; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+COPY nfiesta_test.c_sub_population  FROM stdin;
+1	coniferous or deciduous	Coniferous or deciduous.
+\.
+
+--
+-- Data for Name: c_sub_population_category; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+COPY nfiesta_test.c_sub_population_category  FROM stdin;
+1	1	coniferous	Coniferous.
+2	1	deciduous	Deciduous.
+\.
+
+--
 -- Data for Name: c_area_domain; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.c_area_domain  FROM stdin;
-1	forest in land register	Forest in land register.
+1	land registry	Land use indicated by land registry.
 \.
-
 
 --
 -- Data for Name: c_area_domain_category; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.c_area_domain_category  FROM stdin;
-1	1	forest in land register	Forest in land register.
-2	1	non-forest in land register	Non-forest in land register.
+1	1	forest	Forest area indicated by land registry. (CZ. PUPFL)
+2	1	non-forest	Non-forest area indicated by land registry (CZ. non-PUPFL).
 \.
-
 
 --
 -- Data for Name: c_auxiliary_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
 COPY nfiesta_test.c_auxiliary_variable  FROM stdin;
-1	OLIL 2013.	Land use from OLIL 2013.
+1	OLIL 2013	Land use indicated by OLIL 2013.
 \.
-
 
 --
 -- Data for Name: c_auxiliary_variable_category; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -75,9 +118,8 @@ COPY nfiesta_test.c_auxiliary_variable  FROM stdin;
 
 COPY nfiesta_test.c_auxiliary_variable_category  FROM stdin;
 1	1	forest	Forest area indicated by OLIL 2013.
-2	1	nonforest	Nonforest area indicated by OLIL 2013.
+2	1	non-forest	Non-forest area indicated by OLIL 2013.
 \.
-
 
 --
 -- Data for Name: c_country; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -86,7 +128,6 @@ COPY nfiesta_test.c_auxiliary_variable_category  FROM stdin;
 COPY nfiesta_test.c_country  FROM stdin;
 1	CZ	Czech Republic
 \.
-
 
 --
 -- Data for Name: c_estimation_cell_collection; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -232,57 +273,6 @@ COPY nfiesta_test.c_estimation_cell  FROM stdin;
 125	1	NFRD12	NFRD12 - Moravského podhůří
 126	1	NFRD13	NFRD13 - Moravských úvalů
 127	1	NFRD14	NFRD14 - Karpatský
-\.
-
-
---
--- Data for Name: c_state_or_change; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-COPY nfiesta_test.c_state_or_change  FROM stdin;
-1	state	State variable.
-2	change	Change variable - difference of two states.
-\.
-
-
---
--- Data for Name: c_sub_population; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-COPY nfiesta_test.c_sub_population  FROM stdin;
-1	coniferous or deciduous	Coniferous or deciduous.
-\.
-
-
---
--- Data for Name: c_sub_population_category; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-COPY nfiesta_test.c_sub_population_category  FROM stdin;
-1	1	coniferous	Coniferous.
-2	1	deciduous	Deciduous.
-\.
-
-
---
--- Data for Name: c_variable_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-COPY nfiesta_test.c_variable_type  FROM stdin;
-1	areal variable	Areal variable.
-2	productive indicators	Indicators of productivity.
-\.
-
-
---
--- Data for Name: c_target_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-COPY nfiesta_test.c_target_variable  FROM stdin;
-1	1	1	forest area	Forest area according to FAO's definition.
-2	1	1	area of gegoraphical domain	Area of geographical domain.
-3	1	2	forest biomass	Forest biomass.
-4	1	2	growing stock	Growing stock of living trees.
 \.
 
 
