@@ -90,10 +90,6 @@ with w_conf as (
                66
                67
                68
-               69
-               70
-               71
-               72
                73
                74
                75
@@ -198,10 +194,6 @@ with w_conf as (
               174
               175
               176
-              177
-              178
-              179
-              180
               181
               182
               183
@@ -326,7 +318,191 @@ with w_conf as (
               302
               303
               304
-(304 rows)
+              305
+              306
+              307
+              308
+              309
+              310
+              311
+              312
+              313
+              314
+              315
+              316
+              317
+              318
+              319
+              320
+              321
+              322
+              323
+              324
+              325
+              326
+              327
+              328
+              329
+              330
+              331
+              332
+              333
+              334
+              335
+              336
+              337
+              338
+              339
+              340
+              341
+              342
+              343
+              344
+              345
+              346
+              347
+              348
+              349
+              350
+              351
+              352
+              353
+              354
+              355
+              356
+              357
+              358
+              359
+              360
+              361
+              362
+              363
+              364
+              365
+              366
+              367
+              368
+              369
+              370
+              371
+              372
+              373
+              374
+              375
+              376
+              377
+              378
+              379
+              380
+              381
+              382
+              383
+              384
+              385
+              386
+              387
+              388
+              389
+              390
+              391
+              392
+              393
+              394
+              395
+              396
+              397
+              398
+              399
+              400
+              401
+              402
+              403
+              404
+              405
+              406
+              407
+              408
+              409
+              410
+              411
+              412
+              413
+              414
+              415
+              416
+              417
+              418
+              419
+              420
+              421
+              422
+              423
+              424
+              425
+              426
+              427
+              428
+              429
+              430
+              431
+              432
+              433
+              434
+              435
+              436
+              437
+              438
+              439
+              440
+              441
+              442
+              443
+              444
+              445
+              446
+              447
+              448
+              449
+              450
+              451
+              452
+              453
+              454
+              455
+              456
+              457
+              458
+              459
+              460
+              461
+              462
+              463
+              464
+              465
+              466
+              467
+              468
+              469
+              470
+              471
+              472
+              473
+              474
+              475
+              476
+              477
+              478
+              479
+              480
+              481
+              482
+              483
+              484
+              485
+              486
+              487
+              488
+(480 rows)
 
 select
 	estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label,
@@ -337,6 +513,86 @@ where estimate_type_str = '1p_total'
 order by estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label;
  estimation_cell_label |    target_variable_label    | area_domain_category_label | sub_population_category_label |       point       |         var         |                                                                                                                                               sampling_units                                                                                                                                               
 -----------------------+-----------------------------+----------------------------+-------------------------------+-------------------+---------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 25kmE4625N2925        | area of gegoraphical domain |                            |                               |  10821.5736862703 |  4120563.9246294600 | [{"stratum":4,"attribute":4,"s_units_param_area":33,"s_units_cell":33,"s_units_cell_nonzero":29}]
+ 25kmE4625N2925        | forest area                 | forest                     |                               |   2404.7941525045 |   800726.6843335460 | [{"stratum":4,"attribute":1,"s_units_param_area":33,"s_units_cell":33,"s_units_cell_nonzero":8}]
+ 25kmE4625N2925        | forest area                 | non-forest                 |                               |    200.3995127087 |    40159.9646938879 | [{"stratum":4,"attribute":2,"s_units_param_area":33,"s_units_cell":33,"s_units_cell_nonzero":1}]
+ 25kmE4625N2925        | forest area                 |                            |                               |   2605.1936652132 |   840408.0794382320 | [{"stratum":4,"attribute":3,"s_units_param_area":33,"s_units_cell":33,"s_units_cell_nonzero":9}]
+ 25kmE4650N2900        | area of gegoraphical domain |                            |                               |   3005.9926906306 |  1160730.6578109300 | [{"stratum":4,"attribute":4,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":8}]
+ 25kmE4650N2900        | forest area                 | forest                     |                               |   1202.3970762523 |   401081.1965505770 | [{"stratum":4,"attribute":1,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":4}]
+ 25kmE4650N2900        | forest area                 | non-forest                 |                               |    200.3995127087 |    40159.9646938879 | [{"stratum":4,"attribute":2,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":1}]
+ 25kmE4650N2900        | forest area                 |                            |                               |   1402.7965889610 |   521361.6866367390 | [{"stratum":4,"attribute":3,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":4}]
+ 25kmE4650N2925        | area of gegoraphical domain |                            |                               |  32063.9220333934 | 12106015.9708570000 | [{"stratum":4,"attribute":4,"s_units_param_area":85,"s_units_cell":85,"s_units_cell_nonzero":83}]
+ 25kmE4650N2925        | forest area                 | forest                     |                               |   8216.3800210571 |  2497814.2092428800 | [{"stratum":4,"attribute":1,"s_units_param_area":85,"s_units_cell":85,"s_units_cell_nonzero":30}]
+ 25kmE4650N2925        | forest area                 | non-forest                 |                               |    601.1985381261 |   120360.2516843630 | [{"stratum":4,"attribute":2,"s_units_param_area":85,"s_units_cell":85,"s_units_cell_nonzero":3}]
+ 25kmE4650N2925        | forest area                 |                            |                               |   8817.5785591832 |  2613269.1226379100 | [{"stratum":4,"attribute":3,"s_units_param_area":85,"s_units_cell":85,"s_units_cell_nonzero":33}]
+ 25kmE4650N2950        | area of gegoraphical domain |                            |                               |  27855.5322665106 | 10583845.6308011000 | [{"stratum":4,"attribute":4,"s_units_param_area":75,"s_units_cell":75,"s_units_cell_nonzero":72}]
+ 25kmE4650N2950        | forest area                 | forest                     |                               |   8817.5785591832 |  3015068.1735722900 | [{"stratum":4,"attribute":1,"s_units_param_area":75,"s_units_cell":75,"s_units_cell_nonzero":28}]
+ 25kmE4650N2950        | forest area                 | non-forest                 |                               |   1202.3970762523 |   320721.3863637010 | [{"stratum":4,"attribute":2,"s_units_param_area":75,"s_units_cell":75,"s_units_cell_nonzero":5}]
+ 25kmE4650N2950        | forest area                 |                            |                               |  10019.9756354354 |  3405620.8391604200 | [{"stratum":4,"attribute":3,"s_units_param_area":75,"s_units_cell":75,"s_units_cell_nonzero":32}]
+ 25kmE4675N2875        | area of gegoraphical domain |                            |                               |  15230.3629658619 |  5831450.2060274400 | [{"stratum":4,"attribute":4,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":40}]
+ 25kmE4675N2875        | forest area                 | forest                     |                               |   9017.9780718919 |  3294552.8136664000 | [{"stratum":4,"attribute":1,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":26}]
+ 25kmE4675N2875        | forest area                 | non-forest                 |                               |    400.7990254174 |    80280.0485886757 | [{"stratum":4,"attribute":2,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":2}]
+ 25kmE4675N2875        | forest area                 |                            |                               |   9418.7770973093 |  3371243.5903360600 | [{"stratum":4,"attribute":3,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":28}]
+ 25kmE4675N2900        | area of gegoraphical domain |                            |                               |  55310.2655076035 | 20419248.3048886000 | [{"stratum":4,"attribute":4,"s_units_param_area":142,"s_units_cell":142,"s_units_cell_nonzero":141}]
+ 25kmE4675N2900        | forest area                 | forest                     |                               |  15831.5615039880 |  4898040.1030875700 | [{"stratum":4,"attribute":1,"s_units_param_area":142,"s_units_cell":142,"s_units_cell_nonzero":56}]
+ 25kmE4675N2900        | forest area                 | non-forest                 |                               |   2805.5931779219 |   558610.3529963120 | [{"stratum":4,"attribute":2,"s_units_param_area":142,"s_units_cell":142,"s_units_cell_nonzero":14}]
+ 25kmE4675N2900        | forest area                 |                            |                               |  18637.1546819099 |  5975060.9635871900 | [{"stratum":4,"attribute":3,"s_units_param_area":142,"s_units_cell":142,"s_units_cell_nonzero":63}]
+ 25kmE4675N2925        | area of gegoraphical domain |                            |                               |  63326.2460159518 | 23241811.8612040000 | [{"stratum":4,"attribute":4,"s_units_param_area":160,"s_units_cell":160,"s_units_cell_nonzero":160}]
+ 25kmE4675N2925        | forest area                 | forest                     |                               |  18035.9561437838 |  5704748.9072861300 | [{"stratum":4,"attribute":1,"s_units_param_area":160,"s_units_cell":160,"s_units_cell_nonzero":62}]
+ 25kmE4675N2925        | forest area                 | non-forest                 |                               |    601.1985381261 |   120360.2516843630 | [{"stratum":4,"attribute":2,"s_units_param_area":160,"s_units_cell":160,"s_units_cell_nonzero":3}]
+ 25kmE4675N2925        | forest area                 |                            |                               |  18637.1546819099 |  5894701.1534003200 | [{"stratum":4,"attribute":3,"s_units_param_area":160,"s_units_cell":160,"s_units_cell_nonzero":64}]
+ 25kmE4675N2950        | area of gegoraphical domain |                            |                               |  33466.7186223544 | 12582711.1625015000 | [{"stratum":4,"attribute":4,"s_units_param_area":90,"s_units_cell":90,"s_units_cell_nonzero":87}]
+ 25kmE4675N2950        | forest area                 | forest                     |                               |   8216.3800210571 |  2578174.0194297500 | [{"stratum":4,"attribute":1,"s_units_param_area":90,"s_units_cell":90,"s_units_cell_nonzero":29}]
+ 25kmE4675N2950        | forest area                 | non-forest                 |                               |    801.5980508348 |   160400.5739809500 | [{"stratum":4,"attribute":2,"s_units_param_area":90,"s_units_cell":90,"s_units_cell_nonzero":4}]
+ 25kmE4675N2950        | forest area                 |                            |                               |   9017.9780718919 |  2812393.9525451400 | [{"stratum":4,"attribute":3,"s_units_param_area":90,"s_units_cell":90,"s_units_cell_nonzero":32}]
+ 25kmE4675N2975        | area of gegoraphical domain |                            |                               |  16232.3605294054 |  6257775.9484084300 | [{"stratum":4,"attribute":4,"s_units_param_area":45,"s_units_cell":45,"s_units_cell_nonzero":42}]
+ 25kmE4675N2975        | forest area                 | forest                     |                               |   7013.9829448048 |  2426547.2212508500 | [{"stratum":4,"attribute":1,"s_units_param_area":45,"s_units_cell":45,"s_units_cell_nonzero":22}]
+ 25kmE4675N2975        | forest area                 | non-forest                 |                               |    200.3995127087 |    40159.9646938879 | [{"stratum":4,"attribute":2,"s_units_param_area":45,"s_units_cell":45,"s_units_cell_nonzero":1}]
+ 25kmE4675N2975        | forest area                 |                            |                               |   7214.3824575135 |  2465311.3579762300 | [{"stratum":4,"attribute":3,"s_units_param_area":45,"s_units_cell":45,"s_units_cell_nonzero":23}]
+ 25kmE4700N2875        | area of gegoraphical domain |                            |                               |  34694.8459004043 | 13333906.1657397000 | [{"stratum":4,"attribute":4,"s_units_param_area":55,"s_units_cell":55,"s_units_cell_nonzero":54},{"stratum":5,"attribute":4,"s_units_param_area":39,"s_units_cell":39,"s_units_cell_nonzero":36}]
+ 25kmE4700N2875        | forest area                 | forest                     |                               |  13633.0480531745 |  4686421.4231163600 | [{"stratum":4,"attribute":1,"s_units_param_area":55,"s_units_cell":55,"s_units_cell_nonzero":33},{"stratum":5,"attribute":1,"s_units_param_area":39,"s_units_cell":39,"s_units_cell_nonzero":10}]
+ 25kmE4700N2875        | forest area                 | non-forest                 |                               |   1001.9975635435 |   361120.6358521900 | [{"stratum":4,"attribute":2,"s_units_param_area":55,"s_units_cell":55,"s_units_cell_nonzero":3},{"stratum":5,"attribute":2,"s_units_param_area":39,"s_units_cell":39,"s_units_cell_nonzero":0}]
+ 25kmE4700N2875        | forest area                 |                            |                               |  14635.0456167181 |  5037173.0512025000 | [{"stratum":4,"attribute":3,"s_units_param_area":55,"s_units_cell":55,"s_units_cell_nonzero":36},{"stratum":5,"attribute":3,"s_units_param_area":39,"s_units_cell":39,"s_units_cell_nonzero":10}]
+ 25kmE4700N2900        | area of gegoraphical domain |                            |                               |  62528.3237082309 | 22932868.9717041000 | [{"stratum":4,"attribute":4,"s_units_param_area":154,"s_units_cell":154,"s_units_cell_nonzero":154},{"stratum":5,"attribute":4,"s_units_param_area":6,"s_units_cell":6,"s_units_cell_nonzero":6}]
+ 25kmE4700N2900        | forest area                 | forest                     |                               |  18637.8898305327 |  6223694.3830234400 | [{"stratum":4,"attribute":1,"s_units_param_area":154,"s_units_cell":154,"s_units_cell_nonzero":58},{"stratum":5,"attribute":1,"s_units_param_area":6,"s_units_cell":6,"s_units_cell_nonzero":2}]
+ 25kmE4700N2900        | forest area                 | non-forest                 |                               |   1603.1961016697 |   320163.0551762980 | [{"stratum":4,"attribute":2,"s_units_param_area":154,"s_units_cell":154,"s_units_cell_nonzero":8},{"stratum":5,"attribute":2,"s_units_param_area":6,"s_units_cell":6,"s_units_cell_nonzero":0}]
+ 25kmE4700N2900        | forest area                 |                            |                               |  20241.0859322024 |  6675543.8368285400 | [{"stratum":4,"attribute":3,"s_units_param_area":154,"s_units_cell":154,"s_units_cell_nonzero":64},{"stratum":5,"attribute":3,"s_units_param_area":6,"s_units_cell":6,"s_units_cell_nonzero":2}]
+ 25kmE4700N2925        | area of gegoraphical domain |                            |                               |  63125.8465032431 | 23214214.3482267000 | [{"stratum":4,"attribute":4,"s_units_param_area":159,"s_units_cell":159,"s_units_cell_nonzero":159}]
+ 25kmE4700N2925        | forest area                 | forest                     |                               |  20039.9512708709 |  6470460.2500097000 | [{"stratum":4,"attribute":1,"s_units_param_area":159,"s_units_cell":159,"s_units_cell_nonzero":67}]
+ 25kmE4700N2925        | forest area                 | non-forest                 |                               |   2204.3946397958 |   519925.9778691320 | [{"stratum":4,"attribute":2,"s_units_param_area":159,"s_units_cell":159,"s_units_cell_nonzero":10}]
+ 25kmE4700N2925        | forest area                 |                            |                               |  22244.3459106667 |  7187596.7794292400 | [{"stratum":4,"attribute":3,"s_units_param_area":159,"s_units_cell":159,"s_units_cell_nonzero":74}]
+ 25kmE4700N2950        | area of gegoraphical domain |                            |                               |  60520.6528380299 | 22289298.8554952000 | [{"stratum":4,"attribute":4,"s_units_param_area":153,"s_units_cell":153,"s_units_cell_nonzero":153}]
+ 25kmE4700N2950        | forest area                 | forest                     |                               |  15430.7624785706 |  4904261.5077472000 | [{"stratum":4,"attribute":1,"s_units_param_area":153,"s_units_cell":153,"s_units_cell_nonzero":53}]
+ 25kmE4700N2950        | forest area                 | non-forest                 |                               |   1202.3970762523 |   240361.5761768240 | [{"stratum":4,"attribute":2,"s_units_param_area":153,"s_units_cell":153,"s_units_cell_nonzero":6}]
+ 25kmE4700N2950        | forest area                 |                            |                               |  16633.1595548228 |  5367277.5853003600 | [{"stratum":4,"attribute":3,"s_units_param_area":153,"s_units_cell":153,"s_units_cell_nonzero":56}]
+ 25kmE4700N2975        | area of gegoraphical domain |                            |                               |   7615.1814829309 |  2864159.2297771900 | [{"stratum":4,"attribute":4,"s_units_param_area":24,"s_units_cell":24,"s_units_cell_nonzero":21}]
+ 25kmE4700N2975        | forest area                 | forest                     |                               |   3406.7917160481 |  1159454.4722397200 | [{"stratum":4,"attribute":1,"s_units_param_area":24,"s_units_cell":24,"s_units_cell_nonzero":11}]
+ 25kmE4700N2975        | forest area                 | non-forest                 |                               |    400.7990254174 |    80280.0485886757 | [{"stratum":4,"attribute":2,"s_units_param_area":24,"s_units_cell":24,"s_units_cell_nonzero":2}]
+ 25kmE4700N2975        | forest area                 |                            |                               |   3807.5907414655 |  1238378.5736589900 | [{"stratum":4,"attribute":3,"s_units_param_area":24,"s_units_cell":24,"s_units_cell_nonzero":13}]
+ 25kmE4725N2875        | area of gegoraphical domain |                            |                               |  53002.5109733074 | 19768277.9922572000 | [{"stratum":5,"attribute":4,"s_units_param_area":134,"s_units_cell":134,"s_units_cell_nonzero":134}]
+ 25kmE4725N2875        | forest area                 | forest                     |                               |  13250.6277433269 |  4108814.7313683700 | [{"stratum":5,"attribute":1,"s_units_param_area":134,"s_units_cell":134,"s_units_cell_nonzero":47}]
+ 25kmE4725N2875        | forest area                 | non-forest                 |                               |   2007.6708702010 |   401314.0828193320 | [{"stratum":5,"attribute":2,"s_units_param_area":134,"s_units_cell":134,"s_units_cell_nonzero":10}]
+ 25kmE4725N2875        | forest area                 |                            |                               |  15258.2986135279 |  4806929.1319687000 | [{"stratum":5,"attribute":3,"s_units_param_area":134,"s_units_cell":134,"s_units_cell_nonzero":53}]
+ 25kmE4725N2900        | area of gegoraphical domain |                            |                               |  62564.3459907478 | 23563032.7003735000 | [{"stratum":4,"attribute":4,"s_units_param_area":109,"s_units_cell":109,"s_units_cell_nonzero":105},{"stratum":5,"attribute":4,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":57}]
+ 25kmE4725N2900        | forest area                 | forest                     |                               |  17239.5041333085 |  5681349.4441160800 | [{"stratum":4,"attribute":1,"s_units_param_area":109,"s_units_cell":109,"s_units_cell_nonzero":45},{"stratum":5,"attribute":1,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":12}]
+ 25kmE4725N2900        | forest area                 | non-forest                 |                               |   1805.0659116240 |   361396.0218024500 | [{"stratum":4,"attribute":2,"s_units_param_area":109,"s_units_cell":109,"s_units_cell_nonzero":5},{"stratum":5,"attribute":2,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":4}]
+ 25kmE4725N2900        | forest area                 |                            |                               |  19044.5700449325 |  6186917.5903669000 | [{"stratum":4,"attribute":3,"s_units_param_area":109,"s_units_cell":109,"s_units_cell_nonzero":48},{"stratum":5,"attribute":3,"s_units_param_area":59,"s_units_cell":59,"s_units_cell_nonzero":16}]
+ 25kmE4725N2925        | area of gegoraphical domain |                            |                               |  61527.0612933102 | 22895682.1207388000 | [{"stratum":4,"attribute":4,"s_units_param_area":149,"s_units_cell":149,"s_units_cell_nonzero":148},{"stratum":5,"attribute":4,"s_units_param_area":6,"s_units_cell":6,"s_units_cell_nonzero":6}]
+ 25kmE4725N2925        | forest area                 | forest                     |                               |  15030.6986017760 |  4916735.8200256600 | [{"stratum":4,"attribute":1,"s_units_param_area":149,"s_units_cell":149,"s_units_cell_nonzero":49},{"stratum":5,"attribute":1,"s_units_param_area":6,"s_units_cell":6,"s_units_cell_nonzero":1}]
+ 25kmE4725N2925        | forest area                 | non-forest                 |                               |   1603.5636759811 |   320589.6793066490 | [{"stratum":4,"attribute":2,"s_units_param_area":149,"s_units_cell":149,"s_units_cell_nonzero":7},{"stratum":5,"attribute":2,"s_units_param_area":6,"s_units_cell":6,"s_units_cell_nonzero":1}]
+ 25kmE4725N2925        | forest area                 |                            |                               |  16634.2622777570 |  5297227.9923129400 | [{"stratum":4,"attribute":3,"s_units_param_area":149,"s_units_cell":149,"s_units_cell_nonzero":55},{"stratum":5,"attribute":3,"s_units_param_area":6,"s_units_cell":6,"s_units_cell_nonzero":2}]
+ 25kmE4725N2950        | area of gegoraphical domain |                            |                               |  62524.6479651170 | 22970462.9041264000 | [{"stratum":4,"attribute":4,"s_units_param_area":158,"s_units_cell":158,"s_units_cell_nonzero":158}]
+ 25kmE4725N2950        | forest area                 | forest                     |                               |  20841.5493217057 |  6695268.3145374500 | [{"stratum":4,"attribute":1,"s_units_param_area":158,"s_units_cell":158,"s_units_cell_nonzero":70}]
+ 25kmE4725N2950        | forest area                 | non-forest                 |                               |   1603.1961016697 |   320163.0551762980 | [{"stratum":4,"attribute":2,"s_units_param_area":158,"s_units_cell":158,"s_units_cell_nonzero":8}]
+ 25kmE4725N2950        | forest area                 |                            |                               |  22444.7454233754 |  7062610.3550492600 | [{"stratum":4,"attribute":3,"s_units_param_area":158,"s_units_cell":158,"s_units_cell_nonzero":77}]
+ 25kmE4725N2975        | area of gegoraphical domain |                            |                               |  51752.6968108853 | 19792552.3311623000 | [{"stratum":4,"attribute":4,"s_units_param_area":66,"s_units_cell":66,"s_units_cell_nonzero":64},{"stratum":5,"attribute":4,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":69}]
+ 25kmE4725N2975        | forest area                 | forest                     |                               |  16241.9174615017 |  5196204.3450911400 | [{"stratum":4,"attribute":1,"s_units_param_area":66,"s_units_cell":66,"s_units_cell_nonzero":38},{"stratum":5,"attribute":1,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":18}]
+ 25kmE4725N2975        | forest area                 | non-forest                 |                               |   1403.8993118952 |   361859.4612675950 | [{"stratum":4,"attribute":2,"s_units_param_area":66,"s_units_cell":66,"s_units_cell_nonzero":4},{"stratum":5,"attribute":2,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":2}]
+ 25kmE4725N2975        | forest area                 |                            |                               |  17645.8167733969 |  5706958.7251546200 | [{"stratum":4,"attribute":3,"s_units_param_area":66,"s_units_cell":66,"s_units_cell_nonzero":40},{"stratum":5,"attribute":3,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":20}]
+ 25kmE4725N3000        | area of gegoraphical domain |                            |                               |      0.0000000000 |        0.0000000000 | [{"stratum":5,"attribute":4,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0}]
+ 25kmE4725N3000        | forest area                 | forest                     |                               |      0.0000000000 |        0.0000000000 | [{"stratum":5,"attribute":1,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0}]
+ 25kmE4725N3000        | forest area                 | non-forest                 |                               |      0.0000000000 |        0.0000000000 | [{"stratum":5,"attribute":2,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0}]
+ 25kmE4725N3000        | forest area                 |                            |                               |      0.0000000000 |        0.0000000000 | [{"stratum":5,"attribute":3,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0}]
  25kmE4750N2850        | area of gegoraphical domain |                            |                               |  13288.8395084873 |  5132686.9780760400 | [{"stratum":2,"attribute":4,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":28},{"stratum":5,"attribute":4,"s_units_param_area":7,"s_units_cell":7,"s_units_cell_nonzero":6}]
  25kmE4750N2850        | forest area                 | forest                     |                               |   1192.9914277021 |   393522.3488744830 | [{"stratum":2,"attribute":1,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":2},{"stratum":5,"attribute":1,"s_units_param_area":7,"s_units_cell":7,"s_units_cell_nonzero":2}]
  25kmE4750N2850        | forest area                 | non-forest                 |                               |      0.0000000000 |        0.0000000000 | [{"stratum":2,"attribute":2,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":7,"s_units_cell":7,"s_units_cell_nonzero":0}]
@@ -345,6 +601,26 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  25kmE4750N2875        | forest area                 | forest                     |                               |  16663.6682226687 |  5551374.5784851600 | [{"stratum":2,"attribute":1,"s_units_param_area":13,"s_units_cell":13,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":138,"s_units_cell":138,"s_units_cell_nonzero":54}]
  25kmE4750N2875        | forest area                 | non-forest                 |                               |    803.0683480804 |   160995.0063240130 | [{"stratum":2,"attribute":2,"s_units_param_area":13,"s_units_cell":13,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":138,"s_units_cell":138,"s_units_cell_nonzero":4}]
  25kmE4750N2875        | forest area                 |                            |                               |  17466.7365707491 |  5780037.5539395300 | [{"stratum":2,"attribute":3,"s_units_param_area":13,"s_units_cell":13,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":138,"s_units_cell":138,"s_units_cell_nonzero":57}]
+ 25kmE4750N2900        | area of gegoraphical domain |                            |                               |  63442.3994983528 | 23291784.3478646000 | [{"stratum":4,"attribute":4,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0},{"stratum":5,"attribute":4,"s_units_param_area":161,"s_units_cell":161,"s_units_cell_nonzero":161}]
+ 25kmE4750N2900        | forest area                 | forest                     |                               |  17065.2023967089 |  5706111.2755254400 | [{"stratum":4,"attribute":1,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":161,"s_units_cell":161,"s_units_cell_nonzero":55}]
+ 25kmE4750N2900        | forest area                 | non-forest                 |                               |   1606.1366961608 |   402018.1426137520 | [{"stratum":4,"attribute":2,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":161,"s_units_cell":161,"s_units_cell_nonzero":7}]
+ 25kmE4750N2900        | forest area                 |                            |                               |  18671.3390928697 |  6162185.5645774300 | [{"stratum":4,"attribute":3,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":161,"s_units_cell":161,"s_units_cell_nonzero":61}]
+ 25kmE4750N2925        | area of gegoraphical domain |                            |                               |  62987.9346234718 | 23901616.8335930000 | [{"stratum":4,"attribute":4,"s_units_param_area":78,"s_units_cell":78,"s_units_cell_nonzero":74},{"stratum":5,"attribute":4,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":88}]
+ 25kmE4750N2925        | forest area                 | forest                     |                               |  13838.9611805542 |  3855598.3108362900 | [{"stratum":4,"attribute":1,"s_units_param_area":78,"s_units_cell":78,"s_units_cell_nonzero":28},{"stratum":5,"attribute":1,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":27}]
+ 25kmE4750N2925        | forest area                 | non-forest                 |                               |    801.5980508348 |   160400.5739809500 | [{"stratum":4,"attribute":2,"s_units_param_area":78,"s_units_cell":78,"s_units_cell_nonzero":4},{"stratum":5,"attribute":2,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":0}]
+ 25kmE4750N2925        | forest area                 |                            |                               |  14640.5592313890 |  4090296.8135408900 | [{"stratum":4,"attribute":3,"s_units_param_area":78,"s_units_cell":78,"s_units_cell_nonzero":31},{"stratum":5,"attribute":3,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":27}]
+ 25kmE4750N2950        | area of gegoraphical domain |                            |                               |  62129.7301286819 | 23026952.9259338000 | [{"stratum":4,"attribute":4,"s_units_param_area":150,"s_units_cell":150,"s_units_cell_nonzero":149},{"stratum":5,"attribute":4,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":8}]
+ 25kmE4750N2950        | forest area                 | forest                     |                               |  25051.0418115228 |  8181726.4296311700 | [{"stratum":4,"attribute":1,"s_units_param_area":150,"s_units_cell":150,"s_units_cell_nonzero":80},{"stratum":5,"attribute":1,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":2}]
+ 25kmE4750N2950        | forest area                 | non-forest                 |                               |   2003.9951270871 |   399805.0109793700 | [{"stratum":4,"attribute":2,"s_units_param_area":150,"s_units_cell":150,"s_units_cell_nonzero":10},{"stratum":5,"attribute":2,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":0}]
+ 25kmE4750N2950        | forest area                 |                            |                               |  27055.0369386099 |  8773956.2962689300 | [{"stratum":4,"attribute":3,"s_units_param_area":150,"s_units_cell":150,"s_units_cell_nonzero":87},{"stratum":5,"attribute":3,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":2}]
+ 25kmE4750N2975        | area of gegoraphical domain |                            |                               |  62609.1900567380 | 23488218.1276819000 | [{"stratum":4,"attribute":4,"s_units_param_area":46,"s_units_cell":46,"s_units_cell_nonzero":44},{"stratum":5,"attribute":4,"s_units_param_area":118,"s_units_cell":118,"s_units_cell_nonzero":118}]
+ 25kmE4750N2975        | forest area                 | forest                     |                               |  14240.4953545944 |  4577509.8816335800 | [{"stratum":4,"attribute":1,"s_units_param_area":46,"s_units_cell":46,"s_units_cell_nonzero":23},{"stratum":5,"attribute":1,"s_units_param_area":118,"s_units_cell":118,"s_units_cell_nonzero":26}]
+ 25kmE4750N2975        | forest area                 | non-forest                 |                               |   1604.6663989153 |   321395.5803049630 | [{"stratum":4,"attribute":2,"s_units_param_area":46,"s_units_cell":46,"s_units_cell_nonzero":4},{"stratum":5,"attribute":2,"s_units_param_area":118,"s_units_cell":118,"s_units_cell_nonzero":4}]
+ 25kmE4750N2975        | forest area                 |                            |                               |  15845.1617535096 |  5048400.0956899800 | [{"stratum":4,"attribute":3,"s_units_param_area":46,"s_units_cell":46,"s_units_cell_nonzero":25},{"stratum":5,"attribute":3,"s_units_param_area":118,"s_units_cell":118,"s_units_cell_nonzero":30}]
+ 25kmE4750N3000        | area of gegoraphical domain |                            |                               |  16864.4353096888 |  6556283.0345039600 | [{"stratum":5,"attribute":4,"s_units_param_area":43,"s_units_cell":43,"s_units_cell_nonzero":43}]
+ 25kmE4750N3000        | forest area                 | forest                     |                               |   4216.1088274222 |  1241511.6613769000 | [{"stratum":5,"attribute":1,"s_units_param_area":43,"s_units_cell":43,"s_units_cell_nonzero":16}]
+ 25kmE4750N3000        | forest area                 | non-forest                 |                               |    401.5341740402 |    80575.7320280530 | [{"stratum":5,"attribute":2,"s_units_param_area":43,"s_units_cell":43,"s_units_cell_nonzero":2}]
+ 25kmE4750N3000        | forest area                 |                            |                               |   4617.6430014624 |  1401098.5481120700 | [{"stratum":5,"attribute":3,"s_units_param_area":43,"s_units_cell":43,"s_units_cell_nonzero":17}]
  25kmE4775N2850        | area of gegoraphical domain |                            |                               |  14641.9591927445 |  5623962.6286458500 | [{"stratum":2,"attribute":4,"s_units_param_area":37,"s_units_cell":37,"s_units_cell_nonzero":37}]
  25kmE4775N2850        | forest area                 | forest                     |                               |    791.4572536619 |   312946.6168464300 | [{"stratum":2,"attribute":1,"s_units_param_area":37,"s_units_cell":37,"s_units_cell_nonzero":2}]
  25kmE4775N2850        | forest area                 | non-forest                 |                               |      0.0000000000 |        0.0000000000 | [{"stratum":2,"attribute":2,"s_units_param_area":37,"s_units_cell":37,"s_units_cell_nonzero":0}]
@@ -357,6 +633,22 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  25kmE4775N2900        | forest area                 | forest                     |                               |  19875.9416149903 |  6462271.4947323900 | [{"stratum":2,"attribute":1,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":139,"s_units_cell":139,"s_units_cell_nonzero":66}]
  25kmE4775N2900        | forest area                 | non-forest                 |                               |   1606.1366961608 |   402018.1426137520 | [{"stratum":2,"attribute":2,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":139,"s_units_cell":139,"s_units_cell_nonzero":7}]
  25kmE4775N2900        | forest area                 |                            |                               |  21482.0783111512 |  7236580.8108621600 | [{"stratum":2,"attribute":3,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":139,"s_units_cell":139,"s_units_cell_nonzero":68}]
+ 25kmE4775N2925        | area of gegoraphical domain |                            |                               |  62632.7148126673 | 23220165.0983976000 | [{"stratum":4,"attribute":4,"s_units_param_area":10,"s_units_cell":10,"s_units_cell_nonzero":10},{"stratum":5,"attribute":4,"s_units_param_area":149,"s_units_cell":149,"s_units_cell_nonzero":149}]
+ 25kmE4775N2925        | forest area                 | forest                     |                               |  26497.5797435398 |  8657152.8030726300 | [{"stratum":4,"attribute":1,"s_units_param_area":10,"s_units_cell":10,"s_units_cell_nonzero":7},{"stratum":5,"attribute":1,"s_units_param_area":149,"s_units_cell":149,"s_units_cell_nonzero":80}]
+ 25kmE4775N2925        | forest area                 | non-forest                 |                               |   3413.0404793418 |   760560.5929220750 | [{"stratum":4,"attribute":2,"s_units_param_area":10,"s_units_cell":10,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":149,"s_units_cell":149,"s_units_cell_nonzero":16}]
+ 25kmE4775N2925        | forest area                 |                            |                               |  29910.6202228816 |  9901167.7881630100 | [{"stratum":4,"attribute":3,"s_units_param_area":10,"s_units_cell":10,"s_units_cell_nonzero":7},{"stratum":5,"attribute":3,"s_units_param_area":149,"s_units_cell":149,"s_units_cell_nonzero":89}]
+ 25kmE4775N2950        | area of gegoraphical domain |                            |                               |  63211.4913177984 | 23582034.0952884000 | [{"stratum":4,"attribute":4,"s_units_param_area":51,"s_units_cell":51,"s_units_cell_nonzero":44},{"stratum":5,"attribute":4,"s_units_param_area":123,"s_units_cell":123,"s_units_cell_nonzero":121}]
+ 25kmE4775N2950        | forest area                 | forest                     |                               |  23276.8521420561 |  7255924.6488568200 | [{"stratum":4,"attribute":1,"s_units_param_area":51,"s_units_cell":51,"s_units_cell_nonzero":23},{"stratum":5,"attribute":1,"s_units_param_area":123,"s_units_cell":123,"s_units_cell_nonzero":59}]
+ 25kmE4775N2950        | forest area                 | non-forest                 |                               |   2408.4698956185 |   481594.1314080070 | [{"stratum":4,"attribute":2,"s_units_param_area":51,"s_units_cell":51,"s_units_cell_nonzero":2},{"stratum":5,"attribute":2,"s_units_param_area":123,"s_units_cell":123,"s_units_cell_nonzero":10}]
+ 25kmE4775N2950        | forest area                 |                            |                               |  25685.3220376745 |  8024743.3609840200 | [{"stratum":4,"attribute":3,"s_units_param_area":51,"s_units_cell":51,"s_units_cell_nonzero":24},{"stratum":5,"attribute":3,"s_units_param_area":123,"s_units_cell":123,"s_units_cell_nonzero":66}]
+ 25kmE4775N2975        | area of gegoraphical domain |                            |                               |  62840.0982372925 | 23127053.9131868000 | [{"stratum":5,"attribute":4,"s_units_param_area":159,"s_units_cell":159,"s_units_cell_nonzero":159}]
+ 25kmE4775N2975        | forest area                 | forest                     |                               |  18671.3390928697 |  6162185.5645774300 | [{"stratum":5,"attribute":1,"s_units_param_area":159,"s_units_cell":159,"s_units_cell_nonzero":61}]
+ 25kmE4775N2975        | forest area                 | non-forest                 |                               |   1003.8354351005 |   201145.9718224580 | [{"stratum":5,"attribute":2,"s_units_param_area":159,"s_units_cell":159,"s_units_cell_nonzero":5}]
+ 25kmE4775N2975        | forest area                 |                            |                               |  19675.1745279702 |  6345143.3250440400 | [{"stratum":5,"attribute":3,"s_units_param_area":159,"s_units_cell":159,"s_units_cell_nonzero":66}]
+ 25kmE4775N3000        | area of gegoraphical domain |                            |                               |  21080.5441371110 |  7970758.7187100100 | [{"stratum":5,"attribute":4,"s_units_param_area":57,"s_units_cell":57,"s_units_cell_nonzero":56}]
+ 25kmE4775N3000        | forest area                 | forest                     |                               |   6826.0809586836 |  2155048.8018532100 | [{"stratum":5,"attribute":1,"s_units_param_area":57,"s_units_cell":57,"s_units_cell_nonzero":24}]
+ 25kmE4775N3000        | forest area                 | non-forest                 |                               |    602.3012610603 |   120804.9263925440 | [{"stratum":5,"attribute":2,"s_units_param_area":57,"s_units_cell":57,"s_units_cell_nonzero":3}]
+ 25kmE4775N3000        | forest area                 |                            |                               |   7428.3822197439 |  2271864.0560773700 | [{"stratum":5,"attribute":3,"s_units_param_area":57,"s_units_cell":57,"s_units_cell_nonzero":27}]
  25kmE4800N2850        | area of gegoraphical domain |                            |                               |  10684.6729244352 |  4138488.8999875500 | [{"stratum":2,"attribute":4,"s_units_param_area":27,"s_units_cell":27,"s_units_cell_nonzero":27}]
  25kmE4800N2850        | forest area                 | forest                     |                               |   1978.6431341547 |   780448.9770618700 | [{"stratum":2,"attribute":1,"s_units_param_area":27,"s_units_cell":27,"s_units_cell_nonzero":5}]
  25kmE4800N2850        | forest area                 | non-forest                 |                               |    395.7286268309 |   156601.1460934950 | [{"stratum":2,"attribute":2,"s_units_param_area":27,"s_units_cell":27,"s_units_cell_nonzero":1}]
@@ -373,6 +665,10 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  25kmE4800N2925        | forest area                 | forest                     |                               |  39149.5819689203 | 13733722.8226348000 | [{"stratum":2,"attribute":1,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":155,"s_units_cell":155,"s_units_cell_nonzero":113}]
  25kmE4800N2925        | forest area                 | non-forest                 |                               |   1606.1366961608 |   402018.1426137520 | [{"stratum":2,"attribute":2,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":155,"s_units_cell":155,"s_units_cell_nonzero":7}]
  25kmE4800N2925        | forest area                 |                            |                               |  40755.7186650811 | 14316684.3324145000 | [{"stratum":2,"attribute":3,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":155,"s_units_cell":155,"s_units_cell_nonzero":117}]
+ 25kmE4800N2950        | area of gegoraphical domain |                            |                               |  62639.3311502724 | 23179604.1539537000 | [{"stratum":5,"attribute":4,"s_units_param_area":157,"s_units_cell":157,"s_units_cell_nonzero":157}]
+ 25kmE4800N2950        | forest area                 | forest                     |                               |  25296.6529645331 |  8722753.2507999600 | [{"stratum":5,"attribute":1,"s_units_param_area":157,"s_units_cell":157,"s_units_cell_nonzero":77}]
+ 25kmE4800N2950        | forest area                 | non-forest                 |                               |    602.3012610603 |   201458.8872866440 | [{"stratum":5,"attribute":2,"s_units_param_area":157,"s_units_cell":157,"s_units_cell_nonzero":2}]
+ 25kmE4800N2950        | forest area                 |                            |                               |  25898.9542255934 |  8909426.8824037900 | [{"stratum":5,"attribute":3,"s_units_param_area":157,"s_units_cell":157,"s_units_cell_nonzero":79}]
  25kmE4800N2975        | area of gegoraphical domain |                            |                               |  62490.5459409308 | 23626667.4378836000 | [{"stratum":1,"attribute":4,"s_units_param_area":11,"s_units_cell":11,"s_units_cell_nonzero":11},{"stratum":2,"attribute":4,"s_units_param_area":22,"s_units_cell":22,"s_units_cell_nonzero":22},{"stratum":5,"attribute":4,"s_units_param_area":126,"s_units_cell":126,"s_units_cell_nonzero":125}]
  25kmE4800N2975        | forest area                 | forest                     |                               |  22260.1317288891 |  7427039.0233308900 | [{"stratum":1,"attribute":1,"s_units_param_area":11,"s_units_cell":11,"s_units_cell_nonzero":7},{"stratum":2,"attribute":1,"s_units_param_area":22,"s_units_cell":22,"s_units_cell_nonzero":2},{"stratum":5,"attribute":1,"s_units_param_area":126,"s_units_cell":126,"s_units_cell_nonzero":63}]
  25kmE4800N2975        | forest area                 | non-forest                 |                               |   2007.6708702010 |   401314.0828193320 | [{"stratum":1,"attribute":2,"s_units_param_area":11,"s_units_cell":11,"s_units_cell_nonzero":0},{"stratum":2,"attribute":2,"s_units_param_area":22,"s_units_cell":22,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":126,"s_units_cell":126,"s_units_cell_nonzero":10}]
@@ -529,6 +825,38 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  25kmE4950N2975        | forest area                 | forest                     |                               |   5212.8620779874 |  2076466.9612821600 | [{"stratum":3,"attribute":1,"s_units_param_area":29,"s_units_cell":29,"s_units_cell_nonzero":13}]
  25kmE4950N2975        | forest area                 | non-forest                 |                               |    400.9893906144 |   160792.4913853230 | [{"stratum":3,"attribute":2,"s_units_param_area":29,"s_units_cell":29,"s_units_cell_nonzero":1}]
  25kmE4950N2975        | forest area                 |                            |                               |   5613.8514686019 |  2234953.5482129700 | [{"stratum":3,"attribute":3,"s_units_param_area":29,"s_units_cell":29,"s_units_cell_nonzero":14}]
+ 50kmE460N290          | area of gegoraphical domain |                            |                               |  11021.9731989790 |  4238930.1363588100 | [{"stratum":4,"attribute":4,"s_units_param_area":33,"s_units_cell":33,"s_units_cell_nonzero":29}]
+ 50kmE460N290          | forest area                 | forest                     |                               |   2404.7941525045 |   800726.6843335460 | [{"stratum":4,"attribute":1,"s_units_param_area":33,"s_units_cell":33,"s_units_cell_nonzero":8}]
+ 50kmE460N290          | forest area                 | non-forest                 |                               |    200.3995127087 |    40159.9646938879 | [{"stratum":4,"attribute":2,"s_units_param_area":33,"s_units_cell":33,"s_units_cell_nonzero":1}]
+ 50kmE460N290          | forest area                 |                            |                               |   2605.1936652132 |   840408.0794382320 | [{"stratum":4,"attribute":3,"s_units_param_area":33,"s_units_cell":33,"s_units_cell_nonzero":9}]
+ 50kmE465N285          | area of gegoraphical domain |                            |                               |  15230.3629658619 |  5831450.2060274400 | [{"stratum":4,"attribute":4,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":40}]
+ 50kmE465N285          | forest area                 | forest                     |                               |   9017.9780718919 |  3294552.8136664000 | [{"stratum":4,"attribute":1,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":26}]
+ 50kmE465N285          | forest area                 | non-forest                 |                               |    400.7990254174 |    80280.0485886757 | [{"stratum":4,"attribute":2,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":2}]
+ 50kmE465N285          | forest area                 |                            |                               |   9418.7770973093 |  3371243.5903360600 | [{"stratum":4,"attribute":3,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":28}]
+ 50kmE465N290          | area of gegoraphical domain |                            |                               | 153506.0267348720 | 49373306.6635972000 | [{"stratum":4,"attribute":4,"s_units_param_area":392,"s_units_cell":392,"s_units_cell_nonzero":389}]
+ 50kmE465N290          | forest area                 | forest                     |                               |  43286.2947450811 | 13052267.6911069000 | [{"stratum":4,"attribute":1,"s_units_param_area":392,"s_units_cell":392,"s_units_cell_nonzero":150}]
+ 50kmE465N290          | forest area                 | non-forest                 |                               |   4208.3897668829 |   834984.2907606040 | [{"stratum":4,"attribute":2,"s_units_param_area":392,"s_units_cell":392,"s_units_cell_nonzero":21}]
+ 50kmE465N290          | forest area                 |                            |                               |  47494.6845119640 | 14429590.9688308000 | [{"stratum":4,"attribute":3,"s_units_param_area":392,"s_units_cell":392,"s_units_cell_nonzero":162}]
+ 50kmE465N295          | area of gegoraphical domain |                            |                               |  77554.6114182702 | 27590454.0758882000 | [{"stratum":4,"attribute":4,"s_units_param_area":209,"s_units_cell":209,"s_units_cell_nonzero":200}]
+ 50kmE465N295          | forest area                 | forest                     |                               |  24047.9415250451 |  7829199.0753530300 | [{"stratum":4,"attribute":1,"s_units_param_area":209,"s_units_cell":209,"s_units_cell_nonzero":79}]
+ 50kmE465N295          | forest area                 | non-forest                 |                               |   2204.3946397958 |   519925.9778691320 | [{"stratum":4,"attribute":2,"s_units_param_area":209,"s_units_cell":209,"s_units_cell_nonzero":10}]
+ 50kmE465N295          | forest area                 |                            |                               |  26252.3361648409 |  8457202.0187836500 | [{"stratum":4,"attribute":3,"s_units_param_area":209,"s_units_cell":209,"s_units_cell_nonzero":87}]
+ 50kmE470N285          | area of gegoraphical domain |                            |                               |  87697.3568737117 | 32540657.3575141000 | [{"stratum":4,"attribute":4,"s_units_param_area":55,"s_units_cell":55,"s_units_cell_nonzero":54},{"stratum":5,"attribute":4,"s_units_param_area":171,"s_units_cell":171,"s_units_cell_nonzero":168}]
+ 50kmE470N285          | forest area                 | forest                     |                               |  26883.6757965014 |  8753931.3132120900 | [{"stratum":4,"attribute":1,"s_units_param_area":55,"s_units_cell":55,"s_units_cell_nonzero":33},{"stratum":5,"attribute":1,"s_units_param_area":171,"s_units_cell":171,"s_units_cell_nonzero":57}]
+ 50kmE470N285          | forest area                 | non-forest                 |                               |   3009.6684337446 |   762434.7186715210 | [{"stratum":4,"attribute":2,"s_units_param_area":55,"s_units_cell":55,"s_units_cell_nonzero":3},{"stratum":5,"attribute":2,"s_units_param_area":171,"s_units_cell":171,"s_units_cell_nonzero":10}]
+ 50kmE470N285          | forest area                 |                            |                               |  29893.3442302460 |  9796539.0326148300 | [{"stratum":4,"attribute":3,"s_units_param_area":55,"s_units_cell":55,"s_units_cell_nonzero":36},{"stratum":5,"attribute":3,"s_units_param_area":171,"s_units_cell":171,"s_units_cell_nonzero":63}]
+ 50kmE470N290          | area of gegoraphical domain |                            |                               | 249745.5774955340 | 74276740.9692210000 | [{"stratum":4,"attribute":4,"s_units_param_area":568,"s_units_cell":568,"s_units_cell_nonzero":563},{"stratum":5,"attribute":4,"s_units_param_area":71,"s_units_cell":71,"s_units_cell_nonzero":69}]
+ 50kmE470N290          | forest area                 | forest                     |                               |  70948.0438364879 | 21612865.5482311000 | [{"stratum":4,"attribute":1,"s_units_param_area":568,"s_units_cell":568,"s_units_cell_nonzero":219},{"stratum":5,"attribute":1,"s_units_param_area":71,"s_units_cell":71,"s_units_cell_nonzero":15}]
+ 50kmE470N290          | forest area                 | non-forest                 |                               |   7216.2203290705 |  1507920.1159382700 | [{"stratum":4,"attribute":2,"s_units_param_area":568,"s_units_cell":568,"s_units_cell_nonzero":30},{"stratum":5,"attribute":2,"s_units_param_area":71,"s_units_cell":71,"s_units_cell_nonzero":5}]
+ 50kmE470N290          | forest area                 |                            |                               |  78164.2641655585 | 23344745.4432649000 | [{"stratum":4,"attribute":3,"s_units_param_area":568,"s_units_cell":568,"s_units_cell_nonzero":241},{"stratum":5,"attribute":3,"s_units_param_area":71,"s_units_cell":71,"s_units_cell_nonzero":20}]
+ 50kmE470N295          | area of gegoraphical domain |                            |                               | 182413.1790969640 | 60271044.9674487000 | [{"stratum":4,"attribute":4,"s_units_param_area":398,"s_units_cell":398,"s_units_cell_nonzero":393},{"stratum":5,"attribute":4,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":69}]
+ 50kmE470N295          | forest area                 | forest                     |                               |  55921.0209778260 | 17159167.8895754000 | [{"stratum":4,"attribute":1,"s_units_param_area":398,"s_units_cell":398,"s_units_cell_nonzero":171},{"stratum":5,"attribute":1,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":18}]
+ 50kmE470N295          | forest area                 | non-forest                 |                               |   4610.2915152345 |   997080.8293353640 | [{"stratum":4,"attribute":2,"s_units_param_area":398,"s_units_cell":398,"s_units_cell_nonzero":20},{"stratum":5,"attribute":2,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":2}]
+ 50kmE470N295          | forest area                 |                            |                               |  60531.3124930605 | 18433559.8108092000 | [{"stratum":4,"attribute":3,"s_units_param_area":398,"s_units_cell":398,"s_units_cell_nonzero":185},{"stratum":5,"attribute":3,"s_units_param_area":74,"s_units_cell":74,"s_units_cell_nonzero":20}]
+ 50kmE470N300          | area of gegoraphical domain |                            |                               |      0.0000000000 |        0.0000000000 | [{"stratum":5,"attribute":4,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0}]
+ 50kmE470N300          | forest area                 | forest                     |                               |      0.0000000000 |        0.0000000000 | [{"stratum":5,"attribute":1,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0}]
+ 50kmE470N300          | forest area                 | non-forest                 |                               |      0.0000000000 |        0.0000000000 | [{"stratum":5,"attribute":2,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0}]
+ 50kmE470N300          | forest area                 |                            |                               |      0.0000000000 |        0.0000000000 | [{"stratum":5,"attribute":3,"s_units_param_area":1,"s_units_cell":1,"s_units_cell_nonzero":0}]
  50kmE475N285          | area of gegoraphical domain |                            |                               | 151122.4153038460 | 51854958.8543125000 | [{"stratum":2,"attribute":4,"s_units_param_area":217,"s_units_cell":217,"s_units_cell_nonzero":217},{"stratum":5,"attribute":4,"s_units_param_area":168,"s_units_cell":168,"s_units_cell_nonzero":166}]
  50kmE475N285          | forest area                 | forest                     |                               |  23225.1210750301 |  7826751.8479403100 | [{"stratum":2,"attribute":1,"s_units_param_area":217,"s_units_cell":217,"s_units_cell_nonzero":11},{"stratum":5,"attribute":1,"s_units_param_area":168,"s_units_cell":168,"s_units_cell_nonzero":63}]
  50kmE475N285          | forest area                 | non-forest                 |                               |   3183.2456562753 |  1021706.7999497500 | [{"stratum":2,"attribute":2,"s_units_param_area":217,"s_units_cell":217,"s_units_cell_nonzero":5},{"stratum":5,"attribute":2,"s_units_param_area":168,"s_units_cell":168,"s_units_cell_nonzero":6}]
@@ -537,6 +865,14 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  50kmE475N290          | forest area                 | forest                     |                               |  77277.6849357930 | 23329712.8051323000 | [{"stratum":2,"attribute":1,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":0},{"stratum":4,"attribute":1,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":35},{"stratum":5,"attribute":1,"s_units_param_area":532,"s_units_cell":532,"s_units_cell_nonzero":225}]
  50kmE475N290          | forest area                 | non-forest                 |                               |   7426.9119224983 |  1711855.0026346900 | [{"stratum":2,"attribute":2,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":0},{"stratum":4,"attribute":2,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":4},{"stratum":5,"attribute":2,"s_units_param_area":532,"s_units_cell":532,"s_units_cell_nonzero":30}]
  50kmE475N290          | forest area                 |                            |                               |  84704.5968582913 | 25727780.3864968000 | [{"stratum":2,"attribute":3,"s_units_param_area":21,"s_units_cell":21,"s_units_cell_nonzero":0},{"stratum":4,"attribute":3,"s_units_param_area":89,"s_units_cell":89,"s_units_cell_nonzero":38},{"stratum":5,"attribute":3,"s_units_param_area":532,"s_units_cell":532,"s_units_cell_nonzero":242}]
+ 50kmE475N295          | area of gegoraphical domain |                            |                               | 250991.2768275320 | 83195006.4694246000 | [{"stratum":4,"attribute":4,"s_units_param_area":245,"s_units_cell":245,"s_units_cell_nonzero":235},{"stratum":5,"attribute":4,"s_units_param_area":406,"s_units_cell":406,"s_units_cell_nonzero":404}]
+ 50kmE475N295          | forest area                 | forest                     |                               |  81239.7284010428 | 25469930.5677843000 | [{"stratum":4,"attribute":1,"s_units_param_area":245,"s_units_cell":245,"s_units_cell_nonzero":125},{"stratum":5,"attribute":1,"s_units_param_area":406,"s_units_cell":406,"s_units_cell_nonzero":146}]
+ 50kmE475N295          | forest area                 | non-forest                 |                               |   7020.9668567213 |  1396926.2125434200 | [{"stratum":4,"attribute":2,"s_units_param_area":245,"s_units_cell":245,"s_units_cell_nonzero":16},{"stratum":5,"attribute":2,"s_units_param_area":406,"s_units_cell":406,"s_units_cell_nonzero":19}]
+ 50kmE475N295          | forest area                 |                            |                               |  88260.6952577641 | 27390926.6411860000 | [{"stratum":4,"attribute":3,"s_units_param_area":245,"s_units_cell":245,"s_units_cell_nonzero":135},{"stratum":5,"attribute":3,"s_units_param_area":406,"s_units_cell":406,"s_units_cell_nonzero":161}]
+ 50kmE475N300          | area of gegoraphical domain |                            |                               |  37944.9794467997 | 14262706.4148423000 | [{"stratum":5,"attribute":4,"s_units_param_area":99,"s_units_cell":99,"s_units_cell_nonzero":98}]
+ 50kmE475N300          | forest area                 | forest                     |                               |  11042.1897861057 |  3449286.7189455500 | [{"stratum":5,"attribute":1,"s_units_param_area":99,"s_units_cell":99,"s_units_cell_nonzero":39}]
+ 50kmE475N300          | forest area                 | non-forest                 |                               |   1003.8354351005 |   201145.9718224580 | [{"stratum":5,"attribute":2,"s_units_param_area":99,"s_units_cell":99,"s_units_cell_nonzero":5}]
+ 50kmE475N300          | forest area                 |                            |                               |  12046.0252212063 |  3720330.1825806900 | [{"stratum":5,"attribute":3,"s_units_param_area":99,"s_units_cell":99,"s_units_cell_nonzero":43}]
  50kmE480N285          | area of gegoraphical domain |                            |                               | 136922.1048835020 | 38924013.8469619000 | [{"stratum":2,"attribute":4,"s_units_param_area":346,"s_units_cell":346,"s_units_cell_nonzero":346}]
  50kmE480N285          | forest area                 | forest                     |                               |  26909.5466245034 | 10066449.5085602000 | [{"stratum":2,"attribute":1,"s_units_param_area":346,"s_units_cell":346,"s_units_cell_nonzero":68}]
  50kmE480N285          | forest area                 | non-forest                 |                               |   1978.6431341547 |   780448.9770618700 | [{"stratum":2,"attribute":2,"s_units_param_area":346,"s_units_cell":346,"s_units_cell_nonzero":5}]
@@ -593,6 +929,10 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  50kmE495N295          | forest area                 | forest                     |                               |   7618.7984216740 |  3024725.8238810900 | [{"stratum":3,"attribute":1,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":19}]
  50kmE495N295          | forest area                 | non-forest                 |                               |   1202.9681718433 |   481845.3423587740 | [{"stratum":3,"attribute":2,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":3}]
  50kmE495N295          | forest area                 |                            |                               |   8821.7665935172 |  3496460.6620931800 | [{"stratum":3,"attribute":3,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":22}]
+ NFR16                 | area of gegoraphical domain |                            |                               | 781157.3005385540 |  8411777.7912411100 | [{"stratum":4,"attribute":4,"s_units_param_area":1972,"s_units_cell":1972,"s_units_cell_nonzero":1972},{"stratum":5,"attribute":4,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":0}]
+ NFR16                 | forest area                 | forest                     |                               | 255509.3787036060 | 53609564.7866044000 | [{"stratum":4,"attribute":1,"s_units_param_area":1972,"s_units_cell":1972,"s_units_cell_nonzero":842},{"stratum":5,"attribute":1,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":0}]
+ NFR16                 | forest area                 | non-forest                 |                               |  22244.3459106667 |  4535723.0432623300 | [{"stratum":4,"attribute":2,"s_units_param_area":1972,"s_units_cell":1972,"s_units_cell_nonzero":107},{"stratum":5,"attribute":2,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":0}]
+ NFR16                 | forest area                 |                            |                               | 277753.7246142730 | 55233391.2836484000 | [{"stratum":4,"attribute":3,"s_units_param_area":1972,"s_units_cell":1972,"s_units_cell_nonzero":915},{"stratum":5,"attribute":3,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":0}]
  NFR27                 | area of gegoraphical domain |                            |                               |  64738.3331345604 | 22980210.3932139000 | [{"stratum":1,"attribute":4,"s_units_param_area":162,"s_units_cell":162,"s_units_cell_nonzero":162}]
  NFR27                 | forest area                 | forest                     |                               |  49552.7982017622 | 18111987.5819048000 | [{"stratum":1,"attribute":1,"s_units_param_area":162,"s_units_cell":162,"s_units_cell_nonzero":124}]
  NFR27                 | forest area                 | non-forest                 |                               |   1598.4773613472 |   637452.5953982060 | [{"stratum":1,"attribute":2,"s_units_param_area":162,"s_units_cell":162,"s_units_cell_nonzero":4}]
@@ -605,10 +945,22 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  NFR29                 | forest area                 | forest                     |                               | 102302.5511262190 | 33647567.3164886000 | [{"stratum":1,"attribute":1,"s_units_param_area":677,"s_units_cell":677,"s_units_cell_nonzero":256}]
  NFR29                 | forest area                 | non-forest                 |                               |   6793.5287857255 |  2684681.6974133300 | [{"stratum":1,"attribute":2,"s_units_param_area":677,"s_units_cell":677,"s_units_cell_nonzero":17}]
  NFR29                 | forest area                 |                            |                               | 109096.0799119450 | 35367647.5899909000 | [{"stratum":1,"attribute":3,"s_units_param_area":677,"s_units_cell":677,"s_units_cell_nonzero":273}]
+ NFR30                 | area of gegoraphical domain |                            |                               | 156598.3278756820 | 50608209.1672396000 | [{"stratum":5,"attribute":4,"s_units_param_area":395,"s_units_cell":395,"s_units_cell_nonzero":395}]
+ NFR30                 | forest area                 | forest                     |                               |  81912.9715042024 | 26667047.0023118000 | [{"stratum":5,"attribute":1,"s_units_param_area":395,"s_units_cell":395,"s_units_cell_nonzero":241}]
+ NFR30                 | forest area                 | non-forest                 |                               |   4015.3417404021 |   960024.6441245290 | [{"stratum":5,"attribute":2,"s_units_param_area":395,"s_units_cell":395,"s_units_cell_nonzero":18}]
+ NFR30                 | forest area                 |                            |                               |  85928.3132446045 | 27791821.6383302000 | [{"stratum":5,"attribute":3,"s_units_param_area":395,"s_units_cell":395,"s_units_cell_nonzero":253}]
+ NFR31                 | area of gegoraphical domain |                            |                               | 287096.9344387520 | 74697380.3466899000 | [{"stratum":4,"attribute":4,"s_units_param_area":12,"s_units_cell":12,"s_units_cell_nonzero":0},{"stratum":5,"attribute":4,"s_units_param_area":723,"s_units_cell":723,"s_units_cell_nonzero":723}]
+ NFR31                 | forest area                 | forest                     |                               |  80106.0677210215 | 23381297.7278367000 | [{"stratum":4,"attribute":1,"s_units_param_area":12,"s_units_cell":12,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":723,"s_units_cell":723,"s_units_cell_nonzero":270}]
+ NFR31                 | forest area                 | non-forest                 |                               |   7227.6151327238 |  1587733.0652828700 | [{"stratum":4,"attribute":2,"s_units_param_area":12,"s_units_cell":12,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":723,"s_units_cell":723,"s_units_cell_nonzero":34}]
+ NFR31                 | forest area                 |                            |                               |  87333.6828537453 | 25133076.7252185000 | [{"stratum":4,"attribute":3,"s_units_param_area":12,"s_units_cell":12,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":723,"s_units_cell":723,"s_units_cell_nonzero":295}]
  NFR32                 | area of gegoraphical domain |                            |                               |  66736.4298362444 | 23596939.1298951000 | [{"stratum":1,"attribute":4,"s_units_param_area":167,"s_units_cell":167,"s_units_cell_nonzero":167}]
  NFR32                 | forest area                 | forest                     |                               |   6393.9094453887 |  2528532.4090065100 | [{"stratum":1,"attribute":1,"s_units_param_area":167,"s_units_cell":167,"s_units_cell_nonzero":16}]
  NFR32                 | forest area                 | non-forest                 |                               |    799.2386806736 |   319169.5887946510 | [{"stratum":1,"attribute":2,"s_units_param_area":167,"s_units_cell":167,"s_units_cell_nonzero":2}]
  NFR32                 | forest area                 |                            |                               |   7193.1481260623 |  2840609.3402723900 | [{"stratum":1,"attribute":3,"s_units_param_area":167,"s_units_cell":167,"s_units_cell_nonzero":18}]
+ NFR33                 | area of gegoraphical domain |                            |                               | 365998.3996376500 | 81190239.3275670000 | [{"stratum":4,"attribute":4,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":0},{"stratum":5,"attribute":4,"s_units_param_area":922,"s_units_cell":922,"s_units_cell_nonzero":922}]
+ NFR33                 | forest area                 | forest                     |                               | 104398.8852504540 | 28989662.0352363000 | [{"stratum":4,"attribute":1,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":0},{"stratum":5,"attribute":1,"s_units_param_area":922,"s_units_cell":922,"s_units_cell_nonzero":355}]
+ NFR33                 | forest area                 | non-forest                 |                               |  11042.1897861057 |  2400785.2273222500 | [{"stratum":4,"attribute":2,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":0},{"stratum":5,"attribute":2,"s_units_param_area":922,"s_units_cell":922,"s_units_cell_nonzero":52}]
+ NFR33                 | forest area                 |                            |                               | 115441.0750365600 | 31723545.7741860000 | [{"stratum":4,"attribute":3,"s_units_param_area":28,"s_units_cell":28,"s_units_cell_nonzero":0},{"stratum":5,"attribute":3,"s_units_param_area":922,"s_units_cell":922,"s_units_cell_nonzero":389}]
  NFR34                 | area of gegoraphical domain |                            |                               | 175307.7816861030 | 44342924.8525234000 | [{"stratum":2,"attribute":4,"s_units_param_area":443,"s_units_cell":443,"s_units_cell_nonzero":443},{"stratum":5,"attribute":4,"s_units_param_area":14,"s_units_cell":14,"s_units_cell_nonzero":0}]
  NFR34                 | forest area                 | forest                     |                               |   9893.2156707733 |  3838326.0501691500 | [{"stratum":2,"attribute":1,"s_units_param_area":443,"s_units_cell":443,"s_units_cell_nonzero":25},{"stratum":5,"attribute":1,"s_units_param_area":14,"s_units_cell":14,"s_units_cell_nonzero":0}]
  NFR34                 | forest area                 | non-forest                 |                               |    791.4572536619 |   312946.6168464300 | [{"stratum":2,"attribute":2,"s_units_param_area":443,"s_units_cell":443,"s_units_cell_nonzero":2},{"stratum":5,"attribute":2,"s_units_param_area":14,"s_units_cell":14,"s_units_cell_nonzero":0}]
@@ -641,5 +993,5 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  NFR41                 | forest area                 | forest                     |                               |  71376.1115293665 | 25826839.3995222000 | [{"stratum":3,"attribute":1,"s_units_param_area":330,"s_units_cell":330,"s_units_cell_nonzero":178}]
  NFR41                 | forest area                 | non-forest                 |                               |   6816.8196404451 |  2709349.0454110300 | [{"stratum":3,"attribute":2,"s_units_param_area":330,"s_units_cell":330,"s_units_cell_nonzero":17}]
  NFR41                 | forest area                 |                            |                               |  78192.9311698116 | 27999444.8388302000 | [{"stratum":3,"attribute":3,"s_units_param_area":330,"s_units_cell":330,"s_units_cell_nonzero":195}]
-(304 rows)
+(480 rows)
 
