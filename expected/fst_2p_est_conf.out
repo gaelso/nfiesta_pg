@@ -144,18 +144,72 @@ with w_data (
 		('50kmE495N295', '2011-01-01', '2015-12-31', 1, '50kmE495N295', 1, 'f'::boolean, 'f'::boolean),
 		('50kmE495N295', '2011-01-01', '2015-12-31', 2, '50kmE495N295', 1, 'f'::boolean, 'f'::boolean),
 		('50kmE495N295', '2011-01-01', '2015-12-31', 3, '50kmE495N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4650N2950', '2011-01-01', '2015-12-31', 1, '50kmE465N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4650N2950', '2011-01-01', '2015-12-31', 1, '50kmE465N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4650N2950', '2011-01-01', '2015-12-31', 2, '50kmE465N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4650N2950', '2011-01-01', '2015-12-31', 2, '50kmE465N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4650N2950', '2011-01-01', '2015-12-31', 3, '50kmE465N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4650N2950', '2011-01-01', '2015-12-31', 3, '50kmE465N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4650N2900', '2011-01-01', '2015-12-31', 1, '50kmE465N290', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4650N2900', '2011-01-01', '2015-12-31', 1, '50kmE465N290', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4650N2900', '2011-01-01', '2015-12-31', 2, '50kmE465N290', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4650N2900', '2011-01-01', '2015-12-31', 2, '50kmE465N290', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4650N2900', '2011-01-01', '2015-12-31', 3, '50kmE465N290', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4650N2900', '2011-01-01', '2015-12-31', 3, '50kmE465N290', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4700N2950', '2011-01-01', '2015-12-31', 1, '50kmE470N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4700N2950', '2011-01-01', '2015-12-31', 1, '50kmE470N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4700N2950', '2011-01-01', '2015-12-31', 2, '50kmE470N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4700N2950', '2011-01-01', '2015-12-31', 2, '50kmE470N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4700N2950', '2011-01-01', '2015-12-31', 3, '50kmE470N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4700N2950', '2011-01-01', '2015-12-31', 3, '50kmE470N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4700N2900', '2011-01-01', '2015-12-31', 1, '50kmE470N290', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4700N2900', '2011-01-01', '2015-12-31', 1, '50kmE470N290', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4700N2900', '2011-01-01', '2015-12-31', 2, '50kmE470N290', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4700N2900', '2011-01-01', '2015-12-31', 2, '50kmE470N290', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4700N2900', '2011-01-01', '2015-12-31', 3, '50kmE470N290', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4700N2900', '2011-01-01', '2015-12-31', 3, '50kmE470N290', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4750N3000', '2011-01-01', '2015-12-31', 1, '50kmE475N300', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4750N3000', '2011-01-01', '2015-12-31', 1, '50kmE475N300', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4750N3000', '2011-01-01', '2015-12-31', 2, '50kmE475N300', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4750N3000', '2011-01-01', '2015-12-31', 2, '50kmE475N300', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4750N3000', '2011-01-01', '2015-12-31', 3, '50kmE475N300', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4750N3000', '2011-01-01', '2015-12-31', 3, '50kmE475N300', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4750N2950', '2011-01-01', '2015-12-31', 1, '50kmE475N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4750N2950', '2011-01-01', '2015-12-31', 1, '50kmE475N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4750N2950', '2011-01-01', '2015-12-31', 2, '50kmE475N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4750N2950', '2011-01-01', '2015-12-31', 2, '50kmE475N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4750N2950', '2011-01-01', '2015-12-31', 3, '50kmE475N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4750N2950', '2011-01-01', '2015-12-31', 3, '50kmE475N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4750N2900', '2011-01-01', '2015-12-31', 1, '50kmE475N290', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4750N2900', '2011-01-01', '2015-12-31', 1, '50kmE475N290', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4750N2900', '2011-01-01', '2015-12-31', 2, '50kmE475N290', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4750N2900', '2011-01-01', '2015-12-31', 2, '50kmE475N290', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4750N2900', '2011-01-01', '2015-12-31', 3, '50kmE475N290', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4750N2900', '2011-01-01', '2015-12-31', 4, '50kmE475N290', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4750N2850', '2011-01-01', '2015-12-31', 1, '50kmE475N285', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4750N2850', '2011-01-01', '2015-12-31', 1, '50kmE475N285', 1, 'f'::boolean, 't'::boolean),
 		('25kmE4750N2850', '2011-01-01', '2015-12-31', 2, '50kmE475N285', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4750N2850', '2011-01-01', '2015-12-31', 2, '50kmE475N285', 1, 'f'::boolean, 't'::boolean),
 		('25kmE4750N2850', '2011-01-01', '2015-12-31', 3, '50kmE475N285', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4750N2850', '2011-01-01', '2015-12-31', 3, '50kmE475N285', 1, 'f'::boolean, 't'::boolean),
+		/*('25kmE4800N2850', '2011-01-01', '2015-12-31', 1, '50kmE480N285', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4800N2850', '2011-01-01', '2015-12-31', 1, '50kmE480N285', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4800N2850', '2011-01-01', '2015-12-31', 2, '50kmE480N285', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4800N2850', '2011-01-01', '2015-12-31', 2, '50kmE480N285', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4800N2850', '2011-01-01', '2015-12-31', 3, '50kmE480N285', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4800N2850', '2011-01-01', '2015-12-31', 3, '50kmE480N285', 1, 'f'::boolean, 'f'::boolean),*/
 		('25kmE4800N2900', '2011-01-01', '2015-12-31', 1, '50kmE480N290', 1, 'f'::boolean, 't'::boolean),
 		('25kmE4800N2900', '2011-01-01', '2015-12-31', 1, '50kmE480N290', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4800N2900', '2011-01-01', '2015-12-31', 2, '50kmE480N290', 1, 'f'::boolean, 't'::boolean),
 		('25kmE4800N2900', '2011-01-01', '2015-12-31', 2, '50kmE480N290', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4800N2900', '2011-01-01', '2015-12-31', 3, '50kmE480N290', 1, 'f'::boolean, 't'::boolean),
 		('25kmE4800N2900', '2011-01-01', '2015-12-31', 3, '50kmE480N290', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4800N2950', '2011-01-01', '2015-12-31', 1, '50kmE480N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4800N2950', '2011-01-01', '2015-12-31', 1, '50kmE480N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4800N2950', '2011-01-01', '2015-12-31', 2, '50kmE480N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4800N2950', '2011-01-01', '2015-12-31', 3, '50kmE480N295', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4800N2950', '2011-01-01', '2015-12-31', 3, '50kmE480N295', 1, 'f'::boolean, 't'::boolean),
+		('25kmE4800N2950', '2011-01-01', '2015-12-31', 4, '50kmE480N295', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4800N3000', '2011-01-01', '2015-12-31', 1, '50kmE480N300', 1, 'f'::boolean, 't'::boolean),
 		('25kmE4800N3000', '2011-01-01', '2015-12-31', 1, '50kmE480N300', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4800N3000', '2011-01-01', '2015-12-31', 2, '50kmE480N300', 1, 'f'::boolean, 't'::boolean),
@@ -195,6 +249,9 @@ with w_data (
 		('25kmE4850N3000', '2011-01-01', '2015-12-31', 1, '50kmE485N300', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4850N3000', '2011-01-01', '2015-12-31', 2, '50kmE485N300', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4850N3000', '2011-01-01', '2015-12-31', 3, '50kmE485N300', 1, 'f'::boolean, 'f'::boolean),
+		/*('25kmE4850N3050', '2011-01-01', '2015-12-31', 1, '50kmE485N350', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4850N3050', '2011-01-01', '2015-12-31', 2, '50kmE485N350', 1, 'f'::boolean, 'f'::boolean),
+		('25kmE4850N3050', '2011-01-01', '2015-12-31', 3, '50kmE485N350', 1, 'f'::boolean, 'f'::boolean),*/
 		('25kmE4875N2925', '2011-01-01', '2015-12-31', 1, 'MS', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4875N2925', '2011-01-01', '2015-12-31', 2, 'MS', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4875N2925', '2011-01-01', '2015-12-31', 3, 'MS', 1, 'f'::boolean, 'f'::boolean),
@@ -409,7 +466,55 @@ inner join nfiesta_test.c_estimation_cell ON (c_estimation_cell.label = w_data.v
                      674
                      675
                      676
-(168 rows)
+                     677
+                     678
+                     679
+                     680
+                     681
+                     682
+                     683
+                     684
+                     685
+                     686
+                     687
+                     688
+                     689
+                     690
+                     691
+                     692
+                     693
+                     694
+                     695
+                     696
+                     697
+                     698
+                     699
+                     700
+                     701
+                     702
+                     703
+                     704
+                     705
+                     706
+                     707
+                     708
+                     709
+                     710
+                     711
+                     712
+                     713
+                     714
+                     715
+                     716
+                     717
+                     718
+                     719
+                     720
+                     721
+                     722
+                     723
+                     724
+(216 rows)
 
 with w_data (
 	v_conf_overview__estimation_cell_label,
@@ -440,7 +545,7 @@ inner join nfiesta_test.t_aux_conf ON (
 	t_aux_conf.sigma = w_data.t_aux_conf__sigma)
 inner join nfiesta_test.c_estimation_cell ON (c_estimation_cell.label = w_data.v_conf_overview__estimation_cell_label)
 ;
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 677, panels: {2,3,4,6}, panels_aux: {4}
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 725, panels: {2,3,4,6}, panels_aux: {4}
 CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 159 at RAISE
 ------------------------------------------2p/2p
 with w_2pt as (
