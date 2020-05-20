@@ -17,30 +17,30 @@
 -- DROP FUNCTION nfiesta_test.fn_2p_data(integer);
 
 CREATE OR REPLACE FUNCTION nfiesta_test.fn_2p_data(
-    IN _conf_id integer
+    IN conf_id integer
 )
   RETURNS TABLE(
-	_gid bigint,
-	_cluster integer,
-	_attribute integer,
-	_stratum integer,
-	_plots_per_cluster integer,
-	_plcount bigint,
-	_cluster_is_in_cell boolean,
-	_ldsity_d double precision,
-	_ldsity_d_plus double precision,
-	_is_aux boolean,
-	_is_target boolean,
-	_geom geometry(MultiPoint),
-	_ldsity_res_d double precision,
-	_ldsity_res_d_plus double precision,
-	_pix double precision,
-	_sweight double precision,
-	_DELTA_T__G_beta double precision,
-	_nb_sampling_units integer,
-	_sweight_strata_sum double precision,
-	_lambda_d_plus double precision,
-	_sigma boolean
+	gid bigint,
+	cluster integer,
+	attribute integer,
+	stratum integer,
+	plots_per_cluster integer,
+	plcount bigint,
+	cluster_is_in_cell boolean,
+	ldsity_d double precision,
+	ldsity_d_plus double precision,
+	is_aux boolean,
+	is_target boolean,
+	geom geometry(MultiPoint),
+	ldsity_res_d double precision,
+	ldsity_res_d_plus double precision,
+	pix double precision,
+	sweight double precision,
+	DELTA_T__G_beta double precision,
+	nb_sampling_units integer,
+	sweight_strata_sum double precision,
+	lambda_d_plus double precision,
+	sigma boolean
 ) AS
 $$
 begin
@@ -82,7 +82,7 @@ create temporary table w_cell_selection ON COMMIT DROP AS (
 	SELECT
 		w_configuration.id as conf_id,
 		estimation_cell as estimation_cell,
-		geom
+		f_a_cell.geom
 	FROM nfiesta_test.f_a_cell
 	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.estimation_cell)
 );
@@ -93,8 +93,8 @@ WITH
 w_param_area_selection AS NOT MATERIALIZED (
 	SELECT
 		w_configuration.id as conf_id,
-		gid as param_area_gid,
-		geom
+		f_a_param_area.gid as param_area_gid,
+		f_a_param_area.geom
 	FROM nfiesta_test.f_a_param_area
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
@@ -188,20 +188,20 @@ create temporary table w_ldsity_cluster ON COMMIT DROP as (
 		w_ldsity_plot.is_aux, w_ldsity_plot.is_target,
 		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint) as geom
 	FROM       w_ldsity_plot
-	GROUP BY conf_id, stratum, panel, cluster, plots_per_cluster, attribute, is_aux, is_target
+	GROUP BY w_ldsity_plot.conf_id, w_ldsity_plot.stratum, panel, w_ldsity_plot.cluster, w_ldsity_plot.plots_per_cluster, w_ldsity_plot.attribute, w_ldsity_plot.is_aux, w_ldsity_plot.is_target
 	ORDER BY stratum, cluster, attribute
 );
 analyze w_ldsity_cluster;
 
 create temporary table w_clusters ON COMMIT DROP as (
-	select distinct conf_id, stratum, panel, cluster, cluster_is_in_cell from w_ldsity_cluster
+	select distinct w_ldsity_cluster.conf_id, w_ldsity_cluster.stratum, panel, w_ldsity_cluster.cluster, w_ldsity_cluster.cluster_is_in_cell from w_ldsity_cluster
 );
 analyze w_clusters;
 
 create temporary table w_strata_sum ON COMMIT DROP as (
 	select
 		w_configuration.id as conf_id,
-                t_stratum.id as f_a_sampling_stratum_gid, coalesce(buffered_area_m2, area_m2)/10000 as lambda_d_plus, plots_per_cluster,
+                t_stratum.id as f_a_sampling_stratum_gid, coalesce(buffered_area_m2, area_m2)/10000 as lambda_d_plus, t_cluster_configuration.plots_per_cluster,
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join nfiesta_test.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
@@ -210,7 +210,7 @@ create temporary table w_strata_sum ON COMMIT DROP as (
 	inner join nfiesta_test.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
 	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
+	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, t_cluster_configuration.plots_per_cluster
 );
 analyze w_strata_sum;
 ---------------------------------------------------------
@@ -218,25 +218,25 @@ analyze w_strata_sum;
 ---------------------------------------------------------
 create temporary table w_X ON COMMIT DROP AS (
 	SELECT
-		conf_id,
-		attribute AS r,
-		cluster AS c,
-		ldsity_D as val_D,
-		ldsity_D_plus as val
+		w_ldsity_cluster.conf_id,
+		w_ldsity_cluster.attribute AS r,
+		w_ldsity_cluster.cluster AS c,
+		w_ldsity_cluster.ldsity_D as val_D,
+		w_ldsity_cluster.ldsity_D_plus as val
 	FROM w_ldsity_cluster
-	WHERE is_aux
+	WHERE w_ldsity_cluster.is_aux
 );
 analyze w_X;
 
 create temporary table w_Y ON COMMIT DROP AS (
 	SELECT
-		conf_id,
-		attribute AS r,
-		cluster AS c,
-		ldsity_D as val_D,
-		ldsity_D_plus as val
+		w_ldsity_cluster.conf_id,
+		w_ldsity_cluster.attribute AS r,
+		w_ldsity_cluster.cluster AS c,
+		w_ldsity_cluster.ldsity_D as val_D,
+		w_ldsity_cluster.ldsity_D_plus as val
 	FROM w_ldsity_cluster
-	WHERE is_target
+	WHERE w_ldsity_cluster.is_target
 );
 analyze w_Y;
 
@@ -269,10 +269,10 @@ analyze w_t_G_beta;
 
 create temporary table w_PI ON COMMIT DROP as (
 	SELECT
-		conf_id,
+		w_pix.conf_id,
 		1 as r,
-		cluster as c,
-		1.0 / pix as val
+		w_pix.cluster as c,
+		1.0 / w_pix.pix as val
 	from w_pix
 	order by r, c
 );
@@ -281,24 +281,24 @@ analyze w_PI;
 create temporary table w_DELTA_G_beta ON COMMIT DROP as (
 with w_I AS NOT MATERIALIZED (
 	SELECT 
-		conf_id,
+		w_clusters.conf_id,
 		1 AS r,
-		cluster AS c,
-		cluster_is_in_cell::int AS val
+		w_clusters.cluster AS c,
+		w_clusters.cluster_is_in_cell::int AS val
 	FROM	w_clusters
 	order by r, c
 )
 , w_SIGMA AS NOT MATERIALIZED (
 	SELECT
-		conf_id,
+		m.conf_id,
 		1 as r,
-		cluster as c,
-		case when w_configuration.sigma then (plots_per_cluster^2)::float / plcount::float 
+		m.cluster as c,
+		case when w_configuration.sigma then (m.plots_per_cluster^2)::float / m.plcount::float 
 		else 1::float end
 		as val
-	from (select conf_id, cluster, plots_per_cluster, plcount 
-		from w_ldsity_cluster 
-		group by conf_id, cluster, plots_per_cluster, plcount) as m
+	from (select w_ldsity_cluster.conf_id, w_ldsity_cluster.cluster, w_ldsity_cluster.plots_per_cluster, w_ldsity_cluster.plcount
+		from w_ldsity_cluster
+		group by w_ldsity_cluster.conf_id, w_ldsity_cluster.cluster, w_ldsity_cluster.plots_per_cluster, w_ldsity_cluster.plcount) as m
 	inner join w_configuration on (m.conf_id = w_configuration.id)
 	order by r, c
 )
@@ -331,7 +331,7 @@ with w_I AS NOT MATERIALIZED (
 		inner join nfiesta_test.t_variable on (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
 	)
 	, w_aux_ldsity as (
-		select distinct conf_id, r as attribute from w_X
+		select distinct w_X.conf_id, r as attribute from w_X
 	)
 	select
 		w_cell_selection.conf_id,
@@ -352,7 +352,7 @@ with w_I AS NOT MATERIALIZED (
 )
 , w_DELTA_T AS NOT MATERIALIZED (
 	select
-		conf_id,
+		w_t.conf_id,
 		c as r, 
 		r as c, 
 		w_t.val - w_t_hat.val as val 
@@ -377,7 +377,7 @@ analyze w_DELTA_G_beta;
 create temporary table w_X_beta ON COMMIT DROP as (
 with w_Y_T AS NOT MATERIALIZED (
 	SELECT
-		conf_id,
+		w_Y.conf_id,
 		c as r,
 		r as c,
 		val,
@@ -407,8 +407,8 @@ with w_Y_T AS NOT MATERIALIZED (
 	order by r, c
 )
 , w_X_plots_T AS NOT MATERIALIZED (
-	SELECT conf_id, gid AS r, cluster, attribute AS c, plots_per_cluster, ldsity AS val 
-	FROM w_ldsity_plot WHERE is_aux
+	SELECT w_ldsity_plot.conf_id, w_ldsity_plot.gid AS r, w_ldsity_plot.cluster, w_ldsity_plot.attribute AS c, w_ldsity_plot.plots_per_cluster, ldsity AS val 
+	FROM w_ldsity_plot WHERE w_ldsity_plot.is_aux
 )
 , w_X_beta AS NOT MATERIALIZED (
 	select
@@ -427,8 +427,8 @@ analyze w_X_beta;
 
 create temporary table w_ldsity_residuals_cluster ON COMMIT DROP as (
 with w_Y_plots_T AS NOT MATERIALIZED (
-	SELECT conf_id, gid AS r, cluster, attribute AS c, plots_per_cluster, ldsity AS val 
-	FROM w_ldsity_plot WHERE is_target
+	SELECT w_ldsity_plot.conf_id, w_ldsity_plot.gid AS r, w_ldsity_plot.cluster, w_ldsity_plot.attribute AS c, w_ldsity_plot.plots_per_cluster, ldsity AS val 
+	FROM w_ldsity_plot WHERE w_ldsity_plot.is_target
 )
 , w_residuals_plot AS NOT MATERIALIZED ( -------------------------RESIDUAL LOCAL DENSITY ON TRACT LEVEL
 	select
@@ -455,7 +455,7 @@ with w_Y_plots_T AS NOT MATERIALIZED (
 		sum(w_residuals_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_res_D_plus -- eq 39
 	FROM w_ldsity_plot AS w_ldsity_plot
 	INNER JOIN w_residuals_plot AS w_residuals_plot ON w_ldsity_plot.gid = w_residuals_plot.plot AND w_ldsity_plot.attribute = w_residuals_plot.attribute and w_ldsity_plot.conf_id = w_residuals_plot.conf_id
-	GROUP BY stratum, w_ldsity_plot.conf_id, w_ldsity_plot.cluster, w_ldsity_plot.plots_per_cluster, w_residuals_plot.attribute
+	GROUP BY w_ldsity_plot.stratum, w_ldsity_plot.conf_id, w_ldsity_plot.cluster, w_ldsity_plot.plots_per_cluster, w_residuals_plot.attribute
 	ORDER BY stratum, w_ldsity_plot.conf_id, w_ldsity_plot.cluster, w_residuals_plot.attribute
 )
 , w_ldsity_residuals_cluster AS NOT MATERIALIZED (
@@ -487,8 +487,8 @@ with w_2p_data AS NOT MATERIALIZED (
 		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
 	from w_ldsity_residuals_cluster
 	INNER JOIN w_pix USING (conf_id, cluster, stratum)
-	INNER JOIN w_DELTA_G_beta ON (w_pix.conf_id = w_DELTA_G_beta.conf_id and cluster = w_DELTA_G_beta.c)
-	inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
+	INNER JOIN w_DELTA_G_beta ON (w_pix.conf_id = w_DELTA_G_beta.conf_id and w_ldsity_residuals_cluster.cluster = w_DELTA_G_beta.c)
+	inner join w_strata_sum on (w_ldsity_residuals_cluster.stratum = f_a_sampling_stratum_gid)
 )
 , w_2p_data_sigma AS NOT MATERIALIZED (
 	select 

@@ -34,7 +34,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.2.9--2.2.10.sql \
 	nfiesta--2.2.10--2.2.11.sql \
 	nfiesta--2.2.11--2.2.12.sql \
-	nfiesta--2.2.12--2.2.13.sql
+	nfiesta--2.2.12--2.2.13.sql \
+	nfiesta--2.2.13--2.2.14.sql
 
 REGRESS = install_test so_version \
 	fn_inverse \
