@@ -8,6 +8,7 @@ test1:
   script:
     # turn off JIT
     - sudo sed -i "s/#jit = on/jit = off/" /etc/postgresql/12/main/postgresql.conf
+    - sudo sed -i "s/#max_pred_locks_per_transaction = 64/max_pred_locks_per_transaction = 256/" /etc/postgresql/12/main/postgresql.conf
     # start postgres
     - sudo service postgresql start
     # create DB user (preferably with same name as Linux user to bypass password provision)
