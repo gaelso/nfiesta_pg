@@ -50,7 +50,7 @@ REGRESS = install_test so_version \
 	fst_2p_data fst_2p_total fst_2p_ratio \
 	fst_remove_param_area \
 
-REGRESS_COMPLETE = install_test so_version \
+REGRESS_FAST = install_test so_version \
 	fn_inverse \
 	fst_data fst_conf \
 	fst_analyze \
@@ -60,13 +60,13 @@ REGRESS_COMPLETE = install_test so_version \
 	fst_2p_gbeta \
 	fst_2p_est_conf \
 	fst_2p_v_conf_overview \
-	fst_2p_data fst_2p_data_ext fst_2p_total fst_2p_total_ext fst_2p_ratio fst_2p_ratio_ext \
+	fst_2p_data_fast fst_2p_total_fast fst_2p_ratio_fast \
 	fst_remove_param_area \
 
 all:
 
-installcheck-extended:
-	make installcheck REGRESS="$(REGRESS_COMPLETE)"
+installcheck-fast:
+	make installcheck REGRESS="$(REGRESS_FAST)"
 
 # postgres build stuff
 PG_CONFIG = pg_config
