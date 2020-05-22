@@ -48,6 +48,7 @@ begin
 ---------------------------------------------------------
 -- Configuration block
 ---------------------------------------------------------
+execute '
 create temporary table w_configuration ON COMMIT DROP AS (
 	with w_a AS NOT MATERIALIZED (
 		select
@@ -59,7 +60,7 @@ create temporary table w_configuration ON COMMIT DROP AS (
 			t_total_estimate_conf.aux_conf
 		from @extschema@.t_total_estimate_conf
 		inner join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
-		where t_total_estimate_conf.id =  $1 --509--|| conf_id || 
+		where t_total_estimate_conf.id =  $1
 		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.sigma, t_total_estimate_conf.force_synthetic,
 			t_aux_conf.param_area, t_total_estimate_conf.aux_conf
 	)
@@ -75,7 +76,7 @@ create temporary table w_configuration ON COMMIT DROP AS (
 	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
 	order by id limit 1
 )
-;
+;' using fn_2p_data.conf_id;
 analyze w_configuration;
 
 create temporary table w_cell_selection ON COMMIT DROP AS (
