@@ -34,7 +34,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.2.9--2.2.10.sql \
 	nfiesta--2.2.10--2.2.11.sql \
 	nfiesta--2.2.11--2.2.12.sql \
-	nfiesta--2.2.12--2.2.13.sql
+	nfiesta--2.2.12--2.2.13.sql \
+	nfiesta--2.2.13--2.2.14.sql
 
 REGRESS = install_test so_version \
 	fn_inverse \
@@ -49,7 +50,7 @@ REGRESS = install_test so_version \
 	fst_2p_data fst_2p_total fst_2p_ratio \
 	fst_remove_param_area \
 
-REGRESS_COMPLETE = install_test so_version \
+REGRESS_FAST = install_test so_version \
 	fn_inverse \
 	fst_data fst_conf \
 	fst_analyze \
@@ -59,13 +60,13 @@ REGRESS_COMPLETE = install_test so_version \
 	fst_2p_gbeta \
 	fst_2p_est_conf \
 	fst_2p_v_conf_overview \
-	fst_2p_data fst_2p_data_ext fst_2p_total fst_2p_total_ext fst_2p_ratio fst_2p_ratio_ext \
+	fst_2p_data_fast fst_2p_total_fast fst_2p_ratio_fast \
 	fst_remove_param_area \
 
 all:
 
-installcheck-extended:
-	make installcheck REGRESS="$(REGRESS_COMPLETE)"
+installcheck-fast:
+	make installcheck REGRESS="$(REGRESS_FAST)"
 
 # postgres build stuff
 PG_CONFIG = pg_config
