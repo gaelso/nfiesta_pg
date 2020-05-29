@@ -16,7 +16,7 @@ with w_data as (
 	select estimate_conf, (nfiesta_test.fn_2p_data(total_estimate_conf)).*
 		from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total'
 			and sigma = False
-			and param_area_code in ('MS', 'CM border')
+			and param_area_code not in ('MS', 'CM border')
 		) as confs
 )
 , w_agg as (

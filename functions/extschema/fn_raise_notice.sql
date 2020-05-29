@@ -12,11 +12,19 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-DROP FUNCTION IF EXISTS @extschema@.fn_raise_notice(text);
-create or replace function @extschema@.fn_raise_notice(message text) returns boolean as $$
+DROP FUNCTION IF EXISTS @extschema@.fn_raise_notice(text, text);
+create or replace function @extschema@.fn_raise_notice(message text, type_of_msg text DEFAULT 'notice') returns boolean as $$
 begin
-    raise notice '%	%', clock_timestamp(), message;
-    return true;
+	if type_of_msg = 'notice' then
+		raise notice '%	%', clock_timestamp(), message;
+		return true;
+	elsif type_of_msg = 'exception' then
+		raise exception '%>%', clock_timestamp(), message;
+		return true;
+	else
+		raise exception 'type_of_msg not known';
+		return false;
+	end if;
 end;
 $$ language plpgsql;
 --select @extschema@.fn_raise_notice('start of ETL')
