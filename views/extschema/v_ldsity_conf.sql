@@ -13,11 +13,11 @@
 --
 
 --
--- Name: v_ldsity_conf; Type: MATERIALIZED VIEW; Schema: @extschema@. Owner: -
+-- Name: v_ldsity_conf; Type: VIEW; Schema: @extschema@. Owner: -
 --
---drop materialized view if exists @extschema@.v_ldsity_conf;
+--drop view if exists @extschema@.v_ldsity_conf;
 
-CREATE MATERIALIZED VIEW @extschema@.v_ldsity_conf AS
+CREATE VIEW @extschema@.v_ldsity_conf AS
  WITH w_target AS MATERIALIZED (
          SELECT NULL::integer AS auxiliary_variable_category,
             t1.target_variable,
@@ -82,5 +82,4 @@ CREATE MATERIALIZED VIEW @extschema@.v_ldsity_conf AS
     w_all.area_domain_category_label,
     w_all.total
    FROM w_all
-  WITH NO DATA;
-
+;
