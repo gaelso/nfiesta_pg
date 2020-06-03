@@ -11,7 +11,6 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
-refresh materialized view nfiesta_test.v_ldsity_conf;
 with w_conf as (
 		select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p2p_ratio'
 			and sigma = False
