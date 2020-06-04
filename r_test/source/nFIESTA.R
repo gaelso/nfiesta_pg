@@ -1740,7 +1740,7 @@
 	{
 		# 	Function parameters:
 		#	data      <- NFiestaData;			# Input data (list of data.frames obtained by function fnLoadData)
-		#	estimate  <- 533;					# Estimate identifier
+		#	estimate  <- 628;					# Estimate identifier
 		#	verbose   <- FALSE;				# Boolean - TRUE|FALSE - function prints (does not print) its results on R console and returns NULL
 		#	inList    <- FALSE;				# Boolean - TRUE - function returns (does not return) all partial results in list object for testing nfiesta system
 										#	    - FALSE (default) - function returns only main result (generalized regression estimator of the total) in data.frame object
@@ -1917,7 +1917,7 @@
 			else {
 				a$XtD  <- rbind(a$XtD, matrix(data = auxdsity[auxdsity$insideP,]$ytD, nrow = 1, ncol = nrow(auxdsity[auxdsity$insideP,])));
 				a$XtP  <- rbind(a$XtP, matrix(data = auxdsity[auxdsity$insideP,]$ytP, nrow = 1, ncol = nrow(auxdsity[auxdsity$insideP,])));
-				a$tx   <- cbind(a$tx,  matrix(data = a$model[a$model$var_id == aux & a$model$cell_id == a$cell_id,]$total, nrow = 1, ncol = 1));
+				a$tx   <- rbind(a$tx,  matrix(data = a$model[a$model$var_id == aux & a$model$cell_id == a$cell_id,]$total, nrow = 1, ncol = 1));
 			}
 
 			a$aux[[paste("Var", aux, sep="")]]$strata <- setNames(data.frame(matrix(ncol = 9, nrow = 0)),
@@ -1947,7 +1947,7 @@
 		# a$Delta;
 
 		# [Equation number 70]
-		a$txm   <- a$ItD %*% a$Pip %*% t(a$XtD);
+		a$txm   <- t(a$ItD %*% a$Pip %*% t(a$XtD));
 		a$Delta <- (a$tx - a$txm);
 		a$string_delta <- paste(c(a$Delta), collapse = ",");
 
@@ -2847,6 +2847,10 @@
 			}
 
 			if (!verbose) {cat(paste("est_id:", configurations$est_id[i], "|", "est_time:", estimateResult$est_time, "seconds", "\n")); }
+
+			# force R to release memory:
+			rm(estimateResult);
+			tmp <- gc(verbose = FALSE);
 		}
 
 		if (!verbose) { return(result); }
@@ -3035,10 +3039,10 @@
 
 #	This code calculates estimates that were configured in nfiesta_test database:
 
-#	Result1pTotal	<- fnEstimate (data = NFiestaData, estimate =    1:304);
-#	Result1pRatio	<- fnEstimate (data = NFiestaData, estimate =  305:532);
-#	Result2pTotal     <- fnEstimate (data = NFiestaData, estimate =  533:781);
-#	Result2pRatio     <- fnEstimate (data = NFiestaData, estimate =  781:1562);
+#	Result1pTotal	<- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 1 & NFiestaData$Conf$phase_id == 1,]$est_id) );
+#	Result1pRatio	<- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 2 & NFiestaData$Conf$phase_id == 1,]$est_id) );
+#	Result2pTotal     <- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 1 & NFiestaData$Conf$phase_id == 2,]$est_id) );
+#	Result2pRatio     <- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 2 & NFiestaData$Conf$phase_id == 2,]$est_id) );
 
 
 #	This code prints first 20 results of estimate calculation on R console:
@@ -3051,10 +3055,10 @@
 
 #	This code saves results of estimate calculation into csv files:
 
-#	fnWrite2Csv(results = Result1pTotal, file = "D:/Result1pTotal.csv");
-#	fnWrite2Csv(results = Result1pRatio, file = "D:/Result1pRatio.csv");
-#	fnWrite2Csv(results = Result2pTotal, file = "D:/Result2pTotalx.csv");
-#	fnWrite2Csv(results = Result2pRatio, file = "D:/Result2pRatiox.csv");
+#	fnWrite2Csv(results = Result1pTotal, file = "E:/Result1pTotal.csv");
+#	fnWrite2Csv(results = Result1pRatio, file = "E:/Result1pRatio.csv");
+#	fnWrite2Csv(results = Result2pTotal, file = "E:/Result2pTotal.csv");
+#	fnWrite2Csv(results = Result2pRatio, file = "E:/Result2pRatio.csv");
 
 #	This code loads results of estimate calculation from csv files:
 

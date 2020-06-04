@@ -197,8 +197,24 @@ ON
 INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 SELECT 1, _total_estimate_conf, NULL;
 
-ELSE
-	RAISE NOTICE 'Pro zadané parametry konfigurace již existuje.';
+IF	(
+		select
+			array_agg(t_variable.id order by t_variable.id)
+		from @extschema@.t_aux_total
+		inner join @extschema@.t_variable on (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+		inner join @extschema@.c_estimation_cell on (t_aux_total.estimation_cell = c_estimation_cell.id)
+		where c_estimation_cell.id = $1
+	)
+	!= (
+		select
+			array_agg(variable order by variable)
+		from @extschema@.t_aux_conf
+		inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
+		inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
+		where t_aux_conf.id = $6
+	)
+THEN
+	RAISE WARNING 'fn_2p_est_configuration: t_aux_total not found! (total_estimate_conf: %)', _total_estimate_conf;
 END IF;
 
 RETURN _total_estimate_conf;
