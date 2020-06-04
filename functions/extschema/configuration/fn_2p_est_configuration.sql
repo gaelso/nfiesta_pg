@@ -76,145 +76,154 @@ INTO _total_estimate_conf;
 
 IF _total_estimate_conf IS NOT NULL THEN
 
--- test on param_area_coverage
-	SELECT
-		array_agg(t1.id ORDER BY t1.id)
-	FROM
-		@extschema@.t_stratum AS t1
-	INNER JOIN
-		@extschema@.f_a_param_area AS t2
-	ON
-		-- buffered stratum?
-		-- no, if only buffer of the stratum would intersect the cell, 
-		-- no consequences on estimate would be introduced, the buffer is in general used only for the edge effect compensation (the compensated area is within non-buffered stratum)
-		ST_Intersects(t1.geom, t2.geom)
-	WHERE
-		t2.gid = _param_area
-	INTO _stratas;
-
-	IF _stratas IS NULL
-	THEN
-		RAISE EXCEPTION 'The specified cell is not intersected by any stratum. Choose another estimation cell.';
-	END IF;
-
--- existing panels configured in panel2aux_conf
-	SELECT
-		array_agg(panel ORDER BY panel)
-	FROM
-		@extschema@.t_panel2aux_conf AS t1
-	WHERE
-		t1.aux_conf = $6
-	INTO _panels_aux;
-
-
--- check of panel2total_2ndph
--- and addition of panels from param_area - is the target variable available not only in cell?
-
-	WITH w_data AS MATERIALIZED (
+	-- test on param_area_coverage
 		SELECT
-			t1.id AS stratum, t2.id AS panel, t6.reference_year_set, count(*) AS total
+			array_agg(t1.id ORDER BY t1.id)
 		FROM
 			@extschema@.t_stratum AS t1
 		INNER JOIN
-			@extschema@.t_panel AS t2
+			@extschema@.f_a_param_area AS t2
 		ON
-			t1.id = t2.stratum
-		INNER JOIN
-			@extschema@.cm_cluster2panel_mapping AS t3
-		ON
-			t2.id = t3.panel
-		INNER JOIN
-			@extschema@.t_cluster AS t4
-		ON
-			t3.cluster = t4.id
-		INNER JOIN
-			@extschema@.f_p_plot AS t5
-		ON
-			t4.id = t5.cluster
-		INNER JOIN
-			@extschema@.t_target_data AS t6
-		ON
-			t5.gid = t6.plot
-		INNER JOIN
-			@extschema@.t_variable AS t7
-		ON
-			t6.target_variable = t7.target_variable AND
-			CASE WHEN t6.area_domain_category IS NULL THEN t7.area_domain_category IS NULL
-			ELSE t6.area_domain_category = t7.area_domain_category END AND
-			CASE WHEN t6.sub_population_category IS NULL THEN t7.sub_population_category IS NULL
-			ELSE t6.sub_population_category = t7.sub_population_category END
-		INNER JOIN
-			@extschema@.t_reference_year_set AS t8
-		ON
-			t6.reference_year_set = t8.id
-		INNER JOIN
-			@extschema@.cm_refyearset2panel_mapping AS t9
-		ON
-			t2.id = t9.panel AND
-			t8.id = t9.reference_year_set
+			-- buffered stratum?
+			-- no, if only buffer of the stratum would intersect the cell, 
+			-- no consequences on estimate would be introduced, the buffer is in general used only for the edge effect compensation (the compensated area is within non-buffered stratum)
+			ST_Intersects(t1.geom, t2.geom)
 		WHERE
-			array[t1.id] <@ _stratas AND
-			t7.id = $5 AND 
-			(t8.reference_date_begin >= $2 AND
-			t8.reference_date_end <= $3)
-		GROUP BY
-			t1.id, t2.id, t6.reference_year_set
-	)
-	SELECT
-		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
-		array_agg(panel ORDER BY panel) AS panels,
-		array_agg(reference_year_set ORDER BY panel) AS refyearsets
-	FROM
-		(SELECT
-			stratum, panel, reference_year_set,
-			total,
-			max(total) OVER(PARTITION BY stratum, panel, reference_year_set) AS max_total
-		FROM
-			w_data
-		) AS t1
-	WHERE
-		-- pick up the most dense panel with target variable
-		total = max_total
-	INTO _stratas_wp, _panels, _refyearsets;
+			t2.gid = _param_area
+		INTO _stratas;
 
-	IF _panels != _panels_aux OR _panels IS NULL
+		IF _stratas IS NULL
+		THEN
+			RAISE EXCEPTION 'The specified cell is not intersected by any stratum. Choose another estimation cell.';
+		END IF;
+
+	-- existing panels configured in panel2aux_conf
+		SELECT
+			array_agg(panel ORDER BY panel)
+		FROM
+			@extschema@.t_panel2aux_conf AS t1
+		WHERE
+			t1.aux_conf = $6
+		INTO _panels_aux;
+
+
+	-- check of panel2total_2ndph
+	-- and addition of panels from param_area - is the target variable available not only in cell?
+
+		WITH w_data AS MATERIALIZED (
+			SELECT
+				t1.id AS stratum, t2.id AS panel, t6.reference_year_set, count(*) AS total
+			FROM
+				@extschema@.t_stratum AS t1
+			INNER JOIN
+				@extschema@.t_panel AS t2
+			ON
+				t1.id = t2.stratum
+			INNER JOIN
+				@extschema@.cm_cluster2panel_mapping AS t3
+			ON
+				t2.id = t3.panel
+			INNER JOIN
+				@extschema@.t_cluster AS t4
+			ON
+				t3.cluster = t4.id
+			INNER JOIN
+				@extschema@.f_p_plot AS t5
+			ON
+				t4.id = t5.cluster
+			INNER JOIN
+				@extschema@.t_target_data AS t6
+			ON
+				t5.gid = t6.plot
+			INNER JOIN
+				@extschema@.t_variable AS t7
+			ON
+				t6.target_variable = t7.target_variable AND
+				CASE WHEN t6.area_domain_category IS NULL THEN t7.area_domain_category IS NULL
+				ELSE t6.area_domain_category = t7.area_domain_category END AND
+				CASE WHEN t6.sub_population_category IS NULL THEN t7.sub_population_category IS NULL
+				ELSE t6.sub_population_category = t7.sub_population_category END
+			INNER JOIN
+				@extschema@.t_reference_year_set AS t8
+			ON
+				t6.reference_year_set = t8.id
+			INNER JOIN
+				@extschema@.cm_refyearset2panel_mapping AS t9
+			ON
+				t2.id = t9.panel AND
+				t8.id = t9.reference_year_set
+			WHERE
+				array[t1.id] <@ _stratas AND
+				t7.id = $5 AND 
+				(t8.reference_date_begin >= $2 AND
+				t8.reference_date_end <= $3)
+			GROUP BY
+				t1.id, t2.id, t6.reference_year_set
+		)
+		SELECT
+			array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
+			array_agg(panel ORDER BY panel) AS panels,
+			array_agg(reference_year_set ORDER BY panel) AS refyearsets
+		FROM
+			(SELECT
+				stratum, panel, reference_year_set,
+				total,
+				max(total) OVER(PARTITION BY stratum, panel, reference_year_set) AS max_total
+			FROM
+				w_data
+			) AS t1
+		WHERE
+			-- pick up the most dense panel with target variable
+			total = max_total
+		INTO _stratas_wp, _panels, _refyearsets;
+
+		IF _panels != _panels_aux OR _panels IS NULL
+		THEN
+			RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! total_estimate_conf: %, panels: %, panels_aux: %', _total_estimate_conf, _panels, _panels_aux;
+		END IF;
+
+	-- insert into table t_panel2total_2ndph_estimate_conf
+	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
+	SELECT
+		_total_estimate_conf, panel, reference_year_set
+	FROM
+		unnest(_panels) WITH ORDINALITY AS t1(panel, id)
+	INNER JOIN
+		unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
+	ON
+		t1.id = t2.id;
+
+	-- insert into table t_estimate_conf
+	INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+	SELECT 1, _total_estimate_conf, NULL;
+
+	IF	(
+			SELECT
+				array_agg(t_variable.id ORDER BY t_variable.id)
+			FROM @extschema@.t_aux_total
+			INNER JOIN @extschema@.t_variable 		ON (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+			INNER JOIN @extschema@.c_estimation_cell 	ON (t_aux_total.estimation_cell = c_estimation_cell.id)
+			INNER JOIN @extschema@.t_model_variables 	ON t_model_variables.variable = t_variable.id
+			INNER JOIN @extschema@.t_model 			ON t_model.id = t_model_variables.model
+			INNER JOIN @extschema@.t_aux_conf 		ON t_aux_conf.model = t_model_variables.model
+			WHERE 	c_estimation_cell.id = $1 AND
+				t_aux_conf.id = $6
+
+		)
+		!= (
+			SELECT
+				array_agg(t_model_variables.variable order by variable)
+			FROM @extschema@.t_aux_conf
+			INNER JOIN @extschema@.t_model ON t_model.id = t_aux_conf.model
+			INNER JOIN @extschema@.t_model_variables ON t_model_variables.model = t_model.id
+			WHERE t_aux_conf.id = $6
+		)
 	THEN
-		RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! total_estimate_conf: %, panels: %, panels_aux: %', _total_estimate_conf, _panels, _panels_aux;
+		RAISE EXCEPTION 'fn_2p_est_configuration: t_aux_total not found! (total_estimate_conf: %)', _total_estimate_conf;
 	END IF;
 
--- insert into table t_panel2total_2ndph_estimate_conf
-INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
-SELECT
-	_total_estimate_conf, panel, reference_year_set
-FROM
-	unnest(_panels) WITH ORDINALITY AS t1(panel, id)
-INNER JOIN
-	unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
-ON
-	t1.id = t2.id;
-
--- insert into table t_estimate_conf
-INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
-SELECT 1, _total_estimate_conf, NULL;
-
-IF	(
-		select
-			array_agg(t_variable.id order by t_variable.id)
-		from @extschema@.t_aux_total
-		inner join @extschema@.t_variable on (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
-		inner join @extschema@.c_estimation_cell on (t_aux_total.estimation_cell = c_estimation_cell.id)
-		where c_estimation_cell.id = $1
-	)
-	!= (
-		select
-			array_agg(variable order by variable)
-		from @extschema@.t_aux_conf
-		inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
-		inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
-		where t_aux_conf.id = $6
-	)
-THEN
-	RAISE WARNING 'fn_2p_est_configuration: t_aux_total not found! (total_estimate_conf: %)', _total_estimate_conf;
+ELSE
+	RAISE NOTICE 'Required configuration already exists!';
 END IF;
 
 RETURN _total_estimate_conf;
