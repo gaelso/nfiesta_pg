@@ -14,7 +14,6 @@
 with w_conf as (
 		select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p2p_ratio'
 			and sigma = False
-			and param_area_code in ('MS', 'CM border')
 )
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, total_estimate_conf__denom, (select count(*) as cnt from w_conf) from w_conf
@@ -35,7 +34,6 @@ from w_res
 with w_conf as (
 		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p1p_ratio'
 			and sigma = False
-			and param_area_code in ('MS', 'CM border')
 )
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, total_estimate_conf__denom, (select count(*) as cnt from w_conf) from w_conf
@@ -56,7 +54,6 @@ from w_res
 with w_conf as (
 		select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p2p_ratio'
 			and sigma = False
-			and param_area_code in ('MS', 'CM border')
 )
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, total_estimate_conf__denom, (select count(*) as cnt from w_conf) from w_conf
@@ -90,7 +87,6 @@ inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_over
 inner join nfiesta_test.t_total_estimate_conf as denom on (v_conf_overview.total_estimate_conf__denom = denom.id )
 where v_conf_overview.estimate_type_str in ('1p2p_ratio', '2p1p_ratio', '2p2p_ratio')
 	and v_conf_overview.sigma = False
-	and v_conf_overview.param_area_code in ('MS', 'CM border')
 order by
 	v_conf_overview.estimate_type_str,
 	v_conf_overview.estimation_cell_label,
