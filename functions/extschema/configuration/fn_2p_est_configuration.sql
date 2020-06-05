@@ -69,7 +69,7 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf)
 VALUES
 	($1, $2, $3, concat('2p;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $5, 2, $7, $6)
-ON CONFLICT (estimation_cell, estimate_date_begin, estimate_date_end, target_variable, phase_estimate_type, coalesce(aux_conf,0))
+ON CONFLICT (estimation_cell, estimate_date_begin, estimate_date_end, target_variable, phase_estimate_type, force_synthetic, coalesce(aux_conf,0))
 DO NOTHING
 RETURNING id
 INTO _total_estimate_conf;
