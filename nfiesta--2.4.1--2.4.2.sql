@@ -49,8 +49,7 @@ $BODY$
 		# using QR decomposition
 		B = np.identity(A.shape[0])
 		Q, R = linalg.qr(A)
-		y = np.dot(Q.T, B)
-		x = linalg.solve(R, y)
+		x = linalg.solve(R, np.dot(Q.T, B))
 	except Exception:
 		plpy.info("not able to compute inversion of matrix", input)
 		return None
