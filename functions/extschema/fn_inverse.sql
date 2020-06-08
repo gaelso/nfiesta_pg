@@ -19,32 +19,16 @@
 CREATE OR REPLACE FUNCTION @extschema@.fn_inverse(input double precision[][])
   RETURNS double precision[][] AS
 $BODY$
-	#import numpy as np
-	from numpy import matrix
+	import numpy as np
+	from scipy import linalg
 
-	#test to singularity
-	# if the rank of matrix is the same value as the row dimension (no 0 rows or columns, rows linearly independent)
-	# than it should be able to compute inversion
-
-	#def is_invertible(a):
-	#	return a.shape[0] == a.shape[1] and np.linalg.matrix_rank(a) == a.shape[0]	
-
-	#if is_invertible(a):
-
-	#test deprecated
-	#matrix_rank uses svd decomposition but np.linalg.inv(a) uses LU factorization (LAPACK)
-
-	a = matrix(input)
+	a = np.array(input)
 	try:
-		inversed=a.I.tolist()
+		inversed=linalg.inv(a).tolist()
 	except Exception:
 		plpy.info("not able to compute inversion of matrix", input)
 		return None
 	return list(inversed)
-
-	#else:
-	#	raise ValueError('Input matrix is singular, inversion of it does not exist!')
-
 $BODY$
   LANGUAGE plpython3u VOLATILE STRICT
   COST 100;
