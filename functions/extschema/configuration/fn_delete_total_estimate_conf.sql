@@ -30,6 +30,7 @@ DELETE FROM @extschema@.t_result WHERE estimate_conf IN (
 	WHERE	total_estimate_conf = $1 OR
 		denominator = $1)
 	;
+RAISE NOTICE 'Deleting results.';
 
 -- 2nd order tables
 -- t_panel2total_1stph_estimate_conf, 2ndph
