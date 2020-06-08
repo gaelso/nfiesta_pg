@@ -37,13 +37,16 @@ $BODY$
 	import numpy as np
 	from scipy import linalg
 
-	a = np.array(input)
+	A = np.array(input)
 	try:
-		inversed=linalg.inv(a).tolist()
+		# using LU decomposition
+		x = linalg.inv(A)
+		# B = np.identity(A.shape[0])
+		# x = linalg.solve(A, B)
 	except Exception:
 		plpy.info("not able to compute inversion of matrix", input)
 		return None
-	return list(inversed)
+	return list(x.tolist())
 $BODY$
   LANGUAGE plpython3u VOLATILE STRICT
   COST 100;
