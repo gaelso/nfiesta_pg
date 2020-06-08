@@ -17,6 +17,10 @@ DROP INDEX uidx__t_total_estimate_conf__all_columns;
 CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON @extschema@.t_total_estimate_conf
 USING btree (estimation_cell, estimate_date_begin, estimate_date_end, target_variable, phase_estimate_type, force_synthetic, coalesce(aux_conf,0));
 
+CREATE UNIQUE INDEX uidx__t_aux_total__all_columns ON @extschema@.t_aux_total
+USING btree (estimation_cell, auxiliary_variable_category);
+
+
 -- <function name="fn_2p_est_configuration" schema="analytical" src="functions/extschema/configuration/fn_2p_est_configuration.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
