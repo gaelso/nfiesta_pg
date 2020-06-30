@@ -40,16 +40,18 @@ $BODY$
 	A = np.array(input)
 	try:
 		# using LU decomposition I
-		# x = linalg.inv(A)
+		x = linalg.inv(A)
 
 		# using LU decomposition II
 		# B = np.identity(A.shape[0])
 		# x = linalg.solve(A, B)
 		
 		# using QR decomposition
-		B = np.identity(A.shape[0])
-		Q, R = linalg.qr(A)
-		x = linalg.solve(R, np.dot(Q.T, B))
+		# B = np.identity(A.shape[0])
+		# Q, R = linalg.qr(A)
+		# continue with Back substitution
+		# see algorithm 11.2 and 11.3 (page 208) in https://web.stanford.edu/~boyd/vmls/vmls.pdf
+		# maybe it would be appropriate to use https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.solve_triangular.html
 	except Exception:
 		plpy.info("not able to compute inversion of matrix", input)
 		return None
