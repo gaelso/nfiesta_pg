@@ -60,7 +60,7 @@ SELECT round(t.val::numeric, 10) as val, t.i
 	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
 	ORDER BY t.i;
 -----------------------------------------
--- 1 iumn is a linear combination of 2 others
+--  last column result of linear combination of first two columns (z = ax + by where a = 1, b = −1)
 -----------------------------------------
 WITH w AS (
 	SELECT	array[
@@ -83,6 +83,22 @@ WITH w AS (
 			array[2,2,1],
 			array[4,-2,3],
 			array[0,6,3]
+		] AS mat
+)
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(t.val::numeric, 10) as val, t.i 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	ORDER BY t.i;
+-----------------------------------------
+-- OK (https://docs.scipy.org/doc/scipy/reference/tutorial/linalg.html#finding-the-inverse)
+-----------------------------------------
+WITH w AS (
+	SELECT	array[
+			array[1,3,5],
+			array[2,5,1],
+			array[2,3,8]
 		] AS mat
 )
 , w_res AS (

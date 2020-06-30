@@ -19,32 +19,28 @@
 CREATE OR REPLACE FUNCTION @extschema@.fn_inverse(input double precision[][])
   RETURNS double precision[][] AS
 $BODY$
-	#import numpy as np
-	from numpy import matrix
+	import numpy as np
+	from scipy import linalg
 
-	#test to singularity
-	# if the rank of matrix is the same value as the row dimension (no 0 rows or columns, rows linearly independent)
-	# than it should be able to compute inversion
-
-	#def is_invertible(a):
-	#	return a.shape[0] == a.shape[1] and np.linalg.matrix_rank(a) == a.shape[0]	
-
-	#if is_invertible(a):
-
-	#test deprecated
-	#matrix_rank uses svd decomposition but np.linalg.inv(a) uses LU factorization (LAPACK)
-
-	a = matrix(input)
+	A = np.array(input)
 	try:
-		inversed=a.I.tolist()
+		# using LU decomposition I
+		x = linalg.inv(A)
+
+		# using LU decomposition II
+		# B = np.identity(A.shape[0])
+		# x = linalg.solve(A, B)
+		
+		# using QR decomposition
+		# B = np.identity(A.shape[0])
+		# Q, R = linalg.qr(A)
+		# continue with Back substitution
+		# see algorithm 11.2 and 11.3 (page 208) in https://web.stanford.edu/~boyd/vmls/vmls.pdf
+		# maybe it would be appropriate to use https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.solve_triangular.html
 	except Exception:
 		plpy.info("not able to compute inversion of matrix", input)
 		return None
-	return list(inversed)
-
-	#else:
-	#	raise ValueError('Input matrix is singular, inversion of it does not exist!')
-
+	return list(x.tolist())
 $BODY$
   LANGUAGE plpython3u VOLATILE STRICT
   COST 100;
