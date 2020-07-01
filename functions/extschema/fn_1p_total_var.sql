@@ -25,6 +25,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_1p_total_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
+	min_ssize double precision,
+	act_ssize double precision,
 	est_info json
 ) AS
 $BODY$
@@ -84,14 +86,40 @@ BEGIN
 			group by stratum, attribute
 			order by stratum, attribute
 		) as t group by attribute
-	)	
+	)
+	, w_minssize AS MATERIALIZED (
+		with w_sample_mean as materialized (
+			select attribute, sum(ldsity_d) / count(ldsity_d) as sample_mean_scalar, count(ldsity_d) as n from w_data group by attribute
+		), w_res_pow_2 as (
+			select attribute, sum(power(ldsity_d - sample_mean_scalar, 2)) as res_2 from w_data
+				inner join w_sample_mean using (attribute) group by attribute
+		), w_res_pow_3 as (
+			select attribute, sum(power(ldsity_d - sample_mean_scalar, 3)) as res_3 from w_data
+				inner join w_sample_mean using (attribute) group by attribute
+		), w_g_one as (
+			select attribute, power(n, 0.5) * (res_3 / power(res_2, 1.5)) as g_one from w_sample_mean
+				inner join w_res_pow_2 using (attribute) inner join w_res_pow_3 using (attribute) group by attribute, n, res_2, res_3
+		), w_g_one_big as (
+			select attribute, n, power(n * (n-1), 0.5) / (n - 2) * g_one as g_one_big from w_sample_mean
+				inner join w_g_one using (attribute) group by attribute, n, g_one
+		), w_min_ssize as (
+			select attribute, n, 25 * power(g_one_big, 2) as min_ssize from w_g_one_big group by attribute, n, g_one_big
+		)
+		select
+			attribute,
+			case when res_2 = 0.0 then -1 else (select min_ssize from w_min_ssize) end as min_ssize,
+			case when res_2 = 0.0 then -1 else (select n as act_ssize from w_min_ssize) end as act_ssize
+		from w_res_pow_2
+	)
 	select 
 	w_est1p.attribute, 
 	point1p,  var1p,
 	NULL::double precision as point2p, NULL::double precision as var2p,
+	min_ssize, act_ssize,
 	s_units
 	from w_est1p
 	inner join w_units_json using (attribute)
+	inner join w_minssize using (attribute)
         ';
 
 	--RAISE NOTICE '%', _complete_query;
