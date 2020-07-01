@@ -12,6 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+ DROP FUNCTION @extschema@.fn_1p_total_var(integer);
 -- <function name="fn_1p_total_var" schema="extschema" src="functions/extschema/fn_1p_total_var.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
