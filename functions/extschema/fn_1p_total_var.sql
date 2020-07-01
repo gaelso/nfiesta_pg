@@ -26,7 +26,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_1p_total_var(
 	point2p double precision,
 	var2p double precision,
 	min_ssize double precision,
-	act_ssize double precision,
+	act_ssize bigint,
 	est_info json
 ) AS
 $BODY$
