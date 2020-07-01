@@ -73,7 +73,7 @@ BEGIN
 		from w_est1p_stratum group by attribute order by attribute
 	)
 	, w_units_json AS MATERIALIZED (
-		select array_to_json(array_agg(row_to_json(t))) as s_units from
+		select attribute, array_to_json(array_agg(row_to_json(t))) as s_units from
 		(
 			select
 				stratum, attribute,
@@ -83,7 +83,7 @@ BEGIN
 			from w_data
 			group by stratum, attribute
 			order by stratum, attribute
-		) as t 
+		) as t group by attribute
 	)	
 	select 
 	w_est1p.attribute, 
@@ -91,7 +91,7 @@ BEGIN
 	NULL::double precision as point2p, NULL::double precision as var2p,
 	s_units
 	from w_est1p
-	, w_units_json
+	inner join w_units_json using (attribute)
         ';
 
 	--RAISE NOTICE '%', _complete_query;
