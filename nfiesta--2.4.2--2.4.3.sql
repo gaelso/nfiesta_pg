@@ -107,8 +107,11 @@ BEGIN
 		) as t group by attribute
 	)
 	, w_minssize AS MATERIALIZED (
-		with w_input as materialized (
-			select attribute, ldsity_d as in_vec from w_data
+		with
+		w_input as materialized (
+			select attribute, stratum, sweight, ldsity_d as in_vec from w_data
+		), w_check as (
+			select count(*) = 1 as ispossible from (select stratum, sweight from w_input group by stratum, sweight) as t
 		), w_sample_mean as (
 			select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
 		), w_res_pow_2 as (
@@ -128,11 +131,27 @@ BEGIN
 		)
 		select
 			attribute,
-			case when res_2 = 0.0 then -1 else (select min_ssize from w_min_ssize) end as min_ssize,
-			case when res_2 = 0.0 then -1 else (select n as act_ssize from w_min_ssize) end as act_ssize
-		from w_res_pow_2
+			case when (select not ispossible from w_check) then
+					-3
+				else
+				case when (select res_2 = 0.0 from w_res_pow_2) then
+					-1
+				else
+					min_ssize
+				end
+			end as min_ssize,
+			case when (select not ispossible from w_check) then
+					-3
+				else
+				case when (select res_2 = 0.0 from w_res_pow_2) then
+					-1
+				else
+					n
+				end
+			end as act_ssize
+		from w_min_ssize
 	)
-	select 
+	select
 	w_est1p.attribute, 
 	point1p,  var1p,
 	NULL::double precision as point2p, NULL::double precision as var2p,
