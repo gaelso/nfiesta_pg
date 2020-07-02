@@ -74,7 +74,7 @@ BEGIN
 			attribute, sum(total) as point1p, sum(var) AS var1p
 		from w_est1p_stratum group by attribute order by attribute
 	)
-, w_units_json AS MATERIALIZED (
+	, w_units_json AS MATERIALIZED (
 		select attribute, array_to_json(array_agg(row_to_json(t))) as s_units from
 		(
 			select
@@ -88,13 +88,15 @@ BEGIN
 		) as t group by attribute
 	)
 	, w_minssize AS MATERIALIZED (
-		with w_sample_mean as materialized (
-			select attribute, sum(ldsity_d) / count(ldsity_d) as sample_mean_scalar, count(ldsity_d) as n from w_data group by attribute
+		with w_input as materialized (
+			select attribute, ldsity_d as in_vec from w_data
+		), w_sample_mean as (
+			select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
 		), w_res_pow_2 as (
-			select attribute, sum(power(ldsity_d - sample_mean_scalar, 2)) as res_2 from w_data
+			select attribute, sum(power(in_vec - sample_mean_scalar, 2)) as res_2 from w_input
 				inner join w_sample_mean using (attribute) group by attribute
 		), w_res_pow_3 as (
-			select attribute, sum(power(ldsity_d - sample_mean_scalar, 3)) as res_3 from w_data
+			select attribute, sum(power(in_vec - sample_mean_scalar, 3)) as res_3 from w_input
 				inner join w_sample_mean using (attribute) group by attribute
 		), w_g_one as (
 			select attribute, power(n, 0.5) * (res_3 / power(res_2, 1.5)) as g_one from w_sample_mean
