@@ -92,7 +92,7 @@ BEGIN
 		w_input as materialized (
 			select attribute, stratum, sweight, ldsity_d as in_vec from w_data
 		), w_check as (
-			select count(*) = 1 as ispossible from (select stratum, sweight from w_input group by stratum, sweight) as t
+			select count(*) != 1 as notpossible from (select stratum, sweight from w_input group by stratum, sweight) as t
 		), w_sample_mean as (
 			select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
 		), w_res_pow_2 as (
@@ -112,25 +112,13 @@ BEGIN
 		)
 		select
 			attribute,
-			case when (select not ispossible from w_check) then
-					-3
-				else
-				case when (select res_2 = 0.0 from w_res_pow_2) then
-					-1
-				else
-					min_ssize
+			case when notpossible then -3 else
+				case when (res_2 = 0.0) then -1 else
+					(select min_ssize from w_min_ssize)
 				end
 			end as min_ssize,
-			case when (select not ispossible from w_check) then
-					-3
-				else
-				case when (select res_2 = 0.0 from w_res_pow_2) then
-					-1
-				else
-					n
-				end
-			end as act_ssize
-		from w_min_ssize
+			(select n from w_sample_mean) as act_ssize
+		from w_res_pow_2, w_check
 	)
 	select
 	w_est1p.attribute, 
