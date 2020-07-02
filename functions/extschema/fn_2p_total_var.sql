@@ -25,6 +25,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_2p_total_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
+	min_ssize double precision,
+	act_ssize bigint,
 	est_info json
 ) AS
 $BODY$
@@ -247,7 +249,7 @@ BEGIN
 	from w_est2p_stratum group by attribute order by attribute
 )	
 , w_units_json AS MATERIALIZED (
-	select array_to_json(array_agg(row_to_json(t))) as s_units from
+	select attribute, array_to_json(array_agg(row_to_json(t))) as s_units from
 	(
 		select
 			stratum, attribute,
@@ -257,17 +259,18 @@ BEGIN
 		from w_data
 		group by stratum, attribute
 		order by stratum, attribute
-	) as t 
+	) as t group by attribute
 )	
 select 
 	w_est1p.attribute, 
 	point1p,  var1p,
 	val as point2p, var2p,
+	NULL::double precision as min_ssize, NULL::bigint as act_ssize,
 	s_units
 from w_est1p
-inner join w_est2p on (w_est1p.attribute = w_est2p.attribute) 
-inner join w_total_2p on (w_est2p.attribute = w_total_2p.c),
-w_units_json
+inner join w_est2p on (w_est1p.attribute = w_est2p.attribute)
+inner join w_total_2p on (w_est2p.attribute = w_total_2p.c)
+inner join w_units_json on (w_est1p.attribute = w_units_json.attribute)
 ;
         ';
 

@@ -26,6 +26,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_2p2p_ratio_var(
 	var1p double precision,
 	point2p double precision,
 	var2p double precision,
+	min_ssize double precision,
+	act_ssize bigint,
 	est_info json
 ) AS
 $BODY$
@@ -429,34 +431,46 @@ BEGIN
 	    inner join 	w_ratio_2p on (w_est2pr.attribute = w_ratio_2p.c)
 )
 , w_units_json AS MATERIALIZED (
-	select array_to_json(array_agg(row_to_json(t))) as s_units from
+	select attribute_nom as attribute, array_to_json(array_agg(row_to_json(t))) as s_units from
 	(
-		(select
-			''nominator'' as nomdenom, stratum, attribute,
-			count(*) as s_units_param_area, 
+		with w_nom as (select
+			stratum, attribute,
+			count(*) as s_units_param_area,
 			sum(cluster_is_in_cell::int) as s_units_cell,
 			sum((ldsity_d != 0)::int) as s_units_cell_nonzero
 		from w_data__nom
 		group by stratum, attribute
 		order by stratum, attribute)
-		union all
-		(select
-			''denominator'' as nomdenom, stratum, attribute,
-			count(*) as s_units_param_area, 
+		, w_denom as (select
+			stratum, attribute,
+			count(*) as s_units_param_area,
 			sum(cluster_is_in_cell::int) as s_units_cell,
 			sum((ldsity_d != 0)::int) as s_units_cell_nonzero
 		from w_data__denom
 		group by stratum, attribute
 		order by stratum, attribute)
-	) as t
-)	
+		select
+			w_nom.attribute			as attribute_nom,
+			w_nom.stratum			as stratum_nom,
+			w_nom.s_units_param_area	as s_units_param_area_nom,
+			w_nom.s_units_cell		as s_units_cell_nom,
+			w_nom.s_units_cell_nonzero	as s_units_cell_nonzero_nom,
+			w_denom.attribute		as attribute_denom,
+			w_denom.stratum			as stratum_denom,
+			w_denom.s_units_param_area	as s_units_param_area_denom,
+			w_denom.s_units_cell		as s_units_cell_denom,
+			w_denom.s_units_cell_nonzero	as s_units_cell_nonzero_denom
+		from w_nom inner join w_denom using (stratum) --!!!depends on condition, that it will be not used with multiple attributes in nom / denom setting
+	) as t group by attribute
+)
 select 
 	attribute, 
 	point1p, var1p,
 	point2p, var2p, 
+	NULL::double precision as min_ssize, NULL::bigint as act_ssize,
 	s_units
 from w_2p_ratio_var inner join w_1p_ratio_var using (attribute)
-, w_units_json
+inner join w_units_json using (attribute)
 ;
         ';
 

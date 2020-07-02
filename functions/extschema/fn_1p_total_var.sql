@@ -74,7 +74,7 @@ BEGIN
 			attribute, sum(total) as point1p, sum(var) AS var1p
 		from w_est1p_stratum group by attribute order by attribute
 	)
-	, w_units_json AS MATERIALIZED (
+, w_units_json AS MATERIALIZED (
 		select attribute, array_to_json(array_agg(row_to_json(t))) as s_units from
 		(
 			select
