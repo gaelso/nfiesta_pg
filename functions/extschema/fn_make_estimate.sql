@@ -27,11 +27,13 @@ RETURN QUERY EXECUTE
 	'WITH w_res AS (
 		SELECT * FROM @extschema@.fn_make_estimate_table($1)
 	)
-	INSERT INTO @extschema@.t_result (estimate_conf, point, var, extension_version, calc_started, calc_duration, sampling_units)
+	INSERT INTO @extschema@.t_result (estimate_conf, point, var, min_ssize, act_ssize, extension_version, calc_started, calc_duration, sampling_units)
 	SELECT
 		estimate_conf,
 		point,
 		var,
+		min_ssize,
+		act_ssize,
 		version,
 		calc_started,
 		calc_duration,

@@ -23,6 +23,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_make_estimate_table(
 	estimate_conf 	integer,
 	point		double precision,
 	var		double precision,
+	min_ssize	double precision,
+	act_ssize	bigint,
 	version		text,
 	calc_started	timestamp with time zone,
 	calc_duration	interval,
@@ -64,8 +66,8 @@ BEGIN
 	INTO
 		_estimate_type, _total_estimate_conf, _denominator, _total_est_type, _denom_type;
 
-	_columns1 := 'point1p AS point, var1p AS var, est_info';
-	_columns2 := 'point2p AS point, var2p AS var, est_info';
+	_columns1 := 'point1p AS point, var1p AS var, min_ssize, act_ssize, est_info';
+	_columns2 := 'point2p AS point, var2p AS var, min_ssize, act_ssize, est_info';
 
 	CASE
 	WHEN
@@ -129,6 +131,7 @@ _q :=	'WITH w AS (
 		estimate_conf,
 		point,
 		var,
+		min_ssize, act_ssize,
 		version,
 		calc_started,
 		clock_timestamp() - calc_started AS calc_duration,
