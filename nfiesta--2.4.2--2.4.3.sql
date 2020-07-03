@@ -15,6 +15,9 @@
 alter table nfiesta_test.t_result add column min_ssize double precision;
 alter table nfiesta_test.t_result add column act_ssize bigint;
 
+ALTER TYPE @extschema@.estimate_result ADD ATTRIBUTE min_ssize double precision;
+ALTER TYPE @extschema@.estimate_result ADD ATTRIBUTE act_ssize bigint;
+
  DROP FUNCTION @extschema@.fn_1p_total_var(integer);
 -- <function name="fn_1p_total_var" schema="extschema" src="functions/extschema/fn_1p_total_var.sql">
 --
