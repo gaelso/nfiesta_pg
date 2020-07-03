@@ -261,16 +261,50 @@ BEGIN
 		order by stratum, attribute
 	) as t group by attribute
 )	
+, w_minssize AS MATERIALIZED (
+	with
+	w_input as materialized (
+		select attribute, stratum, sweight, phi as in_vec from w_data_phi
+	), w_check as (
+		select count(*) != 1 as notpossible from (select stratum, sweight from w_input group by stratum, sweight) as t
+	), w_sample_mean as (
+		select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
+	), w_res_pow_2 as (
+		select attribute, sum(power(in_vec - sample_mean_scalar, 2)) as res_2 from w_input
+			inner join w_sample_mean using (attribute) group by attribute
+	), w_res_pow_3 as (
+		select attribute, sum(power(in_vec - sample_mean_scalar, 3)) as res_3 from w_input
+			inner join w_sample_mean using (attribute) group by attribute
+	), w_g_one as (
+		select attribute, power(n, 0.5) * (res_3 / power(res_2, 1.5)) as g_one from w_sample_mean
+			inner join w_res_pow_2 using (attribute) inner join w_res_pow_3 using (attribute) group by attribute, n, res_2, res_3
+	), w_g_one_big as (
+		select attribute, n, power(n * (n-1), 0.5) / (n - 2) * g_one as g_one_big from w_sample_mean
+			inner join w_g_one using (attribute) group by attribute, n, g_one
+	), w_min_ssize as (
+		select attribute, n, 25 * power(g_one_big, 2) as min_ssize from w_g_one_big group by attribute, n, g_one_big
+	)
+	select
+		attribute,
+		case when notpossible then -3 else
+			case when (res_2 = 0.0) then -1 else
+				(select min_ssize from w_min_ssize)
+			end
+		end as min_ssize,
+		(select n from w_sample_mean) as act_ssize
+	from w_res_pow_2, w_check
+)
 select 
 	w_est1p.attribute, 
 	point1p,  var1p,
 	val as point2p, var2p,
-	NULL::double precision as min_ssize, NULL::bigint as act_ssize,
+	min_ssize, act_ssize,
 	s_units
 from w_est1p
 inner join w_est2p on (w_est1p.attribute = w_est2p.attribute)
 inner join w_total_2p on (w_est2p.attribute = w_total_2p.c)
 inner join w_units_json on (w_est1p.attribute = w_units_json.attribute)
+inner join w_minssize on (w_est1p.attribute = w_minssize.attribute)
 ;
         ';
 
