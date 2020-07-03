@@ -24,7 +24,7 @@ with w_conf as (
 
 select
 	estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic,
-	round(point::numeric, 10) as point, round(var::numeric, 10) as var, sampling_units
+	round(point::numeric, 10) as point, round(var::numeric, 10) as var, min_ssize, act_ssize, sampling_units
 from nfiesta_test.t_result
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
 where estimate_type_str = '2p_total' and sigma = False
