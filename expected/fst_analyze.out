@@ -12,3 +12,4 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 vacuum full analyze;
+NOTICE:  PostGIS: Unable to compute statistics for "t_stratum.geom_buffered": No non-null/empty features
