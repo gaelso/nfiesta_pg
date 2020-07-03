@@ -12,8 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-alter table nfiesta_test.t_result add column min_ssize double precision;
-alter table nfiesta_test.t_result add column act_ssize bigint;
+alter table @extschema@.t_result add column min_ssize double precision;
+alter table @extschema@.t_result add column act_ssize bigint;
 
 ALTER TYPE @extschema@.estimate_result ADD ATTRIBUTE min_ssize double precision;
 ALTER TYPE @extschema@.estimate_result ADD ATTRIBUTE act_ssize bigint;
