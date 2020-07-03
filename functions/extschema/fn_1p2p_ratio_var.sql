@@ -335,14 +335,50 @@ BEGIN
 		from w_nom inner join w_denom using (stratum) --!!!depends on condition, that it will be not used with multiple attributes in nom / denom setting
 	) as t group by attribute
 )
+, w_minssize AS MATERIALIZED (
+	with
+	w_input as materialized (
+		select attribute, stratum, unnest(sweights) as sweight, unnest(z) as in_vec from w_data_1p2pr_agg
+	), w_check as (
+		select count(*) != 1 as notpossible from (select stratum, sweight from w_input group by stratum, sweight) as t
+	), w_sample_mean as (
+		select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
+	), w_res_pow_2 as (
+		select attribute, sum(power(in_vec - sample_mean_scalar, 2)) as res_2 from w_input
+			inner join w_sample_mean using (attribute) group by attribute
+	), w_res_pow_3 as (
+		select attribute, sum(power(in_vec - sample_mean_scalar, 3)) as res_3 from w_input
+			inner join w_sample_mean using (attribute) group by attribute
+	), w_g_one as (
+		select attribute, power(n, 0.5) * (res_3 / power(res_2, 1.5)) as g_one from w_sample_mean
+			inner join w_res_pow_2 using (attribute) inner join w_res_pow_3 using (attribute) group by attribute, n, res_2, res_3
+	), w_g_one_big as (
+		select attribute, n, power(n * (n-1), 0.5) / (n - 2) * g_one as g_one_big from w_sample_mean
+			inner join w_g_one using (attribute) group by attribute, n, g_one
+	), w_min_ssize as (
+		select attribute, n, 25 * power(g_one_big, 2) as min_ssize from w_g_one_big group by attribute, n, g_one_big
+	)
+	select
+		attribute,
+		case when notpossible then -3 else
+			case when (res_2 = 0.0) then -1 else
+				case when (select val = 0.0 from w_total_2p__denom) then -2 else
+					(select min_ssize from w_min_ssize)
+				end
+			end
+		end as min_ssize,
+		(select n from w_sample_mean) as act_ssize
+	from w_res_pow_2, w_check
+)
 select 
-	attribute, 
+	attribute,
 	point1p, var1p,
-	point1p2p, var1p2p, 
-	NULL::double precision as min_ssize, NULL::bigint as act_ssize,
+	point1p2p, var1p2p,
+	min_ssize, act_ssize,
 	s_units
 from w_1p2p_ratio_var inner join w_1p_ratio_var using (attribute)
 inner join w_units_json using (attribute)
+inner join w_minssize using (attribute)
 ;
         ';
 
