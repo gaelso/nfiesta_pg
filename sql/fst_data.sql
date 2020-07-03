@@ -356,14 +356,17 @@ CREATE FOREIGN TABLE csv.strata (
 	stratum			character varying(20)		not null,
 	label			character varying(120)		not null,
 	stratum_geometry	text				not null,
+	area_m2			double precision,
+	buffered_area_m2	double precision,
 	comment			text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/strata.csv' );
 
-insert into nfiesta_test.t_stratum(stratum, area_m2, comment, geom, strata_set, label)
+insert into nfiesta_test.t_stratum(stratum, area_m2, buffered_area_m2, comment, geom, strata_set, label)
 select
 	stratum,
-	ST_Area(ST_GeomFromEWKT(stratum_geometry)) as area_m2,
+	coalesce(area_m2,ST_Area(ST_GeomFromEWKT(stratum_geometry))) as area_m2,
+	buffered_area_m2,
 	comment,
 	ST_GeomFromEWKT(stratum_geometry) as geom,
 	(select id from nfiesta_test.t_strata_set where t_strata_set.strata_set = strata.strata_set) as strata_set,
@@ -405,49 +408,56 @@ from csv.panels ;
 \.*/
 
 with w_stratum as (
-	select
+	SELECT
 		t_stratum.id,
 		t_stratum.stratum,
 		t_stratum.geom,
 		t_cluster_configuration.cluster_configuration,
-		case 	when t_cluster_configuration.cluster_configuration in ( '2p-r', '2p', '4p' ) then
+		CASE	WHEN t_cluster_configuration.cluster_configuration in ( '2p-r', '2p', '4p' )
+			THEN
 					st_distance(
 						ST_GeometryN(t_cluster_configuration.geom, 1),
 						ST_GeometryN(t_cluster_configuration.geom, 2))::integer
-		end as cluster_distance
-	from nfiesta_test.t_stratum
-	inner join nfiesta_test.t_panel on (t_stratum.id = t_panel.stratum)
-	inner join nfiesta_test.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+		END AS cluster_distance
+	FROM nfiesta_test.t_stratum
+	INNER JOIN nfiesta_test.t_panel on (t_stratum.id = t_panel.stratum)
+	INNER JOIN nfiesta_test.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+	WHERE t_stratum.buffered_area_m2 IS NULL
 )
 , w_stratum_buff as (
-	select
+	SELECT
 		id,
 		stratum,
-		case 	when cluster_configuration = '2p-r' then
-					nfiesta_test.fn_create_buffered_geometry(geom, 100, cluster_distance)
-				when cluster_configuration = '2p' then
-					nfiesta_test.fn_create_buffered_geometry(geom, 200, cluster_distance)
-				when cluster_configuration = '4p' then
-					nfiesta_test.fn_create_buffered_geometry(geom, 300, cluster_distance)
-				when cluster_configuration = '1p' then
-					NULL
-				else
-					nfiesta_test.fn_create_buffered_geometry(geom, 0, NULL::integer)
-		end as buff_geom
-	from w_stratum
+		CASE 	WHEN cluster_configuration = '2p-r' THEN
+				nfiesta_test.fn_create_buffered_geometry(geom, 100, cluster_distance)
+			WHEN cluster_configuration = '2p' THEN
+				nfiesta_test.fn_create_buffered_geometry(geom, 200, cluster_distance)
+			WHEN cluster_configuration = '4p' THEN
+				nfiesta_test.fn_create_buffered_geometry(geom, 300, cluster_distance)
+			WHEN cluster_configuration = '1p' THEN
+				NULL
+			ELSE
+				NULL --nfiesta_test.fn_create_buffered_geometry(geom, 0, NULL::integer)
+		END AS buff_geom
+	FROM w_stratum
 )
 , w_stratum_buff_area as (
-	select
+	SELECT
 		id,
 		stratum,
-		buff_geom as geom_buffered,
-		st_area(buff_geom) as area_m2_buffered
-	from w_stratum_buff
+		buff_geom AS geom_buffered,
+		ST_Area(buff_geom) AS area_m2_buffered
+	FROM
+		w_stratum_buff
+	WHERE
+		buff_geom IS NOT NULL
 )
-update nfiesta_test.t_stratum set
+UPDATE nfiesta_test.t_stratum
+SET
 	buffered_area_m2 = w_stratum_buff_area.area_m2_buffered,
 	geom_buffered = w_stratum_buff_area.geom_buffered
-from w_stratum_buff_area where w_stratum_buff_area.id = t_stratum.id
+FROM w_stratum_buff_area
+WHERE w_stratum_buff_area.id = t_stratum.id
 ;
 
 /*
@@ -463,13 +473,13 @@ select stratum, area_m2, buffered_area_m2 from nfiesta_test.t_stratum order by s
 +-----------+-------------------+--------------------+
 SELECT 5
 */
-
+/*
 update nfiesta_test.t_stratum set area_m2 = 5762510887.656536, buffered_area_m2 = NULL where stratum = 'NFRD11';
 update nfiesta_test.t_stratum set area_m2 = 8025410073.69441, buffered_area_m2 = 8279634668.709105 where stratum = 'NFRD12';
 update nfiesta_test.t_stratum set area_m2 = 4851632964.947233, buffered_area_m2 = NULL where stratum = 'NFRD13';
 update nfiesta_test.t_stratum set area_m2 = 7273947545.745548, buffered_area_m2 = NULL where stratum = 'NFRD14';
 update nfiesta_test.t_stratum set area_m2 = 7822509994.809708, buffered_area_m2 = 8076100362.160962 where stratum = 'NFRD7';
-
+*/
 --
 -- Data for Name: cm_cluster2panel_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -612,9 +622,8 @@ CREATE FOREIGN TABLE csv.plot_measurement_dates (
 	reference_year_set	character varying(20)		not null,
 	cluster			character varying(20)		not null,
 	plot			character varying(20)		not null,
-	label			character varying(120)		not null,
-	measurement_date	date/*,
-	comment			text*/
+	measurement_date	date,
+	comment			text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_measurement_dates.csv' );
 
@@ -682,12 +691,12 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
-	target_variable			character varying(30)		not null,
+	target_variable			integer				not null,
 	reference_year_set		character varying(20)		not null,
-	sub_population			character varying(30)		not null,
-	sub_population_category		character varying(30)		not null,
-	area_domain			character varying(30)		not null,
-	area_domain_category		character varying(30)		not null,
+	sub_population			integer				not null,
+	sub_population_category		integer				not null,
+	area_domain			integer				not null,
+	area_domain_category		integer				not null,
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
@@ -696,10 +705,10 @@ OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/
 insert into nfiesta_test.t_target_data(plot, target_variable, sub_population_category, value, area_domain_category, reference_year_set)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_target_data.plot),
-	(select id from nfiesta_test.c_target_variable where c_target_variable.label = plot_target_data.target_variable),
-	(select id from nfiesta_test.c_sub_population_category where c_sub_population_category.label = plot_target_data.sub_population_category),
+	target_variable,
+	sub_population_category,
 	value,
-	(select id from nfiesta_test.c_area_domain_category where c_area_domain_category.label = plot_target_data.area_domain_category),
+	area_domain_category,
 	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set)
 from csv.plot_target_data;
 
