@@ -207,7 +207,13 @@ execute '
 create temporary table w_strata_sum ON COMMIT DROP as (
 	select
 		w_configuration.id as conf_id,
-                t_stratum.id as f_a_sampling_stratum_gid, coalesce(buffered_area_m2, area_m2)/10000 as lambda_d_plus, plots_per_cluster,
+                t_stratum.id as f_a_sampling_stratum_gid,
+		case when t_cluster_configuration.cluster_design then
+			t_stratum.buffered_area_m2/10000
+		else
+			t_stratum.area_m2/10000
+		end as lambda_d_plus,
+		plots_per_cluster,
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
