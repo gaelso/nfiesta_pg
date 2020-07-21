@@ -157,7 +157,13 @@ w_configuration AS MATERIALIZED (
 , w_strata_sum AS MATERIALIZED (
 	select
 		w_configuration.id as conf_id,
-		t_stratum.id as f_a_sampling_stratum_gid, coalesce(buffered_area_m2, area_m2)/10000 as lambda_d_plus, plots_per_cluster, 
+		t_stratum.id as f_a_sampling_stratum_gid,
+		case when t_cluster_configuration.cluster_design then
+			t_stratum.buffered_area_m2/10000
+		else
+			t_stratum.area_m2/10000
+		end as lambda_d_plus,
+		plots_per_cluster,
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
