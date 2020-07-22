@@ -365,7 +365,7 @@ OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/
 insert into nfiesta_test.t_stratum(stratum, area_m2, buffered_area_m2, comment, geom, strata_set, label)
 select
 	stratum,
-	coalesce(area_m2,ST_Area(ST_GeomFromEWKT(stratum_geometry))) as area_m2,
+	coalesce(area_m2, ST_Area(ST_GeomFromEWKT(stratum_geometry))) as area_m2,
 	buffered_area_m2,
 	comment,
 	ST_GeomFromEWKT(stratum_geometry) as geom,
