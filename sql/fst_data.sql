@@ -517,8 +517,6 @@ select
 	comment
 from csv.plots;
 
-create index on nfiesta_test.f_p_plot(plot);
-
 --
 -- Data for Name: cm_plot2cell_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
