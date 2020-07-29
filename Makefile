@@ -57,15 +57,20 @@ REGRESS = install_test so_version \
 	fst_2p_est_conf \
 	fst_2p_v_conf_overview \
 	fst_2p_data fst_2p_total fst_2p_ratio \
-	fst_remove_param_area \
 
 REGRESS_FAST = install_test so_version \
 	fn_inverse \
 
 all:
 
-installcheck-fast:
-	make installcheck REGRESS="$(REGRESS_FAST)"
+installcheck-all:
+	make installcheck
+	make installcheck-rpa
+
+installcheck-rpa:
+	psql postgres -c "drop database if exists contrib_regression_rpa";
+	psql postgres -c "create database contrib_regression_rpa template contrib_regression;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_rpa" REGRESS="fst_remove_param_area"
 
 # postgres build stuff
 PG_CONFIG = pg_config
