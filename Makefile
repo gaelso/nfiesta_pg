@@ -46,26 +46,32 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.4.4--2.4.5.sql \
 	nfiesta--2.4.5--2.4.6.sql
 
-REGRESS = install_test so_version \
-	fn_inverse \
-	fst_data fst_conf \
-	fst_analyze \
-	fst_1p_est_conf \
-	fst_1p_v_conf_overview \
-	fst_1p_data fst_1p_total fst_1p_ratio \
-	fst_2p_gbeta \
-	fst_2p_est_conf \
-	fst_2p_v_conf_overview \
-	fst_2p_data fst_2p_total fst_2p_ratio \
-	fst_remove_param_area \
-
-REGRESS_FAST = install_test so_version \
-	fn_inverse \
+REGRESS = install_test so_version fn_inverse
 
 all:
 
-installcheck-fast:
-	make installcheck REGRESS="$(REGRESS_FAST)"
+installcheck-all:
+	make installcheck
+	make installcheck-fst
+	make installcheck-fst-1p
+	make installcheck-fst-2p
+	make installcheck-rpa
+
+installcheck-fst:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_fst;" -c "create database contrib_regression_fst template contrib_regression;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst" REGRESS="fst_data fst_conf fst_analyze"
+
+installcheck-fst-1p:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_1p;" -c "create database contrib_regression_fst_1p template contrib_regression_fst;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_1p" REGRESS="fst_1p_est_conf fst_1p_v_conf_overview fst_1p_data fst_1p_total fst_1p_ratio"
+
+installcheck-fst-2p:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_2p;" -c "create database contrib_regression_fst_2p template contrib_regression_fst_1p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_2p" REGRESS="fst_2p_gbeta fst_2p_est_conf fst_2p_v_conf_overview fst_2p_data fst_2p_total fst_2p_ratio"
+
+installcheck-rpa:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_rpa;" -c "create database contrib_regression_rpa template contrib_regression_fst_2p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_rpa" REGRESS="fst_remove_param_area"
 
 # postgres build stuff
 PG_CONFIG = pg_config
