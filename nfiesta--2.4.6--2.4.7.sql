@@ -13,3 +13,4 @@
 --
 
 alter table @extschema@.c_area_domain alter COLUMN label type character varying(200) ;
+alter table @extschema@.c_sub_population alter COLUMN label type character varying(250) ;
