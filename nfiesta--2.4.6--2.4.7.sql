@@ -12,4 +12,4 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-alter table nfiesta.c_area_domain alter COLUMN label type character varying(200) ;
+alter table @extschema@.c_area_domain alter COLUMN label type character varying(200) ;
