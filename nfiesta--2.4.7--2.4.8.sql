@@ -33,6 +33,14 @@ SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_cell_hierarchy_id_seq'
 
 ---------------------------------------------------------------------------------------------------
 
+CREATE VIEW @extschema@.v_cell_hierarchy AS
+SELECT cell_sup as node, array_agg(cell) AS edges
+FROM @extschema@.t_cell_hierarchy
+GROUP BY cell_sup
+ORDER BY cell_sup;
+
+---------------------------------------------------------------------------------------------------
+
 CREATE TABLE @extschema@.t_variable_hierarchy
 (
 	id		serial NOT NULL,
@@ -49,3 +57,11 @@ COMMENT ON COLUMN @extschema@.t_variable_hierarchy.var_sup IS 'Foreign key to gi
 
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_variable_hierarchy', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_variable_hierarchy_id_seq', '');
+
+---------------------------------------------------------------------------------------------------
+
+CREATE VIEW @extschema@.v_variable_hierarchy AS
+SELECT var_sup as node, array_agg(var) AS edges
+FROM @extschema@.t_variable_hierarchy
+GROUP BY var_sup
+ORDER BY var_sup;
