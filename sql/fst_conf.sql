@@ -165,6 +165,19 @@ COPY nfiesta_test.f_a_cell  FROM stdin;
 \.
 
 --
+-- Data for Name: t_cell_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+INSERT INTO nfiesta_test.t_cell_hierarchy (cell, cell_sup)
+SELECT
+	cell.gid as cell__gid, cell_sup.gid as cell_sup__gid
+FROM
+	nfiesta_test.f_a_cell as cell, nfiesta_test.f_a_cell as cell_sup
+WHERE cell.gid != cell_sup.gid
+	and st_within(cell.geom, cell_sup.geom)
+ORDER BY cell_sup.gid, cell.gid;
+
+--
 -- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -563,6 +576,14 @@ COPY nfiesta_test.t_variable  FROM stdin;
 6	\N	\N	\N	2
 \.
 
+--
+-- Data for Name: t_variable_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+INSERT INTO nfiesta_test.t_variable_hierarchy (var, var_sup)
+VALUES
+(1,3),
+(2,3);
 
 --
 -- Data for Name: t_model_variables; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
