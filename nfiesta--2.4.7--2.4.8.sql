@@ -81,33 +81,33 @@ with w_target_data_variable as not materialized (
 			else t_target_data.area_domain_category is null end
                 	)
 )
-, w_data as (
+, w_node_sum as (
 	select
 		plot,
 		w_target_data_variable.reference_year_set,
 		w_target_data_variable.t_variable__id,
-		value
+		value as node_sum
 	from w_target_data_variable
 	inner join nfiesta_test.v_variable_hierarchy on (v_variable_hierarchy.node = w_target_data_variable.t_variable__id)
 )
-, w_node_sum as (
+, w_edge_sum as (
 	select
-		w_data.plot,
-		w_data.reference_year_set,
+		w_node_sum.plot,
+		w_node_sum.reference_year_set,
 		v_variable_hierarchy.node,
-		w_data.value as node_sum,
+		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
 		(select sum(value) as edges_sum
 			from w_target_data_variable
 			where
-				w_target_data_variable.plot = w_data.plot
-				and w_target_data_variable.reference_year_set = w_data.reference_year_set
+				w_target_data_variable.plot = w_node_sum.plot
+				and w_target_data_variable.reference_year_set = w_node_sum.reference_year_set
 				and w_target_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
-		) as edges_sum
-	from w_data
-	inner join nfiesta_test.v_variable_hierarchy on (v_variable_hierarchy.node = w_data.t_variable__id)
+		)
+	from w_node_sum
+	inner join nfiesta_test.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
 )
-select * from w_node_sum
+select * from w_edge_sum
 where node_sum != edges_sum
 order by reference_year_set, plot
 ;
