@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view nfiesta_test.v_target_data_ac as
+create view @extschema@.v_target_data_ac as
 with w_target_data_variable as not materialized (
 	select t_target_data.*, t_variable.id as t_variable__id
-	from nfiesta_test.t_target_data
-	inner join (select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable on (
+	from @extschema@.t_target_data
+	inner join (select * from @extschema@.t_variable where t_variable.auxiliary_variable_category is null) as t_variable on (
 			t_target_data.target_variable = t_variable.target_variable and
 			case when (t_variable.sub_population_category is not null) then
 				t_target_data.sub_population_category = t_variable.sub_population_category
@@ -33,7 +33,7 @@ with w_target_data_variable as not materialized (
 		w_target_data_variable.t_variable__id,
 		value as node_sum
 	from w_target_data_variable
-	inner join nfiesta_test.v_variable_hierarchy on (v_variable_hierarchy.node = w_target_data_variable.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_target_data_variable.t_variable__id)
 )
 , w_edge_sum as (
 	select
@@ -50,7 +50,7 @@ with w_target_data_variable as not materialized (
 				and w_target_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
 		)
 	from w_node_sum
-	inner join nfiesta_test.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
 )
 select * from w_edge_sum
 where node_sum != edges_sum
