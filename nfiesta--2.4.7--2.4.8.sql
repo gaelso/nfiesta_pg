@@ -171,7 +171,7 @@ order by reference_year_set, plot
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
---create view @extschema@.v_auxiliary_data_ac as
+create view @extschema@.v_auxiliary_data_ac as
 with w_auxiliary_data_variable as not materialized (
 	select t_auxiliary_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_auxiliary_data
