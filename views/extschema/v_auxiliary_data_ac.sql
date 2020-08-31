@@ -42,6 +42,5 @@ with w_auxiliary_data_variable as not materialized (
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
 )
 select * from w_edge_sum
-where node_sum != edges_sum
 order by plot
 ;
