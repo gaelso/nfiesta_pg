@@ -1,5 +1,4 @@
 select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
-select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;
 
 update nfiesta_test.t_target_data SET value = 1.13
 where plot = 1 and reference_year_set= 2 and area_domain_category=1;
@@ -18,3 +17,19 @@ values
 
 select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
 
+------------------------------------------
+
+select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;
+
+insert into nfiesta_test.c_auxiliary_variable values (2, 'altitude zone', 'just for test');
+insert into nfiesta_test.c_auxiliary_variable_category values (3, 2, 'lowlands', 'just for test');
+insert into nfiesta_test.c_auxiliary_variable_category values (4, 2, 'mountains', 'just for test');
+insert into nfiesta_test.t_variable values (9,NULL,NULL,NULL,3), (10,NULL,NULL,NULL,4);
+insert into nfiesta_test.t_variable_hierarchy values (5,9,5),(6,10,5);
+
+insert into nfiesta_test.t_auxiliary_data (plot, auxiliary_variable_category, value)
+values
+(1,3,0.7),
+(1,4,0.31);
+
+select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;
