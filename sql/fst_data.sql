@@ -833,7 +833,7 @@ SELECT pg_catalog.setval('nfiesta_test.f_p_plot_gid_seq', 15285, true);
 -- Name: t_auxiliary_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', 15285, true);
+SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', (select max(id) from nfiesta_test.t_auxiliary_data), true);
 
 
 --
