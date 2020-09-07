@@ -12,5 +12,5 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
---clean up: drop obsolete unused function
---DROP FUNCTION @extschema@.fn_2p_ratio_var(integer);
+--clean up: drop obsolete unused function, replaced by @extschema@.fn_2p2p_ratio_var(integer, integer);
+DROP FUNCTION @extschema@.fn_2p_ratio_var(integer, integer);

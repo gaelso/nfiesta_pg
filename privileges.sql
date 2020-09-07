@@ -15,7 +15,6 @@
 --run with psql
 
 -- remove hanging oids due to bug (https://www.postgresql.org/message-id/flat/15616-260dc9cb3bec7e7e%40postgresql.org)
-
 with recursive w_removed as (
 	select
 		(select extconfig FROM pg_extension WHERE extname = 'nfiesta') as extconfig,
@@ -37,6 +36,7 @@ union all
 update pg_extension set extconfig = (select extconfig from w_removed where to_be_removed = '{}')
 where extname = 'nfiesta';
 
+DROP ROLE IF EXISTS app_nfiesta;
 CREATE ROLE app_nfiesta;
 
 WITH w_objects AS (
