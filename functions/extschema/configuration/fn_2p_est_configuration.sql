@@ -138,11 +138,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 			INNER JOIN
 				@extschema@.t_variable AS t7
 			ON
-				t6.target_variable = t7.target_variable AND
-				CASE WHEN t6.area_domain_category IS NULL THEN t7.area_domain_category IS NULL
-				ELSE t6.area_domain_category = t7.area_domain_category END AND
-				CASE WHEN t6.sub_population_category IS NULL THEN t7.sub_population_category IS NULL
-				ELSE t6.sub_population_category = t7.sub_population_category END
+				t6.variable = t7.id
 			INNER JOIN
 				@extschema@.t_reference_year_set AS t8
 			ON
