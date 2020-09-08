@@ -27,9 +27,9 @@ insert into nfiesta_test.c_auxiliary_variable_category values (4, 2, 'mountains'
 insert into nfiesta_test.t_variable values (9,NULL,NULL,NULL,3), (10,NULL,NULL,NULL,4);
 insert into nfiesta_test.t_variable_hierarchy values (5,9,5),(6,10,5);
 
-insert into nfiesta_test.t_auxiliary_data (plot, auxiliary_variable_category, value)
+insert into nfiesta_test.t_auxiliary_data (plot, value, variable)
 values
-(1,3,0.7),
-(1,4,0.31);
+(1,0.7,9),
+(1,0.31,10);
 
 select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;

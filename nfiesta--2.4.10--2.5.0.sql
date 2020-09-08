@@ -167,7 +167,7 @@ create view @extschema@.v_auxiliary_data_ac as
 with w_auxiliary_data_variable as not materialized (
 	select t_auxiliary_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_auxiliary_data
-	inner join @extschema@.t_variable on (t_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+	inner join @extschema@.t_variable on (t_auxiliary_data.variable = t_variable.id)
 )
 , w_node_sum as (
 	select

@@ -654,31 +654,6 @@ select t_panel__id, t_reference_year_set__id from w_data;
 ;
 
 --
--- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-CREATE FOREIGN TABLE csv.plot_auxiliary_data (
-	country				integer				not null,
-	strata_set			character varying(20)		not null,
-	stratum				character varying(20)		not null,
-	panel				character varying(20)		not null,
-	cluster				character varying(20)		not null,
-	plot				character varying(20)		not null,
-	auxiliary_variable		character varying(20)		not null,
-	auxiliary_variable_category	character varying(20)		not null,
-	value				double precision		not null,
-	comment				text
-) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' );
-
-insert into nfiesta_test.t_auxiliary_data(plot, auxiliary_variable_category, value)
-select
-	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
-	(select id from nfiesta_test.c_auxiliary_variable_category where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category),
-	value
-from csv.plot_auxiliary_data;
-
---
 -- Data for Name: t_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -699,6 +674,33 @@ INSERT INTO nfiesta_test.t_variable_hierarchy (var, var_sup)
 VALUES
 (1,3),
 (2,3);
+
+--
+-- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+CREATE FOREIGN TABLE csv.plot_auxiliary_data (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	cluster				character varying(20)		not null,
+	plot				character varying(20)		not null,
+	auxiliary_variable		character varying(20)		not null,
+	auxiliary_variable_category	character varying(20)		not null,
+	value				double precision		not null,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' );
+
+insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
+select
+	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
+	value,
+	(select t_variable.id from nfiesta_test.t_variable inner join nfiesta_test.c_auxiliary_variable_category
+		on t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id
+		where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category)
+from csv.plot_auxiliary_data;
 
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
