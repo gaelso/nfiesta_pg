@@ -12,6 +12,10 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+alter table @extschema@.c_area_domain_category rename COLUMN domain TO area_domain;
+
+----------------------------
+
 ALTER TABLE @extschema@.t_target_data ADD COLUMN variable integer;
 
 with w_data as (
@@ -34,6 +38,7 @@ from w_data where t_target_data.id = t_target_data__id;
 ALTER TABLE @extschema@.t_target_data
 ADD CONSTRAINT fkey__t_target_data__t_variable FOREIGN KEY (variable) REFERENCES @extschema@.t_variable(id);
 
+alter table @extschema@.t_target_data alter column reference_year_set set not null; -- no reason to be NULL
 alter table @extschema@.t_target_data alter column variable set not null;
 
 drop view @extschema@.v_ldsity_conf;
