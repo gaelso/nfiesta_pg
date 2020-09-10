@@ -21,15 +21,32 @@ select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
 
 select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;
 
-insert into nfiesta_test.c_auxiliary_variable values (2, 'altitude zone', 'just for test');
-insert into nfiesta_test.c_auxiliary_variable_category values (3, 2, 'lowlands', 'just for test');
-insert into nfiesta_test.c_auxiliary_variable_category values (4, 2, 'mountains', 'just for test');
-insert into nfiesta_test.t_variable values (9,NULL,NULL,NULL,3), (10,NULL,NULL,NULL,4);
-insert into nfiesta_test.t_variable_hierarchy values (5,9,5),(6,10,5);
+insert into nfiesta_test.c_auxiliary_variable values (2, 'f-a-z', 'forest altitude zone');
+insert into nfiesta_test.c_auxiliary_variable_category values (3, 2, 'forest-low', 'forest in lowlands');
+insert into nfiesta_test.c_auxiliary_variable_category values (4, 2, 'forest-hi', 'forest in mountains');
+insert into nfiesta_test.c_auxiliary_variable_category values (5, 2, 'forest', 'without distinction');
+
+insert into nfiesta_test.t_variable values (9,NULL,NULL,NULL,3), (10,NULL,NULL,NULL,4), (11,NULL,NULL,NULL,5);
+
+/*
+select t_variable.id as t_variable__id
+from nfiesta_test.t_variable
+inner join nfiesta_test.c_auxiliary_variable_category ON c_auxiliary_variable_category.id = t_variable.auxiliary_variable_category
+where c_auxiliary_variable_category.label = 'forest'
++------------------+
+| t_variable__id   |
+|------------------|
+| 5                |
++------------------+
+*/
+
+insert into nfiesta_test.t_variable_hierarchy values (5, 9, 5),(6, 10, 5); -- compare against category from different variable
+insert into nfiesta_test.t_variable_hierarchy values (7, 9, 11),(8, 10, 11); -- compare against explicit category "without distinction"
 
 insert into nfiesta_test.t_auxiliary_data (plot, value, variable)
 values
-(1,0.7,9),
-(1,0.31,10);
+(1, 0.7, 9),
+(1, 0.31, 10),
+(1, 1.1, 11);
 
 select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;
