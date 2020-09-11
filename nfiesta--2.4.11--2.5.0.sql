@@ -14,22 +14,22 @@
 
 ---------------------------------------------------------------------------------------------------
 
-CREATE TABLE @extschema@.t_cell_hierarchy
+CREATE TABLE @extschema@.t_estimation_cell_hierarchy
 (
 	id		serial NOT NULL,
 	cell		integer NOT NULL,
 	cell_sup	integer,
-	CONSTRAINT pkey__t_cell_hierarchy PRIMARY KEY (id),
-	CONSTRAINT fkey__t_cell_hierarchy__f_a_cell FOREIGN KEY (cell) REFERENCES @extschema@.f_a_cell (gid),
-	CONSTRAINT fkey__t_cell_hierarchy__f_a_cell_sup FOREIGN KEY (cell_sup) REFERENCES @extschema@.f_a_cell (gid)
+	CONSTRAINT pkey__t_estimation_cell_hierarchy PRIMARY KEY (id),
+	CONSTRAINT fkey__t_estimation_cell_hierarchy__c_estimation_cell FOREIGN KEY (cell) REFERENCES @extschema@.c_estimation_cell (id),
+	CONSTRAINT fkey__t_estimation_cell_hierarchy_sup__c_estimation_cell FOREIGN KEY (cell_sup) REFERENCES @extschema@.c_estimation_cell (id)
 );
 
-COMMENT ON TABLE  @extschema@.t_cell_hierarchy IS 'Maping table for table f_a_cell. Storing hierarchy of cells.';
-COMMENT ON COLUMN @extschema@.t_cell_hierarchy.cell IS 'Foreign key to gid of f_a_cell.';
-COMMENT ON COLUMN @extschema@.t_cell_hierarchy.cell_sup IS 'Foreign key to gid of f_a_cell which is superior in hierarchy.';
+COMMENT ON TABLE  @extschema@.t_estimation_cell_hierarchy IS 'Maping table for table c_estimation_cell. Storing hierarchy of cells.';
+COMMENT ON COLUMN @extschema@.t_estimation_cell_hierarchy.cell IS 'Foreign key to gid of c_estimation_cell.';
+COMMENT ON COLUMN @extschema@.t_estimation_cell_hierarchy.cell_sup IS 'Foreign key to gid of c_estimation_cell which is superior in hierarchy.';
 
-SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_cell_hierarchy', '');
-SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_cell_hierarchy_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_estimation_cell_hierarchy', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_estimation_cell_hierarchy_id_seq', '');
 
 -- <view name="v_cell_hierarchy" schema="extschema" src="views/extschema/v_cell_hierarchy.sql">
 --
@@ -48,7 +48,7 @@ SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_cell_hierarchy_id_seq'
 
 CREATE VIEW @extschema@.v_cell_hierarchy AS
 SELECT cell_sup as node, array_agg(cell) AS edges
-FROM @extschema@.t_cell_hierarchy
+FROM @extschema@.t_estimation_cell_hierarchy
 GROUP BY cell_sup
 ORDER BY cell_sup;
 
