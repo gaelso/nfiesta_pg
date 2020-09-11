@@ -113,15 +113,8 @@ create view @extschema@.v_target_data_ac as
 with w_target_data_variable as not materialized (
 	select t_target_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_target_data
-	inner join (select * from @extschema@.t_variable where t_variable.auxiliary_variable_category is null) as t_variable on (
-			t_target_data.target_variable = t_variable.target_variable and
-			case when (t_variable.sub_population_category is not null) then
-				t_target_data.sub_population_category = t_variable.sub_population_category
-			else t_target_data.sub_population_category is null end and
-			case when (t_variable.area_domain_category is not null) then
-				t_target_data.area_domain_category = t_variable.area_domain_category
-			else t_target_data.area_domain_category is null end
-                	)
+	inner join (select * from @extschema@.t_variable where t_variable.auxiliary_variable_category is null) as t_variable 
+		on (t_target_data.variable = t_variable.id)
 )
 , w_node_sum as (
 	select
@@ -174,7 +167,7 @@ create view @extschema@.v_auxiliary_data_ac as
 with w_auxiliary_data_variable as not materialized (
 	select t_auxiliary_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_auxiliary_data
-	inner join @extschema@.t_variable on (t_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+	inner join @extschema@.t_variable on (t_auxiliary_data.variable = t_variable.id)
 )
 , w_node_sum as (
 	select

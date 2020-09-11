@@ -564,28 +564,6 @@ inner join nfiesta_test.c_estimation_cell ON c_estimation_cell.label = w_data.es
 ;
 
 --
--- Data for Name: t_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-COPY nfiesta_test.t_variable  FROM stdin;
-1	1	\N	1	\N
-2	1	\N	2	\N
-3	1	\N	\N	\N
-4	2	\N	\N	\N
-5	\N	\N	\N	1
-6	\N	\N	\N	2
-\.
-
---
--- Data for Name: t_variable_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-INSERT INTO nfiesta_test.t_variable_hierarchy (var, var_sup)
-VALUES
-(1,3),
-(2,3);
-
---
 -- Data for Name: t_model_variables; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -772,13 +750,6 @@ SELECT pg_catalog.setval('nfiesta_test.t_model_variables_id_seq', 3, false);
 --
 
 SELECT pg_catalog.setval('nfiesta_test.t_panel2aux_conf_id_seq', 81, false);
-
-
---
--- Name: t_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-
-SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', 7, false);
 
 
 --

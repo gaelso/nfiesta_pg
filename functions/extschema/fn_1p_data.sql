@@ -119,15 +119,7 @@ w_configuration AS MATERIALIZED (
 			w_plot.geom
 		from w_plot as w_plot
 		inner join @extschema@.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
-		inner join @extschema@.t_variable on (
-			t_target_data.target_variable = t_variable.target_variable and
-			case when (t_variable.sub_population_category is not null) then 
-				t_target_data.sub_population_category = t_variable.sub_population_category
-			else t_target_data.sub_population_category is null end and
-                        case when (t_variable.area_domain_category is not null) then 
-				t_target_data.area_domain_category = t_variable.area_domain_category
-			else t_target_data.area_domain_category is null end
-                	)
+		inner join @extschema@.t_variable on (t_target_data.variable = t_variable.id)
 		inner join w_configuration on t_variable.id = ANY (w_configuration.target_attributes)
 		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
