@@ -654,6 +654,28 @@ select t_panel__id, t_reference_year_set__id from w_data;
 ;
 
 --
+-- Data for Name: t_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+COPY nfiesta_test.t_variable  FROM stdin;
+1	1	\N	1	\N
+2	1	\N	2	\N
+3	1	\N	\N	\N
+4	2	\N	\N	\N
+5	\N	\N	\N	1
+6	\N	\N	\N	2
+\.
+
+--
+-- Data for Name: t_variable_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+INSERT INTO nfiesta_test.t_variable_hierarchy (var, var_sup)
+VALUES
+(1,3),
+(2,3);
+
+--
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -671,11 +693,13 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' );
 
-insert into nfiesta_test.t_auxiliary_data(plot, auxiliary_variable_category, value)
+insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
-	(select id from nfiesta_test.c_auxiliary_variable_category where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category),
-	value
+	value,
+	(select t_variable.id from nfiesta_test.t_variable inner join nfiesta_test.c_auxiliary_variable_category
+		on t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id
+		where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category)
 from csv.plot_auxiliary_data;
 
 --
@@ -700,14 +724,21 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' );
 
-insert into nfiesta_test.t_target_data(plot, target_variable, sub_population_category, value, area_domain_category, reference_year_set)
+insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_target_data.plot),
-	target_variable,
-	sub_population_category,
 	value,
-	area_domain_category,
-	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set)
+	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
+	(select id from (select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable 
+		where (
+		plot_target_data.target_variable = t_variable.target_variable and
+		case when (t_variable.sub_population_category is not null) then
+			plot_target_data.sub_population_category = t_variable.sub_population_category
+		else plot_target_data.sub_population_category is null end and
+		case when (t_variable.area_domain_category is not null) then
+			plot_target_data.area_domain_category = t_variable.area_domain_category
+		else plot_target_data.area_domain_category is null end
+		))
 from csv.plot_target_data;
 
 --
@@ -833,7 +864,7 @@ SELECT pg_catalog.setval('nfiesta_test.f_p_plot_gid_seq', 15285, true);
 -- Name: t_auxiliary_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', 15285, true);
+SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', (select max(id) from nfiesta_test.t_auxiliary_data), true);
 
 
 --
@@ -897,6 +928,13 @@ SELECT pg_catalog.setval('nfiesta_test.t_stratum_id_seq', 6, false);
 --
 
 SELECT pg_catalog.setval('nfiesta_test.t_target_data_id_seq', 89113, true);
+
+
+--
+-- Name: t_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+
+SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', 7, false);
 
 
 --

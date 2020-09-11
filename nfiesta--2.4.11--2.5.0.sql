@@ -1,0 +1,199 @@
+--
+-- Copyright 2017, 2020 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+---------------------------------------------------------------------------------------------------
+
+CREATE TABLE @extschema@.t_cell_hierarchy
+(
+	id		serial NOT NULL,
+	cell		integer NOT NULL,
+	cell_sup	integer,
+	CONSTRAINT pkey__t_cell_hierarchy PRIMARY KEY (id),
+	CONSTRAINT fkey__t_cell_hierarchy__f_a_cell FOREIGN KEY (cell) REFERENCES @extschema@.f_a_cell (gid),
+	CONSTRAINT fkey__t_cell_hierarchy__f_a_cell_sup FOREIGN KEY (cell_sup) REFERENCES @extschema@.f_a_cell (gid)
+);
+
+COMMENT ON TABLE  @extschema@.t_cell_hierarchy IS 'Maping table for table f_a_cell. Storing hierarchy of cells.';
+COMMENT ON COLUMN @extschema@.t_cell_hierarchy.cell IS 'Foreign key to gid of f_a_cell.';
+COMMENT ON COLUMN @extschema@.t_cell_hierarchy.cell_sup IS 'Foreign key to gid of f_a_cell which is superior in hierarchy.';
+
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_cell_hierarchy', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_cell_hierarchy_id_seq', '');
+
+-- <view name="v_cell_hierarchy" schema="extschema" src="views/extschema/v_cell_hierarchy.sql">
+--
+-- Copyright 2017, 2020 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+CREATE VIEW @extschema@.v_cell_hierarchy AS
+SELECT cell_sup as node, array_agg(cell) AS edges
+FROM @extschema@.t_cell_hierarchy
+GROUP BY cell_sup
+ORDER BY cell_sup;
+
+-- </view>
+
+CREATE TABLE @extschema@.t_variable_hierarchy
+(
+	id		serial NOT NULL,
+	var		integer NOT NULL,
+	var_sup		integer,
+	CONSTRAINT pkey__t_variable_hierarchy PRIMARY KEY (id),
+	CONSTRAINT fkey__t_variable_hierarchy__variable FOREIGN KEY (var) REFERENCES @extschema@.t_variable (id),
+	CONSTRAINT fkey__t_variable_hierarchy__variable_sup FOREIGN KEY (var_sup) REFERENCES @extschema@.t_variable (id)
+);
+
+COMMENT ON TABLE  @extschema@.t_variable_hierarchy IS 'Maping table for table f_a_cell. Storing hierarchy of cells.';
+COMMENT ON COLUMN @extschema@.t_variable_hierarchy.var IS 'Foreign key to gid of f_a_cell.';
+COMMENT ON COLUMN @extschema@.t_variable_hierarchy.var_sup IS 'Foreign key to gid of f_a_cell which is superior in hierarchy.';
+
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_variable_hierarchy', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_variable_hierarchy_id_seq', '');
+
+-- <view name="v_variable_hierarchy" schema="extschema" src="views/extschema/v_variable_hierarchy.sql">
+--
+-- Copyright 2017, 2020 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+CREATE VIEW @extschema@.v_variable_hierarchy AS
+SELECT var_sup as node, array_agg(var) AS edges
+FROM @extschema@.t_variable_hierarchy
+GROUP BY var_sup
+ORDER BY var_sup;
+
+-- </view>
+
+-- <view name="v_target_data_ac" schema="extschema" src="views/extschema/v_target_data_ac.sql">
+--
+-- Copyright 2017, 2020 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+create view @extschema@.v_target_data_ac as
+with w_target_data_variable as not materialized (
+	select t_target_data.*, t_variable.id as t_variable__id
+	from @extschema@.t_target_data
+	inner join (select * from @extschema@.t_variable where t_variable.auxiliary_variable_category is null) as t_variable 
+		on (t_target_data.variable = t_variable.id)
+)
+, w_node_sum as (
+	select
+		plot,
+		w_target_data_variable.reference_year_set,
+		w_target_data_variable.t_variable__id,
+		value as node_sum
+	from w_target_data_variable
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_target_data_variable.t_variable__id)
+)
+, w_edge_sum as (
+	select
+		w_node_sum.plot,
+		w_node_sum.reference_year_set,
+		v_variable_hierarchy.node,
+		w_node_sum.node_sum,
+		v_variable_hierarchy.edges,
+		(select sum(value) as edges_sum
+			from w_target_data_variable
+			where
+				w_target_data_variable.plot = w_node_sum.plot
+				and w_target_data_variable.reference_year_set = w_node_sum.reference_year_set
+				and w_target_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
+		)
+	from w_node_sum
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+)
+select * from w_edge_sum
+order by reference_year_set, plot
+;
+
+-- </view>
+
+-- <view name="v_auxiliary_data_ac" schema="extschema" src="views/extschema/v_auxiliary_data_ac.sql">
+--
+-- Copyright 2017, 2020 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+create view @extschema@.v_auxiliary_data_ac as
+with w_auxiliary_data_variable as not materialized (
+	select t_auxiliary_data.*, t_variable.id as t_variable__id
+	from @extschema@.t_auxiliary_data
+	inner join @extschema@.t_variable on (t_auxiliary_data.variable = t_variable.id)
+)
+, w_node_sum as (
+	select
+		plot,
+		w_auxiliary_data_variable.t_variable__id,
+		value as node_sum
+	from w_auxiliary_data_variable
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_auxiliary_data_variable.t_variable__id)
+)
+, w_edge_sum as (
+	select
+		w_node_sum.plot,
+		v_variable_hierarchy.node,
+		w_node_sum.node_sum,
+		v_variable_hierarchy.edges,
+		(select sum(value) as edges_sum
+			from w_auxiliary_data_variable
+			where
+				w_auxiliary_data_variable.plot = w_node_sum.plot
+				and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
+		)
+	from w_node_sum
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+)
+select * from w_edge_sum
+order by plot
+;
+
+-- </view>
