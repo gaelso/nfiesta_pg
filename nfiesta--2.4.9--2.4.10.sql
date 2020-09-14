@@ -67,6 +67,28 @@ alter table @extschema@.t_auxiliary_data alter column variable set not null;
 
 alter table @extschema@.t_auxiliary_data drop column auxiliary_variable_category;
 ALTER TABLE @extschema@.t_auxiliary_data ADD CONSTRAINT uidx__t_auxiliary_data__plot_variable UNIQUE (plot, variable);
+
+----------------------------
+
+ALTER TABLE @extschema@.t_aux_total ADD COLUMN variable integer;
+with w_data as (
+	select
+		t_aux_total.id as t_aux_total__id, t_variable.id as t_variable__id
+	from @extschema@.t_aux_total
+	inner join @extschema@.c_auxiliary_variable_category on (t_aux_total.auxiliary_variable_category = c_auxiliary_variable_category.id)
+	inner join @extschema@.t_variable
+		on (c_auxiliary_variable_category.id = t_variable.auxiliary_variable_category)
+)
+update @extschema@.t_aux_total set variable = w_data.t_variable__id
+from w_data where t_aux_total.id = w_data.t_aux_total__id;
+
+ALTER TABLE @extschema@.t_aux_total
+ADD CONSTRAINT fkey__t_aux_total__t_variable FOREIGN KEY (variable) REFERENCES @extschema@.t_variable(id);
+
+alter table @extschema@.t_aux_total alter column variable set not null;
+
+alter table @extschema@.t_aux_total drop column auxiliary_variable_category;
+
 ----------------------------
 -- <function_name="fn_1p_data" function_schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
@@ -620,7 +642,7 @@ with w_I AS NOT MATERIALIZED (
 	with w_aux_total as (
 		select estimation_cell as cell, t_variable.id as attribute, aux_total
 		from @extschema@.t_aux_total
-		inner join @extschema@.t_variable on (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+		inner join @extschema@.t_variable on (t_aux_total.variable = t_variable.id)
 	)
 	, w_aux_ldsity as (
 		select distinct conf_id, r as attribute from w_X
@@ -1520,7 +1542,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 			SELECT
 				array_agg(t_variable.id ORDER BY t_variable.id)
 			FROM @extschema@.t_aux_total
-			INNER JOIN @extschema@.t_variable 		ON (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+			INNER JOIN @extschema@.t_variable 		ON (t_aux_total.variable = t_variable.id)
 			INNER JOIN @extschema@.c_estimation_cell 	ON (t_aux_total.estimation_cell = c_estimation_cell.id)
 			INNER JOIN @extschema@.t_model_variables 	ON t_model_variables.variable = t_variable.id
 			INNER JOIN @extschema@.t_model 			ON t_model.id = t_model_variables.model

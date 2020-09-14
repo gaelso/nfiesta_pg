@@ -197,7 +197,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 			SELECT
 				array_agg(t_variable.id ORDER BY t_variable.id)
 			FROM @extschema@.t_aux_total
-			INNER JOIN @extschema@.t_variable 		ON (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+			INNER JOIN @extschema@.t_variable 		ON (t_aux_total.variable = t_variable.id)
 			INNER JOIN @extschema@.c_estimation_cell 	ON (t_aux_total.estimation_cell = c_estimation_cell.id)
 			INNER JOIN @extschema@.t_model_variables 	ON t_model_variables.variable = t_variable.id
 			INNER JOIN @extschema@.t_model 			ON t_model.id = t_model_variables.model
