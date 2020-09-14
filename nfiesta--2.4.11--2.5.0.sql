@@ -31,7 +31,7 @@ COMMENT ON COLUMN @extschema@.t_estimation_cell_hierarchy.cell_sup IS 'Foreign k
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_estimation_cell_hierarchy', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_estimation_cell_hierarchy_id_seq', '');
 
--- <view name="v_cell_hierarchy" schema="extschema" src="views/extschema/v_cell_hierarchy.sql">
+-- <view name="v_estimation_cell_hierarchy" schema="extschema" src="views/extschema/v_estimation_cell_hierarchy.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -46,7 +46,7 @@ SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_estimation_cell_hierar
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE VIEW @extschema@.v_cell_hierarchy AS
+CREATE VIEW @extschema@.v_estimation_cell_hierarchy AS
 SELECT cell_sup as node, array_agg(cell) AS edges
 FROM @extschema@.t_estimation_cell_hierarchy
 GROUP BY cell_sup
