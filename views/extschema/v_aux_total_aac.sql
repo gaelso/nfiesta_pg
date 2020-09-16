@@ -42,6 +42,9 @@ with w_aux_total_variable as not materialized (
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
 )
-select * from w_edge_sum
+select
+	*,
+	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
+from w_edge_sum
 order by estimation_cell
 ;

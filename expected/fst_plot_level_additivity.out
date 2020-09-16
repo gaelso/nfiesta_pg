@@ -29,8 +29,8 @@ select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
 
 ------------------------------------------
 select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;
- plot | node | node_sum | edges | edges_sum 
-------+------+----------+-------+-----------
+ plot | node | node_sum | edges | edges_sum | diff 
+------+------+----------+-------+-----------+------
 (0 rows)
 
 insert into nfiesta_test.c_auxiliary_variable values (2, 'f-a-z', 'forest altitude zone');
@@ -57,9 +57,9 @@ values
 (1, 0.31, 10),
 (1, 1.1, 11);
 select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;
- plot | node | node_sum | edges  | edges_sum 
-------+------+----------+--------+-----------
-    1 |    5 |        1 | {9,10} |      1.01
-    1 |   11 |      1.1 | {9,10} |      1.01
+ plot | node | node_sum | edges  | edges_sum |       diff        
+------+------+----------+--------+-----------+-------------------
+    1 |    5 |        1 | {9,10} |      1.01 | 0.990099009900991
+    1 |   11 |      1.1 | {9,10} |      1.01 | 8.910891089108919
 (2 rows)
 

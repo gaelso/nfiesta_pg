@@ -12,18 +12,18 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view nfiesta_test.v_aux_total_gac as
+create view @extschema@.v_aux_total_gac as
 with w_aux_total_est_cell as not materialized (
 	select t_aux_total.*, c_estimation_cell.id as c_estimation_cell__id
-	from nfiesta_test.t_aux_total
-	inner join nfiesta_test.c_estimation_cell on (t_aux_total.estimation_cell = c_estimation_cell.id)
+	from @extschema@.t_aux_total
+	inner join @extschema@.c_estimation_cell on (t_aux_total.estimation_cell = c_estimation_cell.id)
 )
 , w_node_sum as (
 	select
 		w_aux_total_est_cell.estimation_cell, w_aux_total_est_cell.variable,
 		sum(aux_total) as node_sum
 	from w_aux_total_est_cell
-	inner join nfiesta_test.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_aux_total_est_cell.c_estimation_cell__id)
+	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_aux_total_est_cell.c_estimation_cell__id)
 	group by w_aux_total_est_cell.estimation_cell, w_aux_total_est_cell.variable
 	order by w_aux_total_est_cell.estimation_cell, w_aux_total_est_cell.variable
 )
@@ -40,8 +40,11 @@ with w_aux_total_est_cell as not materialized (
 				and w_aux_total_est_cell.c_estimation_cell__id = any(v_estimation_cell_hierarchy.edges)
 		)
 	from w_node_sum
-	inner join nfiesta_test.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
+	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
 )
-select * from w_edge_sum
+select
+	*,
+	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
+from w_edge_sum
 order by estimation_cell, variable
 ;
