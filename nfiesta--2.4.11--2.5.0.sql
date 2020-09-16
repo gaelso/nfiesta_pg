@@ -198,7 +198,7 @@ order by plot
 
 -- </view>
 
--- <view name="v_aux_total_aac" schema="extschema" src="views/extschema/v_aux_total_ac.sql">
+-- <view name="v_aux_total_aac" schema="extschema" src="views/extschema/v_aux_total_aac.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
