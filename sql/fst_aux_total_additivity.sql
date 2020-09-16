@@ -7,3 +7,7 @@ values
 (1, 150000.5, 11);
 
 select * from nfiesta_test.v_aux_total_aac where node_sum != edges_sum;
+
+------------------------------------------
+
+select * from nfiesta_test.v_aux_total_gac where node_sum != edges_sum;

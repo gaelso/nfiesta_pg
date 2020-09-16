@@ -1,0 +1,47 @@
+--
+-- Copyright 2017, 2020 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+create view nfiesta_test.v_aux_total_gac as
+with w_aux_total_est_cell as not materialized (
+	select t_aux_total.*, c_estimation_cell.id as c_estimation_cell__id
+	from nfiesta_test.t_aux_total
+	inner join nfiesta_test.c_estimation_cell on (t_aux_total.estimation_cell = c_estimation_cell.id)
+)
+, w_node_sum as (
+	select
+		w_aux_total_est_cell.estimation_cell, w_aux_total_est_cell.variable,
+		sum(aux_total) as node_sum
+	from w_aux_total_est_cell
+	inner join nfiesta_test.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_aux_total_est_cell.c_estimation_cell__id)
+	group by w_aux_total_est_cell.estimation_cell, w_aux_total_est_cell.variable
+	order by w_aux_total_est_cell.estimation_cell, w_aux_total_est_cell.variable
+)
+, w_edge_sum as (
+	select
+		w_node_sum.estimation_cell, w_node_sum.variable,
+		v_estimation_cell_hierarchy.node,
+		w_node_sum.node_sum,
+		v_estimation_cell_hierarchy.edges,
+		(select sum(aux_total) as edges_sum
+			from w_aux_total_est_cell
+			where
+				w_aux_total_est_cell.variable = w_node_sum.variable
+				and w_aux_total_est_cell.c_estimation_cell__id = any(v_estimation_cell_hierarchy.edges)
+		)
+	from w_node_sum
+	inner join nfiesta_test.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
+)
+select * from w_edge_sum
+order by estimation_cell, variable
+;
