@@ -338,7 +338,7 @@ with w_I AS NOT MATERIALIZED (
 	with w_aux_total as (
 		select estimation_cell as cell, t_variable.id as attribute, aux_total
 		from @extschema@.t_aux_total
-		inner join @extschema@.t_variable on (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+		inner join @extschema@.t_variable on (t_aux_total.variable = t_variable.id)
 	)
 	, w_aux_ldsity as (
 		select distinct conf_id, r as attribute from w_X

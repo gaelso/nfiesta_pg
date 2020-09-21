@@ -31,17 +31,6 @@ SET row_security = off;
 --
 COPY nfiesta_test.f_a_cell  FROM stdin;
 --
--- Data for Name: t_cell_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-INSERT INTO nfiesta_test.t_cell_hierarchy (cell, cell_sup)
-SELECT
-	cell.gid as cell__gid, cell_sup.gid as cell_sup__gid
-FROM
-	nfiesta_test.f_a_cell as cell, nfiesta_test.f_a_cell as cell_sup
-WHERE cell.gid != cell_sup.gid
-	and st_within(cell.geom, cell_sup.geom)
-ORDER BY cell_sup.gid, cell.gid;
---
 -- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 COPY nfiesta_test.c_param_area_type  FROM stdin;
@@ -464,6 +453,10 @@ from w_data
 inner join nfiesta_test.c_estimation_cell ON c_estimation_cell.label = w_data.estimation_cell__label
 ;
 --
+-- Data for Name: t_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.t_variable  FROM stdin;
+--
 -- Data for Name: t_model_variables; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 COPY nfiesta_test.t_model_variables  FROM stdin;
@@ -576,91 +569,100 @@ from w_data
 --
 -- Name: c_param_area_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.c_param_area_type_id_seq', 4, false);
- setval 
---------
-      4
-(1 row)
-
---
--- Name: cm_cell2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-SELECT pg_catalog.setval('nfiesta_test.cm_cell2param_area_mapping_id_seq', 148, false);
- setval 
---------
-    148
-(1 row)
-
---
--- Name: cm_plot2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', 64768, true);
- setval 
---------
-  64768
-(1 row)
-
---
--- Name: f_a_cell_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-SELECT pg_catalog.setval('nfiesta_test.f_a_cell_gid_seq', 128, false);
- setval 
---------
-    128
-(1 row)
-
---
--- Name: f_a_param_area_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-SELECT pg_catalog.setval('nfiesta_test.f_a_param_area_gid_seq', 51, false);
- setval 
---------
-     51
-(1 row)
-
---
--- Name: t_aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-SELECT pg_catalog.setval('nfiesta_test.t_aux_conf_id_seq', 51, false);
- setval 
---------
-     51
-(1 row)
-
---
--- Name: t_aux_total_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', 249, true);
- setval 
---------
-    249
-(1 row)
-
---
--- Name: t_model_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-SELECT pg_catalog.setval('nfiesta_test.t_model_id_seq', 2, false);
- setval 
---------
-      2
-(1 row)
-
---
--- Name: t_model_variables_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-SELECT pg_catalog.setval('nfiesta_test.t_model_variables_id_seq', 3, false);
+SELECT pg_catalog.setval('nfiesta_test.c_param_area_type_id_seq', (select max(id) from nfiesta_test.c_param_area_type), true);
  setval 
 --------
       3
 (1 row)
 
 --
--- Name: t_panel2aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: cm_cell2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.t_panel2aux_conf_id_seq', 81, false);
+SELECT pg_catalog.setval('nfiesta_test.cm_cell2param_area_mapping_id_seq', (select max(id) from nfiesta_test.cm_cell2param_area_mapping), true);
  setval 
 --------
-     81
+    147
+(1 row)
+
+--
+-- Name: cm_plot2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', (select max(id) from nfiesta_test.cm_plot2param_area_mapping), true);
+ setval 
+--------
+  60867
+(1 row)
+
+--
+-- Name: f_a_cell_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.f_a_cell_gid_seq', (select max(gid) from nfiesta_test.f_a_cell), true);
+ setval 
+--------
+    127
+(1 row)
+
+--
+-- Name: f_a_param_area_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.f_a_param_area_gid_seq', (select max(gid) from nfiesta_test.f_a_param_area), true);
+ setval 
+--------
+     50
+(1 row)
+
+--
+-- Name: t_aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_aux_conf_id_seq', (select max(id) from nfiesta_test.t_aux_conf), true);
+ setval 
+--------
+     50
+(1 row)
+
+--
+-- Name: t_aux_total_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', (select max(id) from nfiesta_test.t_aux_total), true);
+ setval 
+--------
+    254
+(1 row)
+
+--
+-- Name: t_model_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_model_id_seq', (select max(id) from nfiesta_test.t_model), true);
+ setval 
+--------
+      1
+(1 row)
+
+--
+-- Name: t_model_variables_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_model_variables_id_seq', (select max(id) from nfiesta_test.t_model_variables), true);
+ setval 
+--------
+      2
+(1 row)
+
+--
+-- Name: t_panel2aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_panel2aux_conf_id_seq', (select max(id) from nfiesta_test.t_panel2aux_conf), true);
+ setval 
+--------
+     80
+(1 row)
+
+--
+-- Name: t_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', (select max(id) from nfiesta_test.t_variable), true);
+ setval 
+--------
+      6
 (1 row)
 
 --

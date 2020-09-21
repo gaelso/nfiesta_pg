@@ -12,8 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE VIEW @extschema@.v_cell_hierarchy AS
+CREATE VIEW @extschema@.v_estimation_cell_hierarchy AS
 SELECT cell_sup as node, array_agg(cell) AS edges
-FROM @extschema@.t_cell_hierarchy
+FROM @extschema@.t_estimation_cell_hierarchy
 GROUP BY cell_sup
 ORDER BY cell_sup;
