@@ -1,14 +1,14 @@
 select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
- plot | reference_year_set | node | node_sum | edges | edges_sum 
-------+--------------------+------+----------+-------+-----------
+ plot | reference_year_set | node | node_sum | edges | edges_sum | diff 
+------+--------------------+------+----------+-------+-----------+------
 (0 rows)
 
 update nfiesta_test.t_target_data SET value = 1.13
 where plot = 1 and reference_year_set= 2 and variable=1;
 select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
- plot | reference_year_set | node | node_sum | edges | edges_sum 
-------+--------------------+------+----------+-------+-----------
-    1 |                  2 |    3 |        1 | {1,2} |      1.13
+ plot | reference_year_set | node | node_sum | edges | edges_sum |        diff        
+------+--------------------+------+----------+-------+-----------+--------------------
+    1 |                  2 |    3 |        1 | {1,2} |      1.13 | 11.504424778761058
 (1 row)
 
 insert into nfiesta_test.c_area_domain values (2, 'land owner', 'just for test');
@@ -21,10 +21,10 @@ values
 (5,0.8,2,7),
 (5,0.19,2,8);
 select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
- plot | reference_year_set | node | node_sum | edges | edges_sum 
-------+--------------------+------+----------+-------+-----------
-    1 |                  2 |    3 |        1 | {1,2} |      1.13
-    5 |                  2 |    1 |        1 | {7,8} |      0.99
+ plot | reference_year_set | node | node_sum | edges | edges_sum |        diff        
+------+--------------------+------+----------+-------+-----------+--------------------
+    1 |                  2 |    3 |        1 | {1,2} |      1.13 | 11.504424778761058
+    5 |                  2 |    1 |        1 | {7,8} |      0.99 | 1.0101010101010166
 (2 rows)
 
 ------------------------------------------
