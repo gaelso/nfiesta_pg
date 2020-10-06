@@ -102,7 +102,11 @@ with w_target_data_variable as not materialized (
 )
 select
 	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
+	case
+		when node_sum != 0.0 and edges_sum = 0.0 then NULL
+		when node_sum = 0.0 and edges_sum = 0.0 then 0
+		else abs(1 - (node_sum / edges_sum )) * 100.0
+	end as diff
 from w_edge_sum
 order by reference_year_set, plot
 ;
@@ -155,7 +159,11 @@ with w_auxiliary_data_variable as not materialized (
 )
 select
 	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
+	case
+		when node_sum != 0.0 and edges_sum = 0.0 then NULL
+		when node_sum = 0.0 and edges_sum = 0.0 then 0
+		else abs(1 - (node_sum / edges_sum )) * 100.0
+	end as diff
 from w_edge_sum
 order by plot
 ;
@@ -251,7 +259,11 @@ with w_aux_total_variable as not materialized (
 )
 select
 	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
+	case
+		when node_sum != 0.0 and edges_sum = 0.0 then NULL
+		when node_sum = 0.0 and edges_sum = 0.0 then 0
+		else abs(1 - (node_sum / edges_sum )) * 100.0
+	end as diff
 from w_edge_sum
 order by estimation_cell
 ;
@@ -305,7 +317,11 @@ with w_aux_total_est_cell as not materialized (
 )
 select
 	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
+	case
+		when node_sum != 0.0 and edges_sum = 0.0 then NULL
+		when node_sum = 0.0 and edges_sum = 0.0 then 0
+		else abs(1 - (node_sum / edges_sum )) * 100.0
+	end as diff
 from w_edge_sum
 order by estimation_cell, variable
 ;
@@ -369,7 +385,11 @@ with w_result_variable as not materialized (
 )
 select
 	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
+	case
+		when node_sum != 0.0 and edges_sum = 0.0 then NULL
+		when node_sum = 0.0 and edges_sum = 0.0 then 0
+		else abs(1 - (node_sum / edges_sum )) * 100.0
+	end as diff
 from w_edge_sum
 order by estimation_cell, aux_conf, node
 ;
@@ -433,7 +453,11 @@ with w_result_est_cell as not materialized (
 )
 select
 	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
+	case
+		when node_sum != 0.0 and edges_sum = 0.0 then NULL
+		when node_sum = 0.0 and edges_sum = 0.0 then 0
+		else abs(1 - (node_sum / edges_sum )) * 100.0
+	end as diff
 from w_edge_sum
 order by estimation_cell, variable
 ;
@@ -499,7 +523,11 @@ with w_result_variable as not materialized (
 )
 select
 	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
+	case
+		when node_sum != 0.0 and edges_sum = 0.0 then NULL
+		when node_sum = 0.0 and edges_sum = 0.0 then 0
+		else abs(1 - (node_sum / edges_sum )) * 100.0
+	end as diff
 from w_edge_sum
 order by estimation_cell, aux_conf, denominator, node
 ;
