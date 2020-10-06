@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
---create view nfiesta_test.v_res_ratio_aac as
+create view @extschema@.v_res_ratio_aac as
 with w_result_variable as not materialized (
 	select
 		t_result.point,
@@ -20,9 +20,9 @@ with w_result_variable as not materialized (
 		t_total_estimate_conf.target_variable as t_variable__id,
 		t_total_estimate_conf.aux_conf,
 		t_estimate_conf.denominator
-	from nfiesta_test.t_result
-	inner join nfiesta_test.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
-	inner join nfiesta_test.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	from @extschema@.t_result
+	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
+	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
 	where t_estimate_conf.estimate_type = 2
 )
 , w_node_sum as (
@@ -31,7 +31,7 @@ with w_result_variable as not materialized (
 		w_result_variable.t_variable__id, aux_conf, denominator,
 		sum(point) as node_sum
 	from w_result_variable
-	inner join nfiesta_test.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
 	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
 	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
 )
@@ -52,7 +52,7 @@ with w_result_variable as not materialized (
 				and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges)
 		)
 	from w_node_sum
-	inner join nfiesta_test.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
 )
 select
 	*,
