@@ -18,7 +18,8 @@ with w_result_variable as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.aux_conf
+		t_total_estimate_conf.aux_conf,
+		t_estimate_conf.denominator
 	from nfiesta_test.t_result
 	inner join nfiesta_test.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join nfiesta_test.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -27,16 +28,16 @@ with w_result_variable as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_variable.t_variable__id, aux_conf,
+		w_result_variable.t_variable__id, aux_conf, denominator,
 		sum(point) as node_sum
 	from w_result_variable
 	inner join nfiesta_test.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf
+	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
+	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, aux_conf,
+		w_node_sum.estimation_cell, aux_conf, denominator,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
@@ -47,6 +48,7 @@ with w_result_variable as not materialized (
 				and case when
 					w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
 					else w_result_variable.aux_conf = w_node_sum.aux_conf end
+				and w_result_variable.denominator = w_node_sum.denominator
 				and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges)
 		)
 	from w_node_sum
@@ -56,5 +58,5 @@ select
 	*,
 	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
 from w_edge_sum
-order by estimation_cell, aux_conf, node
+order by estimation_cell, aux_conf, denominator, node
 ;
