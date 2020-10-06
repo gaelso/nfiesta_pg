@@ -52,7 +52,7 @@ ORDER BY var_sup;
 
 -- </view>
 
--- <view name="v_target_data_ac" schema="extschema" src="views/extschema/v_target_data_ac.sql">
+-- <view name="v_target_data_aac" schema="extschema" src="views/extschema/v_target_data_aac.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -67,7 +67,7 @@ ORDER BY var_sup;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_target_data_ac as
+create view @extschema@.v_target_data_aac as
 with w_target_data_variable as not materialized (
 	select t_target_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_target_data
@@ -109,7 +109,7 @@ order by reference_year_set, plot
 
 -- </view>
 
--- <view name="v_auxiliary_data_ac" schema="extschema" src="views/extschema/v_auxiliary_data_ac.sql">
+-- <view name="v_aux_data_aac" schema="extschema" src="views/extschema/v_aux_data_aac.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -124,7 +124,7 @@ order by reference_year_set, plot
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_auxiliary_data_ac as
+create view @extschema@.v_aux_data_aac as
 with w_auxiliary_data_variable as not materialized (
 	select t_auxiliary_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_auxiliary_data

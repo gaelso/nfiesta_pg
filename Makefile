@@ -82,7 +82,7 @@ installcheck-rpa:
 
 installcheck-fst-add:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_add;" -c "create database contrib_regression_fst_add template contrib_regression_fst_2p;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_plot_level_additivity fst_aux_total_additivity fst_ressult_additivity"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_plot_level_additivity fst_aux_total_additivity fst_result_additivity"
 
 
 # postgres build stuff

@@ -1,11 +1,11 @@
-select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
+select * from nfiesta_test.v_target_data_aac where node_sum != edges_sum;
  plot | reference_year_set | node | node_sum | edges | edges_sum | diff 
 ------+--------------------+------+----------+-------+-----------+------
 (0 rows)
 
 update nfiesta_test.t_target_data SET value = 1.13
 where plot = 1 and reference_year_set= 2 and variable=1;
-select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
+select * from nfiesta_test.v_target_data_aac where node_sum != edges_sum;
  plot | reference_year_set | node | node_sum | edges | edges_sum |        diff        
 ------+--------------------+------+----------+-------+-----------+--------------------
     1 |                  2 |    3 |        1 | {1,2} |      1.13 | 11.504424778761058
@@ -20,7 +20,7 @@ insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variabl
 values
 (5,0.8,2,7),
 (5,0.19,2,8);
-select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
+select * from nfiesta_test.v_target_data_aac where node_sum != edges_sum;
  plot | reference_year_set | node | node_sum | edges | edges_sum |        diff        
 ------+--------------------+------+----------+-------+-----------+--------------------
     1 |                  2 |    3 |        1 | {1,2} |      1.13 | 11.504424778761058
@@ -28,7 +28,7 @@ select * from nfiesta_test.v_target_data_ac where node_sum != edges_sum;
 (2 rows)
 
 ------------------------------------------
-select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;
+select * from nfiesta_test.v_aux_data_aac where node_sum != edges_sum;
  plot | node | node_sum | edges | edges_sum | diff 
 ------+------+----------+-------+-----------+------
 (0 rows)
@@ -56,7 +56,7 @@ values
 (1, 0.7, 9),
 (1, 0.31, 10),
 (1, 1.1, 11);
-select * from nfiesta_test.v_auxiliary_data_ac where node_sum != edges_sum;
+select * from nfiesta_test.v_aux_data_aac where node_sum != edges_sum;
  plot | node | node_sum | edges  | edges_sum |       diff        
 ------+------+----------+--------+-----------+-------------------
     1 |    5 |        1 | {9,10} |      1.01 | 0.990099009900991
