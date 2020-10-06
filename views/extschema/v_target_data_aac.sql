@@ -12,31 +12,35 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_auxiliary_data_ac as
-with w_auxiliary_data_variable as not materialized (
-	select t_auxiliary_data.*, t_variable.id as t_variable__id
-	from @extschema@.t_auxiliary_data
-	inner join @extschema@.t_variable on (t_auxiliary_data.variable = t_variable.id)
+create view @extschema@.v_target_data_aac as
+with w_target_data_variable as not materialized (
+	select t_target_data.*, t_variable.id as t_variable__id
+	from @extschema@.t_target_data
+	inner join (select * from @extschema@.t_variable where t_variable.auxiliary_variable_category is null) as t_variable 
+		on (t_target_data.variable = t_variable.id)
 )
 , w_node_sum as (
 	select
 		plot,
-		w_auxiliary_data_variable.t_variable__id,
+		w_target_data_variable.reference_year_set,
+		w_target_data_variable.t_variable__id,
 		value as node_sum
-	from w_auxiliary_data_variable
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_auxiliary_data_variable.t_variable__id)
+	from w_target_data_variable
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_target_data_variable.t_variable__id)
 )
 , w_edge_sum as (
 	select
 		w_node_sum.plot,
+		w_node_sum.reference_year_set,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
 		(select sum(value) as edges_sum
-			from w_auxiliary_data_variable
+			from w_target_data_variable
 			where
-				w_auxiliary_data_variable.plot = w_node_sum.plot
-				and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
+				w_target_data_variable.plot = w_node_sum.plot
+				and w_target_data_variable.reference_year_set = w_node_sum.reference_year_set
+				and w_target_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
 		)
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
@@ -45,5 +49,5 @@ select
 	*,
 	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
 from w_edge_sum
-order by plot
+order by reference_year_set, plot
 ;
