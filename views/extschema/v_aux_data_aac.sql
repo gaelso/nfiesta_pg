@@ -49,5 +49,5 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by plot
+order by plot, node, edges
 ;

@@ -108,7 +108,7 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by reference_year_set, plot
+order by plot, reference_year_set, node, edges
 ;
 
 -- </view>
@@ -165,7 +165,7 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by plot
+order by plot, node, edges
 ;
 
 -- </view>
@@ -265,7 +265,7 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by estimation_cell
+order by estimation_cell, node, edges
 ;
 
 -- </view>
@@ -323,7 +323,7 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by estimation_cell, variable
+order by estimation_cell, variable, node, edges
 ;
 
 -- </view>
@@ -391,7 +391,7 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by estimation_cell, aux_conf, node
+order by estimation_cell, aux_conf, node, edges
 ;
 
 -- </view>
@@ -459,7 +459,7 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by estimation_cell, variable
+order by estimation_cell, variable, aux_conf, node, edges
 ;
 
 -- </view>
@@ -529,7 +529,7 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by estimation_cell, aux_conf, denominator, node
+order by estimation_cell, aux_conf, denominator, node, edges
 ;
 
 -- </view>

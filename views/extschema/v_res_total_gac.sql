@@ -60,5 +60,5 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by estimation_cell, variable
+order by estimation_cell, variable, aux_conf, node, edges
 ;

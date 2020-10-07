@@ -53,5 +53,5 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by reference_year_set, plot
+order by plot, reference_year_set, node, edges
 ;
