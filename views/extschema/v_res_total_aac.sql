@@ -36,21 +36,20 @@ with w_result_variable as not materialized (
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, aux_conf,
+		w_node_sum.estimation_cell, w_node_sum.aux_conf,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
-		(select sum(point) as edges_sum
-			from w_result_variable
-			where
-				w_result_variable.estimation_cell = w_node_sum.estimation_cell
-				and case when
-					w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
-					else w_result_variable.aux_conf = w_node_sum.aux_conf end
-				and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges)
-		)
+		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	left join w_result_variable on (
+		w_result_variable.estimation_cell = w_node_sum.estimation_cell
+		and case when
+			w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_result_variable.aux_conf = w_node_sum.aux_conf end
+		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
+	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 select
 	*,
@@ -60,5 +59,5 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by estimation_cell, aux_conf, node
+order by estimation_cell, aux_conf, node, edges
 ;

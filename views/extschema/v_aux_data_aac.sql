@@ -32,14 +32,14 @@ with w_auxiliary_data_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
-		(select sum(value) as edges_sum
-			from w_auxiliary_data_variable
-			where
-				w_auxiliary_data_variable.plot = w_node_sum.plot
-				and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
-		)
+		sum(w_auxiliary_data_variable.value) as edges_sum/*,
+		--array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found*/
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	left join w_auxiliary_data_variable on (
+		w_auxiliary_data_variable.plot = w_node_sum.plot
+		and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges))
+	group by w_node_sum.plot, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 select
 	*,
@@ -49,5 +49,5 @@ select
 		else abs(1 - (node_sum / edges_sum )) * 100.0
 	end as diff
 from w_edge_sum
-order by plot
+order by plot, node, edges
 ;
