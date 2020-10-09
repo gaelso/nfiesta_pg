@@ -1,8 +1,17 @@
-select * from nfiesta_test.v_target_data_aac where diff > 0.0 or diff is null;
+select plot, reference_year_set,
+	node, round(node_sum::numeric, 10) as node_sum,
+	edges, round(edges_sum::numeric, 10) as edges_sum,
+	round(diff::numeric, 10) as diff
+from nfiesta_test.v_target_data_aac where diff > 0.01 or diff is null;
 
 update nfiesta_test.t_target_data SET value = 1.13
 where plot = 1 and reference_year_set= 2 and variable=1;
-select * from nfiesta_test.v_target_data_aac where diff > 0.0 or diff is null;
+
+select plot, reference_year_set,
+	node, round(node_sum::numeric, 10) as node_sum,
+	edges, round(edges_sum::numeric, 10) as edges_sum,
+	round(diff::numeric, 10) as diff
+from nfiesta_test.v_target_data_aac where diff > 0.01 or diff is null;
 
 insert into nfiesta_test.c_area_domain values (2, 'land owner', 'just for test');
 insert into nfiesta_test.c_area_domain_category values (3, 2, 'LČR', 'just for test');
@@ -15,11 +24,19 @@ values
 (5,0.8,2,7),
 (5,0.19,2,8);
 
-select * from nfiesta_test.v_target_data_aac where diff > 0.0 or diff is null;
+select plot, reference_year_set,
+	node, round(node_sum::numeric, 10) as node_sum,
+	edges, round(edges_sum::numeric, 10) as edges_sum,
+	round(diff::numeric, 10) as diff
+from nfiesta_test.v_target_data_aac where diff > 0.01 or diff is null;
 
 ------------------------------------------
 
-select * from nfiesta_test.v_aux_data_aac where diff > 0.0 or diff is null;
+select plot,
+	node, round(node_sum::numeric, 10) as node_sum,
+	edges, round(edges_sum::numeric, 10) as edges_sum,
+	round(diff::numeric, 10) as diff
+from nfiesta_test.v_aux_data_aac where diff > 0.01 or diff is null;
 
 insert into nfiesta_test.c_auxiliary_variable values (2, 'f-a-z', 'forest altitude zone');
 insert into nfiesta_test.c_auxiliary_variable_category values (3, 2, 'forest-low', 'forest in lowlands');
@@ -49,4 +66,8 @@ values
 (1, 0.31, 10),
 (1, 1.1, 11);
 
-select * from nfiesta_test.v_aux_data_aac where diff > 0.0 or diff is null;
+select plot,
+	node, round(node_sum::numeric, 10) as node_sum,
+	edges, round(edges_sum::numeric, 10) as edges_sum,
+	round(diff::numeric, 10) as diff
+from nfiesta_test.v_aux_data_aac where diff > 0.01 or diff is null;
