@@ -32,8 +32,8 @@ with w_auxiliary_data_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
-		sum(w_auxiliary_data_variable.value) as edges_sum/*,
-		--array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found*/
+		array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found,
+		sum(w_auxiliary_data_variable.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
 	left join w_auxiliary_data_variable on (

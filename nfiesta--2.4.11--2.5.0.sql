@@ -90,6 +90,7 @@ with w_target_data_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
+		array_agg(w_target_data_variable.t_variable__id) as edges_found,
 		sum(w_target_data_variable.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
@@ -149,8 +150,8 @@ with w_auxiliary_data_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
-		sum(w_auxiliary_data_variable.value) as edges_sum/*,
-		--array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found*/
+		array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found,
+		sum(w_auxiliary_data_variable.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
 	left join w_auxiliary_data_variable on (
@@ -251,6 +252,7 @@ with w_aux_total_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
+		array_agg(w_aux_total_variable.t_variable__id) as edges_found,
 		sum(w_aux_total_variable.aux_total) as edges_sum
 
 	from w_node_sum
@@ -311,7 +313,7 @@ with w_aux_total_est_cell as not materialized (
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
 		v_estimation_cell_hierarchy.edges,
-
+		array_agg(w_aux_total_est_cell.c_estimation_cell__id) as edges_found,
 		sum(w_aux_total_est_cell.aux_total) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
@@ -378,6 +380,7 @@ with w_result_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
+		array_agg(w_result_variable.t_variable__id) as edges_found,
 		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
@@ -447,6 +450,7 @@ with w_result_est_cell as not materialized (
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
 		v_estimation_cell_hierarchy.edges,
+		array_agg(w_result_est_cell.estimation_cell) as edges_found,
 		sum(w_result_est_cell.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
@@ -517,6 +521,7 @@ with w_result_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
+		array_agg(w_result_variable.t_variable__id) as edges_found,
 		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)

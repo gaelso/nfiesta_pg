@@ -1,21 +1,21 @@
 select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
-	edges, round(edges_sum::numeric, 10) as edges_sum,
+	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_target_data_aac
 where diff > 0.01 or diff is null
-order by plot, reference_year_set, node, edges;
+order by plot, reference_year_set, node;
 
 update nfiesta_test.t_target_data SET value = 1.13
 where plot = 1 and reference_year_set= 2 and variable=1;
 
 select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
-	edges, round(edges_sum::numeric, 10) as edges_sum,
+	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_target_data_aac
 where diff > 0.01 or diff is null
-order by plot, reference_year_set, node, edges;
+order by plot, reference_year_set, node;
 
 insert into nfiesta_test.c_area_domain values (2, 'land owner', 'just for test');
 insert into nfiesta_test.c_area_domain_category values (3, 2, 'LČR', 'just for test');
@@ -30,21 +30,21 @@ values
 
 select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
-	edges, round(edges_sum::numeric, 10) as edges_sum,
+	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_target_data_aac
 where diff > 0.01 or diff is null
-order by plot, reference_year_set, node, edges;
+order by plot, reference_year_set, node;
 
 ------------------------------------------
 
 select plot,
 	node, round(node_sum::numeric, 10) as node_sum,
-	edges, round(edges_sum::numeric, 10) as edges_sum,
+	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_aux_data_aac
 where diff > 0.01 or diff is null
-order by plot, node, edges;
+order by plot, node;
 
 insert into nfiesta_test.c_auxiliary_variable values (2, 'f-a-z', 'forest altitude zone');
 insert into nfiesta_test.c_auxiliary_variable_category values (3, 2, 'forest-low', 'forest in lowlands');
@@ -76,8 +76,8 @@ values
 
 select plot,
 	node, round(node_sum::numeric, 10) as node_sum,
-	edges, round(edges_sum::numeric, 10) as edges_sum,
+	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_aux_data_aac
 where diff > 0.01 or diff is null
-order by plot, node, edges;
+order by plot, node;
