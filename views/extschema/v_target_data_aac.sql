@@ -44,13 +44,15 @@ with w_target_data_variable as not materialized (
 		and w_target_data_variable.t_variable__id = any(v_variable_hierarchy.edges))
 	group by w_node_sum.plot, w_node_sum.reference_year_set, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case
-		when node_sum != 0.0 and edges_sum = 0.0 then NULL
-		when node_sum = 0.0 and edges_sum = 0.0 then 0
-		else abs(1 - (node_sum / edges_sum )) * 100.0
-	end as diff
-from w_edge_sum
-order by plot, reference_year_set, node, edges
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;

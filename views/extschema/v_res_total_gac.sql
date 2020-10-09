@@ -51,13 +51,15 @@ with w_result_est_cell as not materialized (
 		and w_result_est_cell.estimation_cell = any(v_estimation_cell_hierarchy.edges))
 	group by w_node_sum.estimation_cell, w_node_sum.t_variable__id, w_node_sum.aux_conf, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
 )
-select
-	*,
-	case
-		when node_sum != 0.0 and edges_sum = 0.0 then NULL
-		when node_sum = 0.0 and edges_sum = 0.0 then 0
-		else abs(1 - (node_sum / edges_sum )) * 100.0
-	end as diff
-from w_edge_sum
-order by estimation_cell, variable, aux_conf, node, edges
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;

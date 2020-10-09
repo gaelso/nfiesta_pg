@@ -2,7 +2,9 @@ select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_target_data_aac where diff > 0.01 or diff is null;
+from nfiesta_test.v_target_data_aac
+where diff > 0.01 or diff is null
+order by plot, reference_year_set, node, edges;
  plot | reference_year_set | node | node_sum | edges | edges_sum | diff 
 ------+--------------------+------+----------+-------+-----------+------
 (0 rows)
@@ -13,7 +15,9 @@ select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_target_data_aac where diff > 0.01 or diff is null;
+from nfiesta_test.v_target_data_aac
+where diff > 0.01 or diff is null
+order by plot, reference_year_set, node, edges;
  plot | reference_year_set | node |   node_sum   | edges |  edges_sum   |     diff      
 ------+--------------------+------+--------------+-------+--------------+---------------
     1 |                  2 |    3 | 1.0000000000 | {1,2} | 1.1300000000 | 11.5044247788
@@ -32,7 +36,9 @@ select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_target_data_aac where diff > 0.01 or diff is null;
+from nfiesta_test.v_target_data_aac
+where diff > 0.01 or diff is null
+order by plot, reference_year_set, node, edges;
  plot  | reference_year_set | node |   node_sum   | edges |  edges_sum   |     diff      
 -------+--------------------+------+--------------+-------+--------------+---------------
      1 |                  2 |    1 | 1.1300000000 | {7,8} |              |              
@@ -16268,7 +16274,9 @@ select plot,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_aux_data_aac where diff > 0.01 or diff is null;
+from nfiesta_test.v_aux_data_aac
+where diff > 0.01 or diff is null
+order by plot, node, edges;
  plot | node | node_sum | edges | edges_sum | diff 
 ------+------+----------+-------+-----------+------
 (0 rows)
@@ -16300,7 +16308,9 @@ select plot,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_aux_data_aac where diff > 0.01 or diff is null;
+from nfiesta_test.v_aux_data_aac
+where diff > 0.01 or diff is null
+order by plot, node, edges;
  plot  | node |   node_sum   | edges  |  edges_sum   |     diff     
 -------+------+--------------+--------+--------------+--------------
      1 |    5 | 1.0000000000 | {9,10} | 1.0100000000 | 0.9900990099

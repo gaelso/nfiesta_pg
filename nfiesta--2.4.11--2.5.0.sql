@@ -99,15 +99,17 @@ with w_target_data_variable as not materialized (
 		and w_target_data_variable.t_variable__id = any(v_variable_hierarchy.edges))
 	group by w_node_sum.plot, w_node_sum.reference_year_set, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case
-		when node_sum != 0.0 and edges_sum = 0.0 then NULL
-		when node_sum = 0.0 and edges_sum = 0.0 then 0
-		else abs(1 - (node_sum / edges_sum )) * 100.0
-	end as diff
-from w_edge_sum
-order by plot, reference_year_set, node, edges
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
@@ -156,15 +158,17 @@ with w_auxiliary_data_variable as not materialized (
 		and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges))
 	group by w_node_sum.plot, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case
-		when node_sum != 0.0 and edges_sum = 0.0 then NULL
-		when node_sum = 0.0 and edges_sum = 0.0 then 0
-		else abs(1 - (node_sum / edges_sum )) * 100.0
-	end as diff
-from w_edge_sum
-order by plot, node, edges
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
@@ -256,15 +260,17 @@ with w_aux_total_variable as not materialized (
 		and w_aux_total_variable.t_variable__id = any(v_variable_hierarchy.edges))
 	group by w_node_sum.estimation_cell, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case
-		when node_sum != 0.0 and edges_sum = 0.0 then NULL
-		when node_sum = 0.0 and edges_sum = 0.0 then 0
-		else abs(1 - (node_sum / edges_sum )) * 100.0
-	end as diff
-from w_edge_sum
-order by estimation_cell, node, edges
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
@@ -314,15 +320,17 @@ with w_aux_total_est_cell as not materialized (
 		and w_aux_total_est_cell.c_estimation_cell__id = any(v_estimation_cell_hierarchy.edges))
 	group by w_node_sum.estimation_cell, w_node_sum.variable, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
 )
-select
-	*,
-	case
-		when node_sum != 0.0 and edges_sum = 0.0 then NULL
-		when node_sum = 0.0 and edges_sum = 0.0 then 0
-		else abs(1 - (node_sum / edges_sum )) * 100.0
-	end as diff
-from w_edge_sum
-order by estimation_cell, variable, node, edges
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
@@ -381,15 +389,17 @@ with w_result_variable as not materialized (
 		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
 	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case
-		when node_sum != 0.0 and edges_sum = 0.0 then NULL
-		when node_sum = 0.0 and edges_sum = 0.0 then 0
-		else abs(1 - (node_sum / edges_sum )) * 100.0
-	end as diff
-from w_edge_sum
-order by estimation_cell, aux_conf, node, edges
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
@@ -448,15 +458,17 @@ with w_result_est_cell as not materialized (
 		and w_result_est_cell.estimation_cell = any(v_estimation_cell_hierarchy.edges))
 	group by w_node_sum.estimation_cell, w_node_sum.t_variable__id, w_node_sum.aux_conf, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
 )
-select
-	*,
-	case
-		when node_sum != 0.0 and edges_sum = 0.0 then NULL
-		when node_sum = 0.0 and edges_sum = 0.0 then 0
-		else abs(1 - (node_sum / edges_sum )) * 100.0
-	end as diff
-from w_edge_sum
-order by estimation_cell, variable, aux_conf, node, edges
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
@@ -517,15 +529,17 @@ with w_result_variable as not materialized (
 		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
 	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.denominator, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case
-		when node_sum != 0.0 and edges_sum = 0.0 then NULL
-		when node_sum = 0.0 and edges_sum = 0.0 then 0
-		else abs(1 - (node_sum / edges_sum )) * 100.0
-	end as diff
-from w_edge_sum
-order by estimation_cell, aux_conf, denominator, node, edges
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
