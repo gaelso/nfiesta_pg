@@ -61,6 +61,7 @@ with w_result_est_cell as not materialized (
 		case
 			when node_sum != 0.0 and edges_sum = 0.0 then NULL
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when node_sum is null and edges_sum is null then 0
 			else abs(1 - (node_sum / edges_sum )) * 100.0
 		end as diff
 	from w_edge_sum
