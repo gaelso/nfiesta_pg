@@ -39,7 +39,7 @@ with w_result_est_cell as not materialized (
 		w_node_sum.estimation_cell, w_node_sum.t_variable__id as variable, w_node_sum.aux_conf, w_node_sum.force_synthetic,
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
-		v_estimation_cell_hierarchy.edges,
+		v_estimation_cell_hierarchy.edges as edges_def,
 		array_agg(w_result_est_cell.estimation_cell) as edges_found,
 		sum(w_result_est_cell.point) as edges_sum
 	from w_node_sum

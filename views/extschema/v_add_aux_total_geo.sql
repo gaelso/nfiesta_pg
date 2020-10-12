@@ -32,7 +32,7 @@ with w_aux_total_est_cell as not materialized (
 		w_node_sum.estimation_cell, w_node_sum.variable,
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
-		v_estimation_cell_hierarchy.edges,
+		v_estimation_cell_hierarchy.edges as edges_def,
 		array_agg(w_aux_total_est_cell.c_estimation_cell__id) as edges_found,
 		sum(w_aux_total_est_cell.aux_total) as edges_sum
 	from w_node_sum

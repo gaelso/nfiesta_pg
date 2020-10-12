@@ -31,7 +31,7 @@ with w_auxiliary_data_variable as not materialized (
 		w_node_sum.plot,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
+		v_variable_hierarchy.edges as edges_def,
 		array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found,
 		sum(w_auxiliary_data_variable.value) as edges_sum
 	from w_node_sum

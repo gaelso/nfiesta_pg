@@ -34,7 +34,7 @@ with w_target_data_variable as not materialized (
 		w_node_sum.reference_year_set,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
+		v_variable_hierarchy.edges as edges_def,
 		array_agg(w_target_data_variable.t_variable__id) as edges_found,
 		sum(w_target_data_variable.value) as edges_sum
 	from w_node_sum

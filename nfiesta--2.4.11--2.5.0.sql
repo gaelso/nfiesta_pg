@@ -89,7 +89,7 @@ with w_target_data_variable as not materialized (
 		w_node_sum.reference_year_set,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
+		v_variable_hierarchy.edges as edges_def,
 		array_agg(w_target_data_variable.t_variable__id) as edges_found,
 		sum(w_target_data_variable.value) as edges_sum
 	from w_node_sum
@@ -149,7 +149,7 @@ with w_auxiliary_data_variable as not materialized (
 		w_node_sum.plot,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
+		v_variable_hierarchy.edges as edges_def,
 		array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found,
 		sum(w_auxiliary_data_variable.value) as edges_sum
 	from w_node_sum
@@ -251,7 +251,7 @@ with w_aux_total_variable as not materialized (
 		w_node_sum.estimation_cell,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
+		v_variable_hierarchy.edges as edges_def,
 		array_agg(w_aux_total_variable.t_variable__id) as edges_found,
 		sum(w_aux_total_variable.aux_total) as edges_sum
 
@@ -312,7 +312,7 @@ with w_aux_total_est_cell as not materialized (
 		w_node_sum.estimation_cell, w_node_sum.variable,
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
-		v_estimation_cell_hierarchy.edges,
+		v_estimation_cell_hierarchy.edges as edges_def,
 		array_agg(w_aux_total_est_cell.c_estimation_cell__id) as edges_found,
 		sum(w_aux_total_est_cell.aux_total) as edges_sum
 	from w_node_sum
@@ -379,7 +379,7 @@ with w_result_variable as not materialized (
 		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
+		v_variable_hierarchy.edges as edges_def,
 		array_agg(w_result_variable.t_variable__id) as edges_found,
 		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
@@ -452,7 +452,7 @@ with w_result_est_cell as not materialized (
 		w_node_sum.estimation_cell, w_node_sum.t_variable__id as variable, w_node_sum.aux_conf, w_node_sum.force_synthetic,
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
-		v_estimation_cell_hierarchy.edges,
+		v_estimation_cell_hierarchy.edges as edges_def,
 		array_agg(w_result_est_cell.estimation_cell) as edges_found,
 		sum(w_result_est_cell.point) as edges_sum
 	from w_node_sum
@@ -504,7 +504,7 @@ with w_result_variable as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.aux_conf, t_estimate_conf.denominator, force_synthetic
+		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -513,19 +513,19 @@ with w_result_variable as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_variable.t_variable__id, aux_conf, denominator, force_synthetic,
+		w_result_variable.t_variable__id, aux_conf, force_synthetic, denominator,
 		sum(point) as node_sum
 	from w_result_variable
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator, force_synthetic
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator, force_synthetic
+	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic, denominator
+	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic, denominator
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.denominator, w_node_sum.force_synthetic,
+		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.denominator,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
+		v_variable_hierarchy.edges as edges_def,
 		array_agg(w_result_variable.t_variable__id) as edges_found,
 		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
@@ -540,7 +540,7 @@ with w_result_variable as not materialized (
 			else w_result_variable.force_synthetic = w_node_sum.force_synthetic end
 		and w_result_variable.denominator = w_node_sum.denominator
 		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.denominator, w_node_sum.force_synthetic, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.denominator, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 , w_diff as (
 	select
