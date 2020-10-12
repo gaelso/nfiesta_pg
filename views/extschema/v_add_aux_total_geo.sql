@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_aux_total_gac as
+create view @extschema@.v_add_aux_total_geo as
 with w_aux_total_est_cell as not materialized (
 	select t_aux_total.*, c_estimation_cell.id as c_estimation_cell__id
 	from @extschema@.t_aux_total

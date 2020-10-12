@@ -2,7 +2,7 @@ select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_target_data_aac
+from nfiesta_test.v_add_plot_target_attr
 where diff > 0.01 or diff is null
 order by plot, reference_year_set, node;
 
@@ -13,7 +13,7 @@ select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_target_data_aac
+from nfiesta_test.v_add_plot_target_attr
 where diff > 0.01 or diff is null
 order by plot, reference_year_set, node;
 
@@ -32,7 +32,7 @@ select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_target_data_aac
+from nfiesta_test.v_add_plot_target_attr
 where diff > 0.01 or diff is null
 order by plot, reference_year_set, node;
 
@@ -42,7 +42,7 @@ select plot,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_aux_data_aac
+from nfiesta_test.v_add_plot_aux_attr
 where diff > 0.01 or diff is null
 order by plot, node;
 
@@ -78,6 +78,6 @@ select plot,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges, edges_found, round(edges_sum::numeric, 10) as edges_sum,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_aux_data_aac
+from nfiesta_test.v_add_plot_aux_attr
 where diff > 0.01 or diff is null
 order by plot, node;

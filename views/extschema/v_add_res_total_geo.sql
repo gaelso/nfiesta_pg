@@ -12,8 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_res_total_aac as
-with w_result_variable as not materialized (
+create view @extschema@.v_add_res_total_geo as
+with w_result_est_cell as not materialized (
 	select
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
@@ -27,30 +27,30 @@ with w_result_variable as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_variable.t_variable__id, aux_conf,
+		w_result_est_cell.t_variable__id, aux_conf,
 		sum(point) as node_sum
-	from w_result_variable
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf
+	from w_result_est_cell
+	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_result_est_cell.estimation_cell)
+	group by estimation_cell, w_result_est_cell.t_variable__id, aux_conf
+	order by estimation_cell, w_result_est_cell.t_variable__id, aux_conf
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, w_node_sum.aux_conf,
-		v_variable_hierarchy.node,
+		w_node_sum.estimation_cell, w_node_sum.t_variable__id as variable, w_node_sum.aux_conf,
+		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
-		array_agg(w_result_variable.t_variable__id) as edges_found,
-		sum(w_result_variable.point) as edges_sum
+		v_estimation_cell_hierarchy.edges,
+		array_agg(w_result_est_cell.estimation_cell) as edges_found,
+		sum(w_result_est_cell.point) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
-	left join w_result_variable on (
-		w_result_variable.estimation_cell = w_node_sum.estimation_cell
+	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
+	left join w_result_est_cell on (
+		w_result_est_cell.t_variable__id = w_node_sum.t_variable__id
 		and case when
-			w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
-			else w_result_variable.aux_conf = w_node_sum.aux_conf end
-		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+			w_result_est_cell.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_result_est_cell.aux_conf = w_node_sum.aux_conf end
+		and w_result_est_cell.estimation_cell = any(v_estimation_cell_hierarchy.edges))
+	group by w_node_sum.estimation_cell, w_node_sum.t_variable__id, w_node_sum.aux_conf, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
 )
 , w_diff as (
 	select

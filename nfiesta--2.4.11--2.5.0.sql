@@ -52,7 +52,7 @@ ORDER BY var_sup;
 
 -- </view>
 
--- <view name="v_target_data_aac" schema="extschema" src="views/extschema/v_target_data_aac.sql">
+-- <view name="v_add_plot_target_attr" schema="extschema" src="views/extschema/v_add_plot_target_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -67,7 +67,7 @@ ORDER BY var_sup;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_target_data_aac as
+create view @extschema@.v_add_plot_target_attr as
 with w_target_data_variable as not materialized (
 	select t_target_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_target_data
@@ -115,7 +115,7 @@ select * from w_diff order by diff desc
 
 -- </view>
 
--- <view name="v_aux_data_aac" schema="extschema" src="views/extschema/v_aux_data_aac.sql">
+-- <view name="v_add_plot_aux_attr" schema="extschema" src="views/extschema/v_add_plot_aux_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -130,7 +130,7 @@ select * from w_diff order by diff desc
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_aux_data_aac as
+create view @extschema@.v_add_plot_aux_attr as
 with w_auxiliary_data_variable as not materialized (
 	select t_auxiliary_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_auxiliary_data
@@ -216,7 +216,7 @@ ORDER BY cell_sup;
 
 -- </view>
 
--- <view name="v_aux_total_aac" schema="extschema" src="views/extschema/v_aux_total_aac.sql">
+-- <view name="v_add_aux_total_attr" schema="extschema" src="views/extschema/v_add_aux_total_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -231,7 +231,7 @@ ORDER BY cell_sup;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_aux_total_aac as
+create view @extschema@.v_add_aux_total_attr as
 with w_aux_total_variable as not materialized (
 	select t_aux_total.*, t_variable.id as t_variable__id
 	from @extschema@.t_aux_total
@@ -277,7 +277,7 @@ select * from w_diff order by diff desc
 
 -- </view>
 
--- <view name="v_aux_total_gac" schema="extschema" src="views/extschema/v_aux_total_gac.sql">
+-- <view name="v_add_aux_total_geo" schema="extschema" src="views/extschema/v_add_aux_total_geo.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -292,7 +292,7 @@ select * from w_diff order by diff desc
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_aux_total_gac as
+create view @extschema@.v_add_aux_total_geo as
 with w_aux_total_est_cell as not materialized (
 	select t_aux_total.*, c_estimation_cell.id as c_estimation_cell__id
 	from @extschema@.t_aux_total
@@ -337,7 +337,7 @@ select * from w_diff order by diff desc
 
 -- </view>
 
--- <view name="v_res_total_aac" schema="extschema" src="views/extschema/v_res_total_aac.sql">
+-- <view name="v_add_res_total_attr" schema="extschema" src="views/extschema/v_add_res_total_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -352,7 +352,7 @@ select * from w_diff order by diff desc
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_res_total_aac as
+create view @extschema@.v_add_res_total_attr as
 with w_result_variable as not materialized (
 	select
 		t_result.point,
@@ -407,7 +407,7 @@ select * from w_diff order by diff desc
 
 -- </view>
 
--- <view name="v_res_total_gac" schema="extschema" src="views/extschema/v_res_total_gac.sql">
+-- <view name="v_add_res_total_geo" schema="extschema" src="views/extschema/v_add_res_total_geo.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -422,7 +422,7 @@ select * from w_diff order by diff desc
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_res_total_gac as
+create view @extschema@.v_add_res_total_geo as
 with w_result_est_cell as not materialized (
 	select
 		t_result.point,
@@ -477,7 +477,7 @@ select * from w_diff order by diff desc
 
 -- </view>
 
--- <view name="v_res_ratio_aac" schema="extschema" src="views/extschema/v_res_ratio_aac.sql">
+-- <view name="v_add_res_ratio_attr" schema="extschema" src="views/extschema/v_add_res_ratio_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -492,7 +492,7 @@ select * from w_diff order by diff desc
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_res_ratio_aac as
+create view @extschema@.v_add_res_ratio_attr as
 with w_result_variable as not materialized (
 	select
 		t_result.point,

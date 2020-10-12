@@ -12,34 +12,36 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_aux_data_aac as
-with w_auxiliary_data_variable as not materialized (
-	select t_auxiliary_data.*, t_variable.id as t_variable__id
-	from @extschema@.t_auxiliary_data
-	inner join @extschema@.t_variable on (t_auxiliary_data.variable = t_variable.id)
+create view @extschema@.v_add_aux_total_attr as
+with w_aux_total_variable as not materialized (
+	select t_aux_total.*, t_variable.id as t_variable__id
+	from @extschema@.t_aux_total
+	inner join @extschema@.t_variable on (t_aux_total.variable = t_variable.id)
 )
 , w_node_sum as (
 	select
-		plot,
-		w_auxiliary_data_variable.t_variable__id,
-		value as node_sum
-	from w_auxiliary_data_variable
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_auxiliary_data_variable.t_variable__id)
+		estimation_cell,
+		w_aux_total_variable.t_variable__id,
+		sum(aux_total) as node_sum
+	from w_aux_total_variable
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_aux_total_variable.t_variable__id)
+	group by estimation_cell, w_aux_total_variable.t_variable__id
 )
 , w_edge_sum as (
 	select
-		w_node_sum.plot,
+		w_node_sum.estimation_cell,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
-		array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found,
-		sum(w_auxiliary_data_variable.value) as edges_sum
+		array_agg(w_aux_total_variable.t_variable__id) as edges_found,
+		sum(w_aux_total_variable.aux_total) as edges_sum
+
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
-	left join w_auxiliary_data_variable on (
-		w_auxiliary_data_variable.plot = w_node_sum.plot
-		and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges))
-	group by w_node_sum.plot, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+	left join w_aux_total_variable on (
+		w_aux_total_variable.estimation_cell = w_node_sum.estimation_cell
+		and w_aux_total_variable.t_variable__id = any(v_variable_hierarchy.edges))
+	group by w_node_sum.estimation_cell, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 , w_diff as (
 	select

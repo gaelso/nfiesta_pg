@@ -12,32 +12,31 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_res_ratio_aac as
+create view @extschema@.v_add_res_total_attr as
 with w_result_variable as not materialized (
 	select
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.aux_conf,
-		t_estimate_conf.denominator
+		t_total_estimate_conf.aux_conf
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	where t_estimate_conf.estimate_type = 2
+	where t_estimate_conf.estimate_type = 1
 )
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_variable.t_variable__id, aux_conf, denominator,
+		w_result_variable.t_variable__id, aux_conf,
 		sum(point) as node_sum
 	from w_result_variable
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
+	group by estimation_cell, w_result_variable.t_variable__id, aux_conf
+	order by estimation_cell, w_result_variable.t_variable__id, aux_conf
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.denominator,
+		w_node_sum.estimation_cell, w_node_sum.aux_conf,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
@@ -50,9 +49,8 @@ with w_result_variable as not materialized (
 		and case when
 			w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
 			else w_result_variable.aux_conf = w_node_sum.aux_conf end
-		and w_result_variable.denominator = w_node_sum.denominator
 		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.denominator, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 , w_diff as (
 	select
