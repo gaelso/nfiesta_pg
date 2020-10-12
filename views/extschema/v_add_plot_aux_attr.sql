@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_aux_data_aac as
+create view @extschema@.v_add_plot_aux_attr as
 with w_auxiliary_data_variable as not materialized (
 	select t_auxiliary_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_auxiliary_data
@@ -31,19 +31,26 @@ with w_auxiliary_data_variable as not materialized (
 		w_node_sum.plot,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
-		(select sum(value) as edges_sum
-			from w_auxiliary_data_variable
-			where
-				w_auxiliary_data_variable.plot = w_node_sum.plot
-				and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
-		)
+		v_variable_hierarchy.edges as edges_def,
+		array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found,
+		sum(w_auxiliary_data_variable.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	left join w_auxiliary_data_variable on (
+		w_auxiliary_data_variable.plot = w_node_sum.plot
+		and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges))
+	group by w_node_sum.plot, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
-from w_edge_sum
-order by plot
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when node_sum is null and edges_sum is null then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;

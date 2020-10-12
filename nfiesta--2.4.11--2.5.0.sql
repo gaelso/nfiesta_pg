@@ -52,7 +52,7 @@ ORDER BY var_sup;
 
 -- </view>
 
--- <view name="v_target_data_aac" schema="extschema" src="views/extschema/v_target_data_aac.sql">
+-- <view name="v_add_plot_target_attr" schema="extschema" src="views/extschema/v_add_plot_target_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -67,7 +67,7 @@ ORDER BY var_sup;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_target_data_aac as
+create view @extschema@.v_add_plot_target_attr as
 with w_target_data_variable as not materialized (
 	select t_target_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_target_data
@@ -89,27 +89,34 @@ with w_target_data_variable as not materialized (
 		w_node_sum.reference_year_set,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
-		(select sum(value) as edges_sum
-			from w_target_data_variable
-			where
-				w_target_data_variable.plot = w_node_sum.plot
-				and w_target_data_variable.reference_year_set = w_node_sum.reference_year_set
-				and w_target_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
-		)
+		v_variable_hierarchy.edges as edges_def,
+		array_agg(w_target_data_variable.t_variable__id) as edges_found,
+		sum(w_target_data_variable.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	left join w_target_data_variable on (
+		w_target_data_variable.plot = w_node_sum.plot
+		and w_target_data_variable.reference_year_set = w_node_sum.reference_year_set
+		and w_target_data_variable.t_variable__id = any(v_variable_hierarchy.edges))
+	group by w_node_sum.plot, w_node_sum.reference_year_set, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
-from w_edge_sum
-order by reference_year_set, plot
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when node_sum is null and edges_sum is null then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
 
--- <view name="v_aux_data_aac" schema="extschema" src="views/extschema/v_aux_data_aac.sql">
+-- <view name="v_add_plot_aux_attr" schema="extschema" src="views/extschema/v_add_plot_aux_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -124,7 +131,7 @@ order by reference_year_set, plot
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_aux_data_aac as
+create view @extschema@.v_add_plot_aux_attr as
 with w_auxiliary_data_variable as not materialized (
 	select t_auxiliary_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_auxiliary_data
@@ -143,21 +150,28 @@ with w_auxiliary_data_variable as not materialized (
 		w_node_sum.plot,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
-		(select sum(value) as edges_sum
-			from w_auxiliary_data_variable
-			where
-				w_auxiliary_data_variable.plot = w_node_sum.plot
-				and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges)
-		)
+		v_variable_hierarchy.edges as edges_def,
+		array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found,
+		sum(w_auxiliary_data_variable.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	left join w_auxiliary_data_variable on (
+		w_auxiliary_data_variable.plot = w_node_sum.plot
+		and w_auxiliary_data_variable.t_variable__id = any(v_variable_hierarchy.edges))
+	group by w_node_sum.plot, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
-from w_edge_sum
-order by plot
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when node_sum is null and edges_sum is null then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
@@ -204,7 +218,7 @@ ORDER BY cell_sup;
 
 -- </view>
 
--- <view name="v_aux_total_aac" schema="extschema" src="views/extschema/v_aux_total_aac.sql">
+-- <view name="v_add_aux_total_attr" schema="extschema" src="views/extschema/v_add_aux_total_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -219,7 +233,7 @@ ORDER BY cell_sup;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_aux_total_aac as
+create view @extschema@.v_add_aux_total_attr as
 with w_aux_total_variable as not materialized (
 	select t_aux_total.*, t_variable.id as t_variable__id
 	from @extschema@.t_aux_total
@@ -239,26 +253,34 @@ with w_aux_total_variable as not materialized (
 		w_node_sum.estimation_cell,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
-		(select sum(aux_total) as edges_sum
-			from w_aux_total_variable
-			where
-				w_aux_total_variable.estimation_cell = w_node_sum.estimation_cell
-				and w_aux_total_variable.t_variable__id = any(v_variable_hierarchy.edges)
-		)
+		v_variable_hierarchy.edges as edges_def,
+		array_agg(w_aux_total_variable.t_variable__id) as edges_found,
+		sum(w_aux_total_variable.aux_total) as edges_sum
+
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	left join w_aux_total_variable on (
+		w_aux_total_variable.estimation_cell = w_node_sum.estimation_cell
+		and w_aux_total_variable.t_variable__id = any(v_variable_hierarchy.edges))
+	group by w_node_sum.estimation_cell, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
-from w_edge_sum
-order by estimation_cell
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when node_sum is null and edges_sum is null then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
 
--- <view name="v_aux_total_gac" schema="extschema" src="views/extschema/v_aux_total_gac.sql">
+-- <view name="v_add_aux_total_geo" schema="extschema" src="views/extschema/v_add_aux_total_geo.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -273,7 +295,7 @@ order by estimation_cell
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_aux_total_gac as
+create view @extschema@.v_add_aux_total_geo as
 with w_aux_total_est_cell as not materialized (
 	select t_aux_total.*, c_estimation_cell.id as c_estimation_cell__id
 	from @extschema@.t_aux_total
@@ -293,26 +315,33 @@ with w_aux_total_est_cell as not materialized (
 		w_node_sum.estimation_cell, w_node_sum.variable,
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
-		v_estimation_cell_hierarchy.edges,
-		(select sum(aux_total) as edges_sum
-			from w_aux_total_est_cell
-			where
-				w_aux_total_est_cell.variable = w_node_sum.variable
-				and w_aux_total_est_cell.c_estimation_cell__id = any(v_estimation_cell_hierarchy.edges)
-		)
+		v_estimation_cell_hierarchy.edges as edges_def,
+		array_agg(w_aux_total_est_cell.c_estimation_cell__id) as edges_found,
+		sum(w_aux_total_est_cell.aux_total) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
+	left join w_aux_total_est_cell on (
+		w_aux_total_est_cell.variable = w_node_sum.variable
+		and w_aux_total_est_cell.c_estimation_cell__id = any(v_estimation_cell_hierarchy.edges))
+	group by w_node_sum.estimation_cell, w_node_sum.variable, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
 )
-select
-	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
-from w_edge_sum
-order by estimation_cell, variable
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when node_sum is null and edges_sum is null then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
 
--- <view name="v_res_total_aac" schema="extschema" src="views/extschema/v_res_total_aac.sql">
+-- <view name="v_add_res_total_attr" schema="extschema" src="views/extschema/v_add_res_total_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -327,13 +356,13 @@ order by estimation_cell, variable
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_res_total_aac as
+create view @extschema@.v_add_res_total_attr as
 with w_result_variable as not materialized (
 	select
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.aux_conf
+		t_total_estimate_conf.aux_conf, force_synthetic
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -342,41 +371,51 @@ with w_result_variable as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_variable.t_variable__id, aux_conf,
+		w_result_variable.t_variable__id, aux_conf, force_synthetic,
 		sum(point) as node_sum
 	from w_result_variable
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf
+	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic
+	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, aux_conf,
+		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
-		(select sum(point) as edges_sum
-			from w_result_variable
-			where
-				w_result_variable.estimation_cell = w_node_sum.estimation_cell
-				and case when
-					w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
-					else w_result_variable.aux_conf = w_node_sum.aux_conf end
-				and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges)
-		)
+		v_variable_hierarchy.edges as edges_def,
+		array_agg(w_result_variable.t_variable__id) as edges_found,
+		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	left join w_result_variable on (
+		w_result_variable.estimation_cell = w_node_sum.estimation_cell
+		and case when
+			w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_result_variable.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_result_variable.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_result_variable.force_synthetic = w_node_sum.force_synthetic end
+		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
+	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
-from w_edge_sum
-order by estimation_cell, aux_conf, node
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when node_sum is null and edges_sum is null then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
 
--- <view name="v_res_total_gac" schema="extschema" src="views/extschema/v_res_total_gac.sql">
+-- <view name="v_add_res_total_geo" schema="extschema" src="views/extschema/v_add_res_total_geo.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -391,13 +430,13 @@ order by estimation_cell, aux_conf, node
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_res_total_gac as
+create view @extschema@.v_add_res_total_geo as
 with w_result_est_cell as not materialized (
 	select
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.aux_conf
+		t_total_estimate_conf.aux_conf, force_synthetic
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -406,41 +445,51 @@ with w_result_est_cell as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_est_cell.t_variable__id, aux_conf,
+		w_result_est_cell.t_variable__id, aux_conf, force_synthetic,
 		sum(point) as node_sum
 	from w_result_est_cell
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_result_est_cell.estimation_cell)
-	group by estimation_cell, w_result_est_cell.t_variable__id, aux_conf
-	order by estimation_cell, w_result_est_cell.t_variable__id, aux_conf
+	group by estimation_cell, w_result_est_cell.t_variable__id, aux_conf, force_synthetic
+	order by estimation_cell, w_result_est_cell.t_variable__id, aux_conf, force_synthetic
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, t_variable__id as variable, aux_conf,
+		w_node_sum.estimation_cell, w_node_sum.t_variable__id as variable, w_node_sum.aux_conf, w_node_sum.force_synthetic,
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
-		v_estimation_cell_hierarchy.edges,
-		(select sum(point) as edges_sum
-			from w_result_est_cell
-			where
-				w_result_est_cell.t_variable__id = w_node_sum.t_variable__id
-				and case when
-					w_result_est_cell.aux_conf is null and w_node_sum.aux_conf is null then true
-					else w_result_est_cell.aux_conf = w_node_sum.aux_conf end
-				and w_result_est_cell.estimation_cell = any(v_estimation_cell_hierarchy.edges)
-		)
+		v_estimation_cell_hierarchy.edges as edges_def,
+		array_agg(w_result_est_cell.estimation_cell) as edges_found,
+		sum(w_result_est_cell.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
+	left join w_result_est_cell on (
+		w_result_est_cell.t_variable__id = w_node_sum.t_variable__id
+		and case when
+			w_result_est_cell.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_result_est_cell.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_result_est_cell.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_result_est_cell.force_synthetic = w_node_sum.force_synthetic end
+		and w_result_est_cell.estimation_cell = any(v_estimation_cell_hierarchy.edges))
+	group by w_node_sum.estimation_cell, w_node_sum.t_variable__id, w_node_sum.aux_conf, w_node_sum.force_synthetic, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
 )
-select
-	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
-from w_edge_sum
-order by estimation_cell, variable
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when node_sum is null and edges_sum is null then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
 
--- <view name="v_res_ratio_aac" schema="extschema" src="views/extschema/v_res_ratio_aac.sql">
+-- <view name="v_add_res_ratio_attr" schema="extschema" src="views/extschema/v_add_res_ratio_attr.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
 --
@@ -455,14 +504,13 @@ order by estimation_cell, variable
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_res_ratio_aac as
+create view @extschema@.v_add_res_ratio_attr as
 with w_result_variable as not materialized (
 	select
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.aux_conf,
-		t_estimate_conf.denominator
+		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -471,37 +519,47 @@ with w_result_variable as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_variable.t_variable__id, aux_conf, denominator,
+		w_result_variable.t_variable__id, aux_conf, force_synthetic, denominator,
 		sum(point) as node_sum
 	from w_result_variable
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
+	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic, denominator
+	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic, denominator
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, aux_conf, denominator,
+		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.denominator,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges,
-		(select sum(point) as edges_sum
-			from w_result_variable
-			where
-				w_result_variable.estimation_cell = w_node_sum.estimation_cell
-				and case when
-					w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
-					else w_result_variable.aux_conf = w_node_sum.aux_conf end
-				and w_result_variable.denominator = w_node_sum.denominator
-				and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges)
-		)
+		v_variable_hierarchy.edges as edges_def,
+		array_agg(w_result_variable.t_variable__id) as edges_found,
+		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	left join w_result_variable on (
+		w_result_variable.estimation_cell = w_node_sum.estimation_cell
+		and case when
+			w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_result_variable.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_result_variable.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_result_variable.force_synthetic = w_node_sum.force_synthetic end
+		and w_result_variable.denominator = w_node_sum.denominator
+		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
+	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.denominator, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
-select
-	*,
-	case when edges_sum = 0.0 then NULL else abs(1 - (node_sum / edges_sum )) * 100.0 end as diff
-from w_edge_sum
-order by estimation_cell, aux_conf, denominator, node
+, w_diff as (
+	select
+		*,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when node_sum is null and edges_sum is null then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
 ;
 
 -- </view>
