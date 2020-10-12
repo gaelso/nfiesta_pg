@@ -358,7 +358,7 @@ with w_result_variable as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.aux_conf
+		t_total_estimate_conf.aux_conf, force_synthetic
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -367,16 +367,16 @@ with w_result_variable as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_variable.t_variable__id, aux_conf,
+		w_result_variable.t_variable__id, aux_conf, force_synthetic,
 		sum(point) as node_sum
 	from w_result_variable
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf
+	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic
+	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, w_node_sum.aux_conf,
+		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
@@ -389,8 +389,11 @@ with w_result_variable as not materialized (
 		and case when
 			w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
 			else w_result_variable.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_result_variable.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_result_variable.force_synthetic = w_node_sum.force_synthetic end
 		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 , w_diff as (
 	select
@@ -428,7 +431,7 @@ with w_result_est_cell as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.aux_conf
+		t_total_estimate_conf.aux_conf, force_synthetic
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -437,16 +440,16 @@ with w_result_est_cell as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_est_cell.t_variable__id, aux_conf,
+		w_result_est_cell.t_variable__id, aux_conf, force_synthetic,
 		sum(point) as node_sum
 	from w_result_est_cell
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_result_est_cell.estimation_cell)
-	group by estimation_cell, w_result_est_cell.t_variable__id, aux_conf
-	order by estimation_cell, w_result_est_cell.t_variable__id, aux_conf
+	group by estimation_cell, w_result_est_cell.t_variable__id, aux_conf, force_synthetic
+	order by estimation_cell, w_result_est_cell.t_variable__id, aux_conf, force_synthetic
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, w_node_sum.t_variable__id as variable, w_node_sum.aux_conf,
+		w_node_sum.estimation_cell, w_node_sum.t_variable__id as variable, w_node_sum.aux_conf, w_node_sum.force_synthetic,
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
 		v_estimation_cell_hierarchy.edges,
@@ -459,8 +462,11 @@ with w_result_est_cell as not materialized (
 		and case when
 			w_result_est_cell.aux_conf is null and w_node_sum.aux_conf is null then true
 			else w_result_est_cell.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_result_est_cell.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_result_est_cell.force_synthetic = w_node_sum.force_synthetic end
 		and w_result_est_cell.estimation_cell = any(v_estimation_cell_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.t_variable__id, w_node_sum.aux_conf, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
+	group by w_node_sum.estimation_cell, w_node_sum.t_variable__id, w_node_sum.aux_conf, w_node_sum.force_synthetic, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
 )
 , w_diff as (
 	select
@@ -498,8 +504,7 @@ with w_result_variable as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.aux_conf,
-		t_estimate_conf.denominator
+		t_total_estimate_conf.aux_conf, t_estimate_conf.denominator, force_synthetic
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
@@ -508,16 +513,16 @@ with w_result_variable as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_variable.t_variable__id, aux_conf, denominator,
+		w_result_variable.t_variable__id, aux_conf, denominator, force_synthetic,
 		sum(point) as node_sum
 	from w_result_variable
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator
+	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator, force_synthetic
+	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, denominator, force_synthetic
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.denominator,
+		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.denominator, w_node_sum.force_synthetic,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges,
@@ -530,9 +535,12 @@ with w_result_variable as not materialized (
 		and case when
 			w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
 			else w_result_variable.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_result_variable.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_result_variable.force_synthetic = w_node_sum.force_synthetic end
 		and w_result_variable.denominator = w_node_sum.denominator
 		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.denominator, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.denominator, w_node_sum.force_synthetic, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 , w_diff as (
 	select
