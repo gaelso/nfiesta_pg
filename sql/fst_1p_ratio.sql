@@ -32,7 +32,7 @@ from w_res
 ;
 select
 	estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label,
-	round(point::numeric, 10) as point, round(var::numeric, 10) as var, round(min_ssize::numeric, 10) as min_ssize, act_ssize, sampling_units
+	round(point::numeric, 10) as point, round(var::numeric, 10) as var, round(min_ssize::numeric, 8) as min_ssize, act_ssize, sampling_units
 from nfiesta_test.t_result
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
 where estimate_type_str = '1p1p_ratio'
