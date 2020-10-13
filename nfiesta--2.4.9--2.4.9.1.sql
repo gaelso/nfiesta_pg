@@ -22,12 +22,8 @@ SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_auxiliary_variable', '
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_auxiliary_variable_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_auxiliary_variable_category', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_auxiliary_variable_category_id_seq', '');
---static SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_aux_phase_type', '');
---static SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_aux_phase_type_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_country', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_country_id_seq', '');
---static SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_estimate_type', '');
---static SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_estimate_type_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_estimation_cell', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_estimation_cell_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_estimation_cell_collection', '');
@@ -104,8 +100,5 @@ SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_target_data', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_target_data_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_total_estimate_conf', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_total_estimate_conf_id_seq', '');
--- deleted SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_total_estimate_data', '');
--- deleted SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_total_estimate_data_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_variable', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_variable_id_seq', '');
-
