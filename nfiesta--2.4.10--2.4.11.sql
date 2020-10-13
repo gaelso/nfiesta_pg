@@ -15,3 +15,7 @@
 alter table @extschema@.t_auxiliary_data	add column value_inserted 	timestamp with time zone default now();
 alter table @extschema@.t_target_data		add column value_inserted 	timestamp with time zone default now();
 alter table @extschema@.t_aux_total		add column aux_total_inserted 	timestamp with time zone default now();
+
+-- Following table was not used since t_total_estimate_data was removed. Is replaced by c_phase_estimate_type:
+drop sequence @extschema@.c_aux_phase_type_id_seq;
+drop table @extschema@.c_aux_phase_type;
