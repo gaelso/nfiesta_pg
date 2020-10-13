@@ -140,11 +140,13 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			true as is_aux, false as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		left join @extschema@.t_auxiliary_data on w_plot.gid = t_auxiliary_data.plot
-		left join @extschema@.t_variable on t_variable.id = t_auxiliary_data.variable
-		inner join w_configuration on t_variable.id = ANY (w_configuration.aux_attributes)
 		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join w_configuration on w_plot.conf_id = w_configuration.id
+		inner join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
+		left join @extschema@.t_auxiliary_data on (
+			w_plot.gid = t_auxiliary_data.plot and
+			t_variable.id = t_auxiliary_data.variable)
 	union all
 		select
 			w_plot.gid,
@@ -159,11 +161,14 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			false as is_aux, true as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		left join @extschema@.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
-                left join @extschema@.t_variable on (t_target_data.variable = t_variable.id)
-		inner join w_configuration on t_variable.id = ANY (w_configuration.target_attributes)
 		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join w_configuration on w_plot.conf_id = w_configuration.id
+                inner join @extschema@.t_variable on (t_variable.id = ANY (w_configuration.target_attributes))
+		left join @extschema@.t_target_data on (
+			w_plot.gid = t_target_data.plot and
+			w_plot.reference_year_set = t_target_data.reference_year_set and
+			t_variable.id = t_target_data.variable)
 );';
 analyze w_ldsity_plot;
 

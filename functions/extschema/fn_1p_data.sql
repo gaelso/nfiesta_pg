@@ -120,7 +120,7 @@ w_configuration AS MATERIALIZED (
 		from w_plot as w_plot
 		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
-		inner join w_configuration on true
+		inner join w_configuration on w_plot.conf_id = w_configuration.id
 		inner join @extschema@.t_variable on (t_variable.id = ANY (w_configuration.target_attributes))
 		left join @extschema@.t_target_data on (
 			w_plot.gid = t_target_data.plot and

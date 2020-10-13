@@ -78,10 +78,11 @@ w_configuration AS MATERIALIZED (
 	FROM w_plot
 	inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 	inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
-	left join @extschema@.t_auxiliary_data on w_plot.gid = t_auxiliary_data.plot
-	left join @extschema@.t_variable on t_auxiliary_data.variable = t_variable.id
 	inner join w_configuration on w_plot.conf_id = w_configuration.id
-	WHERE t_variable.id = ANY (w_configuration.aux_attributes)
+	left join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
+	left join @extschema@.t_auxiliary_data on (
+		w_plot.gid = t_auxiliary_data.plot and
+		t_variable.id = t_auxiliary_data.variable)
 )
 , w_ldsity_cluster AS MATERIALIZED (
  	SELECT
