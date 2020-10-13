@@ -72,14 +72,14 @@ w_configuration AS MATERIALIZED (
 		w_plot.cluster,
 		t_variable.id as attribute,
 		t_cluster_configuration.plots_per_cluster,
-		t_auxiliary_data.value as ldsity,
+		coalesce(t_auxiliary_data.value, 0) as ldsity,
 		w_plot.geom,
 		true as is_aux
 	FROM w_plot
 	inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 	inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
-	inner join @extschema@.t_auxiliary_data on w_plot.gid = t_auxiliary_data.plot
-	inner join @extschema@.t_variable on t_auxiliary_data.variable = t_variable.id
+	left join @extschema@.t_auxiliary_data on w_plot.gid = t_auxiliary_data.plot
+	left join @extschema@.t_variable on t_auxiliary_data.variable = t_variable.id
 	inner join w_configuration on w_plot.conf_id = w_configuration.id
 	WHERE t_variable.id = ANY (w_configuration.aux_attributes)
 )
