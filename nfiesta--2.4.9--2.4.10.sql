@@ -12,6 +12,22 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+-- adjust potentially missing variables into t_variable
+INSERT INTO @extschema@.t_variable(target_variable, sub_population_category, area_domain_category, auxiliary_variable_category)
+SELECT target_variable, sub_population_category, area_domain_category, auxiliary_variable_category
+FROM @extschema@.v_ldsity_conf
+ON CONFLICT (coalesce(target_variable,0), coalesce(area_domain_category,0), coalesce(sub_population_category,0), coalesce(auxiliary_variable_category,0))
+DO NOTHING
+;
+
+INSERT INTO @extschema@.t_variable(auxiliary_variable_category)
+SELECT DISTINCT t_aux_total.auxiliary_variable_category
+FROM @extschema@.t_aux_total
+LEFT JOIN @extschema@.t_variable ON (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+WHERE t_variable.auxiliary_variable_category is null;
+
+----------------------------
+
 alter table @extschema@.c_area_domain_category rename COLUMN domain TO area_domain;
 
 ----------------------------
@@ -90,6 +106,7 @@ alter table @extschema@.t_aux_total alter column variable set not null;
 alter table @extschema@.t_aux_total drop column auxiliary_variable_category;
 
 ----------------------------
+
 -- <function_name="fn_1p_data" function_schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
 -- Copyright 2017, 2020 ÚHÚL
