@@ -14,19 +14,25 @@
 
 create view @extschema@.v_add_plot_target_attr as
 with w_target_data_variable as not materialized (
-	select t_target_data.*, t_variable.id as t_variable__id
-	from @extschema@.t_target_data
-	inner join (select * from @extschema@.t_variable where t_variable.auxiliary_variable_category is null) as t_variable 
-		on (t_target_data.variable = t_variable.id)
+	select
+		f_p_plot.gid as plot, t_variable.id as variable, t_reference_year_set.id as reference_year_set,
+		coalesce(t_target_data.value, 0) as value
+	from @extschema@.f_p_plot
+	inner join (select id from @extschema@.t_variable where t_variable.auxiliary_variable_category is null) as t_variable on true
+	inner join (select id from @extschema@.t_reference_year_set) as t_reference_year_set on true
+	left join @extschema@.t_target_data on (
+		f_p_plot.gid = t_target_data.plot
+		and t_variable.id = t_target_data.variable
+		and t_reference_year_set.id = t_target_data.reference_year_set)
 )
 , w_node_sum as (
 	select
 		plot,
 		w_target_data_variable.reference_year_set,
-		w_target_data_variable.t_variable__id,
+		w_target_data_variable.variable,
 		value as node_sum
 	from w_target_data_variable
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_target_data_variable.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_target_data_variable.variable)
 )
 , w_edge_sum as (
 	select
@@ -35,14 +41,14 @@ with w_target_data_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_target_data_variable.t_variable__id) as edges_found,
+		array_agg(w_target_data_variable.variable) as edges_found,
 		sum(w_target_data_variable.value) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.variable)
 	left join w_target_data_variable on (
 		w_target_data_variable.plot = w_node_sum.plot
 		and w_target_data_variable.reference_year_set = w_node_sum.reference_year_set
-		and w_target_data_variable.t_variable__id = any(v_variable_hierarchy.edges))
+		and w_target_data_variable.variable = any(v_variable_hierarchy.edges))
 	group by w_node_sum.plot, w_node_sum.reference_year_set, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 , w_diff as (

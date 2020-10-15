@@ -28,6 +28,13 @@ values
 (5,0.8,2,7),
 (5,0.19,2,8);
 
+--set node sum to 0
+/*delete from nfiesta_test.t_target_data where plot = 17 and reference_year_set= 2 and variable=1;
+insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable)
+values
+(17,-1,2,7),
+(17,0.99,2,8);*/
+
 select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
