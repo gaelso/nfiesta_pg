@@ -12,8 +12,26 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-delete from nfiesta_test.t_target_data where value = 0;
-delete from nfiesta_test.t_auxiliary_data where value = 0;
+CREATE TABLE @extschema@.cm_refyearset2panel2variable (
+    id serial NOT NULL primary key,
+    refyearset2panel integer NOT NULL references @extschema@.cm_refyearset2panel_mapping(id),
+    variable integer NOT NULL references @extschema@.t_variable(id)
+);
+
+insert into @extschema@.cm_refyearset2panel2variable (refyearset2panel, variable)
+select
+	distinct cm_refyearset2panel_mapping.id, t_target_data.variable
+from @extschema@.t_target_data
+inner join @extschema@.f_p_plot ON f_p_plot.gid = t_target_data.plot
+inner join @extschema@.t_cluster ON t_cluster.id = f_p_plot.cluster
+inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+inner join @extschema@.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+inner join @extschema@.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
+where t_target_data.reference_year_set = cm_refyearset2panel_mapping.reference_year_set
+order by cm_refyearset2panel_mapping.id, t_target_data.variable;
+
+delete from @extschema@.t_target_data where value = 0;
+delete from @extschema@.t_auxiliary_data where value = 0;
 
 -- <function name="fn_1p_data" schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
