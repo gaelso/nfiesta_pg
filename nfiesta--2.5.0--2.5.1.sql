@@ -1094,15 +1094,17 @@ drop view @extschema@.v_add_plot_target_attr;
 create view @extschema@.v_add_plot_target_attr as
 with w_target_data_variable as not materialized (
 	select
-		f_p_plot.gid as plot, t_variable.id as variable, t_reference_year_set.id as reference_year_set,
+		f_p_plot.gid as plot, cm_refyearset2panel2variable.variable, cm_refyearset2panel2variable.reference_year_set,
 		coalesce(t_target_data.value, 0) as value
 	from @extschema@.f_p_plot
-	inner join (select id from @extschema@.t_variable where t_variable.auxiliary_variable_category is null) as t_variable on true
-	inner join (select id from @extschema@.t_reference_year_set) as t_reference_year_set on true
+	inner join @extschema@.t_cluster on (f_p_plot.cluster = t_cluster.id)
+	inner join @extschema@.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
+	inner join @extschema@.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
+	inner join @extschema@.cm_refyearset2panel2variable on (t_panel.id = cm_refyearset2panel2variable.panel)
 	left join @extschema@.t_target_data on (
 		f_p_plot.gid = t_target_data.plot
-		and t_variable.id = t_target_data.variable
-		and t_reference_year_set.id = t_target_data.reference_year_set)
+		and cm_refyearset2panel2variable.variable = t_target_data.variable
+		and cm_refyearset2panel2variable.reference_year_set = t_target_data.reference_year_set)
 )
 , w_node_sum as (
 	select
@@ -1120,7 +1122,7 @@ with w_target_data_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_target_data_variable.variable) as edges_found,
+		array_agg(w_target_data_variable.variable order by w_target_data_variable.variable) as edges_found,
 		sum(w_target_data_variable.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.variable)
@@ -1134,9 +1136,9 @@ with w_target_data_variable as not materialized (
 	select
 		*,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
-			when node_sum is null and edges_sum is null then 0
+			when node_sum is null and edges_sum is null then NULL
 			else abs(1 - (node_sum / edges_sum )) * 100.0
 		end as diff
 	from w_edge_sum
