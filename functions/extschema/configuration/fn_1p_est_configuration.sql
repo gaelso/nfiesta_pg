@@ -97,7 +97,7 @@ END IF;
 
 	WITH w_data AS MATERIALIZED (
 		SELECT
-			t1.id AS stratum, t2.id AS panel, t8.id AS reference_year_set, count(*) AS total
+			t1.id AS stratum, t2.id AS panel, t9.id AS reference_year_set, count(*) AS total
 		FROM
 			@extschema@.t_stratum AS t1
 		INNER JOIN
@@ -116,34 +116,35 @@ END IF;
 			@extschema@.f_p_plot AS t5
 		ON
 			t4.id = t5.cluster
-		INNER JOIN
-			@extschema@.cm_refyearset2panel_mapping AS t9
-		ON
-			t2.id = t9.panel --AND
-			--t8.id = t9.reference_year_set
 		--INNER JOIN
 		--	@extschema@.t_target_data AS t6
 		--ON
 		--	t5.gid = t6.plot
 		INNER JOIN
+			@extschema@.cm_refyearset2panel_mapping AS t8
+		ON
+			t2.id = t8.panel --AND
+			--t8.id = t9.reference_year_set
+		INNER JOIN
+			@extschema@.t_reference_year_set AS t9
+		ON
+			t8.reference_year_set = t9.id
+		INNER JOIN
 			@extschema@.cm_refyearset2panel2variable AS t6
 		ON
-			t9.id = t6.refyearset2panel
+			t2.id = t6.panel AND
+			t9.id = t6.reference_year_set
 		INNER JOIN
 			@extschema@.t_variable AS t7
 		ON
 			t6.variable = t7.id
-		INNER JOIN
-			@extschema@.t_reference_year_set AS t8
-		ON
-			t9.reference_year_set = t8.id
 		WHERE
 			array[t1.id] <@ _stratas AND
 			t7.id = $5 AND 
-			(t8.reference_date_begin >= $2 AND
-			t8.reference_date_end <= $3)
+			(t9.reference_date_begin >= $2 AND
+			t9.reference_date_end <= $3)
 		GROUP BY
-			t1.id, t2.id, t8.id
+			t1.id, t2.id, t9.id
 	)
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
