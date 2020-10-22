@@ -35,6 +35,19 @@ values
 (17,-1,2,7),
 (17,0.99,2,8);*/
 
+/*
+select f_p_plot.gid, cm_cluster2panel_mapping.panel from nfiesta_test.f_p_plot
+ inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
+ inner join nfiesta_test.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
+ where f_p_plot.gid = 5;
++-------+---------+
+| gid   | panel   |
+|-------+---------|
+| 5     | 4       |
++-------+---------+
+*/--insert into nfiesta_test.cm_refyearset2panel2variable (panel, reference_year_set, variable) values
+--(4, 2, 7),
+--(4, 2, 8);
 select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
@@ -80,6 +93,22 @@ values
 (1, 0.7, 9),
 (1, 0.31, 10),
 (1, 1.1, 11);
+
+/*
+select f_p_plot.gid, cm_cluster2panel_mapping.panel from nfiesta_test.f_p_plot
+ inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
+ inner join nfiesta_test.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
+ where f_p_plot.gid = 1;
++-------+---------+
+| gid   | panel   |
+|-------+---------|
+| 1     | 4       |
++-------+---------+
+*/
+insert into nfiesta_test.cm_refyearset2panel2variable (panel, reference_year_set, variable) values
+(4, NULL, 9),
+(4, NULL, 10),
+(4, NULL, 11);
 
 select plot,
 	node, round(node_sum::numeric, 10) as node_sum,
