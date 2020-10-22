@@ -40,7 +40,7 @@ with w_result_est_cell as not materialized (
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
 		v_estimation_cell_hierarchy.edges as edges_def,
-		array_agg(w_result_est_cell.estimation_cell) as edges_found,
+		array_agg(w_result_est_cell.estimation_cell order by w_result_est_cell.estimation_cell) as edges_found,
 		sum(w_result_est_cell.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)

@@ -45,7 +45,7 @@ SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_variable_hierarchy_id_
 --
 
 CREATE VIEW @extschema@.v_variable_hierarchy AS
-SELECT var_sup as node, array_agg(var) AS edges
+SELECT var_sup as node, array_agg(var order by var) AS edges
 FROM @extschema@.t_variable_hierarchy
 GROUP BY var_sup
 ORDER BY var_sup;
@@ -89,7 +89,7 @@ with w_target_data_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_target_data_variable.t_variable__id) as edges_found,
+		array_agg(w_target_data_variable.t_variable__id order by w_target_data_variable.t_variable__id) as edges_found,
 		sum(w_target_data_variable.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
@@ -150,7 +150,7 @@ with w_auxiliary_data_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_auxiliary_data_variable.t_variable__id) as edges_found,
+		array_agg(w_auxiliary_data_variable.t_variable__id order by w_auxiliary_data_variable.t_variable__id) as edges_found,
 		sum(w_auxiliary_data_variable.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
@@ -210,7 +210,7 @@ SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_estimation_cell_hierar
 --
 
 CREATE VIEW @extschema@.v_estimation_cell_hierarchy AS
-SELECT cell_sup as node, array_agg(cell) AS edges
+SELECT cell_sup as node, array_agg(cell order by cell) AS edges
 FROM @extschema@.t_estimation_cell_hierarchy
 GROUP BY cell_sup
 ORDER BY cell_sup;
@@ -253,7 +253,7 @@ with w_aux_total_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_aux_total_variable.t_variable__id) as edges_found,
+		array_agg(w_aux_total_variable.t_variable__id order by w_aux_total_variable.t_variable__id) as edges_found,
 		sum(w_aux_total_variable.aux_total) as edges_sum
 
 	from w_node_sum
@@ -315,7 +315,7 @@ with w_aux_total_est_cell as not materialized (
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
 		v_estimation_cell_hierarchy.edges as edges_def,
-		array_agg(w_aux_total_est_cell.c_estimation_cell__id) as edges_found,
+		array_agg(w_aux_total_est_cell.c_estimation_cell__id order by w_aux_total_est_cell.c_estimation_cell__id) as edges_found,
 		sum(w_aux_total_est_cell.aux_total) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
@@ -383,7 +383,7 @@ with w_result_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_result_variable.t_variable__id) as edges_found,
+		array_agg(w_result_variable.t_variable__id order by w_result_variable.t_variable__id) as edges_found,
 		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
@@ -457,7 +457,7 @@ with w_result_est_cell as not materialized (
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
 		v_estimation_cell_hierarchy.edges as edges_def,
-		array_agg(w_result_est_cell.estimation_cell) as edges_found,
+		array_agg(w_result_est_cell.estimation_cell order by w_result_est_cell.estimation_cell) as edges_found,
 		sum(w_result_est_cell.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
@@ -531,7 +531,7 @@ with w_result_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_result_variable.t_variable__id) as edges_found,
+		array_agg(w_result_variable.t_variable__id order by w_result_variable.t_variable__id) as edges_found,
 		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)

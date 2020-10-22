@@ -33,7 +33,7 @@ with w_aux_total_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_aux_total_variable.t_variable__id) as edges_found,
+		array_agg(w_aux_total_variable.t_variable__id order by w_aux_total_variable.t_variable__id) as edges_found,
 		sum(w_aux_total_variable.aux_total) as edges_sum
 
 	from w_node_sum

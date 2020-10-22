@@ -20,7 +20,7 @@ where diff > 0.01 or diff is null
 order by plot, reference_year_set, node;
  plot | reference_year_set | node |   node_sum   | edges_def | edges_found |  edges_sum   |     diff      
 ------+--------------------+------+--------------+-----------+-------------+--------------+---------------
-    1 |                  2 |    3 | 1.0000000000 | {1,2}     | {2,1}       | 1.1300000000 | 11.5044247788
+    1 |                  2 |    3 | 1.0000000000 | {1,2}     | {1,2}       | 1.1300000000 | 11.5044247788
 (1 row)
 
 insert into nfiesta_test.c_area_domain values (2, 'land owner', 'just for test');
