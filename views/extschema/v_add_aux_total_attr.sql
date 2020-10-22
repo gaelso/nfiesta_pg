@@ -33,7 +33,7 @@ with w_aux_total_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_aux_total_variable.t_variable__id) as edges_found,
+		array_agg(w_aux_total_variable.t_variable__id order by w_aux_total_variable.t_variable__id) as edges_found,
 		sum(w_aux_total_variable.aux_total) as edges_sum
 
 	from w_node_sum
@@ -47,9 +47,9 @@ with w_aux_total_variable as not materialized (
 	select
 		*,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
-			when node_sum is null and edges_sum is null then 0
+			when node_sum is null and edges_sum is null then NULL
 			else abs(1 - (node_sum / edges_sum )) * 100.0
 		end as diff
 	from w_edge_sum
