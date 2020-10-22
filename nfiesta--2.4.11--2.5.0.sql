@@ -71,8 +71,7 @@ create view @extschema@.v_add_plot_target_attr as
 with w_target_data_variable as not materialized (
 	select t_target_data.*, t_variable.id as t_variable__id
 	from @extschema@.t_target_data
-	inner join (select * from @extschema@.t_variable where t_variable.auxiliary_variable_category is null) as t_variable 
-		on (t_target_data.variable = t_variable.id)
+	inner join @extschema@.t_variable on (t_target_data.variable = t_variable.id)
 )
 , w_node_sum as (
 	select
