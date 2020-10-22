@@ -22,6 +22,7 @@ with w_target_data_variable as not materialized (
 	inner join @extschema@.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
 	inner join @extschema@.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
 	inner join @extschema@.cm_refyearset2panel2variable on (t_panel.id = cm_refyearset2panel2variable.panel)
+	inner join @extschema@.t_variable on (cm_refyearset2panel2variable.variable = t_variable.id and t_variable.auxiliary_variable_category is null)
 	left join @extschema@.t_target_data on (
 		f_p_plot.gid = t_target_data.plot
 		and cm_refyearset2panel2variable.variable = t_target_data.variable
