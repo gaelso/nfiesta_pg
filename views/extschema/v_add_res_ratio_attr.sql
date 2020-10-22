@@ -60,9 +60,9 @@ with w_result_variable as not materialized (
 	select
 		*,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then NULL
+			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
-			when node_sum is null and edges_sum is null then 0
+			when node_sum is null and edges_sum is null then NULL
 			else abs(1 - (node_sum / edges_sum )) * 100.0
 		end as diff
 	from w_edge_sum
