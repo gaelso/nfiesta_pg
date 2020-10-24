@@ -7,7 +7,7 @@ where diff > 0.01 or diff is null
 order by plot, reference_year_set, node;
 
 update nfiesta_test.t_target_data SET value = 1.13
-where plot = 1 and reference_year_set= 2 and variable=1;
+where plot = 1 and reference_year_set= 3 and variable=1;
 
 select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
@@ -25,8 +25,8 @@ insert into nfiesta_test.t_variable_hierarchy values (3,7,1),(4,8,1);
 
 insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable)
 values
-(5,0.8,2,7),
-(5,0.19,2,8);
+(5,0.8,3,7),
+(5,0.19,3,8);
 
 select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
