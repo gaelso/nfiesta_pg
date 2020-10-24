@@ -23,10 +23,43 @@ insert into nfiesta_test.c_area_domain_category values (4, 2, 'NON-LČR', 'just 
 insert into nfiesta_test.t_variable values (7,1,NULL,3,NULL),(8,1,NULL,4,NULL);
 insert into nfiesta_test.t_variable_hierarchy values (3,7,1),(4,8,1);
 
-insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable)
-values
-(5,0.8,3,7),
-(5,0.19,3,8);
+/*
+with w_exist as(
+	select panel, reference_year_set, variable, count(*)
+	from nfiesta_test.t_target_data
+	inner join nfiesta_test.f_p_plot ON f_p_plot.gid = t_target_data.plot
+	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	group by panel, reference_year_set, variable
+)
+select cm_refyearset2panel_mapping.*, variable, count
+from nfiesta_test.cm_refyearset2panel_mapping
+full join w_exist on (cm_refyearset2panel_mapping.panel = w_exist.panel
+	and cm_refyearset2panel_mapping.reference_year_set = w_exist.reference_year_set)
+ order by panel, reference_year_set, variable;
+*/
+
+with w_aaa as (
+	select
+		gid, cm_refyearset2panel_mapping.reference_year_set, t_variable.variable
+	from nfiesta_test.f_p_plot
+	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+	inner join nfiesta_test.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
+	, (select 7 as variable union all select 8 as variable) as t_variable
+	where t_panel.id = 4 and cm_refyearset2panel_mapping.reference_year_set = 3
+)
+insert into nfiesta_test.t_target_data (plot, reference_year_set, variable, value)
+select w_aaa.*, value / 2 as value
+from w_aaa
+left join nfiesta_test.t_target_data on (t_target_data.plot = w_aaa.gid and
+	t_target_data.reference_year_set = w_aaa.reference_year_set and
+	t_target_data.variable = 1)
+;
+
+update nfiesta_test.t_target_data set value = 0.8 where plot = 5 and reference_year_set =3 and variable=7;
+update nfiesta_test.t_target_data set value = 0.19 where plot = 5 and reference_year_set =3 and variable=8;
 
 select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
