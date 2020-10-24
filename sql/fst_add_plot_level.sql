@@ -51,12 +51,15 @@ with w_aaa as (
 	where t_panel.id = 4 and cm_refyearset2panel_mapping.reference_year_set = 3
 )
 insert into nfiesta_test.t_target_data (plot, reference_year_set, variable, value)
-select w_aaa.*, value / 2 as value
+select w_aaa.*, coalesce(value, 0) / 2 as value
 from w_aaa
 left join nfiesta_test.t_target_data on (t_target_data.plot = w_aaa.gid and
 	t_target_data.reference_year_set = w_aaa.reference_year_set and
 	t_target_data.variable = 1)
 ;
+insert into nfiesta_test.cm_refyearset2panel2variable (panel, reference_year_set, variable) values
+(4, 3, 7),
+(4, 3, 8);
 
 update nfiesta_test.t_target_data set value = 0.8 where plot = 5 and reference_year_set =3 and variable=7;
 update nfiesta_test.t_target_data set value = 0.19 where plot = 5 and reference_year_set =3 and variable=8;
@@ -68,19 +71,6 @@ values
 (17,-1,2,7),
 (17,0.99,2,8);*/
 
-/*
-select f_p_plot.gid, cm_cluster2panel_mapping.panel from nfiesta_test.f_p_plot
- inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
- inner join nfiesta_test.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
- where f_p_plot.gid = 5;
-+-------+---------+
-| gid   | panel   |
-|-------+---------|
-| 5     | 4       |
-+-------+---------+
-*/--insert into nfiesta_test.cm_refyearset2panel2variable (panel, reference_year_set, variable) values
---(4, 2, 7),
---(4, 2, 8);
 select plot, reference_year_set,
 	node, round(node_sum::numeric, 10) as node_sum,
 	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
