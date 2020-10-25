@@ -58,7 +58,7 @@ left join nfiesta_test.t_target_data on (t_target_data.plot = w_new.gid and
 	t_target_data.variable = 1)
 ;
 delete from nfiesta_test.t_target_data where value = 0;
-insert into nfiesta_test.cm_refyearset2panel2variable (panel, reference_year_set, variable) values
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values
 (4, 3, 7),
 (4, 3, 8);
 
@@ -143,7 +143,7 @@ left join nfiesta_test.t_auxiliary_data on (t_auxiliary_data.plot = w_new.gid an
 	t_auxiliary_data.variable = 5)
 ;
 delete from nfiesta_test.t_auxiliary_data where value = 0;
-insert into nfiesta_test.cm_refyearset2panel2variable (panel, reference_year_set, variable) values
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values
 (4, NULL, 9),
 (4, NULL, 10),
 (4, NULL, 11);

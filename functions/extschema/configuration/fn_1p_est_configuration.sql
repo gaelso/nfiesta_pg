@@ -130,7 +130,7 @@ END IF;
 		ON
 			t8.reference_year_set = t9.id
 		INNER JOIN
-			@extschema@.cm_refyearset2panel2variable AS t6
+			@extschema@.t_available_datasets AS t6
 		ON
 			t2.id = t6.panel AND
 			t9.id = t6.reference_year_set

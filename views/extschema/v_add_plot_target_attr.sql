@@ -15,18 +15,18 @@
 create view @extschema@.v_add_plot_target_attr as
 with w_target_data_variable as not materialized (
 	select
-		f_p_plot.gid as plot, cm_refyearset2panel2variable.variable, cm_refyearset2panel2variable.reference_year_set,
+		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.reference_year_set,
 		coalesce(t_target_data.value, 0) as value
 	from @extschema@.f_p_plot
 	inner join @extschema@.t_cluster on (f_p_plot.cluster = t_cluster.id)
 	inner join @extschema@.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
 	inner join @extschema@.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
-	inner join @extschema@.cm_refyearset2panel2variable on (t_panel.id = cm_refyearset2panel2variable.panel)
-	inner join @extschema@.t_variable on (cm_refyearset2panel2variable.variable = t_variable.id and t_variable.auxiliary_variable_category is null)
+	inner join @extschema@.t_available_datasets on (t_panel.id = t_available_datasets.panel)
+	inner join @extschema@.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is null)
 	left join @extschema@.t_target_data on (
 		f_p_plot.gid = t_target_data.plot
-		and cm_refyearset2panel2variable.variable = t_target_data.variable
-		and cm_refyearset2panel2variable.reference_year_set = t_target_data.reference_year_set)
+		and t_available_datasets.variable = t_target_data.variable
+		and t_available_datasets.reference_year_set = t_target_data.reference_year_set)
 )
 , w_node_sum as (
 	select
