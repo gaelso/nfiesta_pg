@@ -39,7 +39,7 @@ full join w_exist on (cm_refyearset2panel_mapping.panel = w_exist.panel
  order by panel, reference_year_set, variable;
 */
 
-with w_aaa as (
+with w_new as (
 	select
 		gid, cm_refyearset2panel_mapping.reference_year_set, t_variable.variable
 	from nfiesta_test.f_p_plot
@@ -47,14 +47,14 @@ with w_aaa as (
 	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
 	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
 	inner join nfiesta_test.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
-	, (select 7 as variable union all select 8 as variable) as t_variable
+	, (values (7), (8)) AS t_variable (variable)
 	where t_panel.id = 4 and cm_refyearset2panel_mapping.reference_year_set = 3
 )
 insert into nfiesta_test.t_target_data (plot, reference_year_set, variable, value)
-select w_aaa.*, coalesce(value, 0) / 2 as value
-from w_aaa
-left join nfiesta_test.t_target_data on (t_target_data.plot = w_aaa.gid and
-	t_target_data.reference_year_set = w_aaa.reference_year_set and
+select w_new.*, coalesce(value, 0) / 2 as value
+from w_new
+left join nfiesta_test.t_target_data on (t_target_data.plot = w_new.gid and
+	t_target_data.reference_year_set = w_new.reference_year_set and
 	t_target_data.variable = 1)
 ;
 insert into nfiesta_test.cm_refyearset2panel2variable (panel, reference_year_set, variable) values
@@ -111,27 +111,44 @@ where c_auxiliary_variable_category.label = 'forest'
 insert into nfiesta_test.t_variable_hierarchy values (5, 9, 5),(6, 10, 5); -- compare against category from different variable
 insert into nfiesta_test.t_variable_hierarchy values (7, 9, 11),(8, 10, 11); -- compare against explicit category "without distinction"
 
-insert into nfiesta_test.t_auxiliary_data (plot, value, variable)
-values
-(1, 0.7, 9),
-(1, 0.31, 10),
-(1, 1.1, 11);
-
 /*
-select f_p_plot.gid, cm_cluster2panel_mapping.panel from nfiesta_test.f_p_plot
- inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
- inner join nfiesta_test.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
- where f_p_plot.gid = 1;
-+-------+---------+
-| gid   | panel   |
-|-------+---------|
-| 1     | 4       |
-+-------+---------+
+with w_exist as(
+	select panel, variable, count(*)
+	from nfiesta_test.t_auxiliary_data
+	inner join nfiesta_test.f_p_plot on f_p_plot.gid = t_auxiliary_data.plot
+	inner join nfiesta_test.t_cluster on t_cluster.id = f_p_plot.cluster
+	inner join nfiesta_test.cm_cluster2panel_mapping on cm_cluster2panel_mapping.cluster = t_cluster.id
+	group by panel, variable
+)
+select * from w_exist order by panel, variable;
 */
+
+with w_new as (
+	select
+		gid, t_variable.variable
+	from nfiesta_test.f_p_plot
+	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+	, (values (9), (10), (11)) AS t_variable (variable)
+	where t_panel.id = 4
+)
+insert into nfiesta_test.t_auxiliary_data (plot, variable, value)
+select w_new.*,
+	case when w_new.variable = 11 then coalesce(t_auxiliary_data.value, 0)
+	else coalesce(t_auxiliary_data.value, 0) / 2 end as value
+from w_new
+left join nfiesta_test.t_auxiliary_data on (t_auxiliary_data.plot = w_new.gid and
+	t_auxiliary_data.variable = 5)
+;
 insert into nfiesta_test.cm_refyearset2panel2variable (panel, reference_year_set, variable) values
 (4, NULL, 9),
 (4, NULL, 10),
 (4, NULL, 11);
+
+update nfiesta_test.t_auxiliary_data set value = 0.7 where plot = 1 and variable=9;
+update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 1 and variable=10;
+update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 1 and variable=11;
 
 select plot,
 	node, round(node_sum::numeric, 10) as node_sum,
