@@ -12,6 +12,34 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+ALTER TABLE @extschema@.t_panel DROP COLUMN parent_panel;
+
+ALTER TABLE @extschema@.t_panel ADD COLUMN cluster_count integer;
+with w_data as (
+	select
+		t_panel.id, count(distinct cm_cluster2panel_mapping.cluster)
+	from @extschema@.t_panel
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	group by t_panel.id
+	order by t_panel.id
+)
+update @extschema@.t_panel set cluster_count = w_data.count from w_data where t_panel.id = w_data.id;
+alter table @extschema@.t_panel alter column cluster_count set not null;
+
+ALTER TABLE @extschema@.t_panel ADD COLUMN plot_count integer;
+with w_data as (
+	select
+		t_panel.id, count(distinct f_p_plot.gid)
+	from @extschema@.t_panel
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping.cluster
+	inner join @extschema@.f_p_plot ON f_p_plot.cluster = t_cluster.id
+	group by t_panel.id
+	order by t_panel.id
+)
+update @extschema@.t_panel set plot_count = w_data.count from w_data where t_panel.id = w_data.id;
+alter table @extschema@.t_panel alter column plot_count set not null;
+
 CREATE TABLE @extschema@.t_available_datasets (
     id serial NOT NULL primary key,
     panel integer NOT NULL references @extschema@.cm_refyearset2panel_mapping(id),
