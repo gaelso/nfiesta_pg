@@ -178,26 +178,21 @@ CREATE FOREIGN TABLE csv.panels (
 	panel			character varying(20)		not null,
 	label			character varying(120)		not null,
 	cluster_configuration	character varying(20)		not null,
+	cluster_count		integer				not null,
+	plot_count		integer				not null,
 	comment			text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/panels.csv' );
-insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, comment)
+insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, cluster_count, plot_count, comment)
 select
 	(select id from nfiesta_test.t_stratum where t_stratum.stratum = panels.stratum) as stratum,
 	panel,
 	(select id from nfiesta_test.t_cluster_configuration where t_cluster_configuration.cluster_configuration = panels.cluster_configuration) as cluster_configuration,
 	label,
+	cluster_count,
+	plot_count,
 	comment
 from csv.panels ;
-/*COPY nfiesta_test.t_panel  FROM stdin;
-1	1	\N	NFRD7- 2plots	2	NFRD7- 2 plots within rotated cluster	\N
-2	3	\N	NFRD12- 2plots	2	NFRD12- 2 plots within rotated cluster	\N
-5	5	\N	NFRD14- 1plot, s2a	1	NFRD14- 1 s2a center plot within cluster	\N
-6	2	\N	NFRD11- 1plot, s2a	1	NFRD11- 1 s2a center plot within cluster	\N
-7	2	\N	NFRD11- 1plot, s2b	1	NFRD11- 1 s2b center plot within cluster	\N
-8	4	\N	NFRD13- 1plot, s2a	1	NFRD13- 1 s2a center plot within cluster	\N
-9	4	\N	NFRD13- 1plot, s2b	1	NFRD13- 1 s2b center plot within cluster	\N
-\.*/
 with w_stratum as (
 	SELECT
 		t_stratum.id,
@@ -494,6 +489,19 @@ select
 		else plot_target_data.area_domain_category is null end
 		))
 from csv.plot_target_data;
+--
+-- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+COPY nfiesta_test.t_available_datasets  FROM stdin;
+--
+-- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+SELECT pg_catalog.setval('nfiesta_test.t_available_datasets_id_seq', (select max(id) from nfiesta_test.t_available_datasets), true);
+ setval 
+--------
+     34
+(1 row)
+
 --
 -- Name: c_area_domain_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
