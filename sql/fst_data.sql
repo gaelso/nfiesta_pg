@@ -384,28 +384,22 @@ CREATE FOREIGN TABLE csv.panels (
 	panel			character varying(20)		not null,
 	label			character varying(120)		not null,
 	cluster_configuration	character varying(20)		not null,
+	cluster_count		integer				not null,
+	plot_count		integer				not null,
 	comment			text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/panels.csv' );
 
-insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, comment)
+insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, cluster_count, plot_count, comment)
 select
 	(select id from nfiesta_test.t_stratum where t_stratum.stratum = panels.stratum) as stratum,
 	panel,
 	(select id from nfiesta_test.t_cluster_configuration where t_cluster_configuration.cluster_configuration = panels.cluster_configuration) as cluster_configuration,
 	label,
+	cluster_count,
+	plot_count,
 	comment
 from csv.panels ;
-
-/*COPY nfiesta_test.t_panel  FROM stdin;
-1	1	\N	NFRD7- 2plots	2	NFRD7- 2 plots within rotated cluster	\N
-2	3	\N	NFRD12- 2plots	2	NFRD12- 2 plots within rotated cluster	\N
-5	5	\N	NFRD14- 1plot, s2a	1	NFRD14- 1 s2a center plot within cluster	\N
-6	2	\N	NFRD11- 1plot, s2a	1	NFRD11- 1 s2a center plot within cluster	\N
-7	2	\N	NFRD11- 1plot, s2b	1	NFRD11- 1 s2b center plot within cluster	\N
-8	4	\N	NFRD13- 1plot, s2a	1	NFRD13- 1 s2a center plot within cluster	\N
-9	4	\N	NFRD13- 1plot, s2b	1	NFRD13- 1 s2b center plot within cluster	\N
-\.*/
 
 with w_stratum as (
 	SELECT
@@ -700,7 +694,8 @@ select
 	(select t_variable.id from nfiesta_test.t_variable inner join nfiesta_test.c_auxiliary_variable_category
 		on t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id
 		where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category)
-from csv.plot_auxiliary_data;
+from csv.plot_auxiliary_data
+where value != 0;
 
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -740,7 +735,56 @@ select
 			plot_target_data.area_domain_category = t_variable.area_domain_category
 		else plot_target_data.area_domain_category is null end
 		))
-from csv.plot_target_data;
+from csv.plot_target_data
+where value != 0;
+
+
+--
+-- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+COPY nfiesta_test.t_available_datasets  FROM stdin;
+1	1	2	1
+2	1	2	2
+3	1	2	3
+4	1	2	4
+5	2	2	1
+6	2	2	2
+7	2	2	3
+8	2	2	4
+9	3	3	1
+10	3	3	2
+11	3	3	3
+12	3	3	4
+13	4	3	1
+14	4	3	2
+15	4	3	3
+16	4	3	4
+17	6	3	1
+18	6	3	2
+19	6	3	3
+20	6	3	4
+21	1	\N	5
+22	1	\N	6
+23	2	\N	5
+24	2	\N	6
+25	3	\N	5
+26	3	\N	6
+27	4	\N	5
+28	4	\N	6
+29	5	\N	5
+30	5	\N	6
+31	6	\N	5
+32	6	\N	6
+33	7	\N	5
+34	7	\N	6
+\.
+
+--
+-- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+
+SELECT pg_catalog.setval('nfiesta_test.t_available_datasets_id_seq', (select max(id) from nfiesta_test.t_available_datasets), true);
 
 --
 -- Name: c_area_domain_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant

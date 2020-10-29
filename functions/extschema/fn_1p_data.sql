@@ -114,15 +114,18 @@ w_configuration AS MATERIALIZED (
 			t_variable.id as attribute,
 			t_cluster_configuration.plots_per_cluster,
 			w_plot.plot_is_in_cell,
-			t_target_data.value as ldsity,
+			coalesce(t_target_data.value, 0) as ldsity,
 			false as is_aux, true as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join @extschema@.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
-		inner join @extschema@.t_variable on (t_target_data.variable = t_variable.id)
-		inner join w_configuration on t_variable.id = ANY (w_configuration.target_attributes)
 		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join w_configuration on w_plot.conf_id = w_configuration.id
+		inner join @extschema@.t_variable on (t_variable.id = ANY (w_configuration.target_attributes))
+		left join @extschema@.t_target_data on (
+			w_plot.gid = t_target_data.plot and
+			w_plot.reference_year_set = t_target_data.reference_year_set and
+			t_variable.id = t_target_data.variable)
 )
 , w_ldsity_cluster AS MATERIALIZED (
 	SELECT
