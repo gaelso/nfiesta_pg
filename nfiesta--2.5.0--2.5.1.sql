@@ -42,8 +42,8 @@ alter table @extschema@.t_panel alter column plot_count set not null;
 
 CREATE TABLE @extschema@.t_available_datasets (
     id serial NOT NULL primary key,
-    panel integer NOT NULL references @extschema@.cm_refyearset2panel_mapping(id),
-    reference_year_set integer references @extschema@.cm_refyearset2panel_mapping(id),
+    panel integer NOT NULL references @extschema@.t_panel(id),
+    reference_year_set integer references @extschema@.t_reference_year_set(id),
     variable integer NOT NULL references @extschema@.t_variable(id)
 );
 
