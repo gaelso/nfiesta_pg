@@ -694,7 +694,8 @@ select
 	(select t_variable.id from nfiesta_test.t_variable inner join nfiesta_test.c_auxiliary_variable_category
 		on t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id
 		where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category)
-from csv.plot_auxiliary_data;
+from csv.plot_auxiliary_data
+where value != 0;
 
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -734,7 +735,8 @@ select
 			plot_target_data.area_domain_category = t_variable.area_domain_category
 		else plot_target_data.area_domain_category is null end
 		))
-from csv.plot_target_data;
+from csv.plot_target_data
+where value != 0;
 
 
 --
