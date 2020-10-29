@@ -54,10 +54,10 @@ from @extschema@.t_target_data
 inner join @extschema@.f_p_plot ON f_p_plot.gid = t_target_data.plot
 inner join @extschema@.t_cluster ON t_cluster.id = f_p_plot.cluster
 inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
---inner join @extschema@.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
---inner join @extschema@.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
---inner join @extschema@.t_reference_year_set ON t_reference_year_set.id = cm_refyearset2panel_mapping.reference_year_set
---where t_target_data.reference_year_set = t_reference_year_set.id
+inner join @extschema@.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+inner join @extschema@.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
+inner join @extschema@.t_reference_year_set ON t_reference_year_set.id = cm_refyearset2panel_mapping.reference_year_set
+where t_target_data.reference_year_set = t_reference_year_set.id
 order by cm_cluster2panel_mapping.panel, t_target_data.reference_year_set, t_target_data.variable;
 
 delete from @extschema@.t_target_data where value = 0;
