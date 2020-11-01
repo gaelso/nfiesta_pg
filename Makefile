@@ -67,11 +67,10 @@ installcheck-all:
 	make installcheck-fst-2p
 	make installcheck-rpa
 	make installcheck-fst-add
-	make installcheck-fst-gen
 
 installcheck-fst:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst;" -c "create database contrib_regression_fst template contrib_regression;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst" REGRESS="fst_data fst_conf fst_update fst_analyze"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst" REGRESS="fst_data fst_conf fst_update fst_analyze fst_gen_plot_level"
 
 installcheck-fst-1p:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_1p;" -c "create database contrib_regression_fst_1p template contrib_regression_fst;"
@@ -88,10 +87,6 @@ installcheck-rpa:
 installcheck-fst-add:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_add;" -c "create database contrib_regression_fst_add template contrib_regression_fst_2p;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_add_plot_level fst_add_aux_total fst_add_result"
-
-installcheck-fst-gen:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_gen;" -c "create database contrib_regression_fst_gen template contrib_regression_fst;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_gen" REGRESS="fst_gen_plot_level"
 
 # postgres build stuff
 PG_CONFIG = pg_config
