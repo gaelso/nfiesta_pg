@@ -1,0 +1,4 @@
+insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest)
+select plot, value, reference_year_set, variable, value_inserted, is_latest from nfiesta_test.t_target_data order by id limit 5;
+ERROR:  duplicate key value violates unique constraint "uidx__t_target_data__all_columns"
+DETAIL:  Key (plot, COALESCE(reference_year_set, 0), variable)=(5719, 3, 4) already exists.
