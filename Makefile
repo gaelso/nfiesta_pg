@@ -67,6 +67,7 @@ installcheck-all:
 	make installcheck-fst-2p
 	make installcheck-rpa
 	make installcheck-fst-add
+	make installcheck-fst-gen
 
 installcheck-fst:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst;" -c "create database contrib_regression_fst template contrib_regression;"

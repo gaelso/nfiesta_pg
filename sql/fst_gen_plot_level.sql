@@ -7,6 +7,8 @@ update nfiesta_test.t_target_data set is_latest = false where plot in (
 insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, is_latest)
 select plot, value + 13.13, reference_year_set, variable, true as is_latest from nfiesta_test.t_target_data order by id limit 5;
 
-select * from nfiesta_test.t_target_data where plot in (
+select
+	id, plot, value, reference_year_set, variable, is_latest
+from nfiesta_test.t_target_data where plot in (
 	select plot from nfiesta_test.t_target_data order by id limit 5)
 order by plot, id;
