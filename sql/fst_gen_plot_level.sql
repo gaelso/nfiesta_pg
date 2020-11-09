@@ -1,11 +1,16 @@
 insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest)
 select plot, value, reference_year_set, variable, value_inserted, is_latest from nfiesta_test.t_target_data order by id limit 5;
 
-update nfiesta_test.t_target_data set is_latest = false where plot in (
-	select plot from nfiesta_test.t_target_data order by id limit 5);
+update nfiesta_test.t_target_data set is_latest = false
+	where plot in (select plot from nfiesta_test.t_target_data order by id limit 5);
 
 insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, is_latest)
-select plot, value + 13.13, reference_year_set, variable, true as is_latest from nfiesta_test.t_target_data order by id limit 5;
+select plot, value, reference_year_set, variable, true as is_latest
+from nfiesta_test.t_target_data order by id limit 5;
+
+update nfiesta_test.t_target_data set value = value + 13.13
+	where plot in (select plot from nfiesta_test.t_target_data order by id limit 5)
+	and not is_latest;
 
 select
 	id, plot, value, reference_year_set, variable, is_latest
