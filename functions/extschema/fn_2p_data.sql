@@ -168,7 +168,8 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 		left join @extschema@.t_target_data on (
 			w_plot.gid = t_target_data.plot and
 			w_plot.reference_year_set = t_target_data.reference_year_set and
-			t_variable.id = t_target_data.variable)
+			t_variable.id = t_target_data.variable and
+			t_target_data.is_latest)
 );';
 analyze w_ldsity_plot;
 
