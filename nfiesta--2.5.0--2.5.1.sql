@@ -29,11 +29,14 @@ alter table @extschema@.t_panel alter column cluster_count set not null;
 ALTER TABLE @extschema@.t_panel ADD COLUMN plot_count integer;
 with w_data as (
 	select
-		t_panel.id, count(distinct f_p_plot.gid)
+		t_panel.id, count(f_p_plot.gid)
 	from @extschema@.t_panel
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping.cluster
 	inner join @extschema@.f_p_plot ON f_p_plot.cluster = t_cluster.id
+	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join @extschema@.cm_plot2cluster_config_mapping ON t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration
+	where f_p_plot.gid = cm_plot2cluster_config_mapping.plot
 	group by t_panel.id
 	order by t_panel.id
 )
