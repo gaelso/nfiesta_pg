@@ -112,29 +112,13 @@ IF _total_estimate_conf IS NOT NULL THEN
 
 		WITH w_data AS MATERIALIZED (
 			SELECT
-				t1.id AS stratum, t2.id AS panel, t9.id AS reference_year_set, count(*) AS total
+				t1.id AS stratum, t2.id AS panel, t9.id AS reference_year_set, t2.plot_count AS total
 			FROM
 				@extschema@.t_stratum AS t1
 			INNER JOIN
 				@extschema@.t_panel AS t2
 			ON
 				t1.id = t2.stratum
-			INNER JOIN
-				@extschema@.cm_cluster2panel_mapping AS t3
-			ON
-				t2.id = t3.panel
-			INNER JOIN
-				@extschema@.t_cluster AS t4
-			ON
-				t3.cluster = t4.id
-			INNER JOIN
-				@extschema@.f_p_plot AS t5
-			ON
-				t4.id = t5.cluster
-			--INNER JOIN
-			--	@extschema@.t_target_data AS t6
-			--ON
-			--	t5.gid = t6.plot
 			INNER JOIN
 				@extschema@.cm_refyearset2panel_mapping AS t8
 			ON
