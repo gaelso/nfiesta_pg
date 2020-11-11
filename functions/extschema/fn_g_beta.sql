@@ -82,7 +82,8 @@ w_configuration AS MATERIALIZED (
 	left join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
 	left join @extschema@.t_auxiliary_data on (
 		w_plot.gid = t_auxiliary_data.plot and
-		t_variable.id = t_auxiliary_data.variable)
+		t_variable.id = t_auxiliary_data.variable and
+		t_auxiliary_data.is_latest)
 )
 , w_ldsity_cluster AS MATERIALIZED (
  	SELECT
