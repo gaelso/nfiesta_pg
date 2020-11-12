@@ -1218,7 +1218,8 @@ IF _total_estimate_conf IS NOT NULL THEN
 			INNER JOIN @extschema@.t_model 			ON t_model.id = t_model_variables.model
 			INNER JOIN @extschema@.t_aux_conf 		ON t_aux_conf.model = t_model_variables.model
 			WHERE 	c_estimation_cell.id = $1 AND
-				t_aux_conf.id = $6
+				t_aux_conf.id = $6 AND
+				t_aux_total.is_latest
 
 		)
 		!= (
