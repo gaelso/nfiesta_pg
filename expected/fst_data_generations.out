@@ -6763,7 +6763,7 @@ order by plot, variable, is_latest;
 insert into nfiesta_test.t_aux_total (estimation_cell, aux_total, variable, aux_total_inserted, is_latest)
 select estimation_cell, aux_total, variable, aux_total_inserted, is_latest from nfiesta_test.t_aux_total order by id limit 5;
 ERROR:  duplicate key value violates unique constraint "uidx__t_aux_total__estimation_cell_variable"
-DETAIL:  Key (estimation_cell, variable)=(44, 5) already exists.
+DETAIL:  Key (estimation_cell, variable)=(1, 6) already exists.
 update nfiesta_test.t_aux_total set is_latest = false
 where estimation_cell = 27;
 insert into nfiesta_test.t_aux_total (estimation_cell, aux_total, variable, aux_total_inserted, is_latest)
@@ -6777,12 +6777,12 @@ select
 	id, estimation_cell, aux_total, variable, is_latest
 from nfiesta_test.t_aux_total
 where estimation_cell = 27
-order by estimation_cell, aux_total, is_latest;
+order by estimation_cell, variable, is_latest;
  id  | estimation_cell |     aux_total      | variable | is_latest 
 -----+-----------------+--------------------+----------+-----------
- 256 |              27 |  92973.41709633738 |        5 | t
- 179 |              27 |  92988.56709633737 |        5 | f
- 257 |              27 | 156982.66810985073 |        6 | t
- 180 |              27 | 156997.81810985072 |        6 | f
+  54 |              27 |  92988.56709633737 |        5 | f
+ 257 |              27 |  92973.41709633738 |        5 | t
+  53 |              27 | 156997.81810985072 |        6 | f
+ 256 |              27 | 156982.66810985073 |        6 | t
 (4 rows)
 

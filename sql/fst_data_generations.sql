@@ -63,4 +63,4 @@ select
 	id, estimation_cell, aux_total, variable, is_latest
 from nfiesta_test.t_aux_total
 where estimation_cell = 27
-order by estimation_cell, aux_total, is_latest;
+order by estimation_cell, variable, is_latest;
