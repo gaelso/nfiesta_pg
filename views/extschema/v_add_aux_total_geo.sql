@@ -17,6 +17,7 @@ with w_aux_total_est_cell as not materialized (
 	select t_aux_total.*, c_estimation_cell.id as c_estimation_cell__id
 	from @extschema@.t_aux_total
 	inner join @extschema@.c_estimation_cell on (t_aux_total.estimation_cell = c_estimation_cell.id)
+	where t_aux_total.is_latest
 )
 , w_node_sum as (
 	select
