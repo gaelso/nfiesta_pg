@@ -28,6 +28,14 @@ create unique index uidx__t_auxiliary_data__plot_variable
 	on @extschema@.t_auxiliary_data(plot, variable)
 	where is_latest = true;
 
+--------------------------------------
+
+ALTER TABLE @extschema@.t_aux_total ADD COLUMN is_latest boolean default true not null;
+
+create unique index uidx__t_aux_total__estimation_cell_variable
+	on @extschema@.t_aux_total(estimation_cell, variable)
+	where is_latest = true;
+
 --------------------------------------FUNCTIONS & VIEWS--------------------------------------
 
 -- <function name="fn_1p_data" schema="extschema" src="functions/extschema/fn_1p_data.sql">
