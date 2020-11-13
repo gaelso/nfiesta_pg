@@ -2029,3 +2029,8 @@ select * from w_diff order by diff desc
 ;
 
 -- </view>
+
+--------------------------------------drop unused functions
+drop function @extschema@.fn_get_rast_total_clip(cell_gid integer, table_name regclass);
+drop function @extschema@.fn_get_rast_total_intersection(cell_gid integer, table_name regclass);
+--drop function @extschema@.fn_get_estimation_cell()
