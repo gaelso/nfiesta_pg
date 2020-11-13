@@ -50,7 +50,7 @@ from w_nfrd
 left join w_nfr on st_within(w_nfr.geom, w_nfrd.geom)
 order by w_nfrd.id, w_nfr.id;
 */
-INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_sup)
+INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_superior)
 VALUES
 (1, 123),
 (2, 124),
@@ -85,7 +85,7 @@ from w_50km
 left join w_25km on st_within(w_25km.geom, st_buffer(w_50km.geom, 10))
 order by w_50km.id, w_25km.id;
 */
-INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_sup)
+INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_superior)
 VALUES
 (44, 17),
 (45, 18),

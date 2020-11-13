@@ -424,7 +424,7 @@ COPY nfiesta_test.t_variable  FROM stdin;
 --
 -- Data for Name: t_variable_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-INSERT INTO nfiesta_test.t_variable_hierarchy (var, var_sup)
+INSERT INTO nfiesta_test.t_variable_hierarchy (variable, variable_superior)
 VALUES
 (1,3),
 (2,3);
