@@ -23,7 +23,7 @@ create unique index uidx__t_target_data__all_columns
 
 ALTER TABLE @extschema@.t_auxiliary_data ADD COLUMN is_latest boolean default true not null;
 
-alter table nfiesta_test.t_auxiliary_data drop constraint uidx__t_auxiliary_data__plot_variable;
+alter table @extschema@.t_auxiliary_data drop constraint uidx__t_auxiliary_data__plot_variable;
 create unique index uidx__t_auxiliary_data__plot_variable
 	on @extschema@.t_auxiliary_data(plot, variable)
 	where is_latest = true;

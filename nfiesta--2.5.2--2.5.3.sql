@@ -12,13 +12,13 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-ALTER TABLE nfiesta_test.c_target_variable ADD UNIQUE (label);
-ALTER TABLE nfiesta_test.c_variable_type ADD UNIQUE (label);
-ALTER TABLE nfiesta_test.c_sub_population_category ADD UNIQUE (label);
-ALTER TABLE nfiesta_test.c_sub_population ADD UNIQUE (label);
-ALTER TABLE nfiesta_test.c_area_domain_category ADD UNIQUE (label);
-ALTER TABLE nfiesta_test.c_area_domain ADD UNIQUE (label);
-ALTER TABLE nfiesta_test.c_auxiliary_variable_category ADD UNIQUE (label);
+ALTER TABLE @extschema@.c_target_variable ADD UNIQUE (label);
+ALTER TABLE @extschema@.c_variable_type ADD UNIQUE (label);
+ALTER TABLE @extschema@.c_sub_population_category ADD UNIQUE (label);
+ALTER TABLE @extschema@.c_sub_population ADD UNIQUE (label);
+ALTER TABLE @extschema@.c_area_domain_category ADD UNIQUE (label);
+ALTER TABLE @extschema@.c_area_domain ADD UNIQUE (label);
+ALTER TABLE @extschema@.c_auxiliary_variable_category ADD UNIQUE (label);
 
 alter table @extschema@.t_estimation_cell_hierarchy rename column cell_sup to cell_superior;
 alter table @extschema@.t_estimation_cell_hierarchy alter column cell_superior set not null;
