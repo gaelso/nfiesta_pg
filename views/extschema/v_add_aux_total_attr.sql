@@ -17,6 +17,7 @@ with w_aux_total_variable as not materialized (
 	select t_aux_total.*, t_variable.id as t_variable__id
 	from @extschema@.t_aux_total
 	inner join @extschema@.t_variable on (t_aux_total.variable = t_variable.id)
+	where t_aux_total.is_latest
 )
 , w_node_sum as (
 	select

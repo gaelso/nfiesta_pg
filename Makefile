@@ -53,7 +53,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.4.9--2.4.10.sql \
 	nfiesta--2.4.10--2.4.11.sql \
 	nfiesta--2.4.11--2.5.0.sql \
-	nfiesta--2.5.0--2.5.1.sql
+	nfiesta--2.5.0--2.5.1.sql \
+	nfiesta--2.5.1--2.5.2.sql
 
 REGRESS = install_test so_version fn_inverse
 
@@ -69,7 +70,7 @@ installcheck-all:
 
 installcheck-fst:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst;" -c "create database contrib_regression_fst template contrib_regression;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst" REGRESS="fst_data fst_conf fst_update fst_analyze"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst" REGRESS="fst_data fst_conf fst_update fst_analyze fst_data_generations"
 
 installcheck-fst-1p:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_1p;" -c "create database contrib_regression_fst_1p template contrib_regression_fst;"
@@ -85,8 +86,7 @@ installcheck-rpa:
 
 installcheck-fst-add:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_add;" -c "create database contrib_regression_fst_add template contrib_regression_fst_2p;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_add_plot_level fst_add_aux_total fst_add_result"
-
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_result_generations fst_add_plot_level fst_add_aux_total fst_add_result"
 
 # postgres build stuff
 PG_CONFIG = pg_config

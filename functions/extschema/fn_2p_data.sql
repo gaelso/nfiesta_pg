@@ -146,7 +146,8 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 		inner join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
 		left join @extschema@.t_auxiliary_data on (
 			w_plot.gid = t_auxiliary_data.plot and
-			t_variable.id = t_auxiliary_data.variable)
+			t_variable.id = t_auxiliary_data.variable and
+			t_auxiliary_data.is_latest)
 	union all
 		select
 			w_plot.gid,
@@ -168,7 +169,8 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 		left join @extschema@.t_target_data on (
 			w_plot.gid = t_target_data.plot and
 			w_plot.reference_year_set = t_target_data.reference_year_set and
-			t_variable.id = t_target_data.variable)
+			t_variable.id = t_target_data.variable and
+			t_target_data.is_latest)
 );';
 analyze w_ldsity_plot;
 
@@ -344,6 +346,7 @@ with w_I AS NOT MATERIALIZED (
 		select estimation_cell as cell, t_variable.id as attribute, aux_total
 		from @extschema@.t_aux_total
 		inner join @extschema@.t_variable on (t_aux_total.variable = t_variable.id)
+		where t_aux_total.is_latest
 	)
 	, w_aux_ldsity as (
 		select distinct conf_id, r as attribute from w_X

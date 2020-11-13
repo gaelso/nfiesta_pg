@@ -25,7 +25,8 @@ with w_auxiliary_data_variable as not materialized (
 	inner join @extschema@.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is not null)
 	left join @extschema@.t_auxiliary_data on (
 		f_p_plot.gid = t_auxiliary_data.plot
-		and t_available_datasets.variable = t_auxiliary_data.variable)
+		and t_available_datasets.variable = t_auxiliary_data.variable
+		and t_auxiliary_data.is_latest)
 )
 , w_node_sum as (
 	select

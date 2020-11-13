@@ -26,7 +26,8 @@ with w_target_data_variable as not materialized (
 	left join @extschema@.t_target_data on (
 		f_p_plot.gid = t_target_data.plot
 		and t_available_datasets.variable = t_target_data.variable
-		and t_available_datasets.reference_year_set = t_target_data.reference_year_set)
+		and t_available_datasets.reference_year_set = t_target_data.reference_year_set
+		and t_target_data.is_latest)
 )
 , w_node_sum as (
 	select
