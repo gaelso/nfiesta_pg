@@ -13,7 +13,7 @@
 --
 
 CREATE VIEW @extschema@.v_estimation_cell_hierarchy AS
-SELECT cell_sup as node, array_agg(cell order by cell) AS edges
+SELECT cell_superior as node, array_agg(cell order by cell) AS edges
 FROM @extschema@.t_estimation_cell_hierarchy
-GROUP BY cell_sup
-ORDER BY cell_sup;
+GROUP BY cell_superior
+ORDER BY cell_superior;
