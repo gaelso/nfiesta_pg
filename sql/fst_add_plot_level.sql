@@ -93,7 +93,7 @@ order by plot, node;
 insert into nfiesta_test.c_auxiliary_variable values (2, 'f-a-z', 'forest altitude zone');
 insert into nfiesta_test.c_auxiliary_variable_category values (3, 2, 'forest-low', 'forest in lowlands');
 insert into nfiesta_test.c_auxiliary_variable_category values (4, 2, 'forest-hi', 'forest in mountains');
-insert into nfiesta_test.c_auxiliary_variable_category values (5, 2, 'forest', 'without distinction');
+insert into nfiesta_test.c_auxiliary_variable_category values (5, 2, 'forest-all', 'without distinction');
 
 insert into nfiesta_test.t_variable values (9,NULL,NULL,NULL,3), (10,NULL,NULL,NULL,4), (11,NULL,NULL,NULL,5);
 
