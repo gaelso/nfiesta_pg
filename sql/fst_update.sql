@@ -13,6 +13,6 @@
 --
 
 -- update extension
-ALTER EXTENSION nfiesta UPDATE TO '2.5.3';
+-- ALTER EXTENSION nfiesta UPDATE TO '2.5.X';
 
 -- insert data to new tables
