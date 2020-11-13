@@ -13,7 +13,7 @@
 --
 
 CREATE VIEW @extschema@.v_variable_hierarchy AS
-SELECT var_sup as node, array_agg(var order by var) AS edges
+SELECT variable_superior as node, array_agg(variable order by variable) AS edges
 FROM @extschema@.t_variable_hierarchy
-GROUP BY var_sup
-ORDER BY var_sup;
+GROUP BY variable_superior
+ORDER BY variable_superior;
