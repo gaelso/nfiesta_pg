@@ -36,6 +36,14 @@ create unique index uidx__t_aux_total__estimation_cell_variable
 	on @extschema@.t_aux_total(estimation_cell, variable)
 	where is_latest = true;
 
+--------------------------------------
+
+ALTER TABLE @extschema@.t_result ADD COLUMN is_latest boolean default true not null;
+
+create unique index uidx__t_result__estimate_conf
+	on @extschema@.t_result(estimate_conf)
+	where is_latest = true;
+
 --------------------------------------FUNCTIONS & VIEWS--------------------------------------
 
 -- <function name="fn_1p_data" schema="extschema" src="functions/extschema/fn_1p_data.sql">
