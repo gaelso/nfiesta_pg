@@ -40,6 +40,23 @@ create unique index uidx__t_aux_total__estimation_cell_variable
 
 ALTER TABLE @extschema@.t_result ADD COLUMN is_latest boolean default true not null;
 
+with w_data as (
+	select
+	id,
+	estimate_conf,
+	calc_started,
+	row_number() over
+		(partition by estimate_conf order by calc_started desc) as generation
+from @extschema@.t_result
+)
+update @extschema@.t_result set is_latest = False
+where id in (
+	select id
+	from w_data
+	where generation > 1
+	)
+;
+
 create unique index uidx__t_result__estimate_conf
 	on @extschema@.t_result(estimate_conf)
 	where is_latest = true;
