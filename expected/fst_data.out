@@ -424,10 +424,27 @@ COPY nfiesta_test.t_variable  FROM stdin;
 --
 -- Data for Name: t_variable_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
+CREATE FOREIGN TABLE csv.variable_hierarchy (
+	target_variable			integer		not null,
+	area_domain_category_sup	integer,
+	sub_population_category_sup	integer,
+	area_domain_category		integer,
+	sub_population_category		integer
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/variable_hierarchy.csv' );
 INSERT INTO nfiesta_test.t_variable_hierarchy (variable, variable_superior)
-VALUES
-(1,3),
-(2,3);
+select
+	(select id from nfiesta_test.t_variable
+		where t_variable.target_variable 		= variable_hierarchy.target_variable and
+		coalesce(t_variable.area_domain_category,0) 	= coalesce(variable_hierarchy.area_domain_category,0) AND
+		coalesce(t_variable.sub_population_category,0) 	= coalesce(variable_hierarchy.sub_population_category,0)
+	),
+	(select id from nfiesta_test.t_variable
+		where t_variable.target_variable 		= variable_hierarchy.target_variable and
+		coalesce(t_variable.area_domain_category,0) 	= coalesce(variable_hierarchy.area_domain_category_sup,0) AND
+		coalesce(t_variable.sub_population_category,0) 	= coalesce(variable_hierarchy.sub_population_category_sup,0)
+	)
+from csv.variable_hierarchy;
 --
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
