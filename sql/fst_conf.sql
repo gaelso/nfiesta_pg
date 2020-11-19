@@ -186,25 +186,6 @@ left join w_nfr on st_within(w_nfr.geom, w_nfrd.geom)
 order by w_nfrd.id, w_nfr.id;
 */
 
-INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_superior)
-VALUES
-(1, 123),
-(2, 124),
-(3, 124),
-(4, 124),
-(7, 124),
-(5, 125),
-(6, 125),
-(8, 125),
-(9, 126),
-(10, 126),
-(11, 127),
-(12, 127),
-(13, 127),
-(14, 127),
-(15, 127),
-(16, 127);
-
 /*
 with w_50km as (
 	select id, label, st_setsrid(geom, 5221) as geom from nfiesta_test.c_estimation_cell 
@@ -222,87 +203,29 @@ from w_50km
 left join w_25km on st_within(w_25km.geom, st_buffer(w_50km.geom, 10))
 order by w_50km.id, w_25km.id;
 */
+
+/*
+select
+	f_a_cell.gid as cell, f_a_cell_sup.gid as cell_sup
+from nfiesta_test.t_estimation_cell_hierarchy
+inner join nfiesta_test.c_estimation_cell as c_estimation_cell ON c_estimation_cell.id = t_estimation_cell_hierarchy.cell
+inner join nfiesta_test.c_estimation_cell as c_estimation_cell_sup ON c_estimation_cell_sup.id = t_estimation_cell_hierarchy.cell_superior
+inner join nfiesta_test.f_a_cell as f_a_cell ON f_a_cell.estimation_cell = c_estimation_cell.id
+inner join nfiesta_test.f_a_cell as f_a_cell_sup ON f_a_cell_sup.estimation_cell = c_estimation_cell_sup.id
+order by f_a_cell.gid, f_a_cell_sup.gid;
+*/
+
+CREATE FOREIGN TABLE csv.estimation_cell_hierarchy (
+	cell		integer		not null,
+	cell_sup	integer		not null
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/estimation_cell_hierarchy.csv' );
+
 INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_superior)
-VALUES
-(44, 17),
-(45, 18),
-(49, 19),
-(46, 20),
-(47, 20),
-(50, 20),
-(51, 20),
-(48, 21),
-(52, 21),
-(53, 21),
-(54, 22),
-(59, 22),
-(55, 23),
-(56, 23),
-(60, 23),
-(61, 23),
-(57, 24),
-(58, 24),
-(62, 24),
-(63, 24),
-(64, 25),
-(65, 26),
-(66, 26),
-(72, 26),
-(73, 26),
-(67, 27),
-(68, 27),
-(74, 27),
-(75, 27),
-(69, 28),
-(70, 28),
-(76, 28),
-(77, 28),
-(71, 29),
-(78, 29),
-(79, 30),
-(80, 30),
-(88, 30),
-(89, 30),
-(81, 31),
-(82, 31),
-(90, 31),
-(91, 31),
-(83, 32),
-(84, 32),
-(92, 32),
-(93, 32),
-(85, 33),
-(86, 33),
-(94, 33),
-(95, 33),
-(87, 34),
-(96, 34),
-(97, 35),
-(105, 35),
-(98, 36),
-(99, 36),
-(106, 36),
-(107, 36),
-(100, 37),
-(101, 37),
-(108, 37),
-(109, 37),
-(102, 38),
-(103, 38),
-(110, 38),
-(111, 38),
-(104, 39),
-(112, 40),
-(113, 40),
-(117, 40),
-(114, 41),
-(115, 41),
-(118, 41),
-(119, 41),
-(116, 42),
-(120, 42),
-(121, 43),
-(122, 43);
+select
+	(select estimation_cell from nfiesta_test.f_a_cell where gid = estimation_cell_hierarchy.cell),
+	(select estimation_cell from nfiesta_test.f_a_cell where gid = estimation_cell_hierarchy.cell_sup)
+from csv.estimation_cell_hierarchy;
 
 --
 -- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
