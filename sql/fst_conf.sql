@@ -206,25 +206,20 @@ order by w_50km.id, w_25km.id;
 
 /*
 select
-	f_a_cell.gid as cell, f_a_cell_sup.gid as cell_sup
+	cell, cell_superior
 from nfiesta_test.t_estimation_cell_hierarchy
-inner join nfiesta_test.c_estimation_cell as c_estimation_cell ON c_estimation_cell.id = t_estimation_cell_hierarchy.cell
-inner join nfiesta_test.c_estimation_cell as c_estimation_cell_sup ON c_estimation_cell_sup.id = t_estimation_cell_hierarchy.cell_superior
-inner join nfiesta_test.f_a_cell as f_a_cell ON f_a_cell.estimation_cell = c_estimation_cell.id
-inner join nfiesta_test.f_a_cell as f_a_cell_sup ON f_a_cell_sup.estimation_cell = c_estimation_cell_sup.id
-order by f_a_cell.gid, f_a_cell_sup.gid;
+order by cell, cell_superior;
 */
 
 CREATE FOREIGN TABLE csv.estimation_cell_hierarchy (
 	cell		integer		not null,
-	cell_sup	integer		not null
+	cell_superior	integer		not null
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/estimation_cell_hierarchy.csv' );
 
 INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_superior)
 select
-	(select estimation_cell from nfiesta_test.f_a_cell where gid = estimation_cell_hierarchy.cell),
-	(select estimation_cell from nfiesta_test.f_a_cell where gid = estimation_cell_hierarchy.cell_sup)
+	cell, cell_superior
 from csv.estimation_cell_hierarchy;
 
 --
