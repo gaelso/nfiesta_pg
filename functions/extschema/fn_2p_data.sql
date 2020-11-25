@@ -136,15 +136,18 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			t_variable.id as attribute,
 			t_cluster_configuration.plots_per_cluster,
 			w_plot.plot_is_in_cell,
-			t_auxiliary_data.value as ldsity,
+			coalesce(t_auxiliary_data.value, 0) as ldsity,
 			true as is_aux, false as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join @extschema@.t_auxiliary_data on w_plot.gid = t_auxiliary_data.plot 
-		inner join @extschema@.t_variable on t_variable.auxiliary_variable_category = t_auxiliary_data.auxiliary_variable_category
-		inner join w_configuration on t_variable.id = ANY (w_configuration.aux_attributes)
 		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join w_configuration on w_plot.conf_id = w_configuration.id
+		inner join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
+		left join @extschema@.t_auxiliary_data on (
+			w_plot.gid = t_auxiliary_data.plot and
+			t_variable.id = t_auxiliary_data.variable and
+			t_auxiliary_data.is_latest)
 	union all
 		select
 			w_plot.gid,
@@ -155,23 +158,19 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			t_variable.id as attribute,
 			t_cluster_configuration.plots_per_cluster,
 			w_plot.plot_is_in_cell,
-			t_target_data.value as ldsity,
+			coalesce(t_target_data.value, 0) as ldsity,
 			false as is_aux, true as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join @extschema@.t_target_data on (w_plot.gid = t_target_data.plot and w_plot.reference_year_set = t_target_data.reference_year_set)
-                inner join @extschema@.t_variable on (
-			t_target_data.target_variable = t_variable.target_variable and
-                        case when (t_variable.sub_population_category is not null) then
-                                t_target_data.sub_population_category = t_variable.sub_population_category
-                        else t_target_data.sub_population_category is null end and
-                        case when (t_variable.area_domain_category is not null) then
-                                t_target_data.area_domain_category = t_variable.area_domain_category
-                        else t_target_data.area_domain_category is null end
-	                )
-		inner join w_configuration on t_variable.id = ANY (w_configuration.target_attributes)
 		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join w_configuration on w_plot.conf_id = w_configuration.id
+                inner join @extschema@.t_variable on (t_variable.id = ANY (w_configuration.target_attributes))
+		left join @extschema@.t_target_data on (
+			w_plot.gid = t_target_data.plot and
+			w_plot.reference_year_set = t_target_data.reference_year_set and
+			t_variable.id = t_target_data.variable and
+			t_target_data.is_latest)
 );';
 analyze w_ldsity_plot;
 
@@ -346,7 +345,8 @@ with w_I AS NOT MATERIALIZED (
 	with w_aux_total as (
 		select estimation_cell as cell, t_variable.id as attribute, aux_total
 		from @extschema@.t_aux_total
-		inner join @extschema@.t_variable on (t_aux_total.auxiliary_variable_category = t_variable.auxiliary_variable_category)
+		inner join @extschema@.t_variable on (t_aux_total.variable = t_variable.id)
+		where t_aux_total.is_latest
 	)
 	, w_aux_ldsity as (
 		select distinct conf_id, r as attribute from w_X

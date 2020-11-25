@@ -384,28 +384,22 @@ CREATE FOREIGN TABLE csv.panels (
 	panel			character varying(20)		not null,
 	label			character varying(120)		not null,
 	cluster_configuration	character varying(20)		not null,
+	cluster_count		integer				not null,
+	plot_count		integer				not null,
 	comment			text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/panels.csv' );
 
-insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, comment)
+insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, cluster_count, plot_count, comment)
 select
 	(select id from nfiesta_test.t_stratum where t_stratum.stratum = panels.stratum) as stratum,
 	panel,
 	(select id from nfiesta_test.t_cluster_configuration where t_cluster_configuration.cluster_configuration = panels.cluster_configuration) as cluster_configuration,
 	label,
+	cluster_count,
+	plot_count,
 	comment
 from csv.panels ;
-
-/*COPY nfiesta_test.t_panel  FROM stdin;
-1	1	\N	NFRD7- 2plots	2	NFRD7- 2 plots within rotated cluster	\N
-2	3	\N	NFRD12- 2plots	2	NFRD12- 2 plots within rotated cluster	\N
-5	5	\N	NFRD14- 1plot, s2a	1	NFRD14- 1 s2a center plot within cluster	\N
-6	2	\N	NFRD11- 1plot, s2a	1	NFRD11- 1 s2a center plot within cluster	\N
-7	2	\N	NFRD11- 1plot, s2b	1	NFRD11- 1 s2b center plot within cluster	\N
-8	4	\N	NFRD13- 1plot, s2a	1	NFRD13- 1 s2a center plot within cluster	\N
-9	4	\N	NFRD13- 1plot, s2b	1	NFRD13- 1 s2b center plot within cluster	\N
-\.*/
 
 with w_stratum as (
 	SELECT
@@ -654,6 +648,51 @@ select t_panel__id, t_reference_year_set__id from w_data;
 ;
 
 --
+-- Data for Name: t_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+COPY nfiesta_test.t_variable  FROM stdin;
+1	1	\N	1	\N
+2	1	\N	2	\N
+3	1	\N	\N	\N
+4	2	\N	\N	\N
+5	\N	\N	\N	1
+6	\N	\N	\N	2
+\.
+
+--
+-- Data for Name: t_variable_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+CREATE FOREIGN TABLE csv.variable_hierarchy (
+	target_variable			integer		not null,
+	area_domain_category_sup	integer,
+	sub_population_category_sup	integer,
+	area_domain_category		integer,
+	sub_population_category		integer
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/variable_hierarchy.csv' );
+
+with w_data as (
+	select
+		(select id from nfiesta_test.t_variable
+			where t_variable.target_variable                = variable_hierarchy.target_variable and
+			coalesce(t_variable.area_domain_category,0)     = coalesce(variable_hierarchy.area_domain_category,0) AND
+			coalesce(t_variable.sub_population_category,0)  = coalesce(variable_hierarchy.sub_population_category,0)
+		) as variable,
+		(select id from nfiesta_test.t_variable
+			where t_variable.target_variable                = variable_hierarchy.target_variable and
+			coalesce(t_variable.area_domain_category,0)     = coalesce(variable_hierarchy.area_domain_category_sup,0) AND
+			coalesce(t_variable.sub_population_category,0)  = coalesce(variable_hierarchy.sub_population_category_sup,0)
+		) as variable_superior
+	from csv.variable_hierarchy
+)
+INSERT INTO nfiesta_test.t_variable_hierarchy (variable, variable_superior)
+select variable, variable_superior from w_data
+where variable is not null and variable_superior is not null
+;
+
+--
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -671,12 +710,15 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' );
 
-insert into nfiesta_test.t_auxiliary_data(plot, auxiliary_variable_category, value)
+insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
-	(select id from nfiesta_test.c_auxiliary_variable_category where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category),
-	value
-from csv.plot_auxiliary_data;
+	value,
+	(select t_variable.id from nfiesta_test.t_variable inner join nfiesta_test.c_auxiliary_variable_category
+		on t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id
+		where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category)
+from csv.plot_auxiliary_data
+where value != 0;
 
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -700,204 +742,265 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' );
 
-insert into nfiesta_test.t_target_data(plot, target_variable, sub_population_category, value, area_domain_category, reference_year_set)
+insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_target_data.plot),
-	target_variable,
-	sub_population_category,
 	value,
-	area_domain_category,
-	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set)
-from csv.plot_target_data;
+	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
+	(select id from
+		(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
+		where (
+		plot_target_data.target_variable = t_variable.target_variable and
+		case when (t_variable.sub_population_category is not null) then
+			plot_target_data.sub_population_category = t_variable.sub_population_category
+		else plot_target_data.sub_population_category is null end and
+		case when (t_variable.area_domain_category is not null) then
+			plot_target_data.area_domain_category = t_variable.area_domain_category
+		else plot_target_data.area_domain_category is null end
+		))
+from csv.plot_target_data
+where value != 0;
+
+
+--
+-- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+COPY nfiesta_test.t_available_datasets  FROM stdin;
+1	1	2	1
+2	1	2	2
+3	1	2	3
+4	1	2	4
+5	2	2	1
+6	2	2	2
+7	2	2	3
+8	2	2	4
+9	3	3	1
+10	3	3	2
+11	3	3	3
+12	3	3	4
+13	4	3	1
+14	4	3	2
+15	4	3	3
+16	4	3	4
+17	6	3	1
+18	6	3	2
+19	6	3	3
+20	6	3	4
+21	1	\N	5
+22	1	\N	6
+23	2	\N	5
+24	2	\N	6
+25	3	\N	5
+26	3	\N	6
+27	4	\N	5
+28	4	\N	6
+29	5	\N	5
+30	5	\N	6
+31	6	\N	5
+32	6	\N	6
+33	7	\N	5
+34	7	\N	6
+\.
+
+--
+-- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+
+SELECT pg_catalog.setval('nfiesta_test.t_available_datasets_id_seq', (select max(id) from nfiesta_test.t_available_datasets), true);
 
 --
 -- Name: c_area_domain_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_area_domain_category_id_seq', 3, false);
+SELECT pg_catalog.setval('nfiesta_test.c_area_domain_category_id_seq', (select max(id) from nfiesta_test.c_area_domain_category), true);
 
 
 --
 -- Name: c_area_domain_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_area_domain_id_seq', 2, false);
+SELECT pg_catalog.setval('nfiesta_test.c_area_domain_id_seq', (select max(id) from nfiesta_test.c_area_domain), true);
 
 
 --
 -- Name: c_auxiliary_variable_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_auxiliary_variable_category_id_seq', 3, false);
+SELECT pg_catalog.setval('nfiesta_test.c_auxiliary_variable_category_id_seq', (select max(id) from nfiesta_test.c_auxiliary_variable_category), true);
 
 
 --
 -- Name: c_auxiliary_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_auxiliary_variable_id_seq', 2, false);
+SELECT pg_catalog.setval('nfiesta_test.c_auxiliary_variable_id_seq', (select max(id) from nfiesta_test.c_auxiliary_variable), true);
 
 
 --
 -- Name: c_country_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_country_id_seq', 2, false);
+SELECT pg_catalog.setval('nfiesta_test.c_country_id_seq', (select max(id) from nfiesta_test.c_country), true);
 
 
 --
 -- Name: c_estimation_cell_collection_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_collection_id_seq', 5, false);
+SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_collection_id_seq', (select max(id) from nfiesta_test.c_estimation_cell_collection), true);
 
 
 --
 -- Name: c_estimation_cell_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_id_seq', 128, false);
+SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_id_seq', (select max(id) from nfiesta_test.c_estimation_cell), true);
 
 
 --
 -- Name: c_state_or_change_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_state_or_change_id_seq', 3, false);
+SELECT pg_catalog.setval('nfiesta_test.c_state_or_change_id_seq', (select max(id) from nfiesta_test.c_state_or_change), true);
 
 
 --
 -- Name: c_sub_population_category_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_sub_population_category_id_seq', 1, false);
+SELECT pg_catalog.setval('nfiesta_test.c_sub_population_category_id_seq', (select max(id) from nfiesta_test.c_sub_population_category), true);
 
 
 --
 -- Name: c_sub_population_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_sub_population_id_seq', 2, false);
+SELECT pg_catalog.setval('nfiesta_test.c_sub_population_id_seq', (select max(id) from nfiesta_test.c_sub_population), true);
 
 
 --
 -- Name: c_target_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_target_variable_id_seq', 5, false);
+SELECT pg_catalog.setval('nfiesta_test.c_target_variable_id_seq', (select max(id) from nfiesta_test.c_target_variable), true);
 
 
 --
 -- Name: c_variable_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_variable_type_id_seq', 3, false);
+SELECT pg_catalog.setval('nfiesta_test.c_variable_type_id_seq', (select max(id) from nfiesta_test.c_variable_type), true);
 
 
 --
 -- Name: cm_cluster2panel_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.cm_cluster2panel_mapping_id_seq', 16526, false);
+SELECT pg_catalog.setval('nfiesta_test.cm_cluster2panel_mapping_id_seq', (select max(id) from nfiesta_test.cm_cluster2panel_mapping), true);
 
 
 --
 -- Name: cm_plot2cell_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.cm_plot2cell_mapping_id_seq', 45764, true);
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2cell_mapping_id_seq', (select max(id) from nfiesta_test.cm_plot2cell_mapping), true);
 
 
 --
 -- Name: cm_plot2cluster_config_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.cm_plot2cluster_config_mapping_id_seq', 30570, true);
+SELECT pg_catalog.setval('nfiesta_test.cm_plot2cluster_config_mapping_id_seq', (select max(id) from nfiesta_test.cm_plot2cluster_config_mapping), true);
 
 
 --
 -- Name: cm_refyearset2panel_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.cm_refyearset2panel_mapping_id_seq', 13, false);
+SELECT pg_catalog.setval('nfiesta_test.cm_refyearset2panel_mapping_id_seq', (select max(id) from nfiesta_test.cm_refyearset2panel_mapping), true);
 
 
 --
 -- Name: f_p_plot_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.f_p_plot_gid_seq', 15285, true);
+SELECT pg_catalog.setval('nfiesta_test.f_p_plot_gid_seq', (select max(gid) from nfiesta_test.f_p_plot), true);
 
 
 --
 -- Name: t_auxiliary_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
-
-SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', 15285, true);
+SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', (select max(id) from nfiesta_test.t_auxiliary_data), true);
 
 
 --
 -- Name: t_cluster_configuration_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_cluster_configuration_id_seq', 4, false);
+SELECT pg_catalog.setval('nfiesta_test.t_cluster_configuration_id_seq', (select max(id) from nfiesta_test.t_cluster_configuration), true);
 
 
 --
 -- Name: t_cluster_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_cluster_id_seq', 11208, true);
+SELECT pg_catalog.setval('nfiesta_test.t_cluster_id_seq', (select max(id) from nfiesta_test.t_cluster), true);
 
 
 --
 -- Name: t_inventory_campaign_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_inventory_campaign_id_seq', 4, false);
+SELECT pg_catalog.setval('nfiesta_test.t_inventory_campaign_id_seq', (select max(id) from nfiesta_test.t_inventory_campaign), true);
 
 
 --
 -- Name: t_panel_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_panel_id_seq', 10, false);
+SELECT pg_catalog.setval('nfiesta_test.t_panel_id_seq', (select max(id) from nfiesta_test.t_panel), true);
 
 
 --
 -- Name: t_plot_measurement_dates_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_plot_measurement_dates_id_seq', 1, false);
+SELECT pg_catalog.setval('nfiesta_test.t_plot_measurement_dates_id_seq', (select max(id) from nfiesta_test.t_plot_measurement_dates), true);
 
 
 --
 -- Name: t_reference_year_set_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_reference_year_set_id_seq', 19, false);
+SELECT pg_catalog.setval('nfiesta_test.t_reference_year_set_id_seq', (select max(id) from nfiesta_test.t_reference_year_set), true);
 
 
 --
 -- Name: t_strata_set_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_strata_set_id_seq', 3, false);
+SELECT pg_catalog.setval('nfiesta_test.t_strata_set_id_seq', (select max(id) from nfiesta_test.t_strata_set), true);
 
 
 --
 -- Name: t_stratum_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_stratum_id_seq', 6, false);
+SELECT pg_catalog.setval('nfiesta_test.t_stratum_id_seq', (select max(id) from nfiesta_test.t_stratum), true);
 
 
 --
 -- Name: t_target_data_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_target_data_id_seq', 89113, true);
+SELECT pg_catalog.setval('nfiesta_test.t_target_data_id_seq', (select max(id) from nfiesta_test.t_target_data), true);
 
+--
+-- Name: t_variable_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+
+SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', (select max(id) from nfiesta_test.t_variable), true);
 
 --
 -- PostgreSQL database dump complete

@@ -81,7 +81,7 @@ select
 	v_conf_overview.model_description,
 	v_conf_overview.force_synthetic,
 	denom.force_synthetic as force_synthetic__denom,
-	round(point::numeric, 10) as point, round(var::numeric, 10) as var, min_ssize, act_ssize, sampling_units
+	round(point::numeric, 10) as point, round(var::numeric, 10) as var, round(min_ssize::numeric, 8) as min_ssize, act_ssize, sampling_units
 from nfiesta_test.t_result
 inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
 inner join nfiesta_test.t_total_estimate_conf as denom on (v_conf_overview.total_estimate_conf__denom = denom.id )
