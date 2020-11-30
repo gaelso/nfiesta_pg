@@ -15,6 +15,7 @@
 create view @extschema@.v_add_res_total_attr as
 with w_result_variable as not materialized (
 	select
+		t_result.estimate_conf,
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
@@ -29,19 +30,22 @@ with w_result_variable as not materialized (
 	select
 		estimation_cell,
 		w_result_variable.t_variable__id, aux_conf, force_synthetic,
+		estimate_conf as node_estimate_confs,
 		sum(point) as node_sum
 	from w_result_variable
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic
+	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic, estimate_conf
+	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic, estimate_conf
 )
 , w_edge_sum as (
 	select
 		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic,
+		w_node_sum.node_estimate_confs,
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
 		array_agg(w_result_variable.t_variable__id order by w_result_variable.t_variable__id) as edges_found,
+		array_agg(w_result_variable.estimate_conf order by w_result_variable.estimate_conf) as edges_estimate_confs,
 		sum(w_result_variable.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
@@ -54,11 +58,21 @@ with w_result_variable as not materialized (
 			w_result_variable.force_synthetic is null and w_node_sum.force_synthetic is null then true
 			else w_result_variable.force_synthetic = w_node_sum.force_synthetic end
 		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
+		v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 , w_diff as (
 	select
-		*,
+		estimation_cell,
+		aux_conf,
+		force_synthetic,
+		node_estimate_confs	as estimate_conf,
+		node			as variable,
+		node_sum		as point_est,
+		edges_sum		as point_est_sum,
+		edges_def		as variables_def,
+		edges_found		as variables_found,
+		edges_estimate_confs	as estimate_confs_found,
 		case
 			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
@@ -68,3 +82,6 @@ with w_result_variable as not materialized (
 )
 select * from w_diff order by diff desc
 ;
+
+comment on view @extschema@.v_add_res_total_attr is 'View showing attribute additivity of total estimates.';
+comment on column @extschema@.v_add_res_total_attr.estimation_cell is 'Estimation cell of estimate.';
