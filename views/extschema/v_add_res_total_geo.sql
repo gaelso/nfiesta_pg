@@ -13,8 +13,9 @@
 --
 
 create view @extschema@.v_add_res_total_geo as
-with w_result_est_cell as not materialized (
+with w_res_cell_var as not materialized (
 	select
+		t_result.estimate_conf,
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
@@ -28,37 +29,52 @@ with w_result_est_cell as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_est_cell.t_variable__id, aux_conf, force_synthetic,
+		w_res_cell_var.t_variable__id, aux_conf, force_synthetic,
+		estimate_conf as node_estimate_confs,
 		sum(point) as node_sum
-	from w_result_est_cell
-	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_result_est_cell.estimation_cell)
-	group by estimation_cell, w_result_est_cell.t_variable__id, aux_conf, force_synthetic
-	order by estimation_cell, w_result_est_cell.t_variable__id, aux_conf, force_synthetic
+	from w_res_cell_var
+	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_res_cell_var.estimation_cell)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, w_node_sum.t_variable__id as variable, w_node_sum.aux_conf, w_node_sum.force_synthetic,
+		w_node_sum.t_variable__id as variable,
+		w_node_sum.aux_conf,
+		w_node_sum.force_synthetic,
+		w_node_sum.node_estimate_confs,
 		v_estimation_cell_hierarchy.node,
 		w_node_sum.node_sum,
 		v_estimation_cell_hierarchy.edges as edges_def,
-		array_agg(w_result_est_cell.estimation_cell order by w_result_est_cell.estimation_cell) as edges_found,
-		sum(w_result_est_cell.point) as edges_sum
+		array_agg(w_res_cell_var.estimation_cell order by w_res_cell_var.estimation_cell) as edges_found,
+		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
+		sum(w_res_cell_var.point) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
-	left join w_result_est_cell on (
-		w_result_est_cell.t_variable__id = w_node_sum.t_variable__id
+	left join w_res_cell_var on (
+		w_res_cell_var.t_variable__id = w_node_sum.t_variable__id
 		and case when
-			w_result_est_cell.aux_conf is null and w_node_sum.aux_conf is null then true
-			else w_result_est_cell.aux_conf = w_node_sum.aux_conf end
+			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
 		and case when
-			w_result_est_cell.force_synthetic is null and w_node_sum.force_synthetic is null then true
-			else w_result_est_cell.force_synthetic = w_node_sum.force_synthetic end
-		and w_result_est_cell.estimation_cell = any(v_estimation_cell_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.t_variable__id, w_node_sum.aux_conf, w_node_sum.force_synthetic, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
+			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
+		and w_res_cell_var.estimation_cell = any(v_estimation_cell_hierarchy.edges))
+	group by w_node_sum.t_variable__id, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
+		v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
 )
 , w_diff as (
 	select
-		*,
+		variable,
+		aux_conf,
+		force_synthetic,
+		node_estimate_confs	as estimate_conf,
+		node			as estimation_cell,
+		node_sum		as point_est,
+		edges_sum		as point_est_sum,
+		edges_def		as estimation_cells_def,
+		edges_found		as estimation_cells_found,
+		edges_estimate_confs	as estimate_confs_found,
 		case
 			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
