@@ -192,7 +192,7 @@ with w_res_cell_var as not materialized (
 		estimate_conf as node_estimate_confs,
 		sum(point) as node_sum
 	from w_res_cell_var
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_res_cell_var.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
 	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
 	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
 )
@@ -202,14 +202,14 @@ with w_res_cell_var as not materialized (
 		w_node_sum.aux_conf,
 		w_node_sum.force_synthetic,
 		w_node_sum.node_estimate_confs,
-		v_variable_hierarchy.node,
+		hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges as edges_def,
+		hierarchy.edges as edges_def,
 		array_agg(w_res_cell_var.t_variable__id order by w_res_cell_var.t_variable__id) as edges_found,
 		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
 		sum(w_res_cell_var.point) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_node_sum.t_variable__id)
 	left join w_res_cell_var on (
 		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
 		and case when
@@ -218,9 +218,9 @@ with w_res_cell_var as not materialized (
 		and case when
 			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
 			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
-		and w_res_cell_var.t_variable__id = any(v_variable_hierarchy.edges))
+		and w_res_cell_var.t_variable__id = any(hierarchy.edges))
 	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
-		v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+		hierarchy.node, w_node_sum.node_sum, hierarchy.edges
 )
 , w_diff as (
 	select
@@ -296,7 +296,7 @@ with w_res_cell_var as not materialized (
 		estimate_conf as node_estimate_confs,
 		sum(point) as node_sum
 	from w_res_cell_var
-	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_res_cell_var.estimation_cell)
+	inner join @extschema@.v_estimation_cell_hierarchy as hierarchy on (hierarchy.node = w_res_cell_var.estimation_cell)
 	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
 	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
 )
@@ -306,14 +306,14 @@ with w_res_cell_var as not materialized (
 		w_node_sum.aux_conf,
 		w_node_sum.force_synthetic,
 		w_node_sum.node_estimate_confs,
-		v_estimation_cell_hierarchy.node,
+		hierarchy.node,
 		w_node_sum.node_sum,
-		v_estimation_cell_hierarchy.edges as edges_def,
+		hierarchy.edges as edges_def,
 		array_agg(w_res_cell_var.estimation_cell order by w_res_cell_var.estimation_cell) as edges_found,
 		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
 		sum(w_res_cell_var.point) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
+	inner join @extschema@.v_estimation_cell_hierarchy as hierarchy on (hierarchy.node = w_node_sum.estimation_cell)
 	left join w_res_cell_var on (
 		w_res_cell_var.t_variable__id = w_node_sum.t_variable__id
 		and case when
@@ -322,9 +322,9 @@ with w_res_cell_var as not materialized (
 		and case when
 			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
 			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
-		and w_res_cell_var.estimation_cell = any(v_estimation_cell_hierarchy.edges))
+		and w_res_cell_var.estimation_cell = any(hierarchy.edges))
 	group by w_node_sum.t_variable__id, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
-		v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
+		hierarchy.node, w_node_sum.node_sum, hierarchy.edges
 )
 , w_diff as (
 	select
