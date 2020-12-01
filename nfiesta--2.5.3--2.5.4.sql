@@ -244,18 +244,19 @@ with w_res_cell_var as not materialized (
 select * from w_diff order by diff desc
 ;
 
-comment on view @extschema@.v_add_res_total_attr			is 'View showing attribute additivity of total estimates. Attributes (variables) constitute hierarchy / graph ';
-comment on column @extschema@.v_add_res_total_attr.estimation_cell 	is 'Estimation cell of estimate. FKEY to c_estimation_cell.';
-comment on column @extschema@.v_add_res_total_attr.aux_conf 		is 'Auxiliary configuration of estimate.';
-comment on column @extschema@.v_add_res_total_attr.force_synthetic 	is 'Parameter showing if estimate is forced to be synthetic.';
+comment on view @extschema@.v_add_res_total_attr is 'View showing attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.';
+
+comment on column @extschema@.v_add_res_total_attr.estimation_cell 	is 'Estimate estimation cell. FKEY to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_total_attr.aux_conf 		is 'Estimate auxiliary configuration. FKEY to t_aux_conf.id.';
+comment on column @extschema@.v_add_res_total_attr.force_synthetic 	is 'Parameter showing whether estimate is forced to be synthetic.';
 comment on column @extschema@.v_add_res_total_attr.estimate_conf	is 'Estimate configuration id. FKEY to t_estimate_conf.id.';
-comment on column @extschema@.v_add_res_total_attr.variable		is 'Variable of estimate. FKEY to t_variable.';
-comment on column @extschema@.v_add_res_total_attr.point_est		is 'Point estimate of superior / agregate set. NODE in graph terminology.';
-comment on column @extschema@.v_add_res_total_attr.point_est_sum	is 'Sum of point estimates belonging to superior set. EDGES in graph terminology.';
-comment on column @extschema@.v_add_res_total_attr.variables_def	is 'Variables defined in hierarchy.';
-comment on column @extschema@.v_add_res_total_attr.variables_found	is 'Variables found in data.';
-comment on column @extschema@.v_add_res_total_attr.estimate_confs_found	is 'Estimate configurations found in data.';
-comment on column @extschema@.v_add_res_total_attr.diff			is 'Relative difference between superior estimate and sum of descendats.';
+comment on column @extschema@.v_add_res_total_attr.variable		is 'Estimate attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_res_total_attr.point_est		is 'Aggregated class point estimate.';
+comment on column @extschema@.v_add_res_total_attr.point_est_sum	is 'Sum of sub-classes point estimates (belonging to aggregated class).';
+comment on column @extschema@.v_add_res_total_attr.variables_def	is 'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_res_total_attr.variables_found	is 'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_res_total_attr.estimate_confs_found	is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
+comment on column @extschema@.v_add_res_total_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 
 -- </view>
 
@@ -347,6 +348,20 @@ with w_res_cell_var as not materialized (
 )
 select * from w_diff order by diff desc
 ;
+
+comment on view @extschema@.v_add_res_total_geo is 'View showing geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.';
+
+comment on column @extschema@.v_add_res_total_geo.variable			is 'Estimate attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_res_total_geo.aux_conf 			is 'Estimate auxiliary configuration. FKEY to t_aux_conf.id.';
+comment on column @extschema@.v_add_res_total_geo.force_synthetic 		is 'Parameter showing whether estimate is forced to be synthetic.';
+comment on column @extschema@.v_add_res_total_geo.estimate_conf			is 'Estimate configuration id. FKEY to t_estimate_conf.id.';
+comment on column @extschema@.v_add_res_total_geo.estimation_cell 		is 'Estimate estimation cell. FKEY to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_total_geo.point_est			is 'Aggregated class point estimate.';
+comment on column @extschema@.v_add_res_total_geo.point_est_sum			is 'Sum of sub-classes point estimates (belonging to aggregated class).';
+comment on column @extschema@.v_add_res_total_geo.estimation_cells_def		is 'Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_total_geo.estimation_cells_found	is 'Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_total_geo.estimate_confs_found		is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
+comment on column @extschema@.v_add_res_total_geo.diff				is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 
 -- </view>
 
