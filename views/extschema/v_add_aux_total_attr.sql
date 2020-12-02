@@ -13,40 +13,48 @@
 --
 
 create view @extschema@.v_add_aux_total_attr as
-with w_aux_total_variable as not materialized (
-	select t_aux_total.*, t_variable.id as t_variable__id
+with w_auxtotal_cell_var as not materialized (
+	select
+		t_aux_total.estimation_cell,
+		t_aux_total.aux_total,
+		t_aux_total.variable
 	from @extschema@.t_aux_total
-	inner join @extschema@.t_variable on (t_aux_total.variable = t_variable.id)
 	where t_aux_total.is_latest
 )
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_aux_total_variable.t_variable__id,
+		variable,
 		sum(aux_total) as node_sum
-	from w_aux_total_variable
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_aux_total_variable.t_variable__id)
-	group by estimation_cell, w_aux_total_variable.t_variable__id
+	from w_auxtotal_cell_var
+	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_auxtotal_cell_var.variable)
+	group by estimation_cell, variable
+	order by estimation_cell, variable
 )
 , w_edge_sum as (
 	select
 		w_node_sum.estimation_cell,
-		v_variable_hierarchy.node,
+		hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_aux_total_variable.t_variable__id order by w_aux_total_variable.t_variable__id) as edges_found,
-		sum(w_aux_total_variable.aux_total) as edges_sum
+		hierarchy.edges as edges_def,
+		array_agg(w_auxtotal_cell_var.variable order by w_auxtotal_cell_var.variable) as edges_found,
+		sum(w_auxtotal_cell_var.aux_total) as edges_sum
 
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
-	left join w_aux_total_variable on (
-		w_aux_total_variable.estimation_cell = w_node_sum.estimation_cell
-		and w_aux_total_variable.t_variable__id = any(v_variable_hierarchy.edges))
-	group by w_node_sum.estimation_cell, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_node_sum.variable)
+	left join w_auxtotal_cell_var on (
+		w_auxtotal_cell_var.estimation_cell = w_node_sum.estimation_cell
+		and w_auxtotal_cell_var.variable = any(hierarchy.edges))
+	group by w_node_sum.estimation_cell, hierarchy.node, w_node_sum.node_sum, hierarchy.edges
 )
 , w_diff as (
 	select
-		*,
+		estimation_cell,
+		node,
+		node_sum,
+		edges_def,
+		edges_found,
+		edges_sum,
 		case
 			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
