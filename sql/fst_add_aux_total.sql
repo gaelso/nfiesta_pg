@@ -1,10 +1,11 @@
 select estimation_cell,
-	node, round(node_sum::numeric, 10) as node_sum,
-	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
+	variable, round(aux_total::numeric, 10) as aux_total,
+	round(aux_total_sum::numeric, 10) as aux_total_sum,
+	variables_def, variables_found,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_aux_total_attr
 where diff > 0.01 or diff is null
-order by estimation_cell, node;
+order by variable, estimation_cell;
 
 insert into nfiesta_test.t_aux_total (estimation_cell, aux_total, variable)
 values
@@ -13,19 +14,21 @@ values
 (1, 150000.5, 11);
 
 select estimation_cell,
-	node, round(node_sum::numeric, 10) as node_sum,
-	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
+	variable, round(aux_total::numeric, 10) as aux_total,
+	round(aux_total_sum::numeric, 10) as aux_total_sum,
+	variables_def, variables_found,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_aux_total_attr
 where diff > 0.01 or diff is null
-order by estimation_cell, node;
+order by variable, estimation_cell;
 
 ------------------------------------------
 
-select estimation_cell, variable,
-	node, round(node_sum::numeric, 10) as node_sum,
-	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
+select variable,
+	estimation_cell, round(aux_total::numeric, 10) as aux_total,
+	round(aux_total_sum::numeric, 10) as aux_total_sum,
+	estimation_cells_def, estimation_cells_found,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_aux_total_geo
 where diff > 0.01 or diff is null
-order by estimation_cell, variable, node;
+order by estimation_cell, variable;

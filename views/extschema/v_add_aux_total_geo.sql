@@ -13,39 +13,47 @@
 --
 
 create view @extschema@.v_add_aux_total_geo as
-with w_aux_total_est_cell as not materialized (
-	select t_aux_total.*, c_estimation_cell.id as c_estimation_cell__id
+with w_auxtotal_cell_var as not materialized (
+	select
+		t_aux_total.estimation_cell,
+		t_aux_total.aux_total,
+		t_aux_total.variable
 	from @extschema@.t_aux_total
-	inner join @extschema@.c_estimation_cell on (t_aux_total.estimation_cell = c_estimation_cell.id)
 	where t_aux_total.is_latest
 )
 , w_node_sum as (
 	select
-		w_aux_total_est_cell.estimation_cell, w_aux_total_est_cell.variable,
+		estimation_cell,
+		variable,
 		sum(aux_total) as node_sum
-	from w_aux_total_est_cell
-	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_aux_total_est_cell.c_estimation_cell__id)
-	group by w_aux_total_est_cell.estimation_cell, w_aux_total_est_cell.variable
-	order by w_aux_total_est_cell.estimation_cell, w_aux_total_est_cell.variable
+	from w_auxtotal_cell_var
+	inner join @extschema@.v_estimation_cell_hierarchy	as hierarchy on (hierarchy.node = w_auxtotal_cell_var.estimation_cell)
+	group by estimation_cell, variable
+	order by estimation_cell, variable
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, w_node_sum.variable,
-		v_estimation_cell_hierarchy.node,
+		w_node_sum.variable,
+		hierarchy.node,
 		w_node_sum.node_sum,
-		v_estimation_cell_hierarchy.edges as edges_def,
-		array_agg(w_aux_total_est_cell.c_estimation_cell__id order by w_aux_total_est_cell.c_estimation_cell__id) as edges_found,
-		sum(w_aux_total_est_cell.aux_total) as edges_sum
+		hierarchy.edges as edges_def,
+		array_agg(w_auxtotal_cell_var.estimation_cell order by w_auxtotal_cell_var.estimation_cell) as edges_found,
+		sum(w_auxtotal_cell_var.aux_total) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_estimation_cell_hierarchy on (v_estimation_cell_hierarchy.node = w_node_sum.estimation_cell)
-	left join w_aux_total_est_cell on (
-		w_aux_total_est_cell.variable = w_node_sum.variable
-		and w_aux_total_est_cell.c_estimation_cell__id = any(v_estimation_cell_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.variable, v_estimation_cell_hierarchy.node, w_node_sum.node_sum, v_estimation_cell_hierarchy.edges
+	inner join @extschema@.v_estimation_cell_hierarchy	as hierarchy on (hierarchy.node = w_node_sum.estimation_cell)
+	left join w_auxtotal_cell_var on (
+		w_auxtotal_cell_var.variable = w_node_sum.variable
+		and w_auxtotal_cell_var.estimation_cell = any(hierarchy.edges))
+	group by w_node_sum.variable, hierarchy.node, w_node_sum.node_sum, hierarchy.edges
 )
 , w_diff as (
 	select
-		*,
+		variable,
+		node		as estimation_cell,
+		node_sum	as aux_total,
+		edges_sum	as aux_total_sum,
+		edges_def	as estimation_cells_def,
+		edges_found	as estimation_cells_found,
 		case
 			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
@@ -55,3 +63,13 @@ with w_aux_total_est_cell as not materialized (
 )
 select * from w_diff order by diff desc
 ;
+
+comment on view @extschema@.v_add_aux_total_geo is 'View showing attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.';
+
+comment on column @extschema@.v_add_aux_total_geo.variable			is 'Auxiliary total attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_aux_total_geo.estimation_cell 		is 'Auxiliary total estimation cell. FKEY to c_estimation_cell.id.';
+comment on column @extschema@.v_add_aux_total_geo.aux_total			is 'Aggregated class auxiliary total.';
+comment on column @extschema@.v_add_aux_total_geo.aux_total_sum			is 'Sum of sub-classes auxiliary total. (belonging to aggregated class).';
+comment on column @extschema@.v_add_aux_total_geo.estimation_cells_def		is 'Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.';
+comment on column @extschema@.v_add_aux_total_geo.estimation_cells_found	is 'Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.';
+comment on column @extschema@.v_add_aux_total_geo.diff				is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';

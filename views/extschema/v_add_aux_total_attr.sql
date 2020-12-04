@@ -27,7 +27,7 @@ with w_auxtotal_cell_var as not materialized (
 		variable,
 		sum(aux_total) as node_sum
 	from w_auxtotal_cell_var
-	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_auxtotal_cell_var.variable)
+	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_auxtotal_cell_var.variable)
 	group by estimation_cell, variable
 	order by estimation_cell, variable
 )
@@ -39,9 +39,8 @@ with w_auxtotal_cell_var as not materialized (
 		hierarchy.edges as edges_def,
 		array_agg(w_auxtotal_cell_var.variable order by w_auxtotal_cell_var.variable) as edges_found,
 		sum(w_auxtotal_cell_var.aux_total) as edges_sum
-
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_node_sum.variable)
+	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_node_sum.variable)
 	left join w_auxtotal_cell_var on (
 		w_auxtotal_cell_var.estimation_cell = w_node_sum.estimation_cell
 		and w_auxtotal_cell_var.variable = any(hierarchy.edges))
@@ -50,11 +49,11 @@ with w_auxtotal_cell_var as not materialized (
 , w_diff as (
 	select
 		estimation_cell,
-		node,
-		node_sum,
-		edges_def,
-		edges_found,
-		edges_sum,
+		node			as variable,
+		node_sum		as aux_total,
+		edges_sum		as aux_total_sum,
+		edges_def		as variables_def,
+		edges_found		as variables_found,
 		case
 			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
@@ -64,3 +63,13 @@ with w_auxtotal_cell_var as not materialized (
 )
 select * from w_diff order by diff desc
 ;
+
+comment on view @extschema@.v_add_aux_total_attr is 'View showing attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.';
+
+comment on column @extschema@.v_add_aux_total_attr.estimation_cell 	is 'Auxiliary total estimation cell. FKEY to c_estimation_cell.id.';
+comment on column @extschema@.v_add_aux_total_attr.variable		is 'Auxiliary total attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_aux_total_attr.aux_total		is 'Aggregated class auxiliary total.';
+comment on column @extschema@.v_add_aux_total_attr.aux_total_sum	is 'Sum of sub-classes auxiliary totals (belonging to aggregated class).';
+comment on column @extschema@.v_add_aux_total_attr.variables_def	is 'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_aux_total_attr.variables_found	is 'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_aux_total_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
