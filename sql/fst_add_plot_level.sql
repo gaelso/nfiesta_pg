@@ -1,21 +1,21 @@
 select plot, reference_year_set,
-	node, round(node_sum::numeric, 10) as node_sum,
-	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
+	variable, round(ldsity::numeric, 10) as ldsity,
+	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_plot_target_attr
 where diff > 0.01 or diff is null
-order by plot, reference_year_set, node;
+order by plot, reference_year_set, variable;
 
 update nfiesta_test.t_target_data SET value = 1.13
 where plot = 1 and reference_year_set= 3 and variable=1;
 
 select plot, reference_year_set,
-	node, round(node_sum::numeric, 10) as node_sum,
-	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
+	variable, round(ldsity::numeric, 10) as ldsity,
+	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_plot_target_attr
 where diff > 0.01 or diff is null
-order by plot, reference_year_set, node;
+order by plot, reference_year_set, variable;
 
 insert into nfiesta_test.c_area_domain values (2, 'land owner', 'just for test');
 insert into nfiesta_test.c_area_domain_category values (3, 2, 'LČR', 'just for test');
@@ -73,22 +73,22 @@ values
 (17,0.99,2,8);*/
 
 select plot, reference_year_set,
-	node, round(node_sum::numeric, 10) as node_sum,
-	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
+	variable, round(ldsity::numeric, 10) as ldsity,
+	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_plot_target_attr
 where diff > 0.01 or diff is null
-order by plot, reference_year_set, node;
+order by plot, reference_year_set, variable;
 
 ------------------------------------------
 
 select plot,
-	node, round(node_sum::numeric, 10) as node_sum,
-	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
+	variable, round(ldsity::numeric, 10) as ldsity,
+	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_plot_aux_attr
 where diff > 0.01 or diff is null
-order by plot, node;
+order by plot, variable;
 
 insert into nfiesta_test.c_auxiliary_variable values (2, 'f-a-z', 'forest altitude zone');
 insert into nfiesta_test.c_auxiliary_variable_category values (3, 2, 'forest-low', 'forest in lowlands');
@@ -153,9 +153,9 @@ update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 1 and variabl
 update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 1 and variable=11;
 
 select plot,
-	node, round(node_sum::numeric, 10) as node_sum,
-	edges_def, edges_found, round(edges_sum::numeric, 10) as edges_sum,
+	variable, round(ldsity::numeric, 10) as ldsity,
+	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_plot_aux_attr
 where diff > 0.01 or diff is null
-order by plot, node;
+order by plot, variable;
