@@ -72,4 +72,4 @@ comment on column @extschema@.v_add_aux_total_attr.aux_total		is 'Aggregated cla
 comment on column @extschema@.v_add_aux_total_attr.aux_total_sum	is 'Sum of sub-classes auxiliary totals (belonging to aggregated class).';
 comment on column @extschema@.v_add_aux_total_attr.variables_def	is 'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
 comment on column @extschema@.v_add_aux_total_attr.variables_found	is 'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.';
-comment on column @extschema@.v_add_aux_total_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+comment on column @extschema@.v_add_aux_total_attr.diff			is 'Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.';

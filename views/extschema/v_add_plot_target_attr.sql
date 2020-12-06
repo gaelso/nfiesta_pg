@@ -13,7 +13,7 @@
 --
 
 create view @extschema@.v_add_plot_target_attr as
-with w_target_data_variable as not materialized (
+with w_plot_var as not materialized (
 	select
 		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.reference_year_set,
 		coalesce(t_target_data.value, 0) as value
@@ -32,11 +32,11 @@ with w_target_data_variable as not materialized (
 , w_node_sum as (
 	select
 		plot,
-		w_target_data_variable.reference_year_set,
-		w_target_data_variable.variable,
+		w_plot_var.reference_year_set,
+		w_plot_var.variable,
 		value as node_sum
-	from w_target_data_variable
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_target_data_variable.variable)
+	from w_plot_var
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable)
 )
 , w_edge_sum as (
 	select
@@ -45,19 +45,25 @@ with w_target_data_variable as not materialized (
 		v_variable_hierarchy.node,
 		w_node_sum.node_sum,
 		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_target_data_variable.variable order by w_target_data_variable.variable) as edges_found,
-		sum(w_target_data_variable.value) as edges_sum
+		array_agg(w_plot_var.variable order by w_plot_var.variable) as edges_found,
+		sum(w_plot_var.value) as edges_sum
 	from w_node_sum
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.variable)
-	left join w_target_data_variable on (
-		w_target_data_variable.plot = w_node_sum.plot
-		and w_target_data_variable.reference_year_set = w_node_sum.reference_year_set
-		and w_target_data_variable.variable = any(v_variable_hierarchy.edges))
+	left join w_plot_var on (
+		w_plot_var.plot = w_node_sum.plot
+		and w_plot_var.reference_year_set = w_node_sum.reference_year_set
+		and w_plot_var.variable = any(v_variable_hierarchy.edges))
 	group by w_node_sum.plot, w_node_sum.reference_year_set, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
 )
 , w_diff as (
 	select
-		*,
+		plot,
+		reference_year_set,
+		node		as variable,
+		node_sum	as ldsity,
+		edges_sum	as ldsity_sum,
+		edges_def	as variables_def,
+		edges_found	as variables_found,
 		case
 			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
@@ -67,3 +73,13 @@ with w_target_data_variable as not materialized (
 )
 select * from w_diff order by diff desc
 ;
+comment on view @extschema@.v_add_plot_target_attr is 'View showing plot level attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.';
+
+comment on column @extschema@.v_add_plot_target_attr.plot		is 'Plot. FKEY to f_p_plot.gid.';
+comment on column @extschema@.v_add_plot_target_attr.reference_year_set	is 'Reference year set. FKEY to t_reference_year_set.id.';
+comment on column @extschema@.v_add_plot_target_attr.variable		is 'Auxiliary total attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_plot_target_attr.ldsity		is 'Aggregated class local density.';
+comment on column @extschema@.v_add_plot_target_attr.ldsity_sum		is 'Sum of sub-classes local densities (belonging to aggregated class).';
+comment on column @extschema@.v_add_plot_target_attr.variables_def	is 'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_plot_target_attr.variables_found	is 'Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_plot_target_attr.diff		is 'Relative difference between aggregated class local densities and sum of sub-classes local densities.';
