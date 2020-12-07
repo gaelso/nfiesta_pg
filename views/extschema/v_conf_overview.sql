@@ -67,7 +67,7 @@ with w_confs AS MATERIALIZED (
 		coalesce(t_aux_conf.model, t_aux_conf_denom.model) as model, 
 		coalesce(t_model.description, t_model_denom.description) as model_description,
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
-		t_variable.target_variable, c_target_variable.label as target_variable_label, 
+		t_variable.id as variable, t_variable.target_variable, c_target_variable.label as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
 		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
 		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end
@@ -100,7 +100,8 @@ with w_confs AS MATERIALIZED (
 			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
 			w_confs.param_area, w_confs.param_area_code,
 			w_confs.model, w_confs.model_description,
-			w_confs.estimation_cell, w_confs.estimation_cell_label, w_confs.estimation_cell_collection, w_confs.target_variable, w_confs.target_variable_label,
+			w_confs.estimation_cell, w_confs.estimation_cell_label, w_confs.estimation_cell_collection,
+			w_confs.variable, w_confs.target_variable, w_confs.target_variable_label,
 			w_confs.sub_population_category, w_confs.sub_population_category_label, w_confs.area_domain_category, w_confs.area_domain_category_label,
 			w_confs.estimate_date_begin, w_confs.estimate_date_end
 )
@@ -112,7 +113,7 @@ with w_confs AS MATERIALIZED (
 			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
 			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_code,
 			w_confs_2nd_panels.model, w_confs_2nd_panels.model_description,
-			w_confs_2nd_panels.estimation_cell, w_confs_2nd_panels.estimation_cell_label, w_confs_2nd_panels.estimation_cell_collection, w_confs_2nd_panels.target_variable, w_confs_2nd_panels.target_variable_label,
+			w_confs_2nd_panels.estimation_cell, w_confs_2nd_panels.estimation_cell_label, w_confs_2nd_panels.estimation_cell_collection, w_confs_2nd_panels.variable, w_confs_2nd_panels.target_variable, w_confs_2nd_panels.target_variable_label,
 			w_confs_2nd_panels.sub_population_category, w_confs_2nd_panels.sub_population_category_label, w_confs_2nd_panels.area_domain_category, w_confs_2nd_panels.area_domain_category_label,
 			w_confs_2nd_panels.estimate_date_begin, w_confs_2nd_panels.estimate_date_end,
 			w_confs_2nd_panels.t_panel2total_2ndph_estimate_conf_panels, w_confs_2nd_panels.est_data_2ndph_ref_year_sets

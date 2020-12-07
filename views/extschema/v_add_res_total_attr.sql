@@ -13,8 +13,9 @@
 --
 
 create view @extschema@.v_add_res_total_attr as
-with w_result_variable as not materialized (
+with w_res_cell_var as not materialized (
 	select
+		t_result.estimate_conf,
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
@@ -28,37 +29,52 @@ with w_result_variable as not materialized (
 , w_node_sum as (
 	select
 		estimation_cell,
-		w_result_variable.t_variable__id, aux_conf, force_synthetic,
+		w_res_cell_var.t_variable__id, aux_conf, force_synthetic,
+		estimate_conf as node_estimate_confs,
 		sum(point) as node_sum
-	from w_result_variable
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_result_variable.t_variable__id)
-	group by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic
-	order by estimation_cell, w_result_variable.t_variable__id, aux_conf, force_synthetic
+	from w_res_cell_var
+	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
 )
 , w_edge_sum as (
 	select
-		w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic,
-		v_variable_hierarchy.node,
+		w_node_sum.estimation_cell,
+		w_node_sum.aux_conf,
+		w_node_sum.force_synthetic,
+		w_node_sum.node_estimate_confs,
+		hierarchy.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges as edges_def,
-		array_agg(w_result_variable.t_variable__id order by w_result_variable.t_variable__id) as edges_found,
-		sum(w_result_variable.point) as edges_sum
+		hierarchy.edges as edges_def,
+		array_agg(w_res_cell_var.t_variable__id order by w_res_cell_var.t_variable__id) as edges_found,
+		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
+		sum(w_res_cell_var.point) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.t_variable__id)
-	left join w_result_variable on (
-		w_result_variable.estimation_cell = w_node_sum.estimation_cell
+	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_node_sum.t_variable__id)
+	left join w_res_cell_var on (
+		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
 		and case when
-			w_result_variable.aux_conf is null and w_node_sum.aux_conf is null then true
-			else w_result_variable.aux_conf = w_node_sum.aux_conf end
+			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
 		and case when
-			w_result_variable.force_synthetic is null and w_node_sum.force_synthetic is null then true
-			else w_result_variable.force_synthetic = w_node_sum.force_synthetic end
-		and w_result_variable.t_variable__id = any(v_variable_hierarchy.edges))
-	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
+		and w_res_cell_var.t_variable__id = any(hierarchy.edges))
+	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
+		hierarchy.node, w_node_sum.node_sum, hierarchy.edges
 )
 , w_diff as (
 	select
-		*,
+		estimation_cell,
+		aux_conf,
+		force_synthetic,
+		node_estimate_confs	as estimate_conf,
+		node			as variable,
+		node_sum		as point_est,
+		edges_sum		as point_est_sum,
+		edges_def		as variables_def,
+		edges_found		as variables_found,
+		edges_estimate_confs	as estimate_confs_found,
 		case
 			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
@@ -68,3 +84,18 @@ with w_result_variable as not materialized (
 )
 select * from w_diff order by diff desc
 ;
+
+comment on view @extschema@.v_add_res_total_attr is
+	'View showing total estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.';
+
+comment on column @extschema@.v_add_res_total_attr.estimation_cell 	is 'Estimate estimation cell. FKEY to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_total_attr.aux_conf 		is 'Estimate auxiliary configuration. FKEY to t_aux_conf.id.';
+comment on column @extschema@.v_add_res_total_attr.force_synthetic 	is 'Parameter showing whether estimate is forced to be synthetic.';
+comment on column @extschema@.v_add_res_total_attr.estimate_conf	is 'Estimate configuration id. FKEY to t_estimate_conf.id.';
+comment on column @extschema@.v_add_res_total_attr.variable		is 'Estimate attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_res_total_attr.point_est		is 'Aggregated class point estimate.';
+comment on column @extschema@.v_add_res_total_attr.point_est_sum	is 'Sum of sub-classes point estimates (belonging to aggregated class).';
+comment on column @extschema@.v_add_res_total_attr.variables_def	is 'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_res_total_attr.variables_found	is 'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_res_total_attr.estimate_confs_found	is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
+comment on column @extschema@.v_add_res_total_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
