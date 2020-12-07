@@ -73,7 +73,9 @@ with w_plot_var as not materialized (
 )
 select * from w_diff order by diff desc
 ;
-comment on view @extschema@.v_add_plot_target_attr is 'View showing plot level attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.';
+
+comment on view @extschema@.v_add_plot_target_attr is
+	'View showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.';
 
 comment on column @extschema@.v_add_plot_target_attr.plot		is 'Plot. FKEY to f_p_plot.gid.';
 comment on column @extschema@.v_add_plot_target_attr.reference_year_set	is 'Reference year set. FKEY to t_reference_year_set.id.';
