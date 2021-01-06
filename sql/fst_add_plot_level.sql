@@ -18,14 +18,15 @@ where diff > 0.01 or diff is null
 order by plot, reference_year_set, variable;
 
 insert into nfiesta_test.c_area_domain values (2, 'land owner', 'Land owner.');
+insert into nfiesta_test.c_area_domain values (3, 'land registry & land owner', 'Combination of: Land use indicated by land registry. & Land owner.');
 
-insert into nfiesta_test.c_area_domain_category values (3, 2, 'forest & LČR', 'Forest and owned by LČR.');
-insert into nfiesta_test.c_area_domain_category values (4, 2, 'forest & non-LČR', 'Forest and owned by non-LČR.');
+insert into nfiesta_test.c_area_domain_category values (3, 3, 'forest & LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by LČR.');
+insert into nfiesta_test.c_area_domain_category values (4, 3, 'forest & non-LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by non-LČR.');
 insert into nfiesta_test.t_variable values (7,1,NULL,3,NULL),	(8,1,NULL,4,NULL);
 insert into nfiesta_test.t_variable_hierarchy values (3,7,1),(4,8,1);
 
-insert into nfiesta_test.c_area_domain_category values (5, 2, 'non-forest & LČR', 'Non-forest and owned by LČR.');
-insert into nfiesta_test.c_area_domain_category values (6, 2, 'non-forest & non-LČR', 'Non-forest and owned by non-LČR.');
+insert into nfiesta_test.c_area_domain_category values (5, 3, 'non-forest & LČR', 'Combination of: Non-forest area indicated by land registry (CZ. non-PUPFL). & Owned by LČR.');
+insert into nfiesta_test.c_area_domain_category values (6, 3, 'non-forest & non-LČR', 'Combination of: Non-forest area indicated by land registry (CZ. non-PUPFL). & Owned by non-LČR.');
 insert into nfiesta_test.t_variable values (9,1,NULL,5,NULL),	(10,1,NULL,6,NULL);
 insert into nfiesta_test.t_variable_hierarchy values (5,9,2),(6,10,2);
 
@@ -52,7 +53,7 @@ full join w_exist on (cm_refyearset2panel_mapping.panel = w_exist.panel
 
 with w_new as (
 	select
-		gid, cm_refyearset2panel_mapping.reference_year_set, t_variable.variable
+		gid, cm_refyearset2panel_mapping.reference_year_set, t_variable.variable, t_variable.variable_sup
 	from nfiesta_test.f_p_plot
 	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
 	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
@@ -62,7 +63,7 @@ with w_new as (
 	where t_panel.id = 4 and cm_refyearset2panel_mapping.reference_year_set = 3
 )
 insert into nfiesta_test.t_target_data (plot, reference_year_set, variable, value)
-select w_new.*, coalesce(value, 0) / 2 as value
+select w_new.gid, w_new.reference_year_set, w_new.variable, coalesce(value, 0) / 2 as value
 from w_new
 left join nfiesta_test.t_target_data on (t_target_data.plot = w_new.gid and
 	t_target_data.reference_year_set = w_new.reference_year_set and
