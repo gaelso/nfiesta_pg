@@ -163,9 +163,9 @@ update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 1 and variabl
 update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 1 and variable=15;
 
 select plot,
-	variable, round(ldsity::numeric, 14) as ldsity,
-	variables_def, variables_found, round(ldsity_sum::numeric, 14) as ldsity_sum,
-	round(diff::numeric, 14) as diff
+	variable, round(ldsity::numeric, 10) as ldsity,
+	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
+	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_plot_aux_attr
 where diff > 0.01 or diff is null
 order by plot, variable;

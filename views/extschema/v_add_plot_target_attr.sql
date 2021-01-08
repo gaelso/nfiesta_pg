@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_add_plot_target_attr as
+create or replace view @extschema@.v_add_plot_target_attr as
 with w_plot_var as not materialized (
 	select
 		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.reference_year_set,
@@ -34,7 +34,9 @@ with w_plot_var as not materialized (
 		plot,
 		w_plot_var.reference_year_set,
 		w_plot_var.variable,
-		value as node_sum
+		value as node_sum,
+		v_variable_hierarchy.node,
+		v_variable_hierarchy.edges as edges_def
 	from w_plot_var
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable)
 )
@@ -42,18 +44,18 @@ with w_plot_var as not materialized (
 	select
 		w_node_sum.plot,
 		w_node_sum.reference_year_set,
-		v_variable_hierarchy.node,
+		w_node_sum.node,
 		w_node_sum.node_sum,
-		v_variable_hierarchy.edges as edges_def,
+		w_node_sum.edges_def,
 		array_agg(w_plot_var.variable order by w_plot_var.variable) as edges_found,
 		sum(w_plot_var.value) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_node_sum.variable)
 	left join w_plot_var on (
 		w_plot_var.plot = w_node_sum.plot
 		and w_plot_var.reference_year_set = w_node_sum.reference_year_set
-		and w_plot_var.variable = any(v_variable_hierarchy.edges))
-	group by w_node_sum.plot, w_node_sum.reference_year_set, v_variable_hierarchy.node, w_node_sum.node_sum, v_variable_hierarchy.edges
+		and w_plot_var.variable = any(w_node_sum.edges_def))
+	group by w_node_sum.plot, w_node_sum.reference_year_set,
+		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
 )
 , w_diff as (
 	select
