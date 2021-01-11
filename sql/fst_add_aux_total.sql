@@ -9,9 +9,9 @@ order by variable, estimation_cell;
 
 insert into nfiesta_test.t_aux_total (estimation_cell, aux_total, variable)
 values
-(1, 100000.2, 9),
-(1, 150000.1, 10),
-(1, 150000.5, 11);
+(1, 100000.2, 13),
+(1, 150000.1, 14),
+(1, 150000.5, 15);
 
 select estimation_cell,
 	variable, round(aux_total::numeric, 10) as aux_total,
