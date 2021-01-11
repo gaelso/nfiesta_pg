@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_add_res_total_attr as
+create or replace view @extschema@.v_add_res_total_attr as
 with w_res_cell_var as not materialized (
 	select
 		t_result.estimate_conf,
@@ -31,11 +31,13 @@ with w_res_cell_var as not materialized (
 		estimation_cell,
 		w_res_cell_var.t_variable__id, aux_conf, force_synthetic,
 		estimate_conf as node_estimate_confs,
-		sum(point) as node_sum
+		sum(point) as node_sum,
+		hierarchy.node,
+		hierarchy.edges as edges_def
 	from w_res_cell_var
-	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
-	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
-	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf
+	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf, node, edges_def
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf, node, edges_def
 )
 , w_edge_sum as (
 	select
@@ -43,14 +45,13 @@ with w_res_cell_var as not materialized (
 		w_node_sum.aux_conf,
 		w_node_sum.force_synthetic,
 		w_node_sum.node_estimate_confs,
-		hierarchy.node,
+		w_node_sum.node,
 		w_node_sum.node_sum,
-		hierarchy.edges as edges_def,
+		w_node_sum.edges_def,
 		array_agg(w_res_cell_var.t_variable__id order by w_res_cell_var.t_variable__id) as edges_found,
 		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
 		sum(w_res_cell_var.point) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_node_sum.t_variable__id)
 	left join w_res_cell_var on (
 		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
 		and case when
@@ -59,9 +60,9 @@ with w_res_cell_var as not materialized (
 		and case when
 			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
 			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
-		and w_res_cell_var.t_variable__id = any(hierarchy.edges))
+		and w_res_cell_var.t_variable__id = any(w_node_sum.edges_def))
 	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
-		hierarchy.node, w_node_sum.node_sum, hierarchy.edges
+		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
 )
 , w_diff as (
 	select

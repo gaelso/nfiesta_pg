@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_add_res_ratio_attr as
+create or replace view @extschema@.v_add_res_ratio_attr as
 with w_res_cell_var as not materialized (
 	select
 		t_result.estimate_conf,
@@ -31,11 +31,13 @@ with w_res_cell_var as not materialized (
 		estimation_cell,
 		w_res_cell_var.t_variable__id, aux_conf, force_synthetic, denominator,
 		estimate_conf as node_estimate_confs,
-		sum(point) as node_sum
+		sum(point) as node_sum,
+		hierarchy.node,
+		hierarchy.edges as edges_def
 	from w_res_cell_var
-	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
-	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf, denominator
-	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf, denominator
+	inner join @extschema@.v_variable_hierarchy 		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf, node, edges_def, denominator
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf, node, edges_def, denominator
 )
 , w_edge_sum as (
 	select
@@ -43,14 +45,13 @@ with w_res_cell_var as not materialized (
 		w_node_sum.aux_conf,
 		w_node_sum.force_synthetic,
 		w_node_sum.node_estimate_confs, w_node_sum.denominator,
-		hierarchy.node,
+		w_node_sum.node,
 		w_node_sum.node_sum,
-		hierarchy.edges as edges_def,
+		w_node_sum.edges_def,
 		array_agg(w_res_cell_var.t_variable__id order by w_res_cell_var.t_variable__id) as edges_found,
 		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
 		sum(w_res_cell_var.point) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy as hierarchy on (hierarchy.node = w_node_sum.t_variable__id)
 	left join w_res_cell_var on (
 		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
 		and case when
@@ -59,9 +60,9 @@ with w_res_cell_var as not materialized (
 		and case when
 			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
 			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
-		and w_res_cell_var.t_variable__id = any(hierarchy.edges)) and w_res_cell_var.denominator = w_node_sum.denominator
+		and w_res_cell_var.t_variable__id = any(w_node_sum.edges_def)) and w_res_cell_var.denominator = w_node_sum.denominator
 	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs, w_node_sum.denominator,
-		hierarchy.node, w_node_sum.node_sum, hierarchy.edges
+		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
 )
 , w_diff as (
 	select
@@ -92,7 +93,6 @@ comment on column @extschema@.v_add_res_ratio_attr.estimation_cell 	is 'Estimate
 comment on column @extschema@.v_add_res_ratio_attr.aux_conf 		is 'Estimate auxiliary configuration. FKEY to t_aux_conf.id.';
 comment on column @extschema@.v_add_res_ratio_attr.force_synthetic 	is 'Parameter showing whether estimate is forced to be synthetic.';
 comment on column @extschema@.v_add_res_ratio_attr.estimate_conf	is 'Estimate configuration id. FKEY to t_estimate_conf.id.';
-comment on column @extschema@.v_add_res_ratio_attr.denominator		is 'Estimate configuration id of denominator. FKEY to t_total_estimate_conf.id.';
 comment on column @extschema@.v_add_res_ratio_attr.variable		is 'Estimate attribute -- variable. FKEY to t_variable.id.';
 comment on column @extschema@.v_add_res_ratio_attr.point_est		is 'Aggregated class point estimate.';
 comment on column @extschema@.v_add_res_ratio_attr.point_est_sum	is 'Sum of sub-classes point estimates (belonging to aggregated class).';
@@ -100,3 +100,4 @@ comment on column @extschema@.v_add_res_ratio_attr.variables_def	is 'Attributes 
 comment on column @extschema@.v_add_res_ratio_attr.variables_found	is 'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.';
 comment on column @extschema@.v_add_res_ratio_attr.estimate_confs_found	is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
 comment on column @extschema@.v_add_res_ratio_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+comment on column @extschema@.v_add_res_ratio_attr.denominator		is 'Estimate configuration id of denominator. FKEY to t_total_estimate_conf.id.';
