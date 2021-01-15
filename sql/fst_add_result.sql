@@ -1,3 +1,9 @@
+select
+	nfiesta_test.fn_1p_est_configuration(cell, '2011-01-01'::date, '2015-12-31'::date, 'testing'::varchar, variable)
+from 	(values (4))					as w_cell(cell),
+	(values (7), (8), (9), (10), (11), (12)) 	as w_variable(variable)
+;
+
 select estimation_cell, aux_conf, force_synthetic,
 	estimate_conf, variable, round(point_est::numeric, 10) as point_est,
 	round(point_est_sum::numeric, 10) as point_est_sum, variables_def, variables_found, estimate_confs_found,
