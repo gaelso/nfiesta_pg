@@ -22,6 +22,13 @@
 
 \copy (
 	select
+		f_a_cell.estimation_cell,
+		st_asewkt(st_transform(f_a_cell.geom, 5221)) as estimation_cell_geometry
+	from nfiesta_test.f_a_cell
+) TO '/builds/nfiesta/nfiesta_pg/sql/csv/estimation_cell.csv' DELIMITER ',' CSV HEADER;
+
+\copy (
+	select
 		c_country.id as country,
 		t_cluster_configuration.cluster_configuration,
 		t_cluster_configuration.label,
