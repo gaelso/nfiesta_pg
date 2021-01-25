@@ -274,11 +274,113 @@ analyze w_pix;
 
 execute '
 create temporary table w_t_G_beta ON COMMIT DROP as (
-        select
-                w_configuration.id as conf_id,
-                t_g_beta.r, t_g_beta.c, t_g_beta.val
-        from @extschema@.t_g_beta
-        inner join w_configuration on (t_g_beta.aux_conf = w_configuration.t_aux_conf__id[1])
+with w_SIGMA AS MATERIALIZED (
+	SELECT
+		conf_id,
+		1 as r,
+		cluster as c,
+		case when w_configuration.sigma then (plots_per_cluster^2)::float / plcount::float 
+		else 1::float end
+		as val
+	from (select conf_id, cluster, plots_per_cluster, plcount 
+		from w_ldsity_cluster 
+		group by conf_id, cluster, plots_per_cluster, plcount) as m
+	inner join w_configuration on (m.conf_id = w_configuration.id)
+	order by r, c
+)
+, w_PI AS MATERIALIZED (
+	SELECT
+		conf_id,
+		1 as r,
+		cluster as c,
+		1.0 / pix as val
+	from w_pix
+	order by r, c
+)
+, w_SIGMA_PI AS MATERIALIZED (
+	SELECT
+		A.conf_id,
+		1 as r,
+		A.c as c,
+		A.val * B.val as val
+	from w_SIGMA as A inner join w_PI as B on (A.c = B.c and A.conf_id = B.conf_id) 
+	order by r, c
+)
+, w_XT AS MATERIALIZED (
+	SELECT
+		conf_id,
+		c as r,
+		r as c,
+		val as val
+	from w_X
+	order by r, c
+)
+, w_X_SIGMA_PI AS MATERIALIZED ( -- element-wise multiplication
+	select 
+		A.conf_id,
+		A.r, 
+		A.c,
+		A.val * B.val as val
+	from w_X as A
+	inner join w_SIGMA_PI as B on (A.c = B.c and A.conf_id = B.conf_id)
+	ORDER BY r, c
+)
+, w_X_SIGMA_PI_XT AS MATERIALIZED ( -- matrix multiplication
+	SELECT 
+		A.conf_id,
+		ROW_NUMBER() OVER (partition by A.conf_id order by A.r, B.c) AS mid,
+		A.r, 
+		B.c, 
+		sum(A.val * B.val) as val
+	FROM w_X_SIGMA_PI as A, w_XT as B
+	WHERE A.c = B.r and A.conf_id = B.conf_id
+	GROUP BY A.r, B.c, A.conf_id
+	ORDER BY r, c
+)
+, w_agg AS MATERIALIZED (
+	select conf_id, r, array_agg(val order by c) as val from w_X_SIGMA_PI_XT group by conf_id, r
+)
+, w_aggagg AS MATERIALIZED (
+	select conf_id, array_agg(val order by r) as val from w_agg group by conf_id
+)
+, w_inv AS MATERIALIZED (
+	select conf_id, @extschema@.fn_inverse(val) AS val from w_aggagg
+)
+, w_inv_id AS MATERIALIZED (
+	select conf_id, mid, invval from w_inv, unnest(w_inv.val) WITH ORDINALITY AS t(invval, mid)
+)
+, w_X_SIGMA_PI_XT_inv AS MATERIALIZED (
+	SELECT 
+		conf_id, r, c, invval as val 
+	FROM w_X_SIGMA_PI_XT 
+	inner join w_inv_id using (conf_id, mid)
+	ORDER BY r, c
+)
+, w_X_SIGMA_PI_XT_inv_X AS MATERIALIZED (
+	select
+		A.conf_id,
+		A.r,
+		B.c,
+		sum(A.val * B.val) as val
+	FROM
+		w_X_SIGMA_PI_XT_inv as A, w_X as B
+	WHERE A.c = B.r and A.conf_id = B.conf_id
+	GROUP BY A.r, B.c, A.conf_id
+	ORDER BY r, c
+)
+, w_G_beta AS MATERIALIZED (
+	select
+		A.conf_id,
+		A.r,
+		A.c,
+		A.val * B.val as val
+	FROM
+		w_X_SIGMA_PI_XT_inv_X as A, w_SIGMA as B
+	WHERE A.c = B.c and A.conf_id = B.conf_id
+	ORDER BY r, c
+)
+select
+	conf_id, r, c, val from w_G_beta
 );';
 analyze w_t_G_beta;
 
