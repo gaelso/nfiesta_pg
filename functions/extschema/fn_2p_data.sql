@@ -1,7 +1,7 @@
-/*--
+--
 -- Copyright 2017, 2020 ÚHÚL
 --
--- Licensed under the EUPL, Version 1.2 or  as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
 -- You may obtain a copy of the Licence at:
 --
@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta.fn_2p_data(integer)
+-- Function: @extschema@.fn_2p_data(integer)
 
--- DROP FUNCTION nfiesta.fn_2p_data(integer);
+-- DROP FUNCTION @extschema@.fn_2p_data(integer);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_2p_data(
+CREATE OR REPLACE FUNCTION @extschema@.fn_2p_data(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -47,8 +47,8 @@ begin
 --------------------------------QUERY--------------------------------
 ---------------------------------------------------------
 -- Configuration block
----------------------------------------------------------*/
---execute '
+---------------------------------------------------------
+execute '
 create temporary table w_configuration ON COMMIT DROP AS (
 	with w_a AS NOT MATERIALIZED (
 		select
@@ -58,9 +58,9 @@ create temporary table w_configuration ON COMMIT DROP AS (
 			array_agg(t_aux_conf.id order by t_total_estimate_conf.target_variable) as t_aux_conf__id,
 			array_agg(t_total_estimate_conf.target_variable order by t_total_estimate_conf.target_variable) as target_attributes,
 			t_total_estimate_conf.aux_conf
-		from nfiesta.t_total_estimate_conf
-		inner join nfiesta.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
-		where t_total_estimate_conf.id = 225139--$1
+		from @extschema@.t_total_estimate_conf
+		inner join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
+		where t_total_estimate_conf.id = $1
 		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.sigma, t_total_estimate_conf.force_synthetic,
 			t_aux_conf.param_area, t_total_estimate_conf.aux_conf
 	)
@@ -70,26 +70,26 @@ create temporary table w_configuration ON COMMIT DROP AS (
 		w_a.param_area, w_a.estimation_cell as cell, w_a.model, w_a.sigma, w_a.force_synthetic,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
 	from w_a
-	inner join nfiesta.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
-	inner join nfiesta.t_model ON t_model.id = t_aux_conf.model
-	inner join nfiesta.t_model_variables ON t_model_variables.model = t_model.id
+	inner join @extschema@.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
+	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
+	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
 	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
 	order by id limit 1
-);--' using fn_2p_data.conf_id;
+);' using fn_2p_data.conf_id;
 analyze w_configuration;
 
---execute '
+execute '
 create temporary table w_cell_selection ON COMMIT DROP AS (
 	SELECT
 		w_configuration.id as conf_id,
 		estimation_cell as estimation_cell,
 		geom
-	FROM nfiesta.f_a_cell
+	FROM @extschema@.f_a_cell
 	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.estimation_cell)
-);--';
+);';
 analyze w_cell_selection;
 
---execute '
+execute '
 create temporary table w_plot ON COMMIT DROP as (
 WITH
 w_param_area_selection AS NOT MATERIALIZED (
@@ -97,7 +97,7 @@ w_param_area_selection AS NOT MATERIALIZED (
 		w_configuration.id as conf_id,
 		gid as param_area_gid,
 		geom
-	FROM nfiesta.f_a_param_area
+	FROM @extschema@.f_a_param_area
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
 ---------------------------------------------------------
@@ -111,20 +111,20 @@ w_param_area_selection AS NOT MATERIALIZED (
 		t_panel2total_2ndph_estimate_conf.reference_year_set as reference_year_set, t_panel2total_2ndph_estimate_conf.panel as panel,
 		f_p_plot.geom
 	from w_configuration
-        inner join nfiesta.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
-	--inner join nfiesta.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
-	inner join nfiesta.t_panel ON (t_panel.id = t_panel2total_2ndph_estimate_conf.panel)
-	inner join nfiesta.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	inner join nfiesta.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
-	inner join nfiesta.f_p_plot ON f_p_plot."cluster" = t_cluster.id
-	left join nfiesta.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
-	inner join nfiesta.cm_plot2param_area_mapping ON (cm_plot2param_area_mapping.param_area = w_configuration.param_area and cm_plot2param_area_mapping.plot = f_p_plot.gid)
+        inner join @extschema@.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
+	--inner join @extschema@.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
+	inner join @extschema@.t_panel ON (t_panel.id = t_panel2total_2ndph_estimate_conf.panel)
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	left join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
+	inner join @extschema@.cm_plot2param_area_mapping ON (cm_plot2param_area_mapping.param_area = w_configuration.param_area and cm_plot2param_area_mapping.plot = f_p_plot.gid)
 )
 select * from w_plot
-);--';
+);';
 analyze w_plot;
 
---execute '
+execute '
 create temporary table w_ldsity_plot ON COMMIT DROP as (
 	with w_plot AS NOT MATERIALIZED (select * from w_plot)
 		select
@@ -140,11 +140,11 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			true as is_aux, false as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join nfiesta.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-		inner join nfiesta.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 		inner join w_configuration on w_plot.conf_id = w_configuration.id
-		inner join nfiesta.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
-		left join nfiesta.t_auxiliary_data on (
+		inner join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
+		left join @extschema@.t_auxiliary_data on (
 			w_plot.gid = t_auxiliary_data.plot and
 			t_variable.id = t_auxiliary_data.variable and
 			t_auxiliary_data.is_latest)
@@ -162,19 +162,19 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			false as is_aux, true as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join nfiesta.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-		inner join nfiesta.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 		inner join w_configuration on w_plot.conf_id = w_configuration.id
-                inner join nfiesta.t_variable on (t_variable.id = ANY (w_configuration.target_attributes))
-		left join nfiesta.t_target_data on (
+                inner join @extschema@.t_variable on (t_variable.id = ANY (w_configuration.target_attributes))
+		left join @extschema@.t_target_data on (
 			w_plot.gid = t_target_data.plot and
 			w_plot.reference_year_set = t_target_data.reference_year_set and
 			t_variable.id = t_target_data.variable and
 			t_target_data.is_latest)
-);--';
+);';
 analyze w_ldsity_plot;
 
---execute '
+execute '
 create temporary table w_ldsity_cluster ON COMMIT DROP as (
 	SELECT
 		w_ldsity_plot.conf_id,
@@ -193,16 +193,16 @@ create temporary table w_ldsity_cluster ON COMMIT DROP as (
 	FROM       w_ldsity_plot
 	GROUP BY conf_id, stratum, panel, cluster, plots_per_cluster, attribute, is_aux, is_target
 	ORDER BY stratum, cluster, attribute
-);--';
+);';
 analyze w_ldsity_cluster;
 
---execute '
+execute '
 create temporary table w_clusters ON COMMIT DROP as (
 	select distinct conf_id, stratum, panel, cluster, cluster_is_in_cell from w_ldsity_cluster
-);--';
+);';
 analyze w_clusters;
 
---execute '
+execute '
 create temporary table w_strata_sum ON COMMIT DROP as (
 	select
 		w_configuration.id as conf_id,
@@ -215,19 +215,19 @@ create temporary table w_strata_sum ON COMMIT DROP as (
 		plots_per_cluster,
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
-	inner join nfiesta.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
-	inner join nfiesta.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
-	inner join nfiesta.t_panel ON t_panel.id = t_panel2aux_conf.panel
-	inner join nfiesta.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
-	inner join nfiesta.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join nfiesta.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
+	inner join @extschema@.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
+	inner join @extschema@.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
-);--';
+);';
 analyze w_strata_sum;
 ---------------------------------------------------------
 -- Matrix block
 ---------------------------------------------------------
---execute '
+execute '
 create temporary table w_X ON COMMIT DROP AS (
 	SELECT
 		conf_id,
@@ -237,10 +237,10 @@ create temporary table w_X ON COMMIT DROP AS (
 		ldsity_D_plus as val
 	FROM w_ldsity_cluster
 	WHERE is_aux
-);--';
+);';
 analyze w_X;
 
---execute '
+execute '
 create temporary table w_Y ON COMMIT DROP AS (
 	SELECT
 		conf_id,
@@ -250,10 +250,10 @@ create temporary table w_Y ON COMMIT DROP AS (
 		ldsity_D_plus as val
 	FROM w_ldsity_cluster
 	WHERE is_target
-);--';
+);';
 analyze w_Y;
 
---execute '
+execute '
 create temporary table w_pix ON COMMIT DROP as (
 with
 w_pix AS NOT MATERIALIZED (-------------------------INCLUSION DENSITY PIX
@@ -264,15 +264,25 @@ w_pix AS NOT MATERIALIZED (-------------------------INCLUSION DENSITY PIX
 		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix,
 		cm_cluster2panel_mapping.sampling_weight as sweight
 	FROM w_clusters
-	INNER JOIN nfiesta.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster 
+	INNER JOIN @extschema@.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster 
 								and w_clusters.panel = cm_cluster2panel_mapping.panel)
 	INNER JOIN w_strata_sum as w_strata_sum ON w_clusters.stratum = w_strata_sum.f_a_sampling_stratum_gid
 )
 select * from w_pix
-);--';
+);';
 analyze w_pix;
 
---execute '
+execute '
+create temporary table w_t_G_beta ON COMMIT DROP as (
+        select
+                w_configuration.id as conf_id,
+                t_g_beta.r, t_g_beta.c, t_g_beta.val
+        from @extschema@.t_g_beta
+        inner join w_configuration on (t_g_beta.aux_conf = w_configuration.t_aux_conf__id[1])
+);';
+analyze w_t_G_beta;
+
+execute '
 create temporary table w_PI ON COMMIT DROP as (
 	SELECT
 		conf_id,
@@ -281,12 +291,21 @@ create temporary table w_PI ON COMMIT DROP as (
 		1.0 / pix as val
 	from w_pix
 	order by r, c
-);--';
+);';
 analyze w_PI;
 
---execute '
-create temporary table w_SIGMA ON COMMIT DROP as (
-with w_SIGMA AS NOT MATERIALIZED (
+execute '
+create temporary table w_DELTA_G_beta ON COMMIT DROP as (
+with w_I AS NOT MATERIALIZED (
+	SELECT 
+		conf_id,
+		1 AS r,
+		cluster AS c,
+		cluster_is_in_cell::int AS val
+	FROM	w_clusters
+	order by r, c
+)
+, w_SIGMA AS NOT MATERIALIZED (
 	SELECT
 		conf_id,
 		1 as r,
@@ -300,126 +319,6 @@ with w_SIGMA AS NOT MATERIALIZED (
 	inner join w_configuration on (m.conf_id = w_configuration.id)
 	order by r, c
 )
-select * from w_SIGMA 
-);--';
-analyze w_SIGMA;
-
---execute '
-select 'w_X_SIGMA_PI_XT' as next_query;
---create temporary table w_X_SIGMA_PI_XT ON COMMIT DROP as (
-EXPLAIN (ANALYZE, COSTS, VERBOSE, BUFFERS, FORMAT JSON)
-with w_SIGMA_PI AS NOT MATERIALIZED (
-	SELECT
-		A.conf_id,
-		1 as r,
-		A.c as c,
-		A.val * B.val as val
-	from w_SIGMA as A inner join w_PI as B on (A.c = B.c and A.conf_id = B.conf_id) 
-	order by r, c
-)
-, w_XT AS NOT MATERIALIZED (
-	SELECT
-		conf_id,
-		c as r,
-		r as c,
-		val as val
-	from w_X
-	order by r, c
-)
-, w_X_SIGMA_PI AS NOT MATERIALIZED ( -- element-wise multiplication
-	select 
-		A.conf_id,
-		A.r, 
-		A.c,
-		A.val * B.val as val
-	from w_X as A
-	inner join w_SIGMA_PI as B on (A.c = B.c and A.conf_id = B.conf_id)
-	ORDER BY r, c
-)
-, w_X_SIGMA_PI_XT AS NOT MATERIALIZED ( -- matrix multiplication
-	SELECT 
-		A.conf_id,
-		ROW_NUMBER() OVER (partition by A.conf_id order by A.r, B.c) AS mid,
-		A.r, 
-		B.c, 
-		sum(A.val * B.val) as val
-	FROM w_X_SIGMA_PI as A, w_XT as B
-	WHERE A.c = B.r and A.conf_id = B.conf_id
-	GROUP BY A.r, B.c, A.conf_id
-	ORDER BY r, c
-)
-select * from w_X_SIGMA_PI_XT
---);--';
---analyze w_X_SIGMA_PI_XT;
-/*
-create temporary table w_X_SIGMA_PI_XT_inv ON COMMIT DROP as (
-with w_agg AS NOT MATERIALIZED (
-	select conf_id, r, array_agg(val order by c) as val from w_X_SIGMA_PI_XT group by conf_id, r
-)
-, w_aggagg AS NOT MATERIALIZED (
-	select conf_id, array_agg(val order by r) as val from w_agg group by conf_id
-)
-, w_inv AS NOT MATERIALIZED (
-	select conf_id, nfiesta.fn_inverse(val) AS val from w_aggagg
-)
-, w_inv_id AS NOT MATERIALIZED (
-	select conf_id, mid, invval from w_inv, unnest(w_inv.val) WITH ORDINALITY AS t(invval, mid)
-)
-, w_X_SIGMA_PI_XT_inv AS NOT MATERIALIZED (
-	SELECT 
-		conf_id, r, c, invval as val 
-	FROM w_X_SIGMA_PI_XT 
-	inner join w_inv_id using (conf_id, mid)
-	ORDER BY r, c
-)
-	select * from w_X_SIGMA_PI_XT_inv
-);--';
-analyze w_X_SIGMA_PI_XT_inv;
-
-select 'w_t_G_beta' as next_query;
---execute '
---create temporary table w_t_G_beta ON COMMIT DROP as (
-EXPLAIN (ANALYZE, COSTS, VERBOSE, BUFFERS, FORMAT JSON)
-with w_X_SIGMA_PI_XT_inv_X AS NOT MATERIALIZED (
-	select
-		A.conf_id,
-		A.r,
-		B.c,
-		sum(A.val * B.val) as val
-	FROM
-		w_X_SIGMA_PI_XT_inv as A, w_X as B
-	WHERE A.c = B.r and A.conf_id = B.conf_id
-	GROUP BY A.r, B.c, A.conf_id
-	ORDER BY r, c
-)
-, w_G_beta AS NOT MATERIALIZED (
-	select
-		A.conf_id,
-		A.r,
-		A.c,
-		A.val * B.val as val
-	FROM
-		w_X_SIGMA_PI_XT_inv_X as A, w_SIGMA as B
-	WHERE A.c = B.c and A.conf_id = B.conf_id
-	ORDER BY r, c
-)
-select
-	conf_id, r, c, val from w_G_beta
-);--';
-analyze w_t_G_beta;
-
---execute '
-create temporary table w_DELTA_G_beta ON COMMIT DROP as (
-with w_I AS NOT MATERIALIZED (
-	SELECT 
-		conf_id,
-		1 AS r,
-		cluster AS c,
-		cluster_is_in_cell::int AS val
-	FROM	w_clusters
-	order by r, c
-)
-
 , w_SIGMA_PI AS NOT MATERIALIZED (
 	SELECT
 		A.conf_id,
@@ -445,8 +344,8 @@ with w_I AS NOT MATERIALIZED (
 , w_t AS NOT MATERIALIZED (
 	with w_aux_total as (
 		select estimation_cell as cell, t_variable.id as attribute, aux_total
-		from nfiesta.t_aux_total
-		inner join nfiesta.t_variable on (t_aux_total.variable = t_variable.id)
+		from @extschema@.t_aux_total
+		inner join @extschema@.t_variable on (t_aux_total.variable = t_variable.id)
 		where t_aux_total.is_latest
 	)
 	, w_aux_ldsity as (
@@ -457,12 +356,12 @@ with w_I AS NOT MATERIALIZED (
 		w_aux_total.attribute as r,
 		1 as c,
 		coalesce(w_aux_total.aux_total,
-			/*nfiesta.fn_raise_notice(
+			@extschema@.fn_raise_notice(
 				format(''fn_2p_data.w_t: t_aux_total not found! (conf_id:%s attribute:%s)'',
 					w_cell_selection.conf_id,
 					w_aux_ldsity.attribute),
 				''exception''
-			)::int::float*/13.13
+			)::int::float
 		) as val
 	from
 	w_aux_ldsity
@@ -490,10 +389,10 @@ with w_I AS NOT MATERIALIZED (
 	order by r, c
 )
 select * from w_DELTA_G_beta
-);--';
+);';
 analyze w_DELTA_G_beta;
 
---execute '
+execute '
 create temporary table w_X_beta ON COMMIT DROP as (
 with w_Y_T AS NOT MATERIALIZED (
 	SELECT
@@ -542,10 +441,10 @@ with w_Y_T AS NOT MATERIALIZED (
 	order by r, c 
 )
 select * from w_X_beta
-);--';
+);';
 analyze w_X_beta;
 
---execute '
+execute '
 create temporary table w_ldsity_residuals_cluster ON COMMIT DROP as (
 with w_Y_plots_T AS NOT MATERIALIZED (
 	SELECT conf_id, gid AS r, cluster, attribute AS c, plots_per_cluster, ldsity AS val 
@@ -590,11 +489,10 @@ with w_Y_plots_T AS NOT MATERIALIZED (
 	LEFT JOIN w_residuals_cluster USING (conf_id, cluster, attribute, stratum)
 )
 select * from w_ldsity_residuals_cluster
-);--';
+);';
 analyze w_ldsity_residuals_cluster;
 
 --EXPLAIN (ANALYZE, COSTS, VERBOSE, BUFFERS/*, FORMAT JSON*/)
-/*
 return query execute '
 with w_2p_data AS NOT MATERIALIZED (
 	with w_ldsity_residuals_cluster AS NOT MATERIALIZED (select * from w_ldsity_residuals_cluster)
@@ -623,6 +521,7 @@ with w_2p_data AS NOT MATERIALIZED (
 	inner join w_configuration on (w_2p_data.conf_id = w_configuration.id)
 )
 select * from w_2p_data_sigma;';
+
 drop table w_configuration;
 drop table w_cell_selection;
 drop table w_plot;
@@ -633,10 +532,8 @@ drop table w_strata_sum;
 drop table w_X;
 drop table w_Y;
 drop table w_pix;
-drop table w_PI;
-drop table w_SIGMA;
-drop table w_X_SIGMA_PI_XT_inv;
 drop table w_t_G_beta;
+drop table w_PI;
 drop table w_DELTA_G_beta;
 drop table w_X_beta;
 drop table w_ldsity_residuals_cluster;
@@ -646,5 +543,4 @@ $$
   COST 100
   ROWS 100000;
 
-COMMENT ON FUNCTION nfiesta.fn_2p_data(integer) IS 'Function preparing data for regression estimate.';*/
-*/
+COMMENT ON FUNCTION @extschema@.fn_2p_data(integer) IS 'Function preparing data for regression estimate.';
