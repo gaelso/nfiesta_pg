@@ -276,9 +276,10 @@ execute '
 create temporary table w_t_G_beta ON COMMIT DROP as (
         select
                 w_configuration.id as conf_id,
-                t_g_beta.r, t_g_beta.c, t_g_beta.val
+                t_g_beta.variable as r, t_g_beta.cluster as c, t_g_beta.val
         from @extschema@.t_g_beta
         inner join w_configuration on (t_g_beta.aux_conf = w_configuration.t_aux_conf__id[1])
+	where t_g_beta.is_latest
 );';
 analyze w_t_G_beta;
 
