@@ -14,11 +14,11 @@
 
 alter table @extschema@.t_g_beta rename column r to variable;
 ALTER TABLE @extschema@.t_g_beta ADD CONSTRAINT "fkey__t_g_beta__t_variable"
-	FOREIGN KEY (variable) REFERENCES nfiesta_test.t_variable(id);
+	FOREIGN KEY (variable) REFERENCES @extschema@.t_variable(id);
 
 alter table @extschema@.t_g_beta rename column c to cluster;
 ALTER TABLE @extschema@.t_g_beta ADD CONSTRAINT "fkey__t_g_beta__t_cluster"
-	FOREIGN KEY (cluster) REFERENCES nfiesta_test.t_cluster(id);
+	FOREIGN KEY (cluster) REFERENCES @extschema@.t_cluster(id);
 
 alter table @extschema@.t_g_beta add column value_inserted timestamp with time zone default now();
 
