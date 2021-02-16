@@ -20,8 +20,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_G_beta(
     IN conf_id integer
 )
   RETURNS TABLE(
-	r integer,
-	c integer,
+	variable integer,
+	cluster integer,
 	val double precision
 ) AS
 $BODY$
@@ -250,7 +250,7 @@ w_configuration AS MATERIALIZED (
 	WHERE A.c = B.c and A.conf_id = B.conf_id
 	ORDER BY r, c
 )
-select r, c, val from w_G_beta;
+select r as variable, c as cluster, val from w_G_beta;
         ';
 
 	--RAISE NOTICE '%', _complete_query;
@@ -262,4 +262,4 @@ $BODY$
   ROWS 100000;
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_G_beta(integer) IS 'Function computing matrix G_beta used for regression estimators. G_beta is dependent on model and parametrization domain (not cell). Matrix is represented by r(ow) and c(column) indices.';
+COMMENT ON FUNCTION @extschema@.fn_G_beta(integer) IS 'Function computing matrix G_beta used for regression estimators. G_beta is dependent on model and parametrization domain (not cell). Matrix is represented by variable (row) and cluster (column) indices.';
