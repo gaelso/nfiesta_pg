@@ -12,3 +12,10 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+alter table @extschema@.t_g_beta	add column value_inserted 	timestamp with time zone default now();
+
+ALTER TABLE @extschema@.t_g_beta	add column is_latest 		boolean default true not null;
+
+create unique index uidx__t_g_beta__aux_conf_r_c
+	on @extschema@.t_g_beta(aux_conf, r, c)
+	where is_latest = true;
