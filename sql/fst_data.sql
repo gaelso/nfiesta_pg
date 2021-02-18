@@ -716,7 +716,7 @@ select
 	value,
 	(SELECT id
 	FROM
-		(SELECT * FROM nfiesta.t_variable WHERE target_variable IS NULL) AS t_variable
+		(SELECT * FROM nfiesta_test.t_variable WHERE target_variable IS NULL) AS t_variable
 	WHERE
 		plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category
 from csv.plot_auxiliary_data
