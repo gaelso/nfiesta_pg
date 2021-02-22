@@ -703,8 +703,8 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
-	auxiliary_variable		character varying(20)		not null,
-	auxiliary_variable_category	character varying(20)		not null,
+	auxiliary_variable		integer				not null,
+	auxiliary_variable_category	integer				not null,
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
@@ -714,9 +714,11 @@ insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
 	value,
-	(select t_variable.id from nfiesta_test.t_variable inner join nfiesta_test.c_auxiliary_variable_category
-		on t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id
-		where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category)
+	(SELECT id
+	FROM
+		(SELECT * FROM nfiesta_test.t_variable WHERE target_variable IS NULL) AS t_variable
+	WHERE
+		plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category)
 from csv.plot_auxiliary_data
 where value != 0;
 
