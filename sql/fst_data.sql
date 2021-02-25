@@ -742,7 +742,7 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' );
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data_before.csv' );
 
 insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
 select
