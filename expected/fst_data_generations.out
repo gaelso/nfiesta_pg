@@ -105,9 +105,22 @@ w_update AS (
 )
 INSERT INTO nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
 SELECT
-	plot, value, reference_year_set, variable
+	coalesce(t2.plot, t1.plot),
+	coalesce(t2.value, t1.value),
+	coalesce(t2.reference_year_set, t1.reference_year_set),
+	coalesce(t2.variable, t1.variable)
 FROM
-	w_update;
+	w_which_one AS t1
+-- this is a workaround for UPDATE to be fired
+-- the CTE w_update itself would not be executed at all
+-- maybe this should be replaced by a trigger
+LEFT JOIN
+	w_update AS t2
+ON
+	t1.plot = t2.plot AND
+	t1.variable = t2.variable AND
+	t1.reference_year_set = t2.reference_year_set
+;
 select
 	plot, value, reference_year_set, variable, is_latest
 from nfiesta_test.t_target_data

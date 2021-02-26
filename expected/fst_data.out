@@ -768,7 +768,7 @@ SELECT pg_catalog.setval('nfiesta_test.t_stratum_id_seq', (select max(id) from n
 SELECT pg_catalog.setval('nfiesta_test.t_target_data_id_seq', (select max(id) from nfiesta_test.t_target_data), true);
  setval 
 --------
-  21049
+  21050
 (1 row)
 
 --
