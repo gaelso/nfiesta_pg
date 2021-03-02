@@ -25,7 +25,7 @@ reference_year_set_label 	varchar(20),
 reference_date_begin 		date,
 reference_date_end 		date,
 reference_year_set_fit 		boolean,
-total 				double precision,
+total 				integer,
 is_max				boolean
 )
 AS
@@ -35,9 +35,9 @@ _change_variable 	boolean;
 _cell_area_m2		double precision;
 _cell_geom		geometry(MultiPolygon, 5221);
 _stratas		integer[];
-_inter_area_m2		double precision;
+_inter_area_m2		double precision[];
 _sum_stratas_m2		double precision;
-_result_test	boolean;
+_result_test		boolean;
 
 BEGIN
 
@@ -114,7 +114,7 @@ WITH w_data AS (
 		t2.reference_year_set_fit,
 		t2.total
 	FROM
-		unnest(_stratas) AS t1(id)
+		(SELECT t1.id, t1.stratum FROM @extschema@.t_stratum AS t1 WHERE array[id] <@ _stratas) AS t1
 	-- could be inner join, every stratum has to have at least one panel
 	-- but in case of not available target variable, stratum would disappear from the list
 	LEFT JOIN
@@ -152,25 +152,25 @@ WITH w_data AS (
 		ON
 			t2.id = t5.panel AND
 			t4.id = t5.reference_year_set AND
-			t5.variable = $7 ) AS t2
+			t5.variable = $4 ) AS t2
 	ON
 		t1.id = t2.stratum
 
 ), w_max AS (
 	SELECT 
-		stratum, stratum_label, panel, panel_label, 
-		reference_year_set, reference_year_set_label, reference_date_begin, reference_date_end, reference_year_set_fit, total,
+		t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, 
+		t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, t1.total,
 		-- maximum number of plots for a group of panels with the same reference_year_set 
 		-- and within belonging to the required reference period
-		max(total) OVER(PARTITION BY stratum, panel, reference_year_set, reference_year_set_fit) AS max_total
-	FROM w_data
+		max(t1.total) OVER(PARTITION BY t1.stratum, t1.panel, t1.reference_year_set, t1.reference_year_set_fit) AS max_total
+	FROM w_data AS t1
 )
 SELECT
-	stratum, stratum_label, panel, panel_label, 
-	reference_year_set, reference_year_set_label, reference_date_begin, reference_date_end, reference_year_set_fit, total,
-	CASE WHEN total = max_total THEN true ELSE false END AS is_max
+	t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, 
+	t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, t1.total,
+	CASE WHEN t1.total = t1.max_total THEN true ELSE false END AS is_max
 FROM
-	w_max;
+	w_max AS t1;
 
 END;
 $function$
