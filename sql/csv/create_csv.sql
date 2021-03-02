@@ -227,8 +227,8 @@ where w_dates.n = ((w_random.rn * (w_random.n - 1))::int + 1)
 		t_panel.panel,
 		t_cluster.cluster,
 		f_p_plot.plot,
-		c_auxiliary_variable.label as auxiliary_variable,
-		c_auxiliary_variable_category.label as auxiliary_variable_category,
+		c_auxiliary_variable.id as auxiliary_variable,
+		c_auxiliary_variable_category.id as auxiliary_variable_category,
 		t_auxiliary_data.value as value,
 		NULL::text as comment
 	from nfiesta_test.f_p_plot
@@ -239,9 +239,10 @@ where w_dates.n = ((w_random.rn * (w_random.n - 1))::int + 1)
 	inner join nfiesta_test.t_strata_set ON t_strata_set.id = t_stratum.strata_set
 	inner join nfiesta_test.c_country ON c_country.id = t_strata_set.country
 	inner join nfiesta_test.t_auxiliary_data ON t_auxiliary_data.plot = f_p_plot.gid
-	inner join nfiesta_test.c_auxiliary_variable_category ON c_auxiliary_variable_category.id = t_auxiliary_data.auxiliary_variable_category
+	inner join nfiesta_test.t_variable ON t_variable.id = t_auxiliary_data.variable
+	inner join nfiesta_test.c_auxiliary_variable_category ON c_auxiliary_variable_category.id = t_variable.auxiliary_variable_category
 	inner join nfiesta_test.c_auxiliary_variable ON c_auxiliary_variable.id = c_auxiliary_variable_category.auxiliary_variable
-	order by c_country.id, t_cluster.cluster, f_p_plot.plot, c_auxiliary_variable.label, c_auxiliary_variable_category.label
+	order by c_country.id, t_cluster.cluster, f_p_plot.plot, c_auxiliary_variable.id, c_auxiliary_variable_category.id
 ) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' DELIMITER ',' CSV HEADER
 ;
 
