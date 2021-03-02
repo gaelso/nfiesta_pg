@@ -153,6 +153,11 @@ END IF;
 	-- that, they have been measured at least twice, otherwise the change target variable would not be available
 	-- but there must be also reference for the beginning of the reference period of sample panel
 	-- in other words, the sample panel must be measured twice WITHIN the given period
+	-- the given period must be specified according to estimation of the change e.g.
+	
+	-- reference year sets for panel is lets say 2011 and 2016
+	-- for the estimation of state the given period would be only 1.1.2016-31.12.2016
+	-- byt for the estimation of the change it must be 1.1.2011-31.12.2016 to take this panel accounted
 
 	IF _change_variable = true
 	THEN
