@@ -1,8 +1,8 @@
 country,strata_set,stratum,panel,label,cluster_configuration,cluster_count,plot_count,comment
-1,CM border,NFRD7,NFRD7- 2plots,NFRD7- 2 plots within rotated cluster,2p-r,2015,4030,
 1,CM border,NFRD12,NFRD12- 2plots,NFRD12- 2 plots within rotated cluster,2p-r,2062,4124,
-1,MS,NFRD14,"NFRD14- 1plot, s2a",NFRD14- 1 s2a center plot within cluster,1p,1814,1814,
+1,CM border,NFRD7,NFRD7- 2plots,NFRD7- 2 plots within rotated cluster,2p-r,2015,4030,
 1,MS,NFRD11,"NFRD11- 1plot, s2a",NFRD11- 1 s2a center plot within cluster,1p,1442,1442,
 1,MS,NFRD11,"NFRD11- 1plot, s2b",NFRD11- 1 s2b center plot within cluster,1p,1439,1439,
 1,MS,NFRD13,"NFRD13- 1plot, s2a",NFRD13- 1 s2a center plot within cluster,1p,1210,1210,
 1,MS,NFRD13,"NFRD13- 1plot, s2b",NFRD13- 1 s2b center plot within cluster,1p,1226,1226,
+1,MS,NFRD14,"NFRD14- 1plot, s2a",NFRD14- 1 s2a center plot within cluster,1p,1814,1814,
