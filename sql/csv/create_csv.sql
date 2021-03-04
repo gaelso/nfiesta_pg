@@ -418,3 +418,38 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 
 \COPY (SELECT * FROM  v_plot_target_data) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' DELIMITER ',' CSV HEADER;
 
+--------------------------------------------------------------------
+-- for the sake of completness two hierarchy tables based on lookups:
+--------------------------------------------------------------------
+
+CREATE OR REPLACE TEMPORARY VIEW v_variable_hierarchy AS (
+SELECT
+	t2.target_variable, 
+	t2.area_domain_category AS area_domain_category_sup, 
+	t2.sub_population_category AS sub_population_category_sup, 
+	t3.area_domain_category, 
+	t3.sub_population_category
+FROM
+	nfiesta_test.t_variable_hierarchy AS t1
+INNER JOIN
+	nfiesta_test.t_variable AS t2 ON t1.variable_superior = t2.id
+INNER JOIN
+	nfiesta_test.t_variable AS t3 ON t1.variable = t3.id
+ORDER BY
+	target_variable, area_domain_category_sup, sub_population_category_sup, area_domain_category, sub_population_category
+);
+
+\COPY (SELECT * FROM  v_variable_hierarchy) TO '/builds/nfiesta/nfiesta_pg/sql/csv/variable_hierarchy.csv' DELIMITER ',' CSV HEADER;
+
+CREATE OR REPLACE TEMPORARY VIEW v_estimation_cell_hierarchy AS (
+SELECT
+	cell,
+	cell_superior
+FROM
+	nfiesta_test.t_estimation_cell_hierarchy
+ORDER BY
+	cell, cell_superior
+);
+
+\COPY (SELECT * FROM  v_estimation_cell_hierarchy) TO '/builds/nfiesta/nfiesta_pg/sql/csv/v_estimation_cell_hierarchy.csv' DELIMITER ',' CSV HEADER;
+
