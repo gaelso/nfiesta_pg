@@ -1,4 +1,8 @@
-CREATE TEMPORARY VIEW v_strata_sets AS (
+-- script for the export of csvs from the database (some kind of reverse ingeneering)
+
+-- temporary views are alive for the current session (not transaction)
+
+CREATE OR REPLACE TEMPORARY VIEW v_strata_sets AS (
 	select
 		country,
 		strata_set,
@@ -9,7 +13,7 @@ CREATE TEMPORARY VIEW v_strata_sets AS (
 
 \COPY (SELECT * FROM v_strata_sets) TO '/builds/nfiesta/nfiesta_pg/sql/csv/strata_sets.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_strata AS (
+CREATE OR REPLACE TEMPORARY VIEW v_strata AS (
 	select
 		t_strata_set.country,
 		t_strata_set.strata_set,
@@ -24,7 +28,7 @@ CREATE TEMPORARY VIEW v_strata AS (
  
 \COPY (SELECT * FROM v_strata) TO '/builds/nfiesta/nfiesta_pg/sql/csv/strata.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_cluster_configurations AS (
+CREATE OR REPLACE TEMPORARY VIEW v_cluster_configurations AS (
 	select
 		c_country.id as country,
 		t_cluster_configuration.cluster_configuration,
@@ -51,7 +55,7 @@ CREATE TEMPORARY VIEW v_cluster_configurations AS (
 
 \COPY (SELECT * FROM v_cluster_configurations) TO '/builds/nfiesta/nfiesta_pg/sql/csv/cluster_configurations.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_panels AS (
+CREATE OR REPLACE TEMPORARY VIEW v_panels AS (
 	select
 		c_country.id as country,
 		t_strata_set.strata_set,
@@ -69,7 +73,7 @@ CREATE TEMPORARY VIEW v_panels AS (
 
 \COPY (SELECT * FROM v_panels) TO '/builds/nfiesta/nfiesta_pg/sql/csv/panels.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_clusters AS (
+CREATE OR REPLACE TEMPORARY VIEW v_clusters AS (
 	select
 		c_country.id as country,
 		t_strata_set.strata_set,
@@ -88,7 +92,7 @@ CREATE TEMPORARY VIEW v_clusters AS (
  
 \COPY (SELECT * FROM v_clusters) TO '/builds/nfiesta/nfiesta_pg/sql/csv/clusters.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_plots AS (
+CREATE OR REPLACE TEMPORARY VIEW v_plots AS (
 	select
 		c_country.id as country,
 		t_strata_set.strata_set,
@@ -110,7 +114,7 @@ CREATE TEMPORARY VIEW v_plots AS (
 
 \COPY (SELECT * FROM v_plots) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plots.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_inventory_campaigns AS (
+CREATE OR REPLACE TEMPORARY VIEW v_inventory_campaigns AS (
 	select
 		c_country.id as country,
 		t_inventory_campaign.inventory as inventory_campaign,
@@ -132,7 +136,7 @@ CREATE TEMPORARY VIEW v_inventory_campaigns AS (
 
 \COPY (SELECT * FROM v_inventory_campaigns) TO '/builds/nfiesta/nfiesta_pg/sql/csv/inventory_campaigns.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_reference_year_sets AS (
+CREATE OR REPLACE TEMPORARY VIEW v_reference_year_sets AS (
 	select
 		c_country.id as country,
 		t_inventory_campaign.inventory as inventory_campaign,
@@ -175,7 +179,7 @@ from w_dates, w_random
 where w_dates.n = ((w_random.rn * (w_random.n - 1))::int + 1)
 ;*/
 
-CREATE TEMPORARY VIEW v_plot_measurement_dates AS (
+CREATE OR REPLACE TEMPORARY VIEW v_plot_measurement_dates AS (
 	select
 		c_country.id as country,
 		--t_panel.panel,
@@ -202,7 +206,7 @@ CREATE TEMPORARY VIEW v_plot_measurement_dates AS (
  
 \COPY (SELECT * FROM v_plot_measurement_dates) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_measurement_dates.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_plot_cell_associationsAS (
+CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 	select
 		c_country.id as country,
 		t_strata_set.strata_set,
@@ -223,11 +227,11 @@ CREATE TEMPORARY VIEW v_plot_cell_associationsAS (
 	inner join nfiesta_test.cm_plot2cell_mapping ON cm_plot2cell_mapping.plot = f_p_plot.gid
 	inner join nfiesta_test.c_estimation_cell ON c_estimation_cell.id = cm_plot2cell_mapping.estimation_cell
 	inner join nfiesta_test.c_estimation_cell_collection ON c_estimation_cell_collection.id = c_estimation_cell.estimation_cell_collection
-	order by c_country.id, strata_set, stratum, panel, t_cluster.cluster, f_p_plot.plot, estimation_cell_collection.id, estimation_cell.id); 
+	order by c_country.id, strata_set, stratum, panel, t_cluster.cluster, f_p_plot.plot, c_estimation_cell_collection.id, c_estimation_cell.id); 
 
 \COPY (SELECT * FROM v_plot_cell_associations) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_cell_associations.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_plot_auxiliary_data_before AS (
+CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data_before AS (
 	WITH w_indb AS (
 		SELECT	plot,
 			t1.variable,
@@ -267,7 +271,7 @@ CREATE TEMPORARY VIEW v_plot_auxiliary_data_before AS (
 
 \COPY (SELECT * FROM v_plot_auxiliary_data_before) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data_before.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_plot_auxiliary_data AS (
+CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data AS (
 	WITH w_indb AS (
 		SELECT	plot,
 			t1.variable,
@@ -307,7 +311,7 @@ CREATE TEMPORARY VIEW v_plot_auxiliary_data AS (
 \COPY (SELECT * FROM v_plot_auxiliary_data) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' DELIMITER ',' CSV HEADER;
 
 
-CREATE TEMPORARY VIEW v_plot_target_data_before AS (
+CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data_before AS (
 	WITH w_indb AS (
 		SELECT	plot,
 			t1.variable,
@@ -343,7 +347,7 @@ CREATE TEMPORARY VIEW v_plot_target_data_before AS (
 		nfiesta_test.t_reference_year_set AS t9
 	ON	t8.reference_year_set = t9.id
 	LEFT JOIN
-		w AS t1
+		w_indb AS t1
 	ON	t1.plot = t2.gid AND
 		t1.row_id = 1 AND
 		t8.variable = t1.variable AND
@@ -361,7 +365,7 @@ CREATE TEMPORARY VIEW v_plot_target_data_before AS (
 
 \COPY (SELECT * FROM  v_plot_target_data_before) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data_before.csv' DELIMITER ',' CSV HEADER;
 
-CREATE TEMPORARY VIEW v_plot_target_data AS (
+CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 	WITH w_indb AS (
 		SELECT	plot,
 			t1.variable,
@@ -397,7 +401,7 @@ CREATE TEMPORARY VIEW v_plot_target_data AS (
 		nfiesta_test.t_reference_year_set AS t9
 	ON	t8.reference_year_set = t9.id
 	LEFT JOIN
-		w AS t1
+		w_indb AS t1
 	ON	t1.plot = t2.gid AND
 		t8.variable = t1.variable AND
 		t9.id = t1.reference_year_set
