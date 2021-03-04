@@ -21,6 +21,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_strata AS (
 		t_stratum.label,
 		--st_asewkt(st_transform(t_stratum.geom, 3035)) as stratum_geometry,
 		st_asewkt(st_transform(t_stratum.geom, 5221)) as stratum_geometry,
+		area_m2,
+		buffered_area_m2,
 		t_stratum.comment
 	from nfiesta_test.t_stratum
 	inner join nfiesta_test.t_strata_set on t_strata_set.id = t_stratum.strata_set
@@ -63,6 +65,7 @@ CREATE OR REPLACE TEMPORARY VIEW v_panels AS (
 		t_panel.panel,
 		t_panel.label,
 		t_cluster_configuration.cluster_configuration,
+		t_panel.plot_count,
 		t_panel.comment
 	from nfiesta_test.t_cluster_configuration
 	inner join nfiesta_test.t_panel ON t_panel.cluster_configuration = t_cluster_configuration.id
@@ -451,5 +454,5 @@ ORDER BY
 	cell, cell_superior
 );
 
-\COPY (SELECT * FROM  v_estimation_cell_hierarchy) TO '/builds/nfiesta/nfiesta_pg/sql/csv/v_estimation_cell_hierarchy.csv' DELIMITER ',' CSV HEADER;
+\COPY (SELECT * FROM  v_estimation_cell_hierarchy) TO '/builds/nfiesta/nfiesta_pg/sql/csv/estimation_cell_hierarchy.csv' DELIMITER ',' CSV HEADER;
 
