@@ -169,21 +169,6 @@ CREATE OR REPLACE TEMPORARY VIEW v_reference_year_sets AS (
 
 \COPY (SELECT * FROM v_reference_year_sets) TO '/builds/nfiesta/nfiesta_pg/sql/csv/reference_year_sets.csv' DELIMITER ',' CSV HEADER;
 
-/*
-with w_dates as (
-	SELECT row_number() over() as n, date_trunc('day', dates):: date
-	FROM generate_series ( '2007-02-01'::timestamp, '2008-04-01'::timestamp, '1 day'::interval) as dates
-)
-, w_random as (
-	select random() as rn,
-	count(*) as n
-	from w_dates
-)
-select w_dates.date_trunc
-from w_dates, w_random
-where w_dates.n = ((w_random.rn * (w_random.n - 1))::int + 1)
-;*/
-
 CREATE OR REPLACE TEMPORARY VIEW v_plot_measurement_dates AS (
 	select
 		c_country.id as country,
@@ -235,6 +220,43 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 	order by c_country.id, strata_set, stratum, panel, t_cluster.cluster, f_p_plot.plot, c_estimation_cell_collection.id, c_estimation_cell.id); 
 
 \COPY (SELECT * FROM v_plot_cell_associations) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_cell_associations.csv' DELIMITER ',' CSV HEADER;
+
+CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
+	SELECT
+		c_country.id AS country,
+		t_strata_set.strata_set,
+		t_stratum.stratum,
+		t2.panel, 
+		t4.reference_year_set, 
+		t3.target_variable, 
+		t5.sub_population,
+		t3.sub_population_category, 
+		t6.area_domain,
+		t3.area_domain_category,
+		t7.auxiliary_variable, 
+		t3.auxiliary_variable_category	
+	FROM
+		nfiesta_test.t_available_datasets AS t1
+	INNER JOIN
+		nfiesta_test.t_panel AS t2 ON t1.panel = t2.id
+	INNER JOIN
+		nfiesta_test.t_variable AS t3 ON t1.variable = t3.id
+	LEFT JOIN
+		nfiesta_test.t_reference_year_set AS t4 ON t1.reference_year_set = t4.id
+	LEFT JOIN
+		nfiesta_test.c_sub_population_category AS t5 ON t3.sub_population_category = t5.id
+	LEFT JOIN
+		nfiesta_test.c_area_domain_category AS t6 ON t3.area_domain_category = t5.id
+	LEFT JOIN
+		nfiesta_test.c_auxiliary_variable_category AS t7 ON t3.auxiliary_variable_category = t7.id
+	INNER JOIN nfiesta_test.t_stratum ON t_stratum.id = t2.stratum
+	INNER JOIN nfiesta_test.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+	INNER JOIN nfiesta_test.c_country ON c_country.id = t_strata_set.country
+);
+
+\COPY (SELECT * FROM v_available_datasets) TO '/builds/nfiesta/nfiesta_pg/sql/csv/available_datasets.csv' DELIMITER ',' CSV HEADER;
+
+
 
 CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data AS (
 	WITH w_indb AS (
@@ -325,7 +347,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 	LEFT JOIN
 		nfiesta_test.c_area_domain_category AS t12
 	ON	t10.area_domain_category = t12.id
-	ORDER BY country, strata_set, stratum, panel, cluster, plot, target_variable, reference_year_set, sub_population_category, area_domain_category);
+	ORDER BY country, strata_set, stratum, panel, 
+		cluster, plot, target_variable, reference_year_set, sub_population_category, area_domain_category);
 
 \COPY (SELECT * FROM  v_plot_target_data) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' DELIMITER ',' CSV HEADER;
 
