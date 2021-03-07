@@ -234,7 +234,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 		t6.area_domain,
 		t3.area_domain_category,
 		t7.auxiliary_variable, 
-		t3.auxiliary_variable_category	
+		t3.auxiliary_variable_category,
+		NULL::text AS comment	
 	FROM
 		nfiesta_test.t_available_datasets AS t1
 	INNER JOIN
