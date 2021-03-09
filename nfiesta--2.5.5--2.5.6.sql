@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -31,7 +31,7 @@ create unique index uidx__t_g_beta__aux_conf_variabnle_cluster
 DROP FUNCTION @extschema@.fn_G_beta(integer);
 -- <function name="fn_g_beta" schema="extschema" src="functions/extschema/fn_g_beta.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -300,7 +300,7 @@ COMMENT ON FUNCTION @extschema@.fn_G_beta(integer) IS 'Function computing matrix
 
 -- <function name="fn_2p_data" schema="extschema" src="functions/extschema/fn_2p_data.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
