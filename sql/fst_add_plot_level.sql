@@ -7,7 +7,7 @@ where diff > 0.01 or diff is null
 order by plot, reference_year_set, variable;
 
 update nfiesta_test.t_target_data SET value = 1.13
-where plot = 1 and reference_year_set= 3 and variable=1;
+where plot = 8155 and reference_year_set= 3 and variable=1;
 
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
