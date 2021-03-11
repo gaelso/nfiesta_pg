@@ -23,7 +23,7 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data_before AS (
 		f_p_plot.plot,
 		c_auxiliary_variable.id AS auxiliary_variable,
 		c_auxiliary_variable_category.id AS auxiliary_variable_category,
-		t_auxiliary_data.value as value,
+		coalesce(t_auxiliary_data.value,0) AS value,
 		NULL::text as comment
 	from nfiesta_test.f_p_plot
 	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
