@@ -4295,7 +4295,7 @@ from nfiesta_test.t_auxiliary_data
 order by plot, variable, is_latest
 limit 5;
 ERROR:  duplicate key value violates unique constraint "uidx__t_auxiliary_data__plot_variable"
-DETAIL:  Key (plot, variable)=(1, 6) already exists.
+DETAIL:  Key (plot, variable)=(1, 5) already exists.
 /*
 update nfiesta_test.t_auxiliary_data set is_latest = false
 where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27);
