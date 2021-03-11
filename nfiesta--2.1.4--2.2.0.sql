@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -63,7 +63,7 @@ drop table @extschema@.t_total_estimate_data;
 
 -- <function name="fn_1p_est_configuration" schema="extschema" src="functions/extschema/fn_1p_est_configuration.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -236,7 +236,7 @@ PARALLEL SAFE;
 
 -- <function name="fn_2p_est_configuration" schema="extschema" src="functions/extschema/fn_2p_est_configuration.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -427,7 +427,7 @@ PARALLEL SAFE;
 
 -- <view name="v_conf_overview" schema="extschema" src="views/extschema/v_conf_overview.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -549,7 +549,7 @@ with w_confs as (
 
 -- <function name="fn_1p_data" schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -762,7 +762,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p_data(integer) IS 'Function preparing data 
 
 -- <function name="fn_2p_data" schema="extschema" src="functions/extschema/fn_2p_data.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.

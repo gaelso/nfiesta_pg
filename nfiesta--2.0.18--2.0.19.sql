@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -20,7 +20,7 @@ alter table @extschema@.t_stratum alter COLUMN geom_buffered type geometry(Multi
 
 -- <function_name="fn_create_buffered_geometry" function_schema="extschema" src="functions/extschema/fn_create_buffered_geometry.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -236,7 +236,7 @@ COMMENT ON FUNCTION @extschema@.fn_create_buffered_geometry(geometry(MultiPolygo
 
 -- <function_name="fn_g_beta" function_schema="extschema" src="functions/extschema/fn_g_beta.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -497,7 +497,7 @@ COMMENT ON FUNCTION @extschema@.fn_G_beta(integer) IS 'Function computing matrix
 
 -- <function_name="fn_1p_data" function_schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -713,7 +713,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p_data(integer) IS 'Function preparing data 
 
 -- <function_name="fn_2p_data" function_schema="extschema" src="functions/extschema/fn_2p_data.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
