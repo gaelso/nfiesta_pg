@@ -708,7 +708,7 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' );
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data_before.csv' );
 
 insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
 select
