@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -545,7 +545,7 @@ inner join nfiesta_test.t_aux_conf ON (
 	t_aux_conf.sigma = w_data.t_aux_conf__sigma)
 inner join nfiesta_test.c_estimation_cell ON (c_estimation_cell.label = w_data.v_conf_overview__estimation_cell_label)
 ;
-ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 725, panels: {2,3,4,6}, panels_aux: {4}
+ERROR:  Not all panels coming from g_beta have available target variable! total_estimate_conf: 725, panels: {1,3,5,7}, panels_aux: {3}
 CONTEXT:  PL/pgSQL function nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean) line 148 at RAISE
 ------------------------------------------2p/2p
 with w_2pt as (

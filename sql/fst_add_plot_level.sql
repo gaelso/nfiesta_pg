@@ -7,7 +7,7 @@ where diff > 0.01 or diff is null
 order by plot, reference_year_set, variable;
 
 update nfiesta_test.t_target_data SET value = 1.13
-where plot = 1 and reference_year_set= 3 and variable=1;
+where plot = 8994 and reference_year_set= 3 and variable=1;
 
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -48,7 +48,7 @@ with w_new as (
 	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
 	inner join nfiesta_test.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
 	, (values (7), (8)) AS t_variable (variable)
-	where t_panel.id = 4 and cm_refyearset2panel_mapping.reference_year_set = 3
+	where t_panel.id = 3 and cm_refyearset2panel_mapping.reference_year_set = 3
 )
 insert into nfiesta_test.t_target_data (plot, reference_year_set, variable, value)
 select w_new.*, coalesce(value, 0) / 2 as value
@@ -59,11 +59,11 @@ left join nfiesta_test.t_target_data on (t_target_data.plot = w_new.gid and
 ;
 delete from nfiesta_test.t_target_data where value = 0;
 insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values
-(4, 3, 7),
-(4, 3, 8);
+(3, 3, 7),
+(3, 3, 8);
 
-update nfiesta_test.t_target_data set value = 0.8 where plot = 5 and reference_year_set =3 and variable=7;
-update nfiesta_test.t_target_data set value = 0.19 where plot = 5 and reference_year_set =3 and variable=8;
+update nfiesta_test.t_target_data set value = 0.8 where plot = 9120 and reference_year_set =3 and variable=7;
+update nfiesta_test.t_target_data set value = 0.19 where plot = 9120 and reference_year_set =3 and variable=8;
 
 --set node sum to 0
 /*delete from nfiesta_test.t_target_data where plot = 17 and reference_year_set= 2 and variable=1;
@@ -144,13 +144,13 @@ left join nfiesta_test.t_auxiliary_data on (t_auxiliary_data.plot = w_new.gid an
 ;
 delete from nfiesta_test.t_auxiliary_data where value = 0;
 insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values
-(4, NULL, 9),
-(4, NULL, 10),
-(4, NULL, 11);
+(3, NULL, 9),
+(3, NULL, 10),
+(3, NULL, 11);
 
-update nfiesta_test.t_auxiliary_data set value = 0.7 where plot = 1 and variable=9;
-update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 1 and variable=10;
-update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 1 and variable=11;
+update nfiesta_test.t_auxiliary_data set value = 0.7 where plot = 8994 and variable=9;
+update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 8994 and variable=10;
+update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 8994 and variable=11;
 
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,
