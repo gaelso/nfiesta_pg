@@ -26,3 +26,11 @@ where plot in (select f_p_plot__gid from v_plots_buffer)
 delete from nfiesta_test.t_auxiliary_data
 where plot in (select f_p_plot__gid from v_plots_buffer)
 ;
+
+delete from nfiesta_test.cm_plot2cell_mapping
+where plot in (select f_p_plot__gid from v_plots_buffer)
+;
+
+delete from nfiesta_test.cm_plot2param_area_mapping
+where plot in (select f_p_plot__gid from v_plots_buffer)
+;
