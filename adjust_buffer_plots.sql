@@ -1,3 +1,4 @@
+create temporary view v_plots_buffer as
 with w_plot__panel__stratum as (
   select
     f_p_plot.gid as f_p_plot__gid, f_p_plot.plot as f_p_plot__plot, f_p_plot.geom as f_p_plot__geom,
@@ -12,13 +13,16 @@ with w_plot__panel__stratum as (
   inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
   where t_panel.cluster_configuration = t_cluster_configuration.id
  )
- , w_plots_buffer as (
-  select
-      f_p_plot__gid, f_p_plot__plot, t_panel__id
-  from w_plot__panel__stratum
-  where not st_intersects(f_p_plot__geom, t_stratum__geom)
- )
-delete from csv.plot_auxiliary_data
-where plot in (
-	select f_p_plot__plot from w_plots_buffer)
+select
+  f_p_plot__gid, f_p_plot__plot, t_panel__id
+from w_plot__panel__stratum
+where not st_intersects(f_p_plot__geom, t_stratum__geom)
+;
+
+delete from nfiesta_test.t_target_data
+where plot in (select f_p_plot__gid from v_plots_buffer)
+;
+
+delete from nfiesta_test.t_auxiliary_data
+where plot in (select f_p_plot__gid from v_plots_buffer)
 ;
