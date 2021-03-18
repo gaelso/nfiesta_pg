@@ -687,7 +687,7 @@ SELECT pg_catalog.setval('nfiesta_test.cm_cluster2panel_mapping_id_seq', (select
 SELECT pg_catalog.setval('nfiesta_test.cm_plot2cell_mapping_id_seq', (select max(id) from nfiesta_test.cm_plot2cell_mapping), true);
  setval 
 --------
-  45764
+  45292
 (1 row)
 
 --
@@ -723,7 +723,7 @@ SELECT pg_catalog.setval('nfiesta_test.f_p_plot_gid_seq', (select max(gid) from 
 SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', (select max(id) from nfiesta_test.t_auxiliary_data), true);
  setval 
 --------
-  15285
+  15115
 (1 row)
 
 --
