@@ -12,10 +12,38 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+/*addition of intersection between stratas and estimation_cell cache*/
+
+CREATE TABLE @extschema@.t_stratum_in_estimation_cell (
+	id 			serial NOT NULL,
+	stratum			integer NOT NULL,
+	estimation_cell		integer NOT NULL,
+	geom			geometry(MultiPolygon),
+	area_m2			double precision
+);
+
+ALTER TABLE @extschema@.t_stratum_in_estimation_cell
+ADD CONSTRAINT fkey__t_stratum_in_estimation_cell__t_stratum
+FOREIGN KEY (stratum) REFERENCES @extschema@.t_stratum;
+
+ALTER TABLE @extschema@.t_stratum_in_estimation_cell
+ADD CONSTRAINT fkey__t_stratum_in_estimation_cell__c_estimation_cell
+FOREIGN KEY (estimation_cell) REFERENCES @extschema@.c_estimation_cell;
+
+COMMENT ON TABLE @extschema@.t_stratum_in_estimation_cell IS 'Table for storage of intersections between stratum and estimation_cell.';
+COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.id IS 'Identificator, primary key.';
+COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.stratum IS 'Identificator of the stratum, foreign key to t_stratum.';
+COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.estimation_cell IS 'Identificator of the estimation cell, foreign key to c_estimation_cell.';
+COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.geom IS 'Intersection geometry, shared portion of area between stratum and cell.';
+COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.area_m2 IS 'Intersection area in square meters.';
+
+COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__t_stratum IS 'Foreign key to table t_stratum';
+COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__c_estimation_cell IS 'Foreign key to table c_estimation_cell';
+
 
 -- <function name="fn_get_panels_in_estimation_cell" schema="extschema" src="functions/extschema/configuration/fn_get_panels_in_estimation_cell.sql">
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.

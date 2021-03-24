@@ -67,11 +67,8 @@ INTO _cell_area_m2, _cell_geom;
 
 -- stratas in cell
 WITH w_stratas AS (
-	SELECT t1.id, ST_Area(ST_Intersection(t1.geom, t2.geom)) AS inter_area_m2
-	FROM @extschema@.t_stratum AS t1
-	INNER JOIN (SELECT _cell_geom AS geom) AS t2
-	-- only pure intersects, not only touches, stratum must go through cell
-	ON ST_Intersects(t1.geom, t2.geom) AND NOT ST_Touches(t1.geom, t2.geom)
+	SELECT stratum, area_m2
+	WHERE estimation_cell = $1
 )
 SELECT	array_agg(id), array_agg(inter_area_m2)
 FROM w_stratas
