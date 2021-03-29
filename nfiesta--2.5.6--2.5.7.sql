@@ -37,8 +37,8 @@ COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.estimation_cell IS 'I
 COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.geom IS 'Intersection geometry, shared portion of area between stratum and cell.';
 COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.area_m2 IS 'Intersection area in square meters.';
 
-COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__t_stratum IS 'Foreign key to table t_stratum';
-COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__c_estimation_cell IS 'Foreign key to table c_estimation_cell';
+COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__t_stratum ON @extschema@.t_stratum_in_estimation_cell IS 'Foreign key to table t_stratum';
+COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__c_estimation_cell ON @extschema@.t_stratum_in_estimation_cell IS 'Foreign key to table c_estimation_cell';
 
 
 -- <function name="fn_get_panels_in_estimation_cell" schema="extschema" src="functions/extschema/configuration/fn_get_panels_in_estimation_cell.sql">
@@ -111,30 +111,21 @@ INTO _cell_area_m2, _cell_geom;
 
 -- stratas in cell
 WITH w_stratas AS (
-	SELECT t1.id, ST_Area(ST_Intersection(t1.geom, t2.geom)) AS inter_area_m2
-	FROM @extschema@.t_stratum AS t1
-	INNER JOIN (SELECT _cell_geom AS geom) AS t2
-	-- only pure intersects, not only touches, stratum must go through cell
-	ON ST_Intersects(t1.geom, t2.geom) AND NOT ST_Touches(t1.geom, t2.geom)
+	SELECT stratum, area_m2
+	WHERE estimation_cell = $1
 )
-SELECT	array_agg(id), array_agg(inter_area_m2)
+SELECT	array_agg(stratum), sum(area_m2)
 FROM w_stratas
-INTO _stratas, _inter_area_m2;
+INTO _stratas, _inter_area_m2, _sum_stratas_m2;
 
--- test on cell coverage
-WITH w_sum AS (
-	SELECT 	sum(inter_area_m2) AS sum_stratas
-	FROM	unnest(_inter_area_m2) AS t(inter_area_m2)
-)
--- two decimal places considered when comparing the final product of division with 1
-SELECT	sum_stratas, CASE WHEN round(sum_stratas::numeric/_cell_area_m2::numeric, 2) = 1 THEN true ELSE false END
-FROM	w_sum
-INTO _sum_stratas_m2, _result_test;
-
-IF _sum_stratas_m2 IS NULl
+IF _sum_stratas_m2 IS NULL
 THEN
 	RAISE EXCEPTION 'Estimation cell is not covered by any stratum (estimation_cell = %).', _estimation_cell;
 END IF;
+
+-- test on cell coverage
+-- two decimal places considered when comparing the final product of division with 1
+_result_test := (SELECT CASE WHEN round(_sum_stratas_m2::numeric/_cell_area_m2::numeric, 2) = 1 THEN true ELSE false END);
 
 IF _result_test = false
 THEN

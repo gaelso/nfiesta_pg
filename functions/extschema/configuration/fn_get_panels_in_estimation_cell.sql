@@ -70,24 +70,18 @@ WITH w_stratas AS (
 	SELECT stratum, area_m2
 	WHERE estimation_cell = $1
 )
-SELECT	array_agg(id), array_agg(inter_area_m2)
+SELECT	array_agg(stratum), sum(area_m2)
 FROM w_stratas
-INTO _stratas, _inter_area_m2;
+INTO _stratas, _inter_area_m2, _sum_stratas_m2;
 
--- test on cell coverage
-WITH w_sum AS (
-	SELECT 	sum(inter_area_m2) AS sum_stratas
-	FROM	unnest(_inter_area_m2) AS t(inter_area_m2)
-)
--- two decimal places considered when comparing the final product of division with 1
-SELECT	sum_stratas, CASE WHEN round(sum_stratas::numeric/_cell_area_m2::numeric, 2) = 1 THEN true ELSE false END
-FROM	w_sum
-INTO _sum_stratas_m2, _result_test;
-
-IF _sum_stratas_m2 IS NULl
+IF _sum_stratas_m2 IS NULL
 THEN
 	RAISE EXCEPTION 'Estimation cell is not covered by any stratum (estimation_cell = %).', _estimation_cell;
 END IF;
+
+-- test on cell coverage
+-- two decimal places considered when comparing the final product of division with 1
+_result_test := (SELECT CASE WHEN round(_sum_stratas_m2::numeric/_cell_area_m2::numeric, 2) = 1 THEN true ELSE false END);
 
 IF _result_test = false
 THEN
