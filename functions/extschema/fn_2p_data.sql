@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -276,9 +276,10 @@ execute '
 create temporary table w_t_G_beta ON COMMIT DROP as (
         select
                 w_configuration.id as conf_id,
-                t_g_beta.r, t_g_beta.c, t_g_beta.val
+                t_g_beta.variable as r, t_g_beta.cluster as c, t_g_beta.val
         from @extschema@.t_g_beta
         inner join w_configuration on (t_g_beta.aux_conf = w_configuration.t_aux_conf__id[1])
+	where t_g_beta.is_latest
 );';
 analyze w_t_G_beta;
 

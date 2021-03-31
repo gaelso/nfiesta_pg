@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -107,3 +107,35 @@ WITH w AS (
 SELECT round(t.val::numeric, 10) as val, t.i 
 	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
 	ORDER BY t.i;
+
+-----------------------------------------
+-- bigger matrix
+-----------------------------------------
+select setseed(1);
+with w_r as (
+        select row_number() over() as i,
+        random() as r
+        from generate_series(1,100)
+)
+,w_m  as (
+        select
+                a.i as r,
+                b.i as c,
+                a.r*b.r as val
+        from w_r as a, w_r as b
+)
+, w_ra as (
+        select r, array_agg(val order by c) as ra
+        from w_m
+        group by r
+)
+, w as (
+	select array_agg(ra order by r) as mat 
+	from w_ra
+)
+, w_res AS (
+	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+)
+SELECT round(sum(t.val)::numeric, 10) as val, count(t.i) 
+	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
+	;

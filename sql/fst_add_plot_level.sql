@@ -7,7 +7,7 @@ where diff > 0.01 or diff is null
 order by plot, reference_year_set, variable;
 
 update nfiesta_test.t_target_data SET value = 1.13
-where plot = 1 and reference_year_set= 3 and variable=1;
+where plot = 8994 and reference_year_set= 3 and variable=1;
 
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -75,8 +75,8 @@ insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variab
 insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (4, 3, 9), (4, 3, 10);
 insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (4, 3, 11), (4, 3, 12);
 
-update nfiesta_test.t_target_data set value = 0.8 where plot = 5 and reference_year_set =3 and variable=7;
-update nfiesta_test.t_target_data set value = 0.19 where plot = 5 and reference_year_set =3 and variable=8;
+update nfiesta_test.t_target_data set value = 0.8 where plot = 9120 and reference_year_set =3 and variable=7;
+update nfiesta_test.t_target_data set value = 0.19 where plot = 9120 and reference_year_set =3 and variable=8;
 
 --set node sum to 0
 /*delete from nfiesta_test.t_target_data where plot = 17 and reference_year_set= 2 and variable=1;

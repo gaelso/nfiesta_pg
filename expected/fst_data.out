@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2020 ÚHÚL
+-- Copyright 2017, 2021 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -460,19 +460,21 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
-	auxiliary_variable		character varying(20)		not null,
-	auxiliary_variable_category	character varying(20)		not null,
+	auxiliary_variable		integer				not null,
+	auxiliary_variable_category	integer				not null,
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' );
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data_before.csv' );
 insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
 	value,
-	(select t_variable.id from nfiesta_test.t_variable inner join nfiesta_test.c_auxiliary_variable_category
-		on t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id
-		where c_auxiliary_variable_category.label = plot_auxiliary_data.auxiliary_variable_category)
+	(SELECT id
+	FROM
+		(SELECT * FROM nfiesta_test.t_variable WHERE target_variable IS NULL) AS t_variable
+	WHERE
+		plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category)
 from csv.plot_auxiliary_data
 where value != 0;
 --
@@ -494,7 +496,7 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' );
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data_before.csv' );
 insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
 select
 	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_target_data.plot),
@@ -516,7 +518,43 @@ where value != 0;
 --
 -- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-COPY nfiesta_test.t_available_datasets  FROM stdin;
+CREATE FOREIGN TABLE csv.available_datasets (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	reference_year_set		character varying(20),
+	target_variable			integer,
+	sub_population			integer,
+	sub_population_category		integer,
+	area_domain			integer,
+	area_domain_category		integer,
+	auxiliary_variable		integer,
+	auxiliary_variable_category	integer,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/available_datasets.csv' );
+INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable)
+SELECT
+	(SELECT id FROM nfiesta_test.t_panel WHERE t_panel.panel = available_datasets.panel),
+	(SELECT id FROM nfiesta_test.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
+	(SELECT id FROM nfiesta_test.t_variable
+		WHERE (
+			CASE WHEN t_variable.target_variable IS NOT NULL THEN
+				available_datasets.target_variable = t_variable.target_variable
+			ELSE available_datasets.target_variable IS NULL END AND
+			CASE WHEN (t_variable.sub_population_category IS NOT NULL) THEN
+				available_datasets.sub_population_category = t_variable.sub_population_category
+			ELSE available_datasets.sub_population_category IS NULL END AND
+			CASE WHEN (t_variable.area_domain_category IS NOT NULL) THEN
+				available_datasets.area_domain_category = t_variable.area_domain_category
+			ELSE available_datasets.area_domain_category IS NULL END AND
+			CASE WHEN t_variable.auxiliary_variable_category IS NOT NULL THEN
+				available_datasets.auxiliary_variable_category = t_variable.auxiliary_variable_category
+			ELSE available_datasets.auxiliary_variable_category IS NULL END
+			)
+	)
+FROM csv.available_datasets;
 --
 -- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
@@ -649,7 +687,7 @@ SELECT pg_catalog.setval('nfiesta_test.cm_cluster2panel_mapping_id_seq', (select
 SELECT pg_catalog.setval('nfiesta_test.cm_plot2cell_mapping_id_seq', (select max(id) from nfiesta_test.cm_plot2cell_mapping), true);
  setval 
 --------
-  45764
+  45292
 (1 row)
 
 --
@@ -685,7 +723,7 @@ SELECT pg_catalog.setval('nfiesta_test.f_p_plot_gid_seq', (select max(gid) from 
 SELECT pg_catalog.setval('nfiesta_test.t_auxiliary_data_id_seq', (select max(id) from nfiesta_test.t_auxiliary_data), true);
  setval 
 --------
-  15285
+  15115
 (1 row)
 
 --
@@ -766,7 +804,7 @@ SELECT pg_catalog.setval('nfiesta_test.t_stratum_id_seq', (select max(id) from n
 SELECT pg_catalog.setval('nfiesta_test.t_target_data_id_seq', (select max(id) from nfiesta_test.t_target_data), true);
  setval 
 --------
-  21049
+  21050
 (1 row)
 
 --
