@@ -60,7 +60,7 @@ with w_new as (
 	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
 	inner join nfiesta_test.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
 	, (values (7, 1), (8, 1), (9, 2), (10, 2), (11, 3), (12, 3)) AS t_variable (variable, variable_sup)
-	where t_panel.id = 4 and cm_refyearset2panel_mapping.reference_year_set = 3
+	where t_panel.id = 3 and cm_refyearset2panel_mapping.reference_year_set = 3
 )
 insert into nfiesta_test.t_target_data (plot, reference_year_set, variable, value)
 select w_new.gid, w_new.reference_year_set, w_new.variable, coalesce(value, 0) / 2 as value
@@ -71,9 +71,9 @@ left join nfiesta_test.t_target_data on (t_target_data.plot = w_new.gid and
 ;
 delete from nfiesta_test.t_target_data where value = 0;
 
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (4, 3, 7), (4, 3, 8);
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (4, 3, 9), (4, 3, 10);
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (4, 3, 11), (4, 3, 12);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, 3, 7), (3, 3, 8);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, 3, 9), (3, 3, 10);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, 3, 11), (3, 3, 12);
 
 update nfiesta_test.t_target_data set value = 0.8 where plot = 9120 and reference_year_set =3 and variable=7;
 update nfiesta_test.t_target_data set value = 0.19 where plot = 9120 and reference_year_set =3 and variable=8;
@@ -145,7 +145,7 @@ with w_new as (
 	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
 	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
 	, (values (13), (14), (15)) AS t_variable (variable)
-	where t_panel.id = 4
+	where t_panel.id = 3
 )
 insert into nfiesta_test.t_auxiliary_data (plot, variable, value)
 select w_new.*,
@@ -156,11 +156,11 @@ left join nfiesta_test.t_auxiliary_data on (t_auxiliary_data.plot = w_new.gid an
 	t_auxiliary_data.variable = 5)
 ;
 delete from nfiesta_test.t_auxiliary_data where value = 0;
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (4, NULL, 13), (4, NULL, 14), (4, NULL, 15);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, NULL, 13), (3, NULL, 14), (3, NULL, 15);
 
-update nfiesta_test.t_auxiliary_data set value = 0.7 where plot = 1 and variable=13;
-update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 1 and variable=14;
-update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 1 and variable=15;
+update nfiesta_test.t_auxiliary_data set value = 0.7 where plot = 8994 and variable=13;
+update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 8994 and variable=14;
+update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 8994 and variable=15;
 
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,
