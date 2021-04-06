@@ -72,80 +72,25 @@ END IF;
 
 -- test on cell coverage
 
-	-- which stratas covers the cell (fully?)
-	SELECT
-		array_agg(t1.id ORDER BY t1.id)
-	FROM
-		@extschema@.t_stratum AS t1
-	INNER JOIN
-		@extschema@.f_a_cell AS t2
-	ON
-		-- buffered stratum?
-		-- no, if only buffer of the stratum would intersect the cell, 
-		-- no consequences on estimate would be introduced, the buffer is in general used only for the edge effect compensation (the compensated area is within non-buffered stratum)
-		ST_Intersects(t1.geom, t2.geom) AND NOT ST_Touches(t1.geom, t2.geom)
-	WHERE
-		t2.estimation_cell = $1
-	INTO _stratas;
-
-	IF _stratas IS NULL
-	THEN
-		RAISE EXCEPTION 'The specified cell is not intersected by any stratum. Choose another estimation cell.';
-	END IF;
 
 	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
 
 	WITH w_data AS MATERIALIZED (
 		SELECT
-			t1.id AS stratum, t2.id AS panel, t9.id AS reference_year_set, t2.plot_count AS total
+			stratum, panel, reference_year_set, reference_year_set_fit, total, is_max
 		FROM
-			@extschema@.t_stratum AS t1
-		INNER JOIN
-			@extschema@.t_panel AS t2
-		ON
-			t1.id = t2.stratum
-		INNER JOIN
-			@extschema@.cm_refyearset2panel_mapping AS t8
-		ON
-			t2.id = t8.panel --AND
-			--t8.id = t9.reference_year_set
-		INNER JOIN
-			@extschema@.t_reference_year_set AS t9
-		ON
-			t8.reference_year_set = t9.id
-		INNER JOIN
-			@extschema@.t_available_datasets AS t6
-		ON
-			t2.id = t6.panel AND
-			t9.id = t6.reference_year_set
-		INNER JOIN
-			@extschema@.t_variable AS t7
-		ON
-			t6.variable = t7.id
-		WHERE
-			array[t1.id] <@ _stratas AND
-			t7.id = $5 AND 
-			(t9.reference_date_begin >= $2 AND
-			t9.reference_date_end <= $3)
-		GROUP BY
-			t1.id, t2.id, t9.id
-	)
+			@extschema@.fn_get_panels_in_estimation_cell($1, $2, $3, $5)
+		)
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
 		array_agg(panel ORDER BY panel) AS panels,
 		array_agg(reference_year_set ORDER BY panel) AS refyearsets
 	FROM
-		(SELECT
-			stratum, panel, reference_year_set,
-			total,
-			max(total) OVER(PARTITION BY stratum, panel, reference_year_set) AS max_total
-		FROM
-			w_data
-		) AS t1
+		w_data
 	WHERE
 		-- pick up the most dense panel with target variable
 		CASE WHEN _panels IS NOT NULL THEN ARRAY[panel] <@ _panels ELSE
-		total = max_total
+		is_max = true
 		END
 	INTO _stratas_wp, _panels_used, _refyearsets;
 

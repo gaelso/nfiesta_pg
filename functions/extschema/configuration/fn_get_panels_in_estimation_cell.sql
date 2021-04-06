@@ -35,7 +35,6 @@ _change_variable 	boolean;
 _cell_area_m2		double precision;
 _cell_geom		geometry(MultiPolygon, 5221);
 _stratas		integer[];
-_inter_area_m2		double precision[];
 _sum_stratas_m2		double precision;
 _result_test		boolean;
 
@@ -67,13 +66,13 @@ INTO _cell_area_m2, _cell_geom;
 
 -- stratas in cell
 WITH w_stratas AS (
-	SELECT stratum, area_m2
-	FROM @extschema@.t_stratum_in_estimation_cell
+	SELECT t1.stratum, t1.area_m2
+	FROM @extschema@.t_stratum_in_estimation_cell AS t1
 	WHERE estimation_cell = $1
 )
-SELECT	array_agg(stratum), sum(area_m2)
-FROM w_stratas
-INTO _stratas, _inter_area_m2, _sum_stratas_m2;
+SELECT	array_agg(t1.stratum), sum(t1.area_m2)
+FROM w_stratas AS t1
+INTO _stratas, _sum_stratas_m2;
 
 IF _sum_stratas_m2 IS NULL
 THEN
@@ -86,7 +85,7 @@ _result_test := (SELECT CASE WHEN round(_sum_stratas_m2::numeric/_cell_area_m2::
 
 IF _result_test = false
 THEN
-	RAISE WARNING 'The intersection of stratas and cell (% ha) is less then area of whole estimation cell (% ha).', 
+	RAISE WARNING 'The intersection of stratas and cell (% ha) is less than area of whole estimation cell (% ha).', 
 			round(_sum_stratas_m2::numeric/10000.0,1), round(_cell_area_m2::numeric/10000.0,1);
 END IF;
 
