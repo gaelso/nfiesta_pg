@@ -68,6 +68,7 @@ INTO _cell_area_m2, _cell_geom;
 -- stratas in cell
 WITH w_stratas AS (
 	SELECT stratum, area_m2
+	FROM @extschema@.t_stratum_in_estimation_cell
 	WHERE estimation_cell = $1
 )
 SELECT	array_agg(stratum), sum(area_m2)

@@ -222,6 +222,26 @@ select
 	cell, cell_superior
 from csv.estimation_cell_hierarchy;
 
+-- table with intersection of estimation_cells and stratas
+INSERT INTO nfiesta_test.t_stratum_in_estimation_cell (stratum, estimation_cell, geom, area_m2)
+SELECT
+	stratum, estimation_cell, ST_Multi(geom), ST_Area(geom)
+FROM
+	(SELECT
+		t1.id AS stratum, t2.estimation_cell, ST_Intersection(t1.geom, t2.geom) AS geom
+	FROM
+		nfiesta_test.t_stratum AS t1
+	INNER JOIN
+		(SELECT estimation_cell, ST_Multi(ST_Union(geom)) AS geom 
+		FROM nfiesta_test.f_a_cell
+		GROUP BY estimation_cell) AS t2
+	ON
+		(t1.geom && t2.geom AND
+		ST_Intersects(t1.geom, t2.geom)) AND
+		NOT ST_Touches(t1.geom, t2.geom)
+	) AS t1
+;
+
 --
 -- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --

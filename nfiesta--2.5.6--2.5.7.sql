@@ -30,6 +30,10 @@ ALTER TABLE @extschema@.t_stratum_in_estimation_cell
 ADD CONSTRAINT fkey__t_stratum_in_estimation_cell__c_estimation_cell
 FOREIGN KEY (estimation_cell) REFERENCES @extschema@.c_estimation_cell;
 
+ALTER TABLE @extschema@.t_stratum_in_estimation_cell
+ADD CONSTRAINT ukey__t_stratum_in_estimation_cell__stratum__estimation_cell
+UNIQUE (stratum, estimation_cell);
+
 COMMENT ON TABLE @extschema@.t_stratum_in_estimation_cell IS 'Table for storage of intersections between stratum and estimation_cell.';
 COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.id IS 'Identificator, primary key.';
 COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.stratum IS 'Identificator of the stratum, foreign key to t_stratum.';
@@ -37,10 +41,29 @@ COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.estimation_cell IS 'I
 COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.geom IS 'Intersection geometry, shared portion of area between stratum and cell.';
 COMMENT ON COLUMN @extschema@.t_stratum_in_estimation_cell.area_m2 IS 'Intersection area in square meters.';
 
-COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__t_stratum ON @extschema@.t_stratum_in_estimation_cell IS 'Foreign key to table t_stratum';
-COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__c_estimation_cell ON @extschema@.t_stratum_in_estimation_cell IS 'Foreign key to table c_estimation_cell';
+COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__t_stratum ON @extschema@.t_stratum_in_estimation_cell IS 'Foreign key to table t_stratum.';
+COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__c_estimation_cell ON @extschema@.t_stratum_in_estimation_cell IS 'Foreign key to table c_estimation_cell.';
+COMMENT ON CONSTRAINT ukey__t_stratum_in_estimation_cell__stratum__estimation_cell ON @extschema@.t_stratum_in_estimation_cell IS 'Unique key on combination of stratum and estimation_cell.';
 
-
+-- fill the table with dynamic data
+INSERT INTO nfiesta_test.t_stratum_in_estimation_cell (stratum, estimation_cell, geom, area_m2)
+SELECT
+	stratum, estimation_cell, ST_Multi(geom), ST_Area(geom)
+FROM
+	(SELECT
+		t1.id AS stratum, t2.estimation_cell, ST_Intersection(t1.geom, t2.geom) AS geom
+	FROM
+		@extschema@.t_stratum AS t1
+	INNER JOIN
+		(SELECT estimation_cell, ST_Multi(ST_Union(geom)) AS geom 
+		FROM @extschema@.f_a_cell
+		GROUP BY estimation_cell) AS t2
+	ON
+		t1.geom && t2.geom AND
+		ST_Intersects(t1.geom, t2.geom) AND
+		NOT ST_Touches(t1.geom, t2.geom)
+	) AS t1
+;
 -- <function name="fn_get_panels_in_estimation_cell" schema="extschema" src="functions/extschema/configuration/fn_get_panels_in_estimation_cell.sql">
 --
 -- Copyright 2017, 2021 ÚHÚL
@@ -112,6 +135,7 @@ INTO _cell_area_m2, _cell_geom;
 -- stratas in cell
 WITH w_stratas AS (
 	SELECT stratum, area_m2
+	FROM @extschema@.t_stratum_in_estimation_cell
 	WHERE estimation_cell = $1
 )
 SELECT	array_agg(stratum), sum(area_m2)
