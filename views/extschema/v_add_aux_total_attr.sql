@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-create view @extschema@.v_add_aux_total_attr as
+create or replace view @extschema@.v_add_aux_total_attr as
 with w_auxtotal_cell_var as not materialized (
 	select
 		t_aux_total.estimation_cell,
@@ -25,26 +25,27 @@ with w_auxtotal_cell_var as not materialized (
 	select
 		estimation_cell,
 		variable,
-		sum(aux_total) as node_sum
+		sum(aux_total) as node_sum,
+		hierarchy.node,
+		hierarchy.edges as edges_def
 	from w_auxtotal_cell_var
 	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_auxtotal_cell_var.variable)
-	group by estimation_cell, variable
-	order by estimation_cell, variable
+	group by estimation_cell, variable, node, edges
+	order by estimation_cell, variable, node, edges
 )
 , w_edge_sum as (
 	select
 		w_node_sum.estimation_cell,
-		hierarchy.node,
+		w_node_sum.node,
 		w_node_sum.node_sum,
-		hierarchy.edges as edges_def,
+		w_node_sum.edges_def,
 		array_agg(w_auxtotal_cell_var.variable order by w_auxtotal_cell_var.variable) as edges_found,
 		sum(w_auxtotal_cell_var.aux_total) as edges_sum
 	from w_node_sum
-	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_node_sum.variable)
 	left join w_auxtotal_cell_var on (
 		w_auxtotal_cell_var.estimation_cell = w_node_sum.estimation_cell
-		and w_auxtotal_cell_var.variable = any(hierarchy.edges))
-	group by w_node_sum.estimation_cell, hierarchy.node, w_node_sum.node_sum, hierarchy.edges
+		and w_auxtotal_cell_var.variable = any(w_node_sum.edges_def))
+	group by w_node_sum.estimation_cell, w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
 )
 , w_diff as (
 	select

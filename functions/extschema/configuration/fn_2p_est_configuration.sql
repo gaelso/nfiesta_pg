@@ -87,7 +87,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 			-- buffered stratum?
 			-- no, if only buffer of the stratum would intersect the cell, 
 			-- no consequences on estimate would be introduced, the buffer is in general used only for the edge effect compensation (the compensated area is within non-buffered stratum)
-			ST_Intersects(t1.geom, t2.geom)
+			ST_Intersects(t1.geom, t2.geom) AND NOT ST_Touches(t1.geom, t2.geom)
 		WHERE
 			t2.gid = _param_area
 		INTO _stratas;

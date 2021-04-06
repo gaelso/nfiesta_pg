@@ -68,15 +68,21 @@ all:
 
 installcheck-all:
 	make installcheck
+	make installcheck-data
 	make installcheck-fst
+	make csv-export
 	make installcheck-fst-1p
 	make installcheck-fst-2p
 	make installcheck-rpa
 	make installcheck-fst-add
 
+installcheck-data:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_data;" -c "create database contrib_regression_data template contrib_regression;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_data" REGRESS="fst_data fst_conf fst_update fst_analyze"
+
 installcheck-fst:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_fst;" -c "create database contrib_regression_fst template contrib_regression;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst" REGRESS="fst_data fst_conf fst_update fst_analyze fst_data_generations"
+	psql -d contrib_regression -c "drop database if exists contrib_regression_fst;" -c "create database contrib_regression_fst template contrib_regression_data;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst" REGRESS="fst_data_generations"
 
 installcheck-fst-1p:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_1p;" -c "create database contrib_regression_fst_1p template contrib_regression_fst;"
@@ -93,6 +99,13 @@ installcheck-rpa:
 installcheck-fst-add:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_add;" -c "create database contrib_regression_fst_add template contrib_regression_fst_2p;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_result_generations fst_add_plot_level fst_add_aux_total fst_add_result"
+
+csv-export:
+	psql --quiet --no-psqlrc contrib_regression_data -f sql/csv/create_csv.sql && \
+	cp sql/csv/plot_auxiliary_data.csv sql/csv/plot_auxiliary_data_before.csv && \
+	cp sql/csv/plot_target_data.csv sql/csv/plot_target_data_before.csv && \
+	psql --quiet --no-psqlrc contrib_regression_fst -f sql/csv/create_csv.sql
+	git diff --quiet sql/csv/*.csv
 
 # postgres build stuff
 PG_CONFIG = pg_config

@@ -7,7 +7,7 @@ where diff > 0.01 or diff is null
 order by plot, reference_year_set, variable;
 
 update nfiesta_test.t_target_data SET value = 1.13
-where plot = 1 and reference_year_set= 3 and variable=1;
+where plot = 8994 and reference_year_set= 3 and variable=1;
 
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -17,11 +17,23 @@ from nfiesta_test.v_add_plot_target_attr
 where diff > 0.01 or diff is null
 order by plot, reference_year_set, variable;
 
-insert into nfiesta_test.c_area_domain values (2, 'land owner', 'just for test');
-insert into nfiesta_test.c_area_domain_category values (3, 2, 'LČR', 'just for test');
-insert into nfiesta_test.c_area_domain_category values (4, 2, 'NON-LČR', 'just for test');
-insert into nfiesta_test.t_variable values (7,1,NULL,3,NULL),(8,1,NULL,4,NULL);
+insert into nfiesta_test.c_area_domain values (2, 'land owner', 'Land owner.');
+insert into nfiesta_test.c_area_domain values (3, 'land registry & land owner', 'Combination of: Land use indicated by land registry. & Land owner.');
+
+insert into nfiesta_test.c_area_domain_category values (3, 3, 'forest & LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by LČR.');
+insert into nfiesta_test.c_area_domain_category values (4, 3, 'forest & non-LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by non-LČR.');
+insert into nfiesta_test.t_variable values (7,1,NULL,3,NULL),	(8,1,NULL,4,NULL);
 insert into nfiesta_test.t_variable_hierarchy values (3,7,1),(4,8,1);
+
+insert into nfiesta_test.c_area_domain_category values (5, 3, 'non-forest & LČR', 'Combination of: Non-forest area indicated by land registry (CZ. non-PUPFL). & Owned by LČR.');
+insert into nfiesta_test.c_area_domain_category values (6, 3, 'non-forest & non-LČR', 'Combination of: Non-forest area indicated by land registry (CZ. non-PUPFL). & Owned by non-LČR.');
+insert into nfiesta_test.t_variable values (9,1,NULL,5,NULL),	(10,1,NULL,6,NULL);
+insert into nfiesta_test.t_variable_hierarchy values (5,9,2),(6,10,2);
+
+insert into nfiesta_test.c_area_domain_category values (7, 2, 'LČR', 'Owned by LČR.');
+insert into nfiesta_test.c_area_domain_category values (8, 2, 'non-LČR', 'Owned by non-LČR.');
+insert into nfiesta_test.t_variable values (11,1,NULL,7,NULL),	(12,1,NULL,8,NULL);
+insert into nfiesta_test.t_variable_hierarchy values (7,11,3),(8,12,3);
 
 /*
 with w_exist as(
@@ -41,29 +53,30 @@ full join w_exist on (cm_refyearset2panel_mapping.panel = w_exist.panel
 
 with w_new as (
 	select
-		gid, cm_refyearset2panel_mapping.reference_year_set, t_variable.variable
+		gid, cm_refyearset2panel_mapping.reference_year_set, t_variable.variable, t_variable.variable_sup
 	from nfiesta_test.f_p_plot
 	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
 	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
 	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
 	inner join nfiesta_test.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
-	, (values (7), (8)) AS t_variable (variable)
-	where t_panel.id = 4 and cm_refyearset2panel_mapping.reference_year_set = 3
+	, (values (7, 1), (8, 1), (9, 2), (10, 2), (11, 3), (12, 3)) AS t_variable (variable, variable_sup)
+	where t_panel.id = 3 and cm_refyearset2panel_mapping.reference_year_set = 3
 )
 insert into nfiesta_test.t_target_data (plot, reference_year_set, variable, value)
-select w_new.*, coalesce(value, 0) / 2 as value
+select w_new.gid, w_new.reference_year_set, w_new.variable, coalesce(value, 0) / 2 as value
 from w_new
 left join nfiesta_test.t_target_data on (t_target_data.plot = w_new.gid and
 	t_target_data.reference_year_set = w_new.reference_year_set and
-	t_target_data.variable = 1)
+	t_target_data.variable = w_new.variable_sup)
 ;
 delete from nfiesta_test.t_target_data where value = 0;
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values
-(4, 3, 7),
-(4, 3, 8);
 
-update nfiesta_test.t_target_data set value = 0.8 where plot = 5 and reference_year_set =3 and variable=7;
-update nfiesta_test.t_target_data set value = 0.19 where plot = 5 and reference_year_set =3 and variable=8;
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, 3, 7), (3, 3, 8);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, 3, 9), (3, 3, 10);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, 3, 11), (3, 3, 12);
+
+update nfiesta_test.t_target_data set value = 0.8 where plot = 9120 and reference_year_set =3 and variable=7;
+update nfiesta_test.t_target_data set value = 0.19 where plot = 9120 and reference_year_set =3 and variable=8;
 
 --set node sum to 0
 /*delete from nfiesta_test.t_target_data where plot = 17 and reference_year_set= 2 and variable=1;
@@ -95,7 +108,7 @@ insert into nfiesta_test.c_auxiliary_variable_category values (3, 2, 'forest-low
 insert into nfiesta_test.c_auxiliary_variable_category values (4, 2, 'forest-hi', 'forest in mountains');
 insert into nfiesta_test.c_auxiliary_variable_category values (5, 2, 'forest-all', 'without distinction');
 
-insert into nfiesta_test.t_variable values (9,NULL,NULL,NULL,3), (10,NULL,NULL,NULL,4), (11,NULL,NULL,NULL,5);
+insert into nfiesta_test.t_variable values (13,NULL,NULL,NULL,3), (14,NULL,NULL,NULL,4), (15,NULL,NULL,NULL,5);
 
 /*
 select t_variable.id as t_variable__id
@@ -109,8 +122,8 @@ where c_auxiliary_variable_category.label = 'forest'
 +------------------+
 */
 
-insert into nfiesta_test.t_variable_hierarchy values (5, 9, 5),(6, 10, 5); -- compare against category from different variable
-insert into nfiesta_test.t_variable_hierarchy values (7, 9, 11),(8, 10, 11); -- compare against explicit category "without distinction"
+insert into nfiesta_test.t_variable_hierarchy values (9, 13, 5),(10, 14, 5); -- compare against category from different variable
+insert into nfiesta_test.t_variable_hierarchy values (11, 13, 15),(12, 14, 15); -- compare against explicit category "without distinction"
 
 /*
 with w_exist as(
@@ -131,26 +144,23 @@ with w_new as (
 	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
 	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
 	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
-	, (values (9), (10), (11)) AS t_variable (variable)
-	where t_panel.id = 4
+	, (values (13), (14), (15)) AS t_variable (variable)
+	where t_panel.id = 3
 )
 insert into nfiesta_test.t_auxiliary_data (plot, variable, value)
 select w_new.*,
-	case when w_new.variable = 11 then coalesce(t_auxiliary_data.value, 0)
+	case when w_new.variable = 15 then coalesce(t_auxiliary_data.value, 0)
 	else coalesce(t_auxiliary_data.value, 0) / 2 end as value
 from w_new
 left join nfiesta_test.t_auxiliary_data on (t_auxiliary_data.plot = w_new.gid and
 	t_auxiliary_data.variable = 5)
 ;
 delete from nfiesta_test.t_auxiliary_data where value = 0;
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values
-(4, NULL, 9),
-(4, NULL, 10),
-(4, NULL, 11);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, NULL, 13), (3, NULL, 14), (3, NULL, 15);
 
-update nfiesta_test.t_auxiliary_data set value = 0.7 where plot = 1 and variable=9;
-update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 1 and variable=10;
-update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 1 and variable=11;
+update nfiesta_test.t_auxiliary_data set value = 0.7 where plot = 8994 and variable=13;
+update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 8994 and variable=14;
+update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 8994 and variable=15;
 
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,

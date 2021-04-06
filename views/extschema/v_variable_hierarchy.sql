@@ -12,8 +12,23 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE VIEW @extschema@.v_variable_hierarchy AS
-SELECT variable_superior as node, array_agg(variable order by variable) AS edges
+CREATE OR REPLACE VIEW @extschema@.v_variable_hierarchy AS
+SELECT
+	variable_superior as node,
+	array_agg(variable order by variable) AS edges
 FROM @extschema@.t_variable_hierarchy
-GROUP BY variable_superior
-ORDER BY variable_superior;
+INNER JOIN @extschema@.t_variable 			AS edge_var	ON (t_variable_hierarchy.variable		=	edge_var.id)
+LEFT JOIN @extschema@.c_sub_population_category 	AS edge_spc	ON (edge_var.sub_population_category		=	edge_spc.id)
+LEFT JOIN @extschema@.c_area_domain_category 		AS edge_adc	ON (edge_var.area_domain_category		=	edge_adc.id)
+LEFT JOIN @extschema@.c_auxiliary_variable_category	AS edge_avc	ON (edge_var.auxiliary_variable_category	=	edge_avc.id)
+GROUP BY
+	t_variable_hierarchy.variable_superior,
+	edge_spc.sub_population,
+	edge_adc.area_domain,
+	edge_avc.auxiliary_variable
+ORDER BY
+	t_variable_hierarchy.variable_superior,
+	edge_spc.sub_population,
+	edge_adc.area_domain,
+	edge_avc.auxiliary_variable
+;
