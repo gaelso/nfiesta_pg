@@ -65,6 +65,26 @@ FROM
 	) AS t1
 ;
 
+-- addition of unique on lookups
+ALTER TABLE @extschema@.c_target_variable
+ADD CONSTRAINT ukey__c_target_variable__label_soch UNIQUE (label,state_or_change);
+
+ALTER TABLE @extschema@.c_sub_population
+ADD CONSTRAINT ukey__c_sub_population__label UNIQUE (label);
+
+ALTER TABLE @extschema@.c_sub_population
+ADD CONSTRAINT ukey__c_sub_population__label UNIQUE (label);
+
+ALTER TABLE @extschema@.c_sub_population_category 
+ADD CONSTRAINT ukey__c_sub_population_category__label UNIQUE (label);
+
+ALTER TABLE @extschema@.c_area_domain
+ADD CONSTRAINT ukey__c_area_domain__label UNIQUE (label);
+
+ALTER TABLE @extschema@.c_area_domain_category 
+ADD CONSTRAINT ukey__c_area_domain_category__label UNIQUE (label);
+
+
 -- <function name="fn_get_panels_in_estimation_cell" schema="extschema" src="functions/extschema/configuration/fn_get_panels_in_estimation_cell.sql">
 --
 -- Copyright 2017, 2021 ÚHÚL
