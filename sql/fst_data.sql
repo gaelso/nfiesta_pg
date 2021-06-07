@@ -64,10 +64,18 @@ COPY nfiesta_test.c_variable_type  FROM stdin;
 --
 
 COPY nfiesta_test.c_target_variable  FROM stdin;
-1	1	1	forest area	Forest area according to FAO's definition.
-2	1	1	area of gegoraphical domain	Area of geographical domain.
-3	1	2	forest biomass	Forest biomass.
-4	1	2	growing stock	Growing stock of living trees.
+1	1	forest area	Forest area according to FAO's definition.	\N
+2	1	area of gegoraphical domain	Area of geographical domain.	\N
+3	1	forest biomass	Forest biomass.	\N
+4	1	growing stock	Growing stock of living trees.	\N
+\.
+
+
+COPY nfiesta_test.cm_tvariable2variable_type  FROM stdin;
+1	1	1
+2	2	1
+3	3	2
+4	4	2
 \.
 
 --
@@ -1009,4 +1017,3 @@ SELECT pg_catalog.setval('nfiesta_test.t_variable_id_seq', (select max(id) from 
 --
 -- PostgreSQL database dump complete
 --
-

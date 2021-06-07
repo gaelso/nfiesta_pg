@@ -57,6 +57,9 @@ COMMENT ON COLUMN @extschema@.cm_tvariable2variable_type.id IS 'Identificator of
 COMMENT ON COLUMN @extschema@.cm_tvariable2variable_type.target_variable IS 'Target variable, foreign key to c_target_variable.';
 COMMENT ON COLUMN @extschema@.cm_tvariable2variable_type.variable_type IS 'Variable type, foreign key to c_variable_type.';
 
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.cm_tvariable2variable_type', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.cm_tvariable2variable_type_id_seq', '');
+
 INSERT INTO @extschema@.cm_tvariable2variable_type(target_variable, variable_type)
 SELECT	t1.id, t2.id
 FROM @extschema@.c_target_variable AS t1
@@ -64,3 +67,6 @@ INNER JOIN @extschema@.c_variable_type AS t2
 ON t1.variable_type = t2.id
 ORDER BY t1.id, t2.id;
 
+
+ALTER TABLE @extschema@.c_target_variable
+DROP COLUMN variable_type;
