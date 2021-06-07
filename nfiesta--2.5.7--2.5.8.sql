@@ -72,8 +72,8 @@ ADD CONSTRAINT ukey__c_target_variable__label_soch UNIQUE (label,state_or_change
 ALTER TABLE @extschema@.c_sub_population
 ADD CONSTRAINT ukey__c_sub_population__label UNIQUE (label);
 
-ALTER TABLE @extschema@.c_sub_population
-ADD CONSTRAINT ukey__c_sub_population__label UNIQUE (label);
+--ALTER TABLE @extschema@.c_sub_population
+--ADD CONSTRAINT ukey__c_sub_population__label UNIQUE (label);
 
 ALTER TABLE @extschema@.c_sub_population_category 
 ADD CONSTRAINT ukey__c_sub_population_category__label UNIQUE (label);
