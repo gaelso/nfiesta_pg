@@ -67,6 +67,10 @@ INNER JOIN @extschema@.c_variable_type AS t2
 ON t1.variable_type = t2.id
 ORDER BY t1.id, t2.id;
 
-
 ALTER TABLE @extschema@.c_target_variable
 DROP COLUMN variable_type;
+
+-- update of unique
+-- label is not enough, each target variable can be different only in some minor metadata parameter
+ALTER TABLE @extschema@.c_target_variable DROP CONSTRAINT c_target_variable_label_key;
+
