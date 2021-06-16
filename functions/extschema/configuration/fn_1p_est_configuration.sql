@@ -78,7 +78,10 @@ END IF;
 	FROM
 		@extschema@.t_stratum AS t1
 	INNER JOIN
-		@extschema@.f_a_cell AS t2
+		(SELECT estimation_cell, ST_Multi(ST_Union(geom)) AS geom
+		FROM @extschema@.f_a_cell 
+		GROUP BY estimation_cell)
+		AS t2
 	ON
 		-- buffered stratum?
 		-- no, if only buffer of the stratum would intersect the cell, 
