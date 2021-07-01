@@ -46,7 +46,7 @@ COMMENT ON CONSTRAINT fkey__t_stratum_in_estimation_cell__c_estimation_cell ON @
 COMMENT ON CONSTRAINT ukey__t_stratum_in_estimation_cell__stratum__estimation_cell ON @extschema@.t_stratum_in_estimation_cell IS 'Unique key on combination of stratum and estimation_cell.';
 
 -- fill the table with dynamic data
-INSERT INTO nfiesta_test.t_stratum_in_estimation_cell (stratum, estimation_cell, geom, area_m2)
+INSERT INTO @extschema@.t_stratum_in_estimation_cell (stratum, estimation_cell, geom, area_m2)
 SELECT
 	stratum, estimation_cell, ST_Multi(geom), ST_Area(geom)
 FROM
