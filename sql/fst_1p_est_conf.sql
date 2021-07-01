@@ -21,7 +21,7 @@ with w_data (estimation_cell, estimate_date_begin, estimate_date_end, note, targ
 	from nfiesta_test.c_estimation_cell, nfiesta_test.c_target_variable
 	order by c_estimation_cell.id, c_target_variable.id
 )
-select nfiesta_test.fn_1p_est_configuration(estimation_cell, estimate_date_begin, estimate_date_end, note, target_variable)
+select nfiesta_test.fn_est_configuration(estimation_cell, estimate_date_begin, estimate_date_end, note, target_variable)
 from w_data;
 
 with w_1pt as (

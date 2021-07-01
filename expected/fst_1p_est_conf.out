@@ -20,518 +20,782 @@ with w_data (estimation_cell, estimate_date_begin, estimate_date_end, note, targ
 	from nfiesta_test.c_estimation_cell, nfiesta_test.c_target_variable
 	order by c_estimation_cell.id, c_target_variable.id
 )
-select nfiesta_test.fn_1p_est_configuration(estimation_cell, estimate_date_begin, estimate_date_end, note, target_variable)
+select nfiesta_test.fn_est_configuration(estimation_cell, estimate_date_begin, estimate_date_end, note, target_variable)
 from w_data;
- fn_1p_est_configuration 
--------------------------
-                       1
-                       2
-                       3
-                       4
-                       5
-                       6
-                       7
-                       8
-                       9
-                      10
-                      11
-                      12
-                      13
-                      14
-                      15
-                      16
-                      17
-                      18
-                      19
-                      20
-                      21
-                      22
-                      23
-                      24
-                      25
-                      26
-                      27
-                      28
-                      29
-                      30
-                      31
-                      32
-                      33
-                      34
-                      35
-                      36
-                      37
-                      38
-                      39
-                      40
-                      41
-                      42
-                      43
-                      44
-                      45
-                      46
-                      47
-                      48
-                      49
-                      50
-                      51
-                      52
-                      53
-                      54
-                      55
-                      56
-                      57
-                      58
-                      59
-                      60
-                      61
-                      62
-                      63
-                      64
-                      65
-                      66
-                      67
-                      68
-                      69
-                      70
-                      71
-                      72
-                      73
-                      74
-                      75
-                      76
-                      77
-                      78
-                      79
-                      80
-                      81
-                      82
-                      83
-                      84
-                      85
-                      86
-                      87
-                      88
-                      89
-                      90
-                      91
-                      92
-                      93
-                      94
-                      95
-                      96
-                      97
-                      98
-                      99
-                     100
-                     101
-                     102
-                     103
-                     104
-                     105
-                     106
-                     107
-                     108
-                     109
-                     110
-                     111
-                     112
-                     113
-                     114
-                     115
-                     116
-                     117
-                     118
-                     119
-                     120
-                     121
-                     122
-                     123
-                     124
-                     125
-                     126
-                     127
-                     128
-                     129
-                     130
-                     131
-                     132
-                     133
-                     134
-                     135
-                     136
-                     137
-                     138
-                     139
-                     140
-                     141
-                     142
-                     143
-                     144
-                     145
-                     146
-                     147
-                     148
-                     149
-                     150
-                     151
-                     152
-                     153
-                     154
-                     155
-                     156
-                     157
-                     158
-                     159
-                     160
-                     161
-                     162
-                     163
-                     164
-                     165
-                     166
-                     167
-                     168
-                     169
-                     170
-                     171
-                     172
-                     173
-                     174
-                     175
-                     176
-                     177
-                     178
-                     179
-                     180
-                     181
-                     182
-                     183
-                     184
-                     185
-                     186
-                     187
-                     188
-                     189
-                     190
-                     191
-                     192
-                     193
-                     194
-                     195
-                     196
-                     197
-                     198
-                     199
-                     200
-                     201
-                     202
-                     203
-                     204
-                     205
-                     206
-                     207
-                     208
-                     209
-                     210
-                     211
-                     212
-                     213
-                     214
-                     215
-                     216
-                     217
-                     218
-                     219
-                     220
-                     221
-                     222
-                     223
-                     224
-                     225
-                     226
-                     227
-                     228
-                     229
-                     230
-                     231
-                     232
-                     233
-                     234
-                     235
-                     236
-                     237
-                     238
-                     239
-                     240
-                     241
-                     242
-                     243
-                     244
-                     245
-                     246
-                     247
-                     248
-                     249
-                     250
-                     251
-                     252
-                     253
-                     254
-                     255
-                     256
-                     257
-                     258
-                     259
-                     260
-                     261
-                     262
-                     263
-                     264
-                     265
-                     266
-                     267
-                     268
-                     269
-                     270
-                     271
-                     272
-                     273
-                     274
-                     275
-                     276
-                     277
-                     278
-                     279
-                     280
-                     281
-                     282
-                     283
-                     284
-                     285
-                     286
-                     287
-                     288
-                     289
-                     290
-                     291
-                     292
-                     293
-                     294
-                     295
-                     296
-                     297
-                     298
-                     299
-                     300
-                     301
-                     302
-                     303
-                     304
-                     305
-                     306
-                     307
-                     308
-                     309
-                     310
-                     311
-                     312
-                     313
-                     314
-                     315
-                     316
-                     317
-                     318
-                     319
-                     320
-                     321
-                     322
-                     323
-                     324
-                     325
-                     326
-                     327
-                     328
-                     329
-                     330
-                     331
-                     332
-                     333
-                     334
-                     335
-                     336
-                     337
-                     338
-                     339
-                     340
-                     341
-                     342
-                     343
-                     344
-                     345
-                     346
-                     347
-                     348
-                     349
-                     350
-                     351
-                     352
-                     353
-                     354
-                     355
-                     356
-                     357
-                     358
-                     359
-                     360
-                     361
-                     362
-                     363
-                     364
-                     365
-                     366
-                     367
-                     368
-                     369
-                     370
-                     371
-                     372
-                     373
-                     374
-                     375
-                     376
-                     377
-                     378
-                     379
-                     380
-                     381
-                     382
-                     383
-                     384
-                     385
-                     386
-                     387
-                     388
-                     389
-                     390
-                     391
-                     392
-                     393
-                     394
-                     395
-                     396
-                     397
-                     398
-                     399
-                     400
-                     401
-                     402
-                     403
-                     404
-                     405
-                     406
-                     407
-                     408
-                     409
-                     410
-                     411
-                     412
-                     413
-                     414
-                     415
-                     416
-                     417
-                     418
-                     419
-                     420
-                     421
-                     422
-                     423
-                     424
-                     425
-                     426
-                     427
-                     428
-                     429
-                     430
-                     431
-                     432
-                     433
-                     434
-                     435
-                     436
-                     437
-                     438
-                     439
-                     440
-                     441
-                     442
-                     443
-                     444
-                     445
-                     446
-                     447
-                     448
-                     449
-                     450
-                     451
-                     452
-                     453
-                     454
-                     455
-                     456
-                     457
-                     458
-                     459
-                     460
-                     461
-                     462
-                     463
-                     464
-                     465
-                     466
-                     467
-                     468
-                     469
-                     470
-                     471
-                     472
-                     473
-                     474
-                     475
-                     476
-                     477
-                     478
-                     479
-                     480
-                     481
-                     482
-                     483
-                     484
-                     485
-                     486
-                     487
-                     488
-                     489
-                     490
-                     491
-                     492
-                     493
-                     494
-                     495
-                     496
-                     497
-                     498
-                     499
-                     500
-                     501
-                     502
-                     503
-                     504
-                     505
-                     506
-                     507
-                     508
+WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).
+WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).
+WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).
+WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).
+WARNING:  The intersection of stratas and cell (45.9 ha) is less than area of whole estimation cell (249957.2 ha).
+WARNING:  The intersection of stratas and cell (45.9 ha) is less than area of whole estimation cell (249957.2 ha).
+WARNING:  The intersection of stratas and cell (45.9 ha) is less than area of whole estimation cell (249957.2 ha).
+WARNING:  The intersection of stratas and cell (45.9 ha) is less than area of whole estimation cell (249957.2 ha).
+WARNING:  The intersection of stratas and cell (15463.8 ha) is less than area of whole estimation cell (250004.2 ha).
+WARNING:  The intersection of stratas and cell (15463.8 ha) is less than area of whole estimation cell (250004.2 ha).
+WARNING:  The intersection of stratas and cell (15463.8 ha) is less than area of whole estimation cell (250004.2 ha).
+WARNING:  The intersection of stratas and cell (15463.8 ha) is less than area of whole estimation cell (250004.2 ha).
+WARNING:  The intersection of stratas and cell (151345.7 ha) is less than area of whole estimation cell (249966.9 ha).
+WARNING:  The intersection of stratas and cell (151345.7 ha) is less than area of whole estimation cell (249966.9 ha).
+WARNING:  The intersection of stratas and cell (151345.7 ha) is less than area of whole estimation cell (249966.9 ha).
+WARNING:  The intersection of stratas and cell (151345.7 ha) is less than area of whole estimation cell (249966.9 ha).
+WARNING:  The intersection of stratas and cell (77415.6 ha) is less than area of whole estimation cell (249955.5 ha).
+WARNING:  The intersection of stratas and cell (77415.6 ha) is less than area of whole estimation cell (249955.5 ha).
+WARNING:  The intersection of stratas and cell (77415.6 ha) is less than area of whole estimation cell (249955.5 ha).
+WARNING:  The intersection of stratas and cell (77415.6 ha) is less than area of whole estimation cell (249955.5 ha).
+WARNING:  The intersection of stratas and cell (87077.6 ha) is less than area of whole estimation cell (249987.9 ha).
+WARNING:  The intersection of stratas and cell (87077.6 ha) is less than area of whole estimation cell (249987.9 ha).
+WARNING:  The intersection of stratas and cell (87077.6 ha) is less than area of whole estimation cell (249987.9 ha).
+WARNING:  The intersection of stratas and cell (87077.6 ha) is less than area of whole estimation cell (249987.9 ha).
+WARNING:  The intersection of stratas and cell (181530.0 ha) is less than area of whole estimation cell (249958.2 ha).
+WARNING:  The intersection of stratas and cell (181530.0 ha) is less than area of whole estimation cell (249958.2 ha).
+WARNING:  The intersection of stratas and cell (181530.0 ha) is less than area of whole estimation cell (249958.2 ha).
+WARNING:  The intersection of stratas and cell (181530.0 ha) is less than area of whole estimation cell (249958.2 ha).
+WARNING:  The intersection of stratas and cell (322.1 ha) is less than area of whole estimation cell (249984.3 ha).
+WARNING:  The intersection of stratas and cell (322.1 ha) is less than area of whole estimation cell (249984.3 ha).
+WARNING:  The intersection of stratas and cell (322.1 ha) is less than area of whole estimation cell (249984.3 ha).
+WARNING:  The intersection of stratas and cell (322.1 ha) is less than area of whole estimation cell (249984.3 ha).
+WARNING:  The intersection of stratas and cell (150213.9 ha) is less than area of whole estimation cell (249975.9 ha).
+WARNING:  The intersection of stratas and cell (150213.9 ha) is less than area of whole estimation cell (249975.9 ha).
+WARNING:  The intersection of stratas and cell (150213.9 ha) is less than area of whole estimation cell (249975.9 ha).
+WARNING:  The intersection of stratas and cell (150213.9 ha) is less than area of whole estimation cell (249975.9 ha).
+WARNING:  The intersection of stratas and cell (37430.6 ha) is less than area of whole estimation cell (250000.5 ha).
+WARNING:  The intersection of stratas and cell (37430.6 ha) is less than area of whole estimation cell (250000.5 ha).
+WARNING:  The intersection of stratas and cell (37430.6 ha) is less than area of whole estimation cell (250000.5 ha).
+WARNING:  The intersection of stratas and cell (37430.6 ha) is less than area of whole estimation cell (250000.5 ha).
+WARNING:  The intersection of stratas and cell (137536.4 ha) is less than area of whole estimation cell (249967.6 ha).
+WARNING:  The intersection of stratas and cell (137536.4 ha) is less than area of whole estimation cell (249967.6 ha).
+WARNING:  The intersection of stratas and cell (137536.4 ha) is less than area of whole estimation cell (249967.6 ha).
+WARNING:  The intersection of stratas and cell (137536.4 ha) is less than area of whole estimation cell (249967.6 ha).
+WARNING:  The intersection of stratas and cell (206846.5 ha) is less than area of whole estimation cell (250018.0 ha).
+WARNING:  The intersection of stratas and cell (206846.5 ha) is less than area of whole estimation cell (250018.0 ha).
+WARNING:  The intersection of stratas and cell (206846.5 ha) is less than area of whole estimation cell (250018.0 ha).
+WARNING:  The intersection of stratas and cell (206846.5 ha) is less than area of whole estimation cell (250018.0 ha).
+WARNING:  The intersection of stratas and cell (16818.8 ha) is less than area of whole estimation cell (250094.6 ha).
+WARNING:  The intersection of stratas and cell (16818.8 ha) is less than area of whole estimation cell (250094.6 ha).
+WARNING:  The intersection of stratas and cell (16818.8 ha) is less than area of whole estimation cell (250094.6 ha).
+WARNING:  The intersection of stratas and cell (16818.8 ha) is less than area of whole estimation cell (250094.6 ha).
+WARNING:  The intersection of stratas and cell (53062.4 ha) is less than area of whole estimation cell (249962.0 ha).
+WARNING:  The intersection of stratas and cell (53062.4 ha) is less than area of whole estimation cell (249962.0 ha).
+WARNING:  The intersection of stratas and cell (53062.4 ha) is less than area of whole estimation cell (249962.0 ha).
+WARNING:  The intersection of stratas and cell (53062.4 ha) is less than area of whole estimation cell (249962.0 ha).
+WARNING:  The intersection of stratas and cell (248518.5 ha) is less than area of whole estimation cell (249956.8 ha).
+WARNING:  The intersection of stratas and cell (248518.5 ha) is less than area of whole estimation cell (249956.8 ha).
+WARNING:  The intersection of stratas and cell (248518.5 ha) is less than area of whole estimation cell (249956.8 ha).
+WARNING:  The intersection of stratas and cell (248518.5 ha) is less than area of whole estimation cell (249956.8 ha).
+WARNING:  The intersection of stratas and cell (153521.0 ha) is less than area of whole estimation cell (250035.7 ha).
+WARNING:  The intersection of stratas and cell (153521.0 ha) is less than area of whole estimation cell (250035.7 ha).
+WARNING:  The intersection of stratas and cell (153521.0 ha) is less than area of whole estimation cell (250035.7 ha).
+WARNING:  The intersection of stratas and cell (153521.0 ha) is less than area of whole estimation cell (250035.7 ha).
+WARNING:  The intersection of stratas and cell (657.5 ha) is less than area of whole estimation cell (250122.0 ha).
+WARNING:  The intersection of stratas and cell (657.5 ha) is less than area of whole estimation cell (250122.0 ha).
+WARNING:  The intersection of stratas and cell (657.5 ha) is less than area of whole estimation cell (250122.0 ha).
+WARNING:  The intersection of stratas and cell (657.5 ha) is less than area of whole estimation cell (250122.0 ha).
+WARNING:  The intersection of stratas and cell (59011.6 ha) is less than area of whole estimation cell (249959.4 ha).
+WARNING:  The intersection of stratas and cell (59011.6 ha) is less than area of whole estimation cell (249959.4 ha).
+WARNING:  The intersection of stratas and cell (59011.6 ha) is less than area of whole estimation cell (249959.4 ha).
+WARNING:  The intersection of stratas and cell (59011.6 ha) is less than area of whole estimation cell (249959.4 ha).
+WARNING:  The intersection of stratas and cell (213486.7 ha) is less than area of whole estimation cell (249990.3 ha).
+WARNING:  The intersection of stratas and cell (213486.7 ha) is less than area of whole estimation cell (249990.3 ha).
+WARNING:  The intersection of stratas and cell (213486.7 ha) is less than area of whole estimation cell (249990.3 ha).
+WARNING:  The intersection of stratas and cell (213486.7 ha) is less than area of whole estimation cell (249990.3 ha).
+WARNING:  The intersection of stratas and cell (57105.3 ha) is less than area of whole estimation cell (250052.5 ha).
+WARNING:  The intersection of stratas and cell (57105.3 ha) is less than area of whole estimation cell (250052.5 ha).
+WARNING:  The intersection of stratas and cell (57105.3 ha) is less than area of whole estimation cell (250052.5 ha).
+WARNING:  The intersection of stratas and cell (57105.3 ha) is less than area of whole estimation cell (250052.5 ha).
+WARNING:  The intersection of stratas and cell (15373.7 ha) is less than area of whole estimation cell (249998.9 ha).
+WARNING:  The intersection of stratas and cell (15373.7 ha) is less than area of whole estimation cell (249998.9 ha).
+WARNING:  The intersection of stratas and cell (15373.7 ha) is less than area of whole estimation cell (249998.9 ha).
+WARNING:  The intersection of stratas and cell (15373.7 ha) is less than area of whole estimation cell (249998.9 ha).
+WARNING:  The intersection of stratas and cell (11028.8 ha) is less than area of whole estimation cell (62491.7 ha).
+WARNING:  The intersection of stratas and cell (11028.8 ha) is less than area of whole estimation cell (62491.7 ha).
+WARNING:  The intersection of stratas and cell (11028.8 ha) is less than area of whole estimation cell (62491.7 ha).
+WARNING:  The intersection of stratas and cell (11028.8 ha) is less than area of whole estimation cell (62491.7 ha).
+WARNING:  The intersection of stratas and cell (45.8 ha) is less than area of whole estimation cell (62489.3 ha).
+WARNING:  The intersection of stratas and cell (45.8 ha) is less than area of whole estimation cell (62489.3 ha).
+WARNING:  The intersection of stratas and cell (45.8 ha) is less than area of whole estimation cell (62489.3 ha).
+WARNING:  The intersection of stratas and cell (45.8 ha) is less than area of whole estimation cell (62489.3 ha).
+WARNING:  The intersection of stratas and cell (2554.2 ha) is less than area of whole estimation cell (62493.9 ha).
+WARNING:  The intersection of stratas and cell (2554.2 ha) is less than area of whole estimation cell (62493.9 ha).
+WARNING:  The intersection of stratas and cell (2554.2 ha) is less than area of whole estimation cell (62493.9 ha).
+WARNING:  The intersection of stratas and cell (2554.2 ha) is less than area of whole estimation cell (62493.9 ha).
+WARNING:  The intersection of stratas and cell (31146.6 ha) is less than area of whole estimation cell (62490.5 ha).
+WARNING:  The intersection of stratas and cell (31146.6 ha) is less than area of whole estimation cell (62490.5 ha).
+WARNING:  The intersection of stratas and cell (31146.6 ha) is less than area of whole estimation cell (62490.5 ha).
+WARNING:  The intersection of stratas and cell (31146.6 ha) is less than area of whole estimation cell (62490.5 ha).
+WARNING:  The intersection of stratas and cell (27487.2 ha) is less than area of whole estimation cell (62488.8 ha).
+WARNING:  The intersection of stratas and cell (27487.2 ha) is less than area of whole estimation cell (62488.8 ha).
+WARNING:  The intersection of stratas and cell (27487.2 ha) is less than area of whole estimation cell (62488.8 ha).
+WARNING:  The intersection of stratas and cell (27487.2 ha) is less than area of whole estimation cell (62488.8 ha).
+WARNING:  The intersection of stratas and cell (15462.9 ha) is less than area of whole estimation cell (62496.8 ha).
+WARNING:  The intersection of stratas and cell (15462.9 ha) is less than area of whole estimation cell (62496.8 ha).
+WARNING:  The intersection of stratas and cell (15462.9 ha) is less than area of whole estimation cell (62496.8 ha).
+WARNING:  The intersection of stratas and cell (15462.9 ha) is less than area of whole estimation cell (62496.8 ha).
+WARNING:  The intersection of stratas and cell (55153.0 ha) is less than area of whole estimation cell (62492.4 ha).
+WARNING:  The intersection of stratas and cell (55153.0 ha) is less than area of whole estimation cell (62492.4 ha).
+WARNING:  The intersection of stratas and cell (55153.0 ha) is less than area of whole estimation cell (62492.4 ha).
+WARNING:  The intersection of stratas and cell (55153.0 ha) is less than area of whole estimation cell (62492.4 ha).
+WARNING:  The intersection of stratas and cell (33842.0 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (33842.0 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (33842.0 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (33842.0 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (16080.3 ha) is less than area of whole estimation cell (62489.1 ha).
+WARNING:  The intersection of stratas and cell (16080.3 ha) is less than area of whole estimation cell (62489.1 ha).
+WARNING:  The intersection of stratas and cell (16080.3 ha) is less than area of whole estimation cell (62489.1 ha).
+WARNING:  The intersection of stratas and cell (16080.3 ha) is less than area of whole estimation cell (62489.1 ha).
+WARNING:  The intersection of stratas and cell (34468.4 ha) is less than area of whole estimation cell (62495.0 ha).
+WARNING:  The intersection of stratas and cell (34468.4 ha) is less than area of whole estimation cell (62495.0 ha).
+WARNING:  The intersection of stratas and cell (34468.4 ha) is less than area of whole estimation cell (62495.0 ha).
+WARNING:  The intersection of stratas and cell (34468.4 ha) is less than area of whole estimation cell (62495.0 ha).
+WARNING:  The intersection of stratas and cell (60161.3 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (60161.3 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (60161.3 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (60161.3 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (8431.6 ha) is less than area of whole estimation cell (62489.8 ha).
+WARNING:  The intersection of stratas and cell (8431.6 ha) is less than area of whole estimation cell (62489.8 ha).
+WARNING:  The intersection of stratas and cell (8431.6 ha) is less than area of whole estimation cell (62489.8 ha).
+WARNING:  The intersection of stratas and cell (8431.6 ha) is less than area of whole estimation cell (62489.8 ha).
+WARNING:  The intersection of stratas and cell (52611.0 ha) is less than area of whole estimation cell (62493.5 ha).
+WARNING:  The intersection of stratas and cell (52611.0 ha) is less than area of whole estimation cell (62493.5 ha).
+WARNING:  The intersection of stratas and cell (52611.0 ha) is less than area of whole estimation cell (62493.5 ha).
+WARNING:  The intersection of stratas and cell (52611.0 ha) is less than area of whole estimation cell (62493.5 ha).
+WARNING:  The intersection of stratas and cell (50709.8 ha) is less than area of whole estimation cell (62490.6 ha).
+WARNING:  The intersection of stratas and cell (50709.8 ha) is less than area of whole estimation cell (62490.6 ha).
+WARNING:  The intersection of stratas and cell (50709.8 ha) is less than area of whole estimation cell (62490.6 ha).
+WARNING:  The intersection of stratas and cell (50709.8 ha) is less than area of whole estimation cell (62490.6 ha).
+WARNING:  The intersection of stratas and cell (322.0 ha) is less than area of whole estimation cell (62494.2 ha).
+WARNING:  The intersection of stratas and cell (322.0 ha) is less than area of whole estimation cell (62494.2 ha).
+WARNING:  The intersection of stratas and cell (322.0 ha) is less than area of whole estimation cell (62494.2 ha).
+WARNING:  The intersection of stratas and cell (322.0 ha) is less than area of whole estimation cell (62494.2 ha).
+WARNING:  The intersection of stratas and cell (11762.7 ha) is less than area of whole estimation cell (62496.7 ha).
+WARNING:  The intersection of stratas and cell (11762.7 ha) is less than area of whole estimation cell (62496.7 ha).
+WARNING:  The intersection of stratas and cell (11762.7 ha) is less than area of whole estimation cell (62496.7 ha).
+WARNING:  The intersection of stratas and cell (11762.7 ha) is less than area of whole estimation cell (62496.7 ha).
+WARNING:  The intersection of stratas and cell (61650.6 ha) is less than area of whole estimation cell (62492.3 ha).
+WARNING:  The intersection of stratas and cell (61650.6 ha) is less than area of whole estimation cell (62492.3 ha).
+WARNING:  The intersection of stratas and cell (61650.6 ha) is less than area of whole estimation cell (62492.3 ha).
+WARNING:  The intersection of stratas and cell (61650.6 ha) is less than area of whole estimation cell (62492.3 ha).
+WARNING:  The intersection of stratas and cell (15898.4 ha) is less than area of whole estimation cell (62495.9 ha).
+WARNING:  The intersection of stratas and cell (15898.4 ha) is less than area of whole estimation cell (62495.9 ha).
+WARNING:  The intersection of stratas and cell (15898.4 ha) is less than area of whole estimation cell (62495.9 ha).
+WARNING:  The intersection of stratas and cell (15898.4 ha) is less than area of whole estimation cell (62495.9 ha).
+WARNING:  The intersection of stratas and cell (14520.4 ha) is less than area of whole estimation cell (62495.2 ha).
+WARNING:  The intersection of stratas and cell (14520.4 ha) is less than area of whole estimation cell (62495.2 ha).
+WARNING:  The intersection of stratas and cell (14520.4 ha) is less than area of whole estimation cell (62495.2 ha).
+WARNING:  The intersection of stratas and cell (14520.4 ha) is less than area of whole estimation cell (62495.2 ha).
+WARNING:  The intersection of stratas and cell (21528.4 ha) is less than area of whole estimation cell (62497.7 ha).
+WARNING:  The intersection of stratas and cell (21528.4 ha) is less than area of whole estimation cell (62497.7 ha).
+WARNING:  The intersection of stratas and cell (21528.4 ha) is less than area of whole estimation cell (62497.7 ha).
+WARNING:  The intersection of stratas and cell (21528.4 ha) is less than area of whole estimation cell (62497.7 ha).
+WARNING:  The intersection of stratas and cell (9977.8 ha) is less than area of whole estimation cell (62493.9 ha).
+WARNING:  The intersection of stratas and cell (9977.8 ha) is less than area of whole estimation cell (62493.9 ha).
+WARNING:  The intersection of stratas and cell (9977.8 ha) is less than area of whole estimation cell (62493.9 ha).
+WARNING:  The intersection of stratas and cell (9977.8 ha) is less than area of whole estimation cell (62493.9 ha).
+WARNING:  The intersection of stratas and cell (62175.7 ha) is less than area of whole estimation cell (62490.5 ha).
+WARNING:  The intersection of stratas and cell (62175.7 ha) is less than area of whole estimation cell (62490.5 ha).
+WARNING:  The intersection of stratas and cell (62175.7 ha) is less than area of whole estimation cell (62490.5 ha).
+WARNING:  The intersection of stratas and cell (62175.7 ha) is less than area of whole estimation cell (62490.5 ha).
+WARNING:  The intersection of stratas and cell (57270.6 ha) is less than area of whole estimation cell (62499.6 ha).
+WARNING:  The intersection of stratas and cell (57270.6 ha) is less than area of whole estimation cell (62499.6 ha).
+WARNING:  The intersection of stratas and cell (57270.6 ha) is less than area of whole estimation cell (62499.6 ha).
+WARNING:  The intersection of stratas and cell (57270.6 ha) is less than area of whole estimation cell (62499.6 ha).
+WARNING:  The intersection of stratas and cell (28582.0 ha) is less than area of whole estimation cell (62506.9 ha).
+WARNING:  The intersection of stratas and cell (28582.0 ha) is less than area of whole estimation cell (62506.9 ha).
+WARNING:  The intersection of stratas and cell (28582.0 ha) is less than area of whole estimation cell (62506.9 ha).
+WARNING:  The intersection of stratas and cell (28582.0 ha) is less than area of whole estimation cell (62506.9 ha).
+WARNING:  The intersection of stratas and cell (12133.1 ha) is less than area of whole estimation cell (62516.2 ha).
+WARNING:  The intersection of stratas and cell (12133.1 ha) is less than area of whole estimation cell (62516.2 ha).
+WARNING:  The intersection of stratas and cell (12133.1 ha) is less than area of whole estimation cell (62516.2 ha).
+WARNING:  The intersection of stratas and cell (12133.1 ha) is less than area of whole estimation cell (62516.2 ha).
+WARNING:  The intersection of stratas and cell (12175.5 ha) is less than area of whole estimation cell (62492.9 ha).
+WARNING:  The intersection of stratas and cell (12175.5 ha) is less than area of whole estimation cell (62492.9 ha).
+WARNING:  The intersection of stratas and cell (12175.5 ha) is less than area of whole estimation cell (62492.9 ha).
+WARNING:  The intersection of stratas and cell (12175.5 ha) is less than area of whole estimation cell (62492.9 ha).
+WARNING:  The intersection of stratas and cell (53213.5 ha) is less than area of whole estimation cell (62489.8 ha).
+WARNING:  The intersection of stratas and cell (53213.5 ha) is less than area of whole estimation cell (62489.8 ha).
+WARNING:  The intersection of stratas and cell (53213.5 ha) is less than area of whole estimation cell (62489.8 ha).
+WARNING:  The intersection of stratas and cell (53213.5 ha) is less than area of whole estimation cell (62489.8 ha).
+WARNING:  The intersection of stratas and cell (58484.7 ha) is less than area of whole estimation cell (62509.5 ha).
+WARNING:  The intersection of stratas and cell (58484.7 ha) is less than area of whole estimation cell (62509.5 ha).
+WARNING:  The intersection of stratas and cell (58484.7 ha) is less than area of whole estimation cell (62509.5 ha).
+WARNING:  The intersection of stratas and cell (58484.7 ha) is less than area of whole estimation cell (62509.5 ha).
+WARNING:  The intersection of stratas and cell (4682.6 ha) is less than area of whole estimation cell (62519.4 ha).
+WARNING:  The intersection of stratas and cell (4682.6 ha) is less than area of whole estimation cell (62519.4 ha).
+WARNING:  The intersection of stratas and cell (4682.6 ha) is less than area of whole estimation cell (62519.4 ha).
+WARNING:  The intersection of stratas and cell (4682.6 ha) is less than area of whole estimation cell (62519.4 ha).
+WARNING:  The intersection of stratas and cell (36789.5 ha) is less than area of whole estimation cell (62489.3 ha).
+WARNING:  The intersection of stratas and cell (36789.5 ha) is less than area of whole estimation cell (62489.3 ha).
+WARNING:  The intersection of stratas and cell (36789.5 ha) is less than area of whole estimation cell (62489.3 ha).
+WARNING:  The intersection of stratas and cell (36789.5 ha) is less than area of whole estimation cell (62489.3 ha).
+WARNING:  The intersection of stratas and cell (42000.0 ha) is less than area of whole estimation cell (62512.0 ha).
+WARNING:  The intersection of stratas and cell (42000.0 ha) is less than area of whole estimation cell (62512.0 ha).
+WARNING:  The intersection of stratas and cell (42000.0 ha) is less than area of whole estimation cell (62512.0 ha).
+WARNING:  The intersection of stratas and cell (42000.0 ha) is less than area of whole estimation cell (62512.0 ha).
+WARNING:  The intersection of stratas and cell (656.8 ha) is less than area of whole estimation cell (62522.5 ha).
+WARNING:  The intersection of stratas and cell (656.8 ha) is less than area of whole estimation cell (62522.5 ha).
+WARNING:  The intersection of stratas and cell (656.8 ha) is less than area of whole estimation cell (62522.5 ha).
+WARNING:  The intersection of stratas and cell (656.8 ha) is less than area of whole estimation cell (62522.5 ha).
+WARNING:  The intersection of stratas and cell (16277.7 ha) is less than area of whole estimation cell (62489.0 ha).
+WARNING:  The intersection of stratas and cell (16277.7 ha) is less than area of whole estimation cell (62489.0 ha).
+WARNING:  The intersection of stratas and cell (16277.7 ha) is less than area of whole estimation cell (62489.0 ha).
+WARNING:  The intersection of stratas and cell (16277.7 ha) is less than area of whole estimation cell (62489.0 ha).
+WARNING:  The intersection of stratas and cell (61050.9 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (61050.9 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (61050.9 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (61050.9 ha) is less than area of whole estimation cell (62488.5 ha).
+WARNING:  The intersection of stratas and cell (48725.0 ha) is less than area of whole estimation cell (62505.4 ha).
+WARNING:  The intersection of stratas and cell (48725.0 ha) is less than area of whole estimation cell (62505.4 ha).
+WARNING:  The intersection of stratas and cell (48725.0 ha) is less than area of whole estimation cell (62505.4 ha).
+WARNING:  The intersection of stratas and cell (48725.0 ha) is less than area of whole estimation cell (62505.4 ha).
+WARNING:  The intersection of stratas and cell (300.8 ha) is less than area of whole estimation cell (62514.4 ha).
+WARNING:  The intersection of stratas and cell (300.8 ha) is less than area of whole estimation cell (62514.4 ha).
+WARNING:  The intersection of stratas and cell (300.8 ha) is less than area of whole estimation cell (62514.4 ha).
+WARNING:  The intersection of stratas and cell (300.8 ha) is less than area of whole estimation cell (62514.4 ha).
+WARNING:  The intersection of stratas and cell (16012.8 ha) is less than area of whole estimation cell (62488.7 ha).
+WARNING:  The intersection of stratas and cell (16012.8 ha) is less than area of whole estimation cell (62488.7 ha).
+WARNING:  The intersection of stratas and cell (16012.8 ha) is less than area of whole estimation cell (62488.7 ha).
+WARNING:  The intersection of stratas and cell (16012.8 ha) is less than area of whole estimation cell (62488.7 ha).
+WARNING:  The intersection of stratas and cell (41678.1 ha) is less than area of whole estimation cell (62490.4 ha).
+WARNING:  The intersection of stratas and cell (41678.1 ha) is less than area of whole estimation cell (62490.4 ha).
+WARNING:  The intersection of stratas and cell (41678.1 ha) is less than area of whole estimation cell (62490.4 ha).
+WARNING:  The intersection of stratas and cell (41678.1 ha) is less than area of whole estimation cell (62490.4 ha).
+WARNING:  The intersection of stratas and cell (41617.3 ha) is less than area of whole estimation cell (62507.2 ha).
+WARNING:  The intersection of stratas and cell (41617.3 ha) is less than area of whole estimation cell (62507.2 ha).
+WARNING:  The intersection of stratas and cell (41617.3 ha) is less than area of whole estimation cell (62507.2 ha).
+WARNING:  The intersection of stratas and cell (41617.3 ha) is less than area of whole estimation cell (62507.2 ha).
+WARNING:  The intersection of stratas and cell (1331.2 ha) is less than area of whole estimation cell (62491.0 ha).
+WARNING:  The intersection of stratas and cell (1331.2 ha) is less than area of whole estimation cell (62491.0 ha).
+WARNING:  The intersection of stratas and cell (1331.2 ha) is less than area of whole estimation cell (62491.0 ha).
+WARNING:  The intersection of stratas and cell (1331.2 ha) is less than area of whole estimation cell (62491.0 ha).
+WARNING:  The intersection of stratas and cell (33976.0 ha) is less than area of whole estimation cell (62495.0 ha).
+WARNING:  The intersection of stratas and cell (33976.0 ha) is less than area of whole estimation cell (62495.0 ha).
+WARNING:  The intersection of stratas and cell (33976.0 ha) is less than area of whole estimation cell (62495.0 ha).
+WARNING:  The intersection of stratas and cell (33976.0 ha) is less than area of whole estimation cell (62495.0 ha).
+WARNING:  The intersection of stratas and cell (54520.7 ha) is less than area of whole estimation cell (62501.0 ha).
+WARNING:  The intersection of stratas and cell (54520.7 ha) is less than area of whole estimation cell (62501.0 ha).
+WARNING:  The intersection of stratas and cell (54520.7 ha) is less than area of whole estimation cell (62501.0 ha).
+WARNING:  The intersection of stratas and cell (54520.7 ha) is less than area of whole estimation cell (62501.0 ha).
+WARNING:  The intersection of stratas and cell (15486.8 ha) is less than area of whole estimation cell (62509.0 ha).
+WARNING:  The intersection of stratas and cell (15486.8 ha) is less than area of whole estimation cell (62509.0 ha).
+WARNING:  The intersection of stratas and cell (15486.8 ha) is less than area of whole estimation cell (62509.0 ha).
+WARNING:  The intersection of stratas and cell (15486.8 ha) is less than area of whole estimation cell (62509.0 ha).
+WARNING:  The intersection of stratas and cell (4697.6 ha) is less than area of whole estimation cell (62495.9 ha).
+WARNING:  The intersection of stratas and cell (4697.6 ha) is less than area of whole estimation cell (62495.9 ha).
+WARNING:  The intersection of stratas and cell (4697.6 ha) is less than area of whole estimation cell (62495.9 ha).
+WARNING:  The intersection of stratas and cell (4697.6 ha) is less than area of whole estimation cell (62495.9 ha).
+WARNING:  The intersection of stratas and cell (10681.5 ha) is less than area of whole estimation cell (62502.3 ha).
+WARNING:  The intersection of stratas and cell (10681.5 ha) is less than area of whole estimation cell (62502.3 ha).
+WARNING:  The intersection of stratas and cell (10681.5 ha) is less than area of whole estimation cell (62502.3 ha).
+WARNING:  The intersection of stratas and cell (10681.5 ha) is less than area of whole estimation cell (62502.3 ha).
+ fn_est_configuration 
+----------------------
+                    1
+                    2
+                    3
+                    4
+                    5
+                    6
+                    7
+                    8
+                    9
+                   10
+                   11
+                   12
+                   13
+                   14
+                   15
+                   16
+                   17
+                   18
+                   19
+                   20
+                   21
+                   22
+                   23
+                   24
+                   25
+                   26
+                   27
+                   28
+                   29
+                   30
+                   31
+                   32
+                   33
+                   34
+                   35
+                   36
+                   37
+                   38
+                   39
+                   40
+                   41
+                   42
+                   43
+                   44
+                   45
+                   46
+                   47
+                   48
+                   49
+                   50
+                   51
+                   52
+                   53
+                   54
+                   55
+                   56
+                   57
+                   58
+                   59
+                   60
+                   61
+                   62
+                   63
+                   64
+                   65
+                   66
+                   67
+                   68
+                   69
+                   70
+                   71
+                   72
+                   73
+                   74
+                   75
+                   76
+                   77
+                   78
+                   79
+                   80
+                   81
+                   82
+                   83
+                   84
+                   85
+                   86
+                   87
+                   88
+                   89
+                   90
+                   91
+                   92
+                   93
+                   94
+                   95
+                   96
+                   97
+                   98
+                   99
+                  100
+                  101
+                  102
+                  103
+                  104
+                  105
+                  106
+                  107
+                  108
+                  109
+                  110
+                  111
+                  112
+                  113
+                  114
+                  115
+                  116
+                  117
+                  118
+                  119
+                  120
+                  121
+                  122
+                  123
+                  124
+                  125
+                  126
+                  127
+                  128
+                  129
+                  130
+                  131
+                  132
+                  133
+                  134
+                  135
+                  136
+                  137
+                  138
+                  139
+                  140
+                  141
+                  142
+                  143
+                  144
+                  145
+                  146
+                  147
+                  148
+                  149
+                  150
+                  151
+                  152
+                  153
+                  154
+                  155
+                  156
+                  157
+                  158
+                  159
+                  160
+                  161
+                  162
+                  163
+                  164
+                  165
+                  166
+                  167
+                  168
+                  169
+                  170
+                  171
+                  172
+                  173
+                  174
+                  175
+                  176
+                  177
+                  178
+                  179
+                  180
+                  181
+                  182
+                  183
+                  184
+                  185
+                  186
+                  187
+                  188
+                  189
+                  190
+                  191
+                  192
+                  193
+                  194
+                  195
+                  196
+                  197
+                  198
+                  199
+                  200
+                  201
+                  202
+                  203
+                  204
+                  205
+                  206
+                  207
+                  208
+                  209
+                  210
+                  211
+                  212
+                  213
+                  214
+                  215
+                  216
+                  217
+                  218
+                  219
+                  220
+                  221
+                  222
+                  223
+                  224
+                  225
+                  226
+                  227
+                  228
+                  229
+                  230
+                  231
+                  232
+                  233
+                  234
+                  235
+                  236
+                  237
+                  238
+                  239
+                  240
+                  241
+                  242
+                  243
+                  244
+                  245
+                  246
+                  247
+                  248
+                  249
+                  250
+                  251
+                  252
+                  253
+                  254
+                  255
+                  256
+                  257
+                  258
+                  259
+                  260
+                  261
+                  262
+                  263
+                  264
+                  265
+                  266
+                  267
+                  268
+                  269
+                  270
+                  271
+                  272
+                  273
+                  274
+                  275
+                  276
+                  277
+                  278
+                  279
+                  280
+                  281
+                  282
+                  283
+                  284
+                  285
+                  286
+                  287
+                  288
+                  289
+                  290
+                  291
+                  292
+                  293
+                  294
+                  295
+                  296
+                  297
+                  298
+                  299
+                  300
+                  301
+                  302
+                  303
+                  304
+                  305
+                  306
+                  307
+                  308
+                  309
+                  310
+                  311
+                  312
+                  313
+                  314
+                  315
+                  316
+                  317
+                  318
+                  319
+                  320
+                  321
+                  322
+                  323
+                  324
+                  325
+                  326
+                  327
+                  328
+                  329
+                  330
+                  331
+                  332
+                  333
+                  334
+                  335
+                  336
+                  337
+                  338
+                  339
+                  340
+                  341
+                  342
+                  343
+                  344
+                  345
+                  346
+                  347
+                  348
+                  349
+                  350
+                  351
+                  352
+                  353
+                  354
+                  355
+                  356
+                  357
+                  358
+                  359
+                  360
+                  361
+                  362
+                  363
+                  364
+                  365
+                  366
+                  367
+                  368
+                  369
+                  370
+                  371
+                  372
+                  373
+                  374
+                  375
+                  376
+                  377
+                  378
+                  379
+                  380
+                  381
+                  382
+                  383
+                  384
+                  385
+                  386
+                  387
+                  388
+                  389
+                  390
+                  391
+                  392
+                  393
+                  394
+                  395
+                  396
+                  397
+                  398
+                  399
+                  400
+                  401
+                  402
+                  403
+                  404
+                  405
+                  406
+                  407
+                  408
+                  409
+                  410
+                  411
+                  412
+                  413
+                  414
+                  415
+                  416
+                  417
+                  418
+                  419
+                  420
+                  421
+                  422
+                  423
+                  424
+                  425
+                  426
+                  427
+                  428
+                  429
+                  430
+                  431
+                  432
+                  433
+                  434
+                  435
+                  436
+                  437
+                  438
+                  439
+                  440
+                  441
+                  442
+                  443
+                  444
+                  445
+                  446
+                  447
+                  448
+                  449
+                  450
+                  451
+                  452
+                  453
+                  454
+                  455
+                  456
+                  457
+                  458
+                  459
+                  460
+                  461
+                  462
+                  463
+                  464
+                  465
+                  466
+                  467
+                  468
+                  469
+                  470
+                  471
+                  472
+                  473
+                  474
+                  475
+                  476
+                  477
+                  478
+                  479
+                  480
+                  481
+                  482
+                  483
+                  484
+                  485
+                  486
+                  487
+                  488
+                  489
+                  490
+                  491
+                  492
+                  493
+                  494
+                  495
+                  496
+                  497
+                  498
+                  499
+                  500
+                  501
+                  502
+                  503
+                  504
+                  505
+                  506
+                  507
+                  508
 (508 rows)
 
 with w_1pt as (
