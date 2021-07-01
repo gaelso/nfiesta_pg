@@ -48,6 +48,7 @@ COPY nfiesta_test.c_variable_type  FROM stdin;
 -- Data for Name: c_target_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 COPY nfiesta_test.c_target_variable  FROM stdin;
+COPY nfiesta_test.cm_tvariable2variable_type  FROM stdin;
 --
 -- Data for Name: c_sub_population; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
