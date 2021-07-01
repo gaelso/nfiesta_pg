@@ -260,6 +260,7 @@ PARALLEL SAFE;
 
 -- </function>
 
+DROP FUNCTION @extschema@.fn_1p_est_configuration(integer, date, date, varchar, integer, integer[]);
 -- <function name="fn_1p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_1p_est_configuration.sql">
 --
 -- Copyright 2017, 2021 ÚHÚL
@@ -275,18 +276,19 @@ PARALLEL SAFE;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_1p_est_configuration(integer, regclass)
---DROP FUNCTION @extschema@.fn_1p_est_configuration(integer,date,date,character varying,integer,integer);
-CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _panels integer[] DEFAULT NULL)
+-- Function: @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer, date, date, varchar, integer)
+--DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer, date, date, character varying, integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(
+		_stratas integer[], _panels integer[], _refyearsets integer[], 
+		_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, 
+		_note varchar, _target_variable integer)
 RETURNS integer
 AS
 $function$
 DECLARE
 _total_estimate_conf		integer;
-_stratas			integer[];
 _stratas_wp			integer[];
 _panels_used			integer[];
-_refyearsets			integer[];
 _target_label			varchar;
 _cell				varchar;
 _change_variable		boolean;
@@ -303,7 +305,7 @@ _target_label := (
 		LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
 		LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 		WHERE
-			t1.id = $5
+			t1.id = $8
 		);
 
 
@@ -312,11 +314,11 @@ _change_variable := (
 		FROM 		@extschema@.t_variable AS t1
 		LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
 		LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
-		WHERE t1.id = $5
+		WHERE t1.id = $8
 		);
 	
 
-_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
+_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $4);
 
 -- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
 PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
@@ -324,36 +326,12 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 -- insert into table t_total_estimate_conf
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, aux_conf)
 VALUES
-	($1, $2, $3, concat('1p;T=',_target_label,';Cell=',_cell,_note), $5, 1, NULL)
+	($4, $5, $6, concat('1p;T=',_target_label,';Cell=',_cell,_note), $8, 1, NULL)
 RETURNING id
 INTO _total_estimate_conf;
 
 
--- panels order
-IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
-END IF;
-
-
 	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
-
-	WITH w_data AS MATERIALIZED (
-		SELECT
-			stratum, panel, reference_year_set, reference_year_set_fit, total, is_max
-		FROM
-			@extschema@.fn_get_panels_in_estimation_cell($1, $2, $3, $5)
-		)
-	SELECT
-		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
-		array_agg(panel ORDER BY panel) AS panels,
-		array_agg(reference_year_set ORDER BY panel) AS refyearsets
-	FROM
-		w_data
-	WHERE
-		-- pick up the most dense panel with target variable
-		CASE WHEN _panels IS NOT NULL THEN ARRAY[panel] <@ _panels ELSE
-		is_max = true
-		END
-	INTO _stratas_wp, _panels_used, _refyearsets;
 
 	-- if it is change variable, the panels resulted in previous query are those who have the target variable available,
 	-- that, they have been measured at least twice, otherwise the change target variable would not be available
@@ -381,33 +359,18 @@ END IF;
 		WHERE
 			t2.panel = ANY(_panels_used) AND	-- panels measured twice
 			NOT t3.id = ANY(_refyearsets) AND	-- give away reference year sets already accounted
-			t3.reference_date_begin >= $2 AND	-- condition for the given period
-			t3.reference_date_end <= $3
-		INTO _stratas_wp, _panels_used;			-- resulted list of panels used for calculation
+			t3.reference_date_begin >= $5 AND	-- condition for the given period
+			t3.reference_date_end <= $6
+		INTO _stratas_wp, _panels;			-- resulted list of panels used for calculation
 	END IF;
 
-	-- simple check if panels found are the same as panels required
-	IF _panels IS NOT NULL AND (_panels != _panels_used OR _panels_used IS NULL)
-	THEN
-		RAISE EXCEPTION 'Required panels does not meet the computation criteria (measured target variable for given estimation period)!
-Only these panels from specified array can be used: (%). Or You can try to not specify panels, the function will try to find the maximum of possible panels.', _panels_used;
-	END IF;
-
-	-- estimate cannot be computed (if panels are not specified)
-	-- for some reason the target variable is not available for all stratas
-	-- the estimation period is not compatible with the measured period of target variable
-	-- or the target variable is not available itself
-	IF _stratas != _stratas_wp OR _stratas_wp IS NULL
-	THEN
-		RAISE EXCEPTION 'Not all stratas are covered with the specified target variable for given estimation period!';
-	END IF;
 
 -- insert into table t_panel2total_2ndph_estimate_conf
 INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
 SELECT
 	_total_estimate_conf, panel, reference_year_set
 FROM
-	unnest(_panels_used) WITH ORDINALITY AS t1(panel, id)
+	unnest(_panels) WITH ORDINALITY AS t1(panel, id)
 INNER JOIN
 	unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
 ON
@@ -419,13 +382,86 @@ SELECT 1, _total_estimate_conf, NULL;
 
 RETURN _total_estimate_conf;
 
-
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
 --COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration() IS '.';
+
+-- </function>
+
+-- <function name="fn_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_est_configuration.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_est_configuration(integer, regclass)
+--DROP FUNCTION @extschema@.fn_est_configuration(integer,date,date,character varying,integer,integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _panels integer[] DEFAULT NULL)
+RETURNS integer
+AS
+$function$
+DECLARE
+_total_estimate_conf		integer;
+_stratas			integer[];
+_panels_used			integer[];
+_refyearsets			integer[];
+BEGIN
+
+-- panels order
+IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
+END IF;
+
+
+	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
+	WITH w_data AS MATERIALIZED (
+		SELECT
+			stratum, panel, reference_year_set, reference_year_set_fit, total, is_max
+		FROM
+			@extschema@.fn_get_panels_in_estimation_cell($1, $2, $3, $5)
+		)
+	SELECT
+		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
+		array_agg(panel ORDER BY panel) AS panels,
+		array_agg(reference_year_set ORDER BY panel) AS refyearsets
+	FROM
+		w_data
+	WHERE
+		-- pick up the most dense panel with target variable
+		CASE WHEN _panels IS NOT NULL THEN ARRAY[panel] <@ _panels ELSE
+		is_max = true
+		END
+	INTO _stratas, _panels_used, _refyearsets;
+
+	-- simple check if panels found are the same as panels required
+	IF _panels IS NOT NULL AND (_panels != _panels_used OR _panels_used IS NULL)
+	THEN
+		RAISE EXCEPTION 'Required panels does not meet the computation criteria (measured target variable for given estimation period)!
+Only these panels from specified array can be used: (%). Or You can try to not specify panels, the function will try to find the maximum of possible panels.', _panels_used;
+	END IF;
+
+	SELECT @extschema@.fn_1p_est_configuration(_stratas, _panels_used, _refyearsets, $1, $2, $3, $4, $5)
+	INTO _total_estimate_conf;
+
+RETURN _total_estimate_conf;
+
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+--COMMENT ON FUNCTION @extschema@.fn_est_configuration() IS '.';
 
 -- </function>
 
