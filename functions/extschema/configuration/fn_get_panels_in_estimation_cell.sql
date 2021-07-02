@@ -168,4 +168,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
---COMMENT ON FUNCTION @extschema@.fn_get_panels_in_estimation_cell() IS '.';
+COMMENT ON FUNCTION @extschema@.fn_get_panels_in_estimation_cell(integer, date, date, integer) IS 'Function returns list of stratas and panels in the estimation cell. For each panel there is an indicator (reference_year_set_fit) if the panel lies within estimation period and indicator max which tells if the panel is the one with the maximum possible plots.';
