@@ -123,4 +123,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
---COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration() IS '.';
+COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer[],integer[],integer[],integer,date,date,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';

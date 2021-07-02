@@ -67,4 +67,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
---COMMENT ON FUNCTION @extschema@.fn_est_configuration() IS '.';
+COMMENT ON FUNCTION @extschema@.fn_est_configuration(integer, date, date, varchar, integer, integer[]) IS 'Wrapper function. Handles data between fn_get_panels_in_estimation_cell and fn_1p_est_configuration.';
