@@ -33,7 +33,7 @@ $function$
 DECLARE
 _change_variable 	boolean;
 _cell_area_m2		double precision;
-_cell_geom		geometry(MultiPolygon, 5221);
+_cell_geom		geometry(MultiPolygon);
 _stratas		integer[];
 _sum_stratas_m2		double precision;
 _result_test		boolean;
