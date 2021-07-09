@@ -21,7 +21,7 @@ CREATE OR REPLACE TEMPORARY VIEW v_strata AS (
 		t_stratum.stratum,
 		t_stratum.label,
 		--st_asewkt(st_transform(t_stratum.geom, 3035)) as stratum_geometry,
-		st_asewkt(st_transform(t_stratum.geom, 5221)) as stratum_geometry,
+		st_asewkt(st_transform(t_stratum.geom, 5514)) as stratum_geometry,
 		area_m2,
 		buffered_area_m2,
 		t_stratum.comment
