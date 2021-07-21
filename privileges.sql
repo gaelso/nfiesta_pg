@@ -33,7 +33,7 @@ union all
 		from w_removed
 		where array_length(to_be_removed, 1) > 0
 )
-update pg_extension set extconfig = (select extconfig from w_removed where to_be_removed = '{}')
+update pg_extension set extconfig = (select extconfig from w_removed where to_be_removed = '{}' or to_be_removed is null)
 where extname = 'nfiesta';
 
 DROP ROLE IF EXISTS app_nfiesta;
