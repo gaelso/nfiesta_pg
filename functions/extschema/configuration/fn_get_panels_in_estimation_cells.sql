@@ -34,7 +34,7 @@ DECLARE
 _change_variable 	boolean;
 _estimation_cell	integer;
 _cell_area_m2		double precision;
-_stratas_all		integer[]
+_stratas_all		integer[];
 _stratas		integer[];
 _sum_stratas_m2		double precision;
 _result_test		boolean;
@@ -113,7 +113,7 @@ WITH w_data AS (
 		t2.reference_year_set_fit,
 		t2.total
 	FROM
-		(SELECT t1.id, t1.stratum FROM @extschema@.t_stratum AS t1 WHERE array[id] <@ _stratas) AS t1
+		(SELECT t1.id, t1.stratum FROM @extschema@.t_stratum AS t1 WHERE array[id] <@ _stratas_all) AS t1
 	-- could be inner join, every stratum has to have at least one panel
 	-- but in case of not available target variable, stratum would disappear from the list
 	LEFT JOIN
@@ -176,4 +176,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer, date, date, integer) IS 'Function returns list of stratas and panels in the estimation cell. For each panel there is an indicator (reference_year_set_fit) if the panel lies within estimation period and indicator max which tells if the panel is the one with the maximum possible plots.';
+COMMENT ON FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer[], date, date, integer) IS 'Function returns list of stratas and panels in the estimation cell. For each panel there is an indicator (reference_year_set_fit) if the panel lies within estimation period and indicator max which tells if the panel is the one with the maximum possible plots.';
