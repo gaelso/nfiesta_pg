@@ -29,13 +29,12 @@ BEGIN
 IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
 END IF;
 
-
 	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
 	WITH w_data AS MATERIALIZED (
 		SELECT
 			stratum, panel, reference_year_set, reference_year_set_fit, total, is_max
 		FROM
-			@extschema@.fn_get_panels_in_estimation_cell($1, $2, $3, $5)
+			@extschema@.fn_get_panels_in_estimation_cells(array[$1], $2, $3, $5)
 		)
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
