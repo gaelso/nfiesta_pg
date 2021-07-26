@@ -14,6 +14,13 @@
 
 ALTER TABLE @extschema@.t_total_estimate_conf ALTER COLUMN total_estimate_conf TYPE varchar(250);
 
+ALTER TABLE @extschema@.t_panel ADD COLUMN panel_subset integer;
+COMMENT ON COLUMN @extschema@.t_panel.panel_subset IS 'A foreign key which points to the panel from which is the current panel subseted. It is mainly designed to solve problems like "hierarchical" arrangement of panels, where one panel contains a subset of plots from another panel.';
+
+ALTER TABLE @extschema@.t_panel ADD CONSTRAINT
+fkey__t_panel__t_panel FOREIGN KEY (panel_subset)
+REFERENCES @extschema@.t_panel(id);
+
 DROP FUNCTION @extschema@.fn_get_panels_in_estimation_cell(integer, date, date, integer);
 
 -- <function name="fn_get_panels_in_estimation_cells" schema="extschema" src="functions/extschema/configuration/fn_get_panels_in_estimation_cells.sql">
