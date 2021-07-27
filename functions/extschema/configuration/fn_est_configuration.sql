@@ -59,7 +59,7 @@ Only these panels from specified array can be used: (%). Or You can try to not s
 	END IF;
 
 RETURN QUERY
-	SELECT @extschema@.fn_1p_est_configuration(_stratas, _panels_used, _refyearsets, _estimation_cells, $2, $3, $4, $5);
+	SELECT @extschema@.fn_1p_est_configuration(_panels_used, _refyearsets, _estimation_cells, $2, $3, $4, $5);
 END;
 $function$
 LANGUAGE plpgsql

@@ -20,11 +20,14 @@ stratum 			integer,
 stratum_label 			varchar(20),
 panel 				integer,
 panel_label			varchar(20),
+panel_subset			integer,
 reference_year_set 		integer,
 reference_year_set_label 	varchar(20),
 reference_date_begin 		date,
 reference_date_end 		date,
 reference_year_set_fit 		boolean,
+portion_of_panel_inside		double precision,
+portion_of_period_covered	double precision,
 total 				integer,
 is_max				boolean
 )
@@ -96,7 +99,7 @@ LOOP
 	_stratas_all := _stratas_all || _stratas;
 
 END LOOP;
-
+ raise notice '%,%', _estimation_cells, _stratas_all;
 -- return the list of panels for given target variable
 -- if the reference time period is met then it is stated in column reference_year_set_fit
 RETURN QUERY
@@ -106,11 +109,33 @@ WITH w_data AS (
 		t1.stratum AS stratum_label, 
 		t2.panel, 
 		t2.panel_label,
+		t2.panel_subset,
 		t2.reference_year_set,
 		t2.reference_year_set_label,
 		t2.reference_date_begin,
 		t2.reference_date_end,
 		t2.reference_year_set_fit,
+		t2.estimate_range,
+		t2.reference_range,
+		t2.intersection_range,
+
+		-- find out what portion of panel is inside the estimate range
+		CASE WHEN isempty(intersection_range) = false
+		THEN
+			EXTRACT(DAYS FROM (upper(intersection_range) - lower(intersection_range))) / -- interval of intersection
+			EXTRACT(DAYS FROM (upper(reference_range) - lower(reference_range))) -- interval of reference period
+
+		ELSE
+			0 -- 0 percent of panel inside the period
+		END AS portion_of_panel_inside,
+
+		-- find out what portion of estimation period is covered by panel
+		CASE WHEN isempty(intersection_range) = false
+		THEN
+			EXTRACT(DAYS FROM (upper(intersection_range) - lower(intersection_range))) / -- interval of intersection
+			EXTRACT(DAYS FROM (upper(estimate_range) - lower(estimate_range))) -- interval of estimation period
+		ELSE 0 -- 0 percent covered by panel
+		END AS portion_of_period_covered,
 		t2.total
 	FROM
 		(SELECT t1.id, t1.stratum FROM @extschema@.t_stratum AS t1 WHERE array[id] <@ _stratas_all) AS t1
@@ -122,6 +147,7 @@ WITH w_data AS (
 			t2.id AS panel,
 			t2.panel AS panel_label,
 			t2.plot_count AS total,
+			t2.panel_subset,
 			t4.id AS reference_year_set,
 			t4.reference_year_set AS reference_year_set_label,
 			t4.reference_date_begin,
@@ -132,7 +158,17 @@ WITH w_data AS (
 				t4.reference_date_end <= $3 
 			THEN true
 			ELSE false
-			END AS reference_year_set_fit
+			END AS reference_year_set_fit,
+
+			-- range of estimation period
+			tsrange(_estimate_date_begin,_estimate_date_end) AS estimate_range,
+			-- range of reference period
+			tsrange(t4.reference_date_begin,t4.reference_date_end) AS reference_range,
+
+			-- intersection of dates
+			tsrange(t4.reference_date_begin,t4.reference_date_end) * 
+			tsrange(_estimate_date_begin,_estimate_date_end) AS intersection_range
+
 		FROM
 			@extschema@.t_panel AS t2
 		-- inner join, assuming every panel has SOME reference_year_set mapping
@@ -151,22 +187,26 @@ WITH w_data AS (
 		ON
 			t2.id = t5.panel AND
 			t4.id = t5.reference_year_set AND
-			t5.variable = $4 ) AS t2
+			t5.variable = $4 
+		) AS t2
 	ON
 		t1.id = t2.stratum
 
 ), w_max AS (
 	SELECT 
-		t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, 
-		t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, t1.total,
+		t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, t1.panel_subset,
+		t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, 
+		t1.portion_of_panel_inside, t1.portion_of_period_covered,
+		t1.total,
 		-- maximum number of plots for a group of panels with the same reference_year_set 
 		-- and within belonging to the required reference period
-		max(t1.total) OVER(PARTITION BY t1.stratum, t1.panel, t1.reference_year_set, t1.reference_year_set_fit) AS max_total
+		max(t1.total) OVER(PARTITION BY t1.stratum, t1.reference_year_set, t1.reference_year_set_fit) AS max_total
 	FROM w_data AS t1
 )
 SELECT
-	t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, 
-	t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, t1.total,
+	t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, t1.panel_subset,
+	t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, 
+	t1.portion_of_panel_inside, t1.portion_of_period_covered, t1.total,
 	CASE WHEN t1.total = t1.max_total THEN true ELSE false END AS is_max
 FROM
 	w_max AS t1;

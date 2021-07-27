@@ -15,7 +15,7 @@
 -- Function: @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer[], date, date, varchar, integer)
 --DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer[], date, date, character varying, integer);
 CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(
-		_stratas integer[], _panels integer[], _refyearsets integer[], 
+		_panels integer[], _refyearsets integer[], 
 		_estimation_cells integer[], _estimate_date_begin date, _estimate_date_end date, 
 		_note varchar, _variable integer)
 RETURNS integer
@@ -33,10 +33,10 @@ _refyearsets_ec			integer[];
 BEGIN
 
 -- test on the same length of each array (except estimation_cells)
-IF 	array_length(_stratas,1) != array_length(_panels,1) OR
+IF
 	array_length(_panels,1) != array_length(_refyearsets,1)
 THEN
-	RAISE EXCEPTION 'Input arrays of stratas (%), panels (%) and refyearsets (%) are not the same length.', _stratas, _panels, _refyearsets;
+	RAISE EXCEPTION 'Input arrays of panels (%) and refyearsets (%) are not the same length.', _panels, _refyearsets;
 END IF; 
 
 IF _estimate_date_begin >= _estimate_date_end
@@ -59,7 +59,7 @@ LOOP
 			LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
 			LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 			WHERE
-				t1.id = $8
+				t1.id = _variable
 			);
 
 
@@ -68,7 +68,7 @@ LOOP
 			FROM 		@extschema@.t_variable AS t1
 			LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
 			LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
-			WHERE t1.id = $8
+			WHERE t1.id = _variable
 			);
 		
 
@@ -80,17 +80,18 @@ LOOP
 	SELECT
 		array_agg(t3.panel ORDER BY t2.id), array_agg(t4.refyearset ORDER BY t2.id)
 	FROM
-		@extschema@.t_stratum_in_estimation_cell AS t1
+		@extschema@.t_panel AS t1
 	INNER JOIN
-		unnest(_stratas) WITH ORDINALITY AS t2(stratum, id)
-	ON t1.stratum = t2.stratum
+		@extschema@.t_stratum_in_estimation_cell AS t2
+	ON
+		t1.stratum = t2.stratum
 	INNER JOIN
 		unnest(_panels) WITH ORDINALITY AS t3(panel, id)
-	ON t2.id = t3.id
+	ON t1.id = t3.id
 	INNER JOIN
 		unnest(_refyearsets) WITH ORDINALITY AS t4(refyearset, id)
-	ON t2.id = t4.id
-	WHERE t1.estimation_cell = _estimation_cell
+	ON t3.id = t4.id
+	WHERE t2.estimation_cell = _estimation_cell
 	INTO _panels_ec, _refyearsets_ec;
 	
 
@@ -100,7 +101,7 @@ LOOP
 	-- insert into table t_total_estimate_conf
 	INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, aux_conf)
 	VALUES
-		(_estimation_cell, $5, $6, concat('1p;T=',_target_label,';Cell=',_cell,_note), $8, 1, NULL)
+		(_estimation_cell, _estimate_date_begin, _estimate_date_end, concat('1p;T=',_target_label,';Cell=',_cell,_note), _variable, 1, NULL)
 	RETURNING id
 	INTO _total_estimate_conf;
 
@@ -161,4 +162,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer[],integer[],integer[],integer[],date,date,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';
+COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer[],integer[],integer[],date,date,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';

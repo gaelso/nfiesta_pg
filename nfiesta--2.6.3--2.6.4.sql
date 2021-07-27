@@ -46,11 +46,14 @@ stratum 			integer,
 stratum_label 			varchar(20),
 panel 				integer,
 panel_label			varchar(20),
+panel_subset			integer,
 reference_year_set 		integer,
 reference_year_set_label 	varchar(20),
 reference_date_begin 		date,
 reference_date_end 		date,
 reference_year_set_fit 		boolean,
+portion_of_panel_inside		double precision,
+portion_of_period_covered	double precision,
 total 				integer,
 is_max				boolean
 )
@@ -122,7 +125,7 @@ LOOP
 	_stratas_all := _stratas_all || _stratas;
 
 END LOOP;
-
+ raise notice '%,%', _estimation_cells, _stratas_all;
 -- return the list of panels for given target variable
 -- if the reference time period is met then it is stated in column reference_year_set_fit
 RETURN QUERY
@@ -132,11 +135,33 @@ WITH w_data AS (
 		t1.stratum AS stratum_label, 
 		t2.panel, 
 		t2.panel_label,
+		t2.panel_subset,
 		t2.reference_year_set,
 		t2.reference_year_set_label,
 		t2.reference_date_begin,
 		t2.reference_date_end,
 		t2.reference_year_set_fit,
+		t2.estimate_range,
+		t2.reference_range,
+		t2.intersection_range,
+
+		-- find out what portion of panel is inside the estimate range
+		CASE WHEN isempty(intersection_range) = false
+		THEN
+			EXTRACT(DAYS FROM (upper(intersection_range) - lower(intersection_range))) / -- interval of intersection
+			EXTRACT(DAYS FROM (upper(reference_range) - lower(reference_range))) -- interval of reference period
+
+		ELSE
+			0 -- 0 percent of panel inside the period
+		END AS portion_of_panel_inside,
+
+		-- find out what portion of estimation period is covered by panel
+		CASE WHEN isempty(intersection_range) = false
+		THEN
+			EXTRACT(DAYS FROM (upper(intersection_range) - lower(intersection_range))) / -- interval of intersection
+			EXTRACT(DAYS FROM (upper(estimate_range) - lower(estimate_range))) -- interval of estimation period
+		ELSE 0 -- 0 percent covered by panel
+		END AS portion_of_period_covered,
 		t2.total
 	FROM
 		(SELECT t1.id, t1.stratum FROM @extschema@.t_stratum AS t1 WHERE array[id] <@ _stratas_all) AS t1
@@ -148,6 +173,7 @@ WITH w_data AS (
 			t2.id AS panel,
 			t2.panel AS panel_label,
 			t2.plot_count AS total,
+			t2.panel_subset,
 			t4.id AS reference_year_set,
 			t4.reference_year_set AS reference_year_set_label,
 			t4.reference_date_begin,
@@ -158,7 +184,17 @@ WITH w_data AS (
 				t4.reference_date_end <= $3 
 			THEN true
 			ELSE false
-			END AS reference_year_set_fit
+			END AS reference_year_set_fit,
+
+			-- range of estimation period
+			tsrange(_estimate_date_begin,_estimate_date_end) AS estimate_range,
+			-- range of reference period
+			tsrange(t4.reference_date_begin,t4.reference_date_end) AS reference_range,
+
+			-- intersection of dates
+			tsrange(t4.reference_date_begin,t4.reference_date_end) * 
+			tsrange(_estimate_date_begin,_estimate_date_end) AS intersection_range
+
 		FROM
 			@extschema@.t_panel AS t2
 		-- inner join, assuming every panel has SOME reference_year_set mapping
@@ -177,22 +213,26 @@ WITH w_data AS (
 		ON
 			t2.id = t5.panel AND
 			t4.id = t5.reference_year_set AND
-			t5.variable = $4 ) AS t2
+			t5.variable = $4 
+		) AS t2
 	ON
 		t1.id = t2.stratum
 
 ), w_max AS (
 	SELECT 
-		t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, 
-		t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, t1.total,
+		t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, t1.panel_subset,
+		t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, 
+		t1.portion_of_panel_inside, t1.portion_of_period_covered,
+		t1.total,
 		-- maximum number of plots for a group of panels with the same reference_year_set 
 		-- and within belonging to the required reference period
-		max(t1.total) OVER(PARTITION BY t1.stratum, t1.panel, t1.reference_year_set, t1.reference_year_set_fit) AS max_total
+		max(t1.total) OVER(PARTITION BY t1.stratum, t1.reference_year_set, t1.reference_year_set_fit) AS max_total
 	FROM w_data AS t1
 )
 SELECT
-	t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, 
-	t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, t1.total,
+	t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, t1.panel_subset,
+	t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, 
+	t1.portion_of_panel_inside, t1.portion_of_period_covered, t1.total,
 	CASE WHEN t1.total = t1.max_total THEN true ELSE false END AS is_max
 FROM
 	w_max AS t1;
@@ -269,7 +309,7 @@ Only these panels from specified array can be used: (%). Or You can try to not s
 	END IF;
 
 RETURN QUERY
-	SELECT @extschema@.fn_1p_est_configuration(_stratas, _panels_used, _refyearsets, _estimation_cells, $2, $3, $4, $5);
+	SELECT @extschema@.fn_1p_est_configuration(_panels_used, _refyearsets, _estimation_cells, $2, $3, $4, $5);
 END;
 $function$
 LANGUAGE plpgsql
@@ -298,7 +338,7 @@ DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[
 -- Function: @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer[], date, date, varchar, integer)
 --DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer[], date, date, character varying, integer);
 CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(
-		_stratas integer[], _panels integer[], _refyearsets integer[], 
+		_panels integer[], _refyearsets integer[], 
 		_estimation_cells integer[], _estimate_date_begin date, _estimate_date_end date, 
 		_note varchar, _variable integer)
 RETURNS integer
@@ -316,10 +356,10 @@ _refyearsets_ec			integer[];
 BEGIN
 
 -- test on the same length of each array (except estimation_cells)
-IF 	array_length(_stratas,1) != array_length(_panels,1) OR
+IF
 	array_length(_panels,1) != array_length(_refyearsets,1)
 THEN
-	RAISE EXCEPTION 'Input arrays of stratas (%), panels (%) and refyearsets (%) are not the same length.', _stratas, _panels, _refyearsets;
+	RAISE EXCEPTION 'Input arrays of panels (%) and refyearsets (%) are not the same length.', _panels, _refyearsets;
 END IF; 
 
 IF _estimate_date_begin >= _estimate_date_end
@@ -342,7 +382,7 @@ LOOP
 			LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
 			LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 			WHERE
-				t1.id = $8
+				t1.id = _variable
 			);
 
 
@@ -351,7 +391,7 @@ LOOP
 			FROM 		@extschema@.t_variable AS t1
 			LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
 			LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
-			WHERE t1.id = $8
+			WHERE t1.id = _variable
 			);
 		
 
@@ -363,17 +403,18 @@ LOOP
 	SELECT
 		array_agg(t3.panel ORDER BY t2.id), array_agg(t4.refyearset ORDER BY t2.id)
 	FROM
-		@extschema@.t_stratum_in_estimation_cell AS t1
+		@extschema@.t_panel AS t1
 	INNER JOIN
-		unnest(_stratas) WITH ORDINALITY AS t2(stratum, id)
-	ON t1.stratum = t2.stratum
+		@extschema@.t_stratum_in_estimation_cell AS t2
+	ON
+		t1.stratum = t2.stratum
 	INNER JOIN
 		unnest(_panels) WITH ORDINALITY AS t3(panel, id)
-	ON t2.id = t3.id
+	ON t1.id = t3.id
 	INNER JOIN
 		unnest(_refyearsets) WITH ORDINALITY AS t4(refyearset, id)
-	ON t2.id = t4.id
-	WHERE t1.estimation_cell = _estimation_cell
+	ON t3.id = t4.id
+	WHERE t2.estimation_cell = _estimation_cell
 	INTO _panels_ec, _refyearsets_ec;
 	
 
@@ -383,7 +424,7 @@ LOOP
 	-- insert into table t_total_estimate_conf
 	INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, aux_conf)
 	VALUES
-		(_estimation_cell, $5, $6, concat('1p;T=',_target_label,';Cell=',_cell,_note), $8, 1, NULL)
+		(_estimation_cell, _estimate_date_begin, _estimate_date_end, concat('1p;T=',_target_label,';Cell=',_cell,_note), _variable, 1, NULL)
 	RETURNING id
 	INTO _total_estimate_conf;
 
@@ -444,7 +485,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer[],integer[],integer[],integer[],date,date,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';
+COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer[],integer[],integer[],date,date,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';
 
 -- </function>
 
