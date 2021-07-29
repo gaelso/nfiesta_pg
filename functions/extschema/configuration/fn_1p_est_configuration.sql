@@ -32,6 +32,9 @@ _panels_ec			integer[];
 _refyearsets_ec			integer[];
 BEGIN
 
+IF _panels IS NULL THEN
+	RAISE NOTICE 'Input array of panels is NULL!';
+END IF;
 -- test on the same length of each array (except estimation_cells)
 IF
 	array_length(_panels,1) != array_length(_refyearsets,1)
@@ -87,14 +90,13 @@ LOOP
 		t1.stratum = t2.stratum
 	INNER JOIN
 		unnest(_panels) WITH ORDINALITY AS t3(panel, id)
-	ON t1.id = t3.id
+	ON t1.id = t3.panel
 	INNER JOIN
 		unnest(_refyearsets) WITH ORDINALITY AS t4(refyearset, id)
 	ON t3.id = t4.id
 	WHERE t2.estimation_cell = _estimation_cell
 	INTO _panels_ec, _refyearsets_ec;
 	
-
 	-- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
 	PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
 

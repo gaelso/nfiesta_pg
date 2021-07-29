@@ -36,7 +36,7 @@ END IF;
 		SELECT
 			stratum, panel, reference_year_set, reference_year_set_fit, total, is_max
 		FROM
-			@extschema@.fn_get_panels_in_estimation_cells(_estimation_cells, $2, $3, $5)
+			@extschema@.fn_get_panels_in_estimation_cells(_estimation_cells, _estimate_date_begin, _estimate_date_end, _target_variable)
 		)
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
@@ -59,7 +59,7 @@ Only these panels from specified array can be used: (%). Or You can try to not s
 	END IF;
 
 RETURN QUERY
-	SELECT @extschema@.fn_1p_est_configuration(_panels_used, _refyearsets, _estimation_cells, $2, $3, $4, $5);
+	SELECT @extschema@.fn_1p_est_configuration(_panels_used, _refyearsets, _estimation_cells, _estimate_date_begin, _estimate_date_end, _note, _target_variable);
 END;
 $function$
 LANGUAGE plpgsql

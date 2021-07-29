@@ -99,7 +99,7 @@ LOOP
 	_stratas_all := _stratas_all || _stratas;
 
 END LOOP;
- raise notice '%,%', _estimation_cells, _stratas_all;
+
 -- return the list of panels for given target variable
 -- if the reference time period is met then it is stated in column reference_year_set_fit
 RETURN QUERY
