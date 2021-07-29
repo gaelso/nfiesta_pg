@@ -15,26 +15,26 @@
 --run with psql
 
 -- remove hanging oids due to bug (https://www.postgresql.org/message-id/flat/15616-260dc9cb3bec7e7e%40postgresql.org)
-with recursive w_removed as (
+with w_deps as (
 	select
-		(select extconfig FROM pg_extension WHERE extname = 'nfiesta') as extconfig,
-		(
-			SELECT
-				array_agg(extconfig_oid) as to_be_removed
-			FROM
-			(select unnest(extconfig) as extconfig_oid from pg_extension where extname = 'nfiesta') as extc
-			left join lateral (select oid from pg_class where extconfig_oid = pg_class.oid) as cl on true
-			where cl.oid is null
-		) as to_be_removed
-union all
-	select
-		array_remove(extconfig, to_be_removed[1]) as extconfig,
-		array_remove(to_be_removed, to_be_removed[1]) as to_be_removed
-		from w_removed
-		where array_length(to_be_removed, 1) > 0
+		unnest(extconfig) as extconfig,
+		unnest(extcondition) as extcondition
+	from pg_extension
+	where extname = 'nfiesta'
 )
-update pg_extension set extconfig = (select extconfig from w_removed where to_be_removed = '{}' or to_be_removed is null)
-where extname = 'nfiesta';
+, w_deps_agg as (
+	select
+		array_agg(extconfig order by extconfig) as extconfig_arr,
+		array_agg(extcondition order by extconfig) as extcondition_arr
+	from w_deps
+	inner join pg_class on w_deps.extconfig = pg_class.oid
+)
+update pg_extension set
+	extconfig = w_deps_agg.extconfig_arr,
+	extcondition = w_deps_agg.extcondition_arr
+from w_deps_agg
+where pg_extension.extname = 'nfiesta'
+;
 
 DROP ROLE IF EXISTS app_nfiesta;
 CREATE ROLE app_nfiesta;
