@@ -13,9 +13,9 @@
 --
 
 -- Function: @extschema@.fn_est_configuration(integer, regclass)
---DROP FUNCTION @extschema@.fn_est_configuration(integer,date,date,character varying,integer,integer);
+--DROP FUNCTION @extschema@.fn_est_configuration(integer,date,date,character varying,integer,integer[]);
 CREATE OR REPLACE FUNCTION @extschema@.fn_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _panels integer[] DEFAULT NULL)
-RETURNS integer
+RETURNS setof integer
 AS
 $function$
 DECLARE
@@ -23,19 +23,20 @@ _total_estimate_conf		integer;
 _stratas			integer[];
 _panels_used			integer[];
 _refyearsets			integer[];
+_estimation_cells		integer[];
 BEGIN
 
+_estimation_cells := array[_estimation_cell];
 -- panels order
 IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
 END IF;
-
 
 	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
 	WITH w_data AS MATERIALIZED (
 		SELECT
 			stratum, panel, reference_year_set, reference_year_set_fit, total, is_max
 		FROM
-			@extschema@.fn_get_panels_in_estimation_cell($1, $2, $3, $5)
+			@extschema@.fn_get_panels_in_estimation_cells(_estimation_cells, _estimate_date_begin, _estimate_date_end, _target_variable)
 		)
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
@@ -57,14 +58,11 @@ END IF;
 Only these panels from specified array can be used: (%). Or You can try to not specify panels, the function will try to find the maximum of possible panels.', _panels_used;
 	END IF;
 
-	SELECT @extschema@.fn_1p_est_configuration(_stratas, _panels_used, _refyearsets, $1, $2, $3, $4, $5)
-	INTO _total_estimate_conf;
-
-RETURN _total_estimate_conf;
-
+RETURN QUERY
+	SELECT @extschema@.fn_1p_est_configuration(_panels_used, _refyearsets, _estimation_cells, _estimate_date_begin, _estimate_date_end, _note, _target_variable);
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_est_configuration(integer, date, date, varchar, integer, integer[]) IS 'Wrapper function. Handles data between fn_get_panels_in_estimation_cell and fn_1p_est_configuration.';
+COMMENT ON FUNCTION @extschema@.fn_est_configuration(integer, date, date, varchar, integer, integer[]) IS 'Wrapper function. Handles data between fn_get_panels_in_estimation_cells and fn_1p_est_configuration.';
