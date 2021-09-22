@@ -12,9 +12,9 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.test.fn_get_area_sub_population_categories.sql(integer, integer, integer)
---DROP FUNCTION @extschema@.test.fn_get_area_sub_population_categories.sql(integer, integer, integer);
-CREATE OR REPLACE FUNCTION @extschema@.test.fn_get_area_sub_population_categories(
+-- Function: @extschema@.fn_get_area_sub_population_categories.sql(integer, integer, integer)
+--DROP FUNCTION @extschema@.fn_get_area_sub_population_categories.sql(integer, integer, integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_get_area_sub_population_categories(
 		_target_variable integer, _area_or_sub_pop integer, _id integer)
 RETURNS TABLE (
 variable 	integer,
@@ -45,25 +45,25 @@ THEN
 	RAISE EXCEPTION 'Input parameter _id is NULL!';
 END IF;
 
-IF NOT EXISTS (SELECT id FROM @extschema@.test.c_target_variable WHERE id = _target_variable)
+IF NOT EXISTS (SELECT id FROM @extschema@.c_target_variable WHERE id = _target_variable)
 THEN
 	RAISE EXCEPTION 'Specified target_variable (%) does not exist in table c_target_variable!', _target_variable;
 END IF;
 
-IF _area_or_sub_pop = 100 AND NOT EXISTS (SELECT id FROM @extschema@.test.c_area_domain WHERE id = _id)
+IF _area_or_sub_pop = 100 AND NOT EXISTS (SELECT id FROM @extschema@.c_area_domain WHERE id = _id)
 THEN
 	RAISE EXCEPTION 'Specified area_domain (%) does not exist in table c_area_domain!', _id;
 END IF;
 
-IF _area_or_sub_pop = 200 AND NOT EXISTS (SELECT id FROM @extschema@.test.c_sub_population WHERE id = _id)
+IF _area_or_sub_pop = 200 AND NOT EXISTS (SELECT id FROM @extschema@.c_sub_population WHERE id = _id)
 THEN
 	RAISE EXCEPTION 'Specified sub_population (%) does not exist in table c_sub_population!', _id;
 END IF;
 
 IF _area_or_sub_pop = 100 AND NOT EXISTS (
 	SELECT t1.id
-	FROM @extschema@.test.t_variable AS t1
-	INNER JOIN @extschema@.test.c_area_domain_category AS t2
+	FROM @extschema@.t_variable AS t1
+	INNER JOIN @extschema@.c_area_domain_category AS t2
 	ON t1.area_domain_category = t2.id
 	WHERE t1.target_variable = _target_variable AND
 		t2.area_domain = _id)
@@ -73,8 +73,8 @@ END IF;
 
 IF _area_or_sub_pop = 200 AND NOT EXISTS (
 	SELECT t1.id
-	FROM @extschema@.test.t_variable AS t1
-	INNER JOIN @extschema@.test.c_sub_population_category AS t2
+	FROM @extschema@.t_variable AS t1
+	INNER JOIN @extschema@.c_sub_population_category AS t2
 	ON t1.sub_population_category = t2.id
 	WHERE t1.target_variable = _target_variable AND
 		t2.sub_population = _id)
@@ -90,10 +90,10 @@ THEN
 			t2.target_variable,
 			variable_superior,
 			variable
-		FROM @extschema@.test.t_variable_hierarchy AS t1
-		LEFT JOIN @extschema@.test.t_variable AS t2
+		FROM @extschema@.t_variable_hierarchy AS t1
+		LEFT JOIN @extschema@.t_variable AS t2
 		ON t1.variable = t2.id
-		LEFT JOIN @extschema@.test.c_area_domain_category AS t3
+		LEFT JOIN @extschema@.c_area_domain_category AS t3
 		ON t2.area_domain_category = t3.id
 		WHERE 	t2.target_variable = $1 AND
 			t3.area_domain = $2
@@ -103,7 +103,7 @@ THEN
 			t2.variable_superior,
 			t2.variable
 		FROM w_variables AS t1
-		LEFT JOIN @extschema@.test.t_variable_hierarchy AS t2
+		LEFT JOIN @extschema@.t_variable_hierarchy AS t2
 		ON t1.variable_superior = t2.variable
 		WHERE t2.variable IS NOT NULL
 	)
@@ -116,18 +116,18 @@ THEN
 			t5.id AS id_cat, t5.label AS category
 		FROM w_variables AS t1
 		INNER JOIN
-			@extschema@.test.t_variable AS t2
+			@extschema@.t_variable AS t2
 		ON 
 			t1.variable_superior = t2.id
 		LEFT JOIN
-			@extschema@.test.c_area_domain_category AS t3
+			@extschema@.c_area_domain_category AS t3
 		ON t2.area_domain_category = t3.id
 		INNER JOIN
-			@extschema@.test.t_variable AS t4
+			@extschema@.t_variable AS t4
 		ON 
 			t1.variable = t4.id
 		LEFT JOIN
-			@extschema@.test.c_area_domain_category AS t5
+			@extschema@.c_area_domain_category AS t5
 		ON t4.area_domain_category = t5.id
 	),
 	w_union AS (
@@ -146,10 +146,10 @@ THEN
 	FROM
 		w_distinct AS t1
 	LEFT JOIN
-		@extschema@.test.c_area_domain_category AS t2
+		@extschema@.c_area_domain_category AS t2
 	ON 	t1.area_domain = t2.area_domain
 	INNER JOIN
-		@extschema@.test.t_variable AS t3
+		@extschema@.t_variable AS t3
 	ON t1.target_variable = t3.target_variable AND
 	CASE WHEN t2.id IS NOT NULL THEN t3.area_domain_category = t2.id
 	ELSE t3.area_domain_category IS NULL END
@@ -165,10 +165,10 @@ THEN
 			t2.target_variable,
 			variable_superior,
 			variable
-		FROM @extschema@.test.t_variable_hierarchy AS t1
-		LEFT JOIN @extschema@.test.t_variable AS t2
+		FROM @extschema@.t_variable_hierarchy AS t1
+		LEFT JOIN @extschema@.t_variable AS t2
 		ON t1.variable = t2.id
-		LEFT JOIN @extschema@.test.c_sub_population_category AS t3
+		LEFT JOIN @extschema@.c_sub_population_category AS t3
 		ON t2.sub_population_category = t3.id
 		WHERE 	t2.target_variable = $1 AND
 			t3.sub_population = $2
@@ -178,7 +178,7 @@ THEN
 			t2.variable_superior,
 			t2.variable
 		FROM w_variables AS t1
-		LEFT JOIN @extschema@.test.t_variable_hierarchy AS t2
+		LEFT JOIN @extschema@.t_variable_hierarchy AS t2
 		ON t1.variable_superior = t2.variable
 		WHERE t2.variable IS NOT NULL
 	)
@@ -191,18 +191,18 @@ THEN
 			t5.id AS id_cat, t5.label AS category
 		FROM w_variables AS t1
 		INNER JOIN
-			@extschema@.test.t_variable AS t2
+			@extschema@.t_variable AS t2
 		ON 
 			t1.variable_superior = t2.id
 		LEFT JOIN
-			@extschema@.test.c_sub_population_category AS t3
+			@extschema@.c_sub_population_category AS t3
 		ON t2.sub_population_category = t3.id
 		INNER JOIN
-			@extschema@.test.t_variable AS t4
+			@extschema@.t_variable AS t4
 		ON 
 			t1.variable = t4.id
 		LEFT JOIN
-			@extschema@.test.c_sub_population_category AS t5
+			@extschema@.c_sub_population_category AS t5
 		ON t4.sub_population_category = t5.id
 	),
 	w_union AS (
@@ -221,10 +221,10 @@ THEN
 	FROM
 		w_distinct AS t1
 	LEFT JOIN
-		@extschema@.test.c_sub_population_category AS t2
+		@extschema@.c_sub_population_category AS t2
 	ON 	t1.sub_population = t2.sub_population
 	INNER JOIN
-		@extschema@.test.t_variable AS t3
+		@extschema@.t_variable AS t3
 	ON t1.target_variable = t3.target_variable AND
 	CASE WHEN t2.id IS NOT NULL THEN t3.sub_population_category = t2.id
 	ELSE t3.sub_population_category IS NULL END
@@ -239,4 +239,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.test.fn_get_area_sub_population_categories(integer,integer,integer) IS 'Function returns table with all hierarchically superior variables and its complementary categories within area domain or sub_population. Input parameters are target_variable (id from table c_target_variable), area_or_sub_pop (100 for area_domain, 200 for sub_population) and id (id from table c_area_domain or id from table c_sub_population)';
+COMMENT ON FUNCTION @extschema@.fn_get_area_sub_population_categories(integer,integer,integer) IS 'Function returns table with all hierarchically superior variables and its complementary categories within area domain or sub_population. Input parameters are target_variable (id from table c_target_variable), area_or_sub_pop (100 for area_domain, 200 for sub_population) and id (id from table c_area_domain or id from table c_sub_population)';
