@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE VIEW @extschema@.v_estimation_cell_hierarchy AS
+CREATE OR REPLACE VIEW @extschema@.v_estimation_cell_hierarchy AS
 SELECT cell_superior as node, array_agg(cell order by cell) AS edges
 FROM @extschema@.t_estimation_cell_hierarchy
 GROUP BY cell_superior
