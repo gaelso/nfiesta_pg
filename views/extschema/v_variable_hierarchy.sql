@@ -32,3 +32,5 @@ ORDER BY
 	edge_adc.area_domain,
 	edge_avc.auxiliary_variable
 ;
+
+GRANT SELECT ON TABLE @extschema@.v_variable_hierarchy TO PUBLIC;
