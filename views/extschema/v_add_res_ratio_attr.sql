@@ -118,3 +118,5 @@ comment on column @extschema@.v_add_res_ratio_attr.variables_found	is 'Attribute
 comment on column @extschema@.v_add_res_ratio_attr.estimate_confs_found	is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
 comment on column @extschema@.v_add_res_ratio_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 comment on column @extschema@.v_add_res_ratio_attr.denominator		is 'Estimate configuration id of denominator. FKEY to t_total_estimate_conf.id.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_res_ratio_attr TO PUBLIC;

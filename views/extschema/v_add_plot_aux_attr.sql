@@ -87,3 +87,5 @@ comment on column @extschema@.v_add_plot_aux_attr.ldsity_sum		is 'Sum of sub-cla
 comment on column @extschema@.v_add_plot_aux_attr.variables_def	is 'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
 comment on column @extschema@.v_add_plot_aux_attr.variables_found	is 'Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.';
 comment on column @extschema@.v_add_plot_aux_attr.diff			is 'Relative difference between aggregated class local densities and sum of sub-classes local densities.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_plot_aux_attr TO PUBLIC;

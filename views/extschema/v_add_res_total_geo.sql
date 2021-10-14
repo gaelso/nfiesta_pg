@@ -129,3 +129,5 @@ comment on column @extschema@.v_add_res_total_geo.estimation_cells_def		is 'Esti
 comment on column @extschema@.v_add_res_total_geo.estimation_cells_found	is 'Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.';
 comment on column @extschema@.v_add_res_total_geo.estimate_confs_found		is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
 comment on column @extschema@.v_add_res_total_geo.diff				is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_res_total_geo TO PUBLIC;

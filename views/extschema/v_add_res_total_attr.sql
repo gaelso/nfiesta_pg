@@ -117,3 +117,5 @@ comment on column @extschema@.v_add_res_total_attr.variables_def	is 'Attributes 
 comment on column @extschema@.v_add_res_total_attr.variables_found	is 'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.';
 comment on column @extschema@.v_add_res_total_attr.estimate_confs_found	is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
 comment on column @extschema@.v_add_res_total_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_res_total_attr TO PUBLIC;
