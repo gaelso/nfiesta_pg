@@ -108,12 +108,13 @@ w_configuration AS MATERIALIZED (
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
 	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
-	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
 	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join @extschema@.t_stratum ON t_panel.stratum = t_stratum.id
+	left join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
 	--inner join @extschema@.f_a_cell ON (f_a_cell.estimation_cell = cm_plot2cell_mapping.estimation_cell and w_configuration.cell = f_a_cell.estimation_cell)
 )
 , w_ldsity_plot AS MATERIALIZED (
+
 		select
 			w_plot.gid,
 			w_plot.conf_id,
@@ -136,6 +137,7 @@ w_configuration AS MATERIALIZED (
 			w_plot.reference_year_set = t_target_data.reference_year_set and
 			t_variable.id = t_target_data.variable and
 			t_target_data.is_latest)
+		where w_plot.plot_is_in_cell
 )
 , w_ldsity_cluster AS MATERIALIZED (
 	SELECT
@@ -157,20 +159,18 @@ w_configuration AS MATERIALIZED (
 	ORDER BY stratum, cluster, attribute
 )
 , w_clusters AS MATERIALIZED (-------------------------LIST OF CLUSTERS
-	SELECT conf_id, lambda_d_plus, f_a_sampling_stratum_gid, panel, cluster, sampling_weight, plots_per_cluster
-	FROM w_plot 
-	GROUP BY conf_id, lambda_d_plus, f_a_sampling_stratum_gid, panel, cluster, sampling_weight, plots_per_cluster 
---	select distinct conf_id, stratum, panel, cluster, cluster_is_in_cell from w_ldsity_cluster
+	SELECT conf_id, lambda_d_plus, f_a_sampling_stratum_gid, cluster, sampling_weight
+	FROM w_plot
+	GROUP BY conf_id, lambda_d_plus, f_a_sampling_stratum_gid, cluster, sampling_weight
 )
 , w_strata_sum AS MATERIALIZED (
 	select
 		conf_id,
 		f_a_sampling_stratum_gid,
 		lambda_d_plus,
-		plots_per_cluster,
 		count(*) as nb_sampling_units, sum(sampling_weight) as sweight_strata_sum
 	from w_clusters AS t1
-	group by conf_id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
+	group by conf_id, f_a_sampling_stratum_gid, lambda_d_plus
 )
 , w_pix AS MATERIALIZED (-------------------------INCLUSION DENSITY PIX
 	SELECT
