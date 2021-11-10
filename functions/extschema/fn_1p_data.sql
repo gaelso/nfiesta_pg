@@ -77,14 +77,14 @@ w_configuration AS MATERIALIZED (
 	group by w_a.estimation_cell, w_a.model, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
 	order by id limit 1
 )
-, w_cell_selection AS MATERIALIZED (
+/*, w_cell_selection AS MATERIALIZED (
 	SELECT
 		w_configuration.id as conf_id,
 		gid as cell_gid,
 		geom
 	FROM @extschema@.f_a_cell
 	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.estimation_cell)
-)
+)*/
 ---------------------------------------------------------
 -- Data block
 ---------------------------------------------------------
@@ -93,18 +93,28 @@ w_configuration AS MATERIALIZED (
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
 		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2total_2ndph_estimate_conf.reference_year_set,
 		t_panel2total_2ndph_estimate_conf.panel,
-		f_p_plot.geom
+		f_p_plot.geom,
+		cm_cluster2panel_mapping.sampling_weight,
+		t_stratum.id AS f_a_sampling_stratum_gid,
+		case when t_cluster_configuration.cluster_design then
+			t_stratum.buffered_area_m2/10000
+		else
+			t_stratum.area_m2/10000
+		end as lambda_d_plus,
+		plots_per_cluster
 	from w_configuration
 	inner join @extschema@.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
 	inner join @extschema@.t_panel ON t_panel.id = t_panel2total_2ndph_estimate_conf.panel
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
 	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
-	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
-	inner join @extschema@.f_a_cell ON (f_a_cell.estimation_cell = cm_plot2cell_mapping.estimation_cell and w_configuration.cell = f_a_cell.estimation_cell)
+	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join @extschema@.t_stratum ON t_panel.stratum = t_stratum.id
+	left join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
+	--inner join @extschema@.f_a_cell ON (f_a_cell.estimation_cell = cm_plot2cell_mapping.estimation_cell and w_configuration.cell = f_a_cell.estimation_cell)
 )
 , w_ldsity_plot AS MATERIALIZED (
-	with w_plot AS MATERIALIZED (select * from w_plot)
+
 		select
 			w_plot.gid,
 			w_plot.conf_id,
@@ -127,6 +137,7 @@ w_configuration AS MATERIALIZED (
 			w_plot.reference_year_set = t_target_data.reference_year_set and
 			t_variable.id = t_target_data.variable and
 			t_target_data.is_latest)
+		where w_plot.plot_is_in_cell
 )
 , w_ldsity_cluster AS MATERIALIZED (
 	SELECT
@@ -148,38 +159,28 @@ w_configuration AS MATERIALIZED (
 	ORDER BY stratum, cluster, attribute
 )
 , w_clusters AS MATERIALIZED (-------------------------LIST OF CLUSTERS
-	select distinct conf_id, stratum, panel, cluster, cluster_is_in_cell from w_ldsity_cluster
+	SELECT conf_id, lambda_d_plus, f_a_sampling_stratum_gid, cluster, sampling_weight
+	FROM w_plot
+	GROUP BY conf_id, lambda_d_plus, f_a_sampling_stratum_gid, cluster, sampling_weight
 )
 , w_strata_sum AS MATERIALIZED (
 	select
-		w_configuration.id as conf_id,
-		t_stratum.id as f_a_sampling_stratum_gid,
-		case when t_cluster_configuration.cluster_design then
-			t_stratum.buffered_area_m2/10000
-		else
-			t_stratum.area_m2/10000
-		end as lambda_d_plus,
-		plots_per_cluster,
-		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
-	from w_configuration
-	inner join @extschema@.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2total_2ndph_estimate_conf.panel
-	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
-	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
+		conf_id,
+		f_a_sampling_stratum_gid,
+		lambda_d_plus,
+		count(*) as nb_sampling_units, sum(sampling_weight) as sweight_strata_sum
+	from w_clusters AS t1
+	group by conf_id, f_a_sampling_stratum_gid, lambda_d_plus
 )
 , w_pix AS MATERIALIZED (-------------------------INCLUSION DENSITY PIX
 	SELECT
 		w_clusters.conf_id,
-		w_clusters.stratum,
+		w_clusters.f_a_sampling_stratum_gid AS stratum,
 		w_clusters.cluster,
-		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix,
-		cm_cluster2panel_mapping.sampling_weight as sweight
+		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * w_clusters.sampling_weight) as pix,
+		w_clusters.sampling_weight as sweight
 	FROM w_clusters
-        INNER JOIN @extschema@.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster 
-							and w_clusters.panel = cm_cluster2panel_mapping.panel)
-	INNER JOIN w_strata_sum as w_strata_sum ON w_clusters.stratum = w_strata_sum.f_a_sampling_stratum_gid
+	INNER JOIN w_strata_sum ON w_clusters.f_a_sampling_stratum_gid = w_strata_sum.f_a_sampling_stratum_gid
 )
 , w_1p_data AS MATERIALIZED (
 	with w_ldsity_cluster AS MATERIALIZED (select * from w_ldsity_cluster)

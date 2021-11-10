@@ -75,3 +75,5 @@ comment on column @extschema@.v_add_aux_total_geo.aux_total_sum			is 'Sum of sub
 comment on column @extschema@.v_add_aux_total_geo.estimation_cells_def		is 'Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.';
 comment on column @extschema@.v_add_aux_total_geo.estimation_cells_found	is 'Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.';
 comment on column @extschema@.v_add_aux_total_geo.diff				is 'Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_aux_total_geo TO PUBLIC;

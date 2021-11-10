@@ -120,3 +120,5 @@ with w_confs AS MATERIALIZED (
 
 );
 --select * from @extschema@.v_conf_overview;
+
+GRANT SELECT ON TABLE @extschema@.v_conf_overview TO PUBLIC;

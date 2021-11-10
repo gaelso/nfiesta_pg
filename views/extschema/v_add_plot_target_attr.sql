@@ -81,9 +81,11 @@ comment on view @extschema@.v_add_plot_target_attr is
 
 comment on column @extschema@.v_add_plot_target_attr.plot		is 'Plot. FKEY to f_p_plot.gid.';
 comment on column @extschema@.v_add_plot_target_attr.reference_year_set	is 'Reference year set. FKEY to t_reference_year_set.id.';
-comment on column @extschema@.v_add_plot_target_attr.variable		is 'Auxiliary total attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_plot_target_attr.variable		is 'Target total attribute -- variable. FKEY to t_variable.id.';
 comment on column @extschema@.v_add_plot_target_attr.ldsity		is 'Aggregated class local density.';
 comment on column @extschema@.v_add_plot_target_attr.ldsity_sum		is 'Sum of sub-classes local densities (belonging to aggregated class).';
 comment on column @extschema@.v_add_plot_target_attr.variables_def	is 'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
 comment on column @extschema@.v_add_plot_target_attr.variables_found	is 'Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.';
 comment on column @extschema@.v_add_plot_target_attr.diff		is 'Relative difference between aggregated class local densities and sum of sub-classes local densities.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_plot_aux_attr TO PUBLIC;

@@ -19,25 +19,36 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end, 
+		array_agg(t_panel2total_2ndph_estimate_conf.panel order by panel) as t_panel2total_2ndph_estimate_conf_panels,
 		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where t_estimate_conf.estimate_type = 2
 	and t_result.is_latest
+	group by 
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.target_variable,
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end, 
+		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
 )
 , w_node_sum as (
 	select
 		estimation_cell,
 		w_res_cell_var.t_variable__id, aux_conf, force_synthetic, denominator,
+		estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels,
 		estimate_conf as node_estimate_confs,
 		sum(point) as node_sum,
 		hierarchy.node,
 		hierarchy.edges as edges_def
 	from w_res_cell_var
-	inner join @extschema@.v_variable_hierarchy 		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
-	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf, node, edges_def, denominator
-	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_conf, node, edges_def, denominator
+	inner join @extschema@.v_variable_hierarchy 	as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def, denominator
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def, denominator
 )
 , w_edge_sum as (
 	select
@@ -45,6 +56,7 @@ with w_res_cell_var as not materialized (
 		w_node_sum.aux_conf,
 		w_node_sum.force_synthetic,
 		w_node_sum.node_estimate_confs, w_node_sum.denominator,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
 		w_node_sum.node,
 		w_node_sum.node_sum,
 		w_node_sum.edges_def,
@@ -54,6 +66,9 @@ with w_res_cell_var as not materialized (
 	from w_node_sum
 	left join w_res_cell_var on (
 		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
+		and w_res_cell_var.estimate_date_begin = w_node_sum.estimate_date_begin
+		and w_res_cell_var.estimate_date_end = w_node_sum.estimate_date_end
+		and w_res_cell_var.t_panel2total_2ndph_estimate_conf_panels = w_node_sum.t_panel2total_2ndph_estimate_conf_panels
 		and case when
 			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
 			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
@@ -61,7 +76,9 @@ with w_res_cell_var as not materialized (
 			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
 			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
 		and w_res_cell_var.t_variable__id = any(w_node_sum.edges_def)) and w_res_cell_var.denominator = w_node_sum.denominator
-	group by w_node_sum.estimation_cell, w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs, w_node_sum.denominator,
+	group by w_node_sum.estimation_cell, 
+		w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs, w_node_sum.denominator,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
 		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
 )
 , w_diff as (
@@ -101,3 +118,5 @@ comment on column @extschema@.v_add_res_ratio_attr.variables_found	is 'Attribute
 comment on column @extschema@.v_add_res_ratio_attr.estimate_confs_found	is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
 comment on column @extschema@.v_add_res_ratio_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 comment on column @extschema@.v_add_res_ratio_attr.denominator		is 'Estimate configuration id of denominator. FKEY to t_total_estimate_conf.id.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_res_ratio_attr TO PUBLIC;
