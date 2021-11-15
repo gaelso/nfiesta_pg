@@ -27,9 +27,13 @@ order by variable, aux_conf, force_synthetic, denominator, estimation_cell;
 ------------------------------------------
 
 select
-	nfiesta_test.fn_est_configuration(cell, '2011-01-01'::date, '2015-12-31'::date, 'testing'::varchar, variable)
+	nfiesta_test.fn_est_configuration(cell, c_estimation_period.id, 'testing'::varchar, variable)
 from 	(values (4))					as w_cell(cell),
-	(values (7), (8), (9), (10), (11), (12)) 	as w_variable(variable)
+	(values (7), (8), (9), (10), (11), (12)) 	as w_variable(variable),
+	(values ('2011-01-01'::date, '2015-12-31'::date)) as w_period(estimate_date_begin, estimate_date_end)
+	INNER JOIN nfiesta_test.c_estimation_period 
+	ON 	w_period.estimate_date_begin = c_estimation_period.estimate_date_begin AND
+		w_period.estimate_date_end = c_estimation_period.estimate_date_end
 ;
 
 select

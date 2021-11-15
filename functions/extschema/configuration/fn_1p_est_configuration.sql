@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer[], date, date, varchar, integer)
---DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer[], date, date, character varying, integer);
+-- Function: @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer, varchar, integer)
+--DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer, character varying, integer);
 CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(
 		_panels integer[], _refyearsets integer[], 
-		_estimation_cells integer[], _estimate_date_begin date, _estimate_date_end date, 
+		_estimation_cells integer[], _estimation_period integer, 
 		_note varchar, _variable integer)
 RETURNS integer
 AS
@@ -41,11 +41,6 @@ IF
 THEN
 	RAISE EXCEPTION 'Input arrays of panels (%) and refyearsets (%) are not the same length.', _panels, _refyearsets;
 END IF; 
-
-IF _estimate_date_begin >= _estimate_date_end
-THEN
-	RAISE EXCEPTION 'Estimate_date_begin (%) is bigger then estimate_date_end (%) or they are equal!', _estimate_date_begin, _estimate_date_end;
-END IF;
 
 -- loop through an array of estimation cells
 FOREACH _estimation_cell IN ARRAY _estimation_cells
@@ -77,8 +72,6 @@ LOOP
 
 	_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = _estimation_cell);
 
-
-
 	-- find out which panels belongs to specified estimation_cell
 	SELECT
 		array_agg(t3.panel ORDER BY t2.id), array_agg(t4.refyearset ORDER BY t2.id)
@@ -101,9 +94,9 @@ LOOP
 	PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
 
 	-- insert into table t_total_estimate_conf
-	INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, aux_conf)
+	INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, aux_conf)
 	VALUES
-		(_estimation_cell, _estimate_date_begin, _estimate_date_end, concat('1p;T=',_target_label,';Cell=',_cell,_note), _variable, 1, NULL)
+		(_estimation_cell, _estimation_period, concat('1p;T=',_target_label,';Cell=',_cell,_note), _variable, 1, NULL)
 	RETURNING id
 	INTO _total_estimate_conf;
 
@@ -164,4 +157,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer[],integer[],integer[],date,date,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';
+COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer[],integer[],integer[],integer,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';

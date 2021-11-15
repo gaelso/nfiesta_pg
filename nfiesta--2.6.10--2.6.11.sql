@@ -12,43 +12,1322 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE TABLE @extschema@.t_estimation_period (
+
+-- new lookup_table with estimation_period
+CREATE TABLE @extschema@.c_estimation_period (
 id			serial 		NOT NULL,
 estimate_date_begin	date 		NOT NULL,
 estimate_date_end	date 		NOT NULL,
 label			varchar(200),
 description		text,
-CONSTRAINT pkey__t_estimate_period PRIMARY KEY (id)
+CONSTRAINT pkey__c_estimation_period PRIMARY KEY (id)
 );
 
-ALTER TABLE @extschema@.t_estimation_period ADD CONSTRAINT
-chck__t_estimation_period__estimate_date_begin_end CHECK
+ALTER TABLE @extschema@.c_estimation_period ADD CONSTRAINT
+chck__c_estimation_period__estimate_date_begin_end CHECK
 (estimate_date_begin < estimate_date_end);
 
--- sequence privileges
+ALTER TABLE @extschema@.c_estimation_period ADD CONSTRAINT
+ukey__c_estimation_period__estimate_date_begin_end UNIQUE
+(estimate_date_begin, estimate_date_end);
 
-CREATE TABLE @extschema@.t_panel_refyearset_group (
-id			serial		NOT NULL,
-panel			integer		NOT NULL,
-refyearset		integer		NOT NULL,
-CONSTRAINT pkey__t_panel_refyearset_group PRIMARY KEY (id)
+ALTER TABLE @extschema@.c_estimation_period ADD CONSTRAINT
+ukey__c_estimation_period__label UNIQUE
+(label);
+
+INSERT INTO @extschema@.c_estimation_period (estimate_date_begin, estimate_date_end)
+SELECT DISTINCT estimate_date_begin, estimate_date_end
+FROM @extschema@.t_total_estimate_conf
+ORDER BY estimate_date_begin, estimate_date_end;
+
+-- add reference to this new lookup
+ALTER TABLE @extschema@.t_total_estimate_conf ADD COLUMN estimation_period integer;
+COMMENT ON COLUMN @extschema@.t_total_estimate_conf.estimation_period IS 'Estimation period, foreign key to lookup table c_estimation_period.';
+
+ALTER TABLE @extschema@.t_total_estimate_conf ADD CONSTRAINT
+fkey__t_total_estimate_conf__c_estimation_period FOREIGN KEY (estimation_period)
+REFERENCES @extschema@.c_estimation_period;
+
+UPDATE @extschema@.t_total_estimate_conf SET estimation_period = t1.id
+FROM @extschema@.c_estimation_period AS t1
+WHERE 	t_total_estimate_conf.estimate_date_begin = t1.estimate_date_begin AND
+	t_total_estimate_conf.estimate_date_end = t1.estimate_date_end;
+
+DROP VIEW @extschema@.v_add_res_total_attr;
+DROP VIEW @extschema@.v_add_res_total_geo;
+DROP VIEW @extschema@.v_add_res_ratio_attr;
+DROP VIEW @extschema@.v_conf_overview;
+
+DROP INDEX @extschema@.uidx__t_total_estimate_conf__all_columns;
+CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON @extschema@.t_total_estimate_conf
+USING btree (estimation_cell, estimation_period, target_variable, phase_estimate_type, force_synthetic, coalesce(aux_conf,0));
+
+ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_begin;
+ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_end;
+
+-- sequence privileges
+CREATE TABLE @extschema@.c_panel_refyearset_group (
+id		serial		NOT NULL,
+label		varchar(200) 	NOT NULL,
+description	text,
+CONSTRAINT pkey__c_panel_refyearset_group__id PRIMARY KEY (id)
 );
 
 ALTER TABLE @extschema@.t_total_estimate_conf ADD COLUMN panel_refyearset_group integer;
 
 ALTER TABLE @extschema@.t_total_estimate_conf ADD CONSTRAINT
-fkey__t_total_estimate_conf__t_panel_refyearset_group FOREIGN KEY (panel_refyearset_group)
+fkey__t_total_estimate_conf__c_panel_refyearset_group FOREIGN KEY (panel_refyearset_group)
+REFERENCES @extschema@.c_panel_refyearset_group (id);
 
-COMMENT ON COLUMN @extschema@.t_total_estimate_conf.panel_refyearset_group IS 'Group of panels and appropriate reference year sets used in the estimate of total. This group determines the dataset which enters the calculation.';
+COMMENT ON COLUMN @extschema@.t_total_estimate_conf.panel_refyearset_group IS 'Group of panels and appropriate reference year sets used in the estimate of total. This group determines the dataset which enters the calculation. Foreign key to table c_panel_refyearset_group.';
+
+CREATE TABLE @extschema@.t_panel_refyearset_group (
+id			serial		NOT NULL,
+panel_refyearset_group	integer		NOT NULL,
+panel			integer		NOT NULL,
+refyearset		integer		NOT NULL,
+CONSTRAINT pkey__t_panel_refyearset_group PRIMARY KEY (id)
+);
+
+ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
+fkey__t_panel_refyearset_group__c_panel_refyearset_group FOREIGN KEY (panel_refyearset_group)
+REFERENCES @extschema@.c_panel_refyearset_group (id);
+
+-- <view name="v_add_res_total_attr" schema="extschema" src="views/extschema/v_add_res_total_attr.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+create or replace view @extschema@.v_add_res_total_attr as
+with w_res_cell_var as not materialized (
+	select
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.target_variable as t_variable__id,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		array_agg(t_panel2total_2ndph_estimate_conf.panel order by panel) as t_panel2total_2ndph_estimate_conf_panels,
+		t_total_estimate_conf.aux_conf, force_synthetic
+	from @extschema@.t_result
+	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
+	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
+	where t_estimate_conf.estimate_type = 1
+	and t_result.is_latest
+	group by 
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.target_variable,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		t_total_estimate_conf.aux_conf, force_synthetic
+)
+, w_node_sum as (
+	select
+		estimation_cell,
+		w_res_cell_var.t_variable__id, aux_conf, force_synthetic,
+		estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels,
+		estimate_conf as node_estimate_confs,
+		sum(point) as node_sum,
+		hierarchy.node,
+		hierarchy.edges as edges_def
+	from w_res_cell_var
+	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def
+)
+, w_edge_sum as (
+	select
+		w_node_sum.estimation_cell,
+		w_node_sum.aux_conf,
+		w_node_sum.force_synthetic,
+		w_node_sum.node_estimate_confs,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
+		w_node_sum.node,
+		w_node_sum.node_sum,
+		w_node_sum.edges_def,
+		array_agg(w_res_cell_var.t_variable__id order by w_res_cell_var.t_variable__id) as edges_found,
+		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
+		sum(w_res_cell_var.point) as edges_sum
+	from w_node_sum
+	left join w_res_cell_var on (
+		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
+		and w_res_cell_var.estimate_date_begin = w_node_sum.estimate_date_begin
+		and w_res_cell_var.estimate_date_end = w_node_sum.estimate_date_end
+		and w_res_cell_var.t_panel2total_2ndph_estimate_conf_panels = w_node_sum.t_panel2total_2ndph_estimate_conf_panels
+		and case when
+			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
+		and w_res_cell_var.t_variable__id = any(w_node_sum.edges_def))
+	group by w_node_sum.estimation_cell, 
+		w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
+		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
+)
+, w_diff as (
+	select
+		estimation_cell,
+		aux_conf,
+		force_synthetic,
+		node_estimate_confs	as estimate_conf,
+		node			as variable,
+		node_sum		as point_est,
+		edges_sum		as point_est_sum,
+		edges_def		as variables_def,
+		edges_found		as variables_found,
+		edges_estimate_confs	as estimate_confs_found,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
+;
+
+comment on view @extschema@.v_add_res_total_attr is
+	'View showing total estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.';
+
+comment on column @extschema@.v_add_res_total_attr.estimation_cell 	is 'Estimate estimation cell. FKEY to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_total_attr.aux_conf 		is 'Estimate auxiliary configuration. FKEY to t_aux_conf.id.';
+comment on column @extschema@.v_add_res_total_attr.force_synthetic 	is 'Parameter showing whether estimate is forced to be synthetic.';
+comment on column @extschema@.v_add_res_total_attr.estimate_conf	is 'Estimate configuration id. FKEY to t_estimate_conf.id.';
+comment on column @extschema@.v_add_res_total_attr.variable		is 'Estimate attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_res_total_attr.point_est		is 'Aggregated class point estimate.';
+comment on column @extschema@.v_add_res_total_attr.point_est_sum	is 'Sum of sub-classes point estimates (belonging to aggregated class).';
+comment on column @extschema@.v_add_res_total_attr.variables_def	is 'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_res_total_attr.variables_found	is 'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_res_total_attr.estimate_confs_found	is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
+comment on column @extschema@.v_add_res_total_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_res_total_attr TO PUBLIC;
+
+-- </view>
+
+-- <view name="v_add_res_total_geo" schema="extschema" src="views/extschema/v_add_res_total_geo.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+create or replace view @extschema@.v_add_res_total_geo as
+with w_res_cell_var as not materialized (
+	select
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.target_variable as t_variable__id,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		json_agg(row_to_json((SELECT d FROM (SELECT est_conf_stratum.stratum, est_conf_stratum.panels) d)))::jsonb as strata_panels,
+		t_total_estimate_conf.aux_conf, force_synthetic
+	from @extschema@.t_result
+	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
+	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	inner join (
+		select
+			total_estimate_conf, stratum, array_agg(t_panel.id order by t_panel.id) as panels
+		from @extschema@.t_panel2total_2ndph_estimate_conf
+		inner join @extschema@.t_panel on (t_panel2total_2ndph_estimate_conf.panel = t_panel.id)
+		group by total_estimate_conf, stratum
+		) as est_conf_stratum
+		ON est_conf_stratum.total_estimate_conf = t_total_estimate_conf.id
+	where t_estimate_conf.estimate_type = 1
+	and t_result.is_latest
+	group by
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.target_variable,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end,
+		t_total_estimate_conf.aux_conf, force_synthetic
+)
+, w_node_sum as (
+	select
+		estimation_cell,
+		w_res_cell_var.t_variable__id, aux_conf, force_synthetic,
+		estimate_date_begin, estimate_date_end, strata_panels,
+		estimate_conf as node_estimate_confs,
+		sum(point) as node_sum,
+		hierarchy.node,
+		hierarchy.edges as edges_def
+	from w_res_cell_var
+	inner join @extschema@.v_estimation_cell_hierarchy	as hierarchy on (hierarchy.node = w_res_cell_var.estimation_cell)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, strata_panels, estimate_conf, node, edges_def
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, strata_panels, estimate_conf, node, edges_def
+)
+, w_edge_sum as (
+	select
+		w_node_sum.t_variable__id as variable,
+		w_node_sum.aux_conf,
+		w_node_sum.force_synthetic,
+		w_node_sum.node_estimate_confs,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end,
+		w_node_sum.node,
+		w_node_sum.node_sum,
+		w_node_sum.edges_def,
+		array_agg(w_res_cell_var.estimation_cell order by w_res_cell_var.estimation_cell) as edges_found,
+		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
+		sum(w_res_cell_var.point) as edges_sum
+	from w_node_sum
+	left join w_res_cell_var on (
+		w_res_cell_var.t_variable__id = w_node_sum.t_variable__id
+		and w_res_cell_var.estimate_date_begin = w_node_sum.estimate_date_begin
+		and w_res_cell_var.estimate_date_end = w_node_sum.estimate_date_end
+		and
+		(
+		SELECT array_to_json(array_agg(elem order by elem))::jsonb
+		FROM   jsonb_array_elements(w_node_sum.strata_panels) elem
+		WHERE  (elem->>'stratum')::int in (select jsonb_path_query(w_res_cell_var.strata_panels, '$.stratum')::int)
+		) = w_res_cell_var.strata_panels
+		and case when
+			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
+		and w_res_cell_var.estimation_cell = any(w_node_sum.edges_def))
+	group by w_node_sum.t_variable__id,
+		w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end,
+		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
+)
+, w_diff as (
+	select
+		variable,
+		aux_conf,
+		force_synthetic,
+		node_estimate_confs	as estimate_conf,
+		node			as estimation_cell,
+		node_sum		as point_est,
+		edges_sum		as point_est_sum,
+		edges_def		as estimation_cells_def,
+		edges_found		as estimation_cells_found,
+		edges_estimate_confs	as estimate_confs_found,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
+;
+
+comment on view @extschema@.v_add_res_total_geo is
+	'View showing total estimates geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.';
+
+comment on column @extschema@.v_add_res_total_geo.variable			is 'Estimate attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_res_total_geo.aux_conf 			is 'Estimate auxiliary configuration. FKEY to t_aux_conf.id.';
+comment on column @extschema@.v_add_res_total_geo.force_synthetic 		is 'Parameter showing whether estimate is forced to be synthetic.';
+comment on column @extschema@.v_add_res_total_geo.estimate_conf			is 'Estimate configuration id. FKEY to t_estimate_conf.id.';
+comment on column @extschema@.v_add_res_total_geo.estimation_cell 		is 'Estimate estimation cell. FKEY to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_total_geo.point_est			is 'Aggregated class point estimate.';
+comment on column @extschema@.v_add_res_total_geo.point_est_sum			is 'Sum of sub-classes point estimates (belonging to aggregated class).';
+comment on column @extschema@.v_add_res_total_geo.estimation_cells_def		is 'Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_total_geo.estimation_cells_found	is 'Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_total_geo.estimate_confs_found		is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
+comment on column @extschema@.v_add_res_total_geo.diff				is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_res_total_geo TO PUBLIC;
+
+-- </view>
+
+-- <view name="v_add_res_ratio_attr" schema="extschema" src="views/extschema/v_add_res_ratio_attr.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+create or replace view @extschema@.v_add_res_ratio_attr as
+with w_res_cell_var as not materialized (
+	select
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.target_variable as t_variable__id,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		array_agg(t_panel2total_2ndph_estimate_conf.panel order by panel) as t_panel2total_2ndph_estimate_conf_panels,
+		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
+	from @extschema@.t_result
+	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
+	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
+	where t_estimate_conf.estimate_type = 2
+	and t_result.is_latest
+	group by 
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.target_variable,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
+)
+, w_node_sum as (
+	select
+		estimation_cell,
+		w_res_cell_var.t_variable__id, aux_conf, force_synthetic, denominator,
+		estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels,
+		estimate_conf as node_estimate_confs,
+		sum(point) as node_sum,
+		hierarchy.node,
+		hierarchy.edges as edges_def
+	from w_res_cell_var
+	inner join @extschema@.v_variable_hierarchy 	as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def, denominator
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def, denominator
+)
+, w_edge_sum as (
+	select
+		w_node_sum.estimation_cell,
+		w_node_sum.aux_conf,
+		w_node_sum.force_synthetic,
+		w_node_sum.node_estimate_confs, w_node_sum.denominator,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
+		w_node_sum.node,
+		w_node_sum.node_sum,
+		w_node_sum.edges_def,
+		array_agg(w_res_cell_var.t_variable__id order by w_res_cell_var.t_variable__id) as edges_found,
+		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
+		sum(w_res_cell_var.point) as edges_sum
+	from w_node_sum
+	left join w_res_cell_var on (
+		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
+		and w_res_cell_var.estimate_date_begin = w_node_sum.estimate_date_begin
+		and w_res_cell_var.estimate_date_end = w_node_sum.estimate_date_end
+		and w_res_cell_var.t_panel2total_2ndph_estimate_conf_panels = w_node_sum.t_panel2total_2ndph_estimate_conf_panels
+		and case when
+			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
+		and w_res_cell_var.t_variable__id = any(w_node_sum.edges_def)) and w_res_cell_var.denominator = w_node_sum.denominator
+	group by w_node_sum.estimation_cell, 
+		w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs, w_node_sum.denominator,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
+		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
+)
+, w_diff as (
+	select
+		estimation_cell,
+		aux_conf,
+		force_synthetic,
+		node_estimate_confs	as estimate_conf, denominator,
+		node			as variable,
+		node_sum		as point_est,
+		edges_sum		as point_est_sum,
+		edges_def		as variables_def,
+		edges_found		as variables_found,
+		edges_estimate_confs	as estimate_confs_found,
+		case
+			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs(1 - (node_sum / edges_sum )) * 100.0
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff order by diff desc
+;
+
+comment on view @extschema@.v_add_res_ratio_attr is
+	'View showing ratio estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.';
+
+comment on column @extschema@.v_add_res_ratio_attr.estimation_cell 	is 'Estimate estimation cell. FKEY to c_estimation_cell.id.';
+comment on column @extschema@.v_add_res_ratio_attr.aux_conf 		is 'Estimate auxiliary configuration. FKEY to t_aux_conf.id.';
+comment on column @extschema@.v_add_res_ratio_attr.force_synthetic 	is 'Parameter showing whether estimate is forced to be synthetic.';
+comment on column @extschema@.v_add_res_ratio_attr.estimate_conf	is 'Estimate configuration id. FKEY to t_estimate_conf.id.';
+comment on column @extschema@.v_add_res_ratio_attr.variable		is 'Estimate attribute -- variable. FKEY to t_variable.id.';
+comment on column @extschema@.v_add_res_ratio_attr.point_est		is 'Aggregated class point estimate.';
+comment on column @extschema@.v_add_res_ratio_attr.point_est_sum	is 'Sum of sub-classes point estimates (belonging to aggregated class).';
+comment on column @extschema@.v_add_res_ratio_attr.variables_def	is 'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_res_ratio_attr.variables_found	is 'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.';
+comment on column @extschema@.v_add_res_ratio_attr.estimate_confs_found	is 'Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.';
+comment on column @extschema@.v_add_res_ratio_attr.diff			is 'Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+comment on column @extschema@.v_add_res_ratio_attr.denominator		is 'Estimate configuration id of denominator. FKEY to t_total_estimate_conf.id.';
+
+GRANT SELECT ON TABLE @extschema@.v_add_res_ratio_attr TO PUBLIC;
+
+-- </view>
+
+-- <view name="v_conf_overview" schema="extschema" src="views/extschema/v_conf_overview.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- drop view if exists @extschema@.v_conf_overview;
+create or replace view @extschema@.v_conf_overview as (
+with w_confs AS MATERIALIZED (
+	select
+		t_estimate_conf.id as estimate_conf,
+		t_total_estimate_conf.id as total_estimate_conf,
+		t_aux_conf.id as aux_conf,
+		t_total_estimate_conf_denom.id as total_estimate_conf__denom,
+		t_aux_conf_denom.id as aux_conf__denom,
+		case 	when 
+				t_total_estimate_conf.id is not null and 
+				t_aux_conf.id is null and 
+				t_total_estimate_conf_denom.id is null and 
+				t_aux_conf_denom.id is null 
+			then '1p_total'
+			when 
+				t_total_estimate_conf.id is not null and 
+				t_aux_conf.id is null and 
+				t_total_estimate_conf_denom.id is not null and 
+				t_aux_conf_denom.id is null 
+			then '1p1p_ratio'
+			when 
+				t_total_estimate_conf.id is not null and 
+				t_aux_conf.id is not null and 
+				t_total_estimate_conf_denom.id is null and 
+				t_aux_conf_denom.id is null 
+			then '2p_total'
+			when 
+				t_total_estimate_conf.id is not null and 
+				t_aux_conf.id is not null and 
+				t_total_estimate_conf_denom.id is not null and 
+				t_aux_conf_denom.id is null 
+			then '2p1p_ratio'
+			when 
+				t_total_estimate_conf.id is not null and 
+				t_aux_conf.id is null and 
+				t_total_estimate_conf_denom.id is not null and 
+				t_aux_conf_denom.id is not null 
+			then '1p2p_ratio'
+			when 
+				t_total_estimate_conf.id is not null and 
+				t_aux_conf.id is not null and 
+				t_total_estimate_conf_denom.id is not null and 
+				t_aux_conf_denom.id is not null 
+			then '2p2p_ratio'
+			else 'unknown'
+		end as estimate_type_str,
+		coalesce(t_aux_conf.sigma, t_aux_conf_denom.sigma) as sigma,
+		coalesce(t_total_estimate_conf.force_synthetic, t_total_estimate_conf_denom.force_synthetic) as force_synthetic,
+------------------------additional info begin-----------------------------------
+		coalesce(t_aux_conf.param_area, t_aux_conf_denom.param_area) as param_area, 
+		coalesce(f_a_param_area.param_area_code, f_a_param_area_denom.param_area_code) as param_area_code,
+		coalesce(t_aux_conf.model, t_aux_conf_denom.model) as model, 
+		coalesce(t_model.description, t_model_denom.description) as model_description,
+		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
+		t_variable.id as variable, t_variable.target_variable, c_target_variable.label as target_variable_label, 
+		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
+		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end
+------------------------additional info end-------------------------------------
+	from @extschema@.t_estimate_conf
+        inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	left join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
+        left join @extschema@.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
+	left join @extschema@.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = t_total_estimate_conf_denom.aux_conf
+------------------------additional info begin-----------------------------------
+	left join @extschema@.f_a_param_area on (t_aux_conf.param_area = f_a_param_area.gid)
+	left join @extschema@.t_model on (t_aux_conf.model = t_model.id)
+	left join @extschema@.f_a_param_area as f_a_param_area_denom on (t_aux_conf_denom.param_area = f_a_param_area_denom.gid)
+	left join @extschema@.t_model as t_model_denom on (t_aux_conf_denom.model = t_model_denom.id)
+	inner join @extschema@.c_estimation_cell on (t_total_estimate_conf.estimation_cell = c_estimation_cell.id)
+	inner join @extschema@.t_variable on (t_total_estimate_conf.target_variable = t_variable.id)
+	inner join @extschema@.c_target_variable on (t_variable.target_variable = c_target_variable.id)
+	left join @extschema@.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
+	left join @extschema@.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
+------------------------additional info end-------------------------------------
+	order by t_estimate_conf.id
+)
+, w_confs_2nd_panels AS MATERIALIZED (
+	select w_confs.*,
+		array_agg(t_panel2total_2ndph_estimate_conf.panel order by t_panel2total_2ndph_estimate_conf.panel) as t_panel2total_2ndph_estimate_conf_panels,
+		array_agg(t_panel2total_2ndph_estimate_conf.reference_year_set order by t_panel2total_2ndph_estimate_conf.panel) as est_data_2ndph_ref_year_sets
+	from w_confs
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.total_estimate_conf)
+	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.aux_conf, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
+			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
+			w_confs.param_area, w_confs.param_area_code,
+			w_confs.model, w_confs.model_description,
+			w_confs.estimation_cell, w_confs.estimation_cell_label, w_confs.estimation_cell_collection,
+			w_confs.variable, w_confs.target_variable, w_confs.target_variable_label,
+			w_confs.sub_population_category, w_confs.sub_population_category_label, w_confs.area_domain_category, w_confs.area_domain_category_label,
+			w_confs.estimate_date_begin, w_confs.estimate_date_end
+)
+	select w_confs_2nd_panels.*,
+		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
+	from w_confs_2nd_panels
+	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.aux_conf)
+	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
+			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
+			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_code,
+			w_confs_2nd_panels.model, w_confs_2nd_panels.model_description,
+			w_confs_2nd_panels.estimation_cell, w_confs_2nd_panels.estimation_cell_label, w_confs_2nd_panels.estimation_cell_collection, w_confs_2nd_panels.variable, w_confs_2nd_panels.target_variable, w_confs_2nd_panels.target_variable_label,
+			w_confs_2nd_panels.sub_population_category, w_confs_2nd_panels.sub_population_category_label, w_confs_2nd_panels.area_domain_category, w_confs_2nd_panels.area_domain_category_label,
+			w_confs_2nd_panels.estimate_date_begin, w_confs_2nd_panels.estimate_date_end,
+			w_confs_2nd_panels.t_panel2total_2ndph_estimate_conf_panels, w_confs_2nd_panels.est_data_2ndph_ref_year_sets
+
+);
+--select * from @extschema@.v_conf_overview;
+
+GRANT SELECT ON TABLE @extschema@.v_conf_overview TO PUBLIC;
+
+-- </view>
+
+DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], date, date, character varying, integer);
+
+-- <function="fn_1p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_1p_est_configuration.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer, varchar, integer)
+--DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer, character varying, integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(
+		_panels integer[], _refyearsets integer[], 
+		_estimation_cells integer[], _estimation_period integer, 
+		_note varchar, _variable integer)
+RETURNS integer
+AS
+$function$
+DECLARE
+_estimation_cell		integer;
+_total_estimate_conf		integer;
+_stratas_wp			integer[];
+_target_label			varchar;
+_cell				varchar;
+_change_variable		boolean;
+_panels_ec			integer[];
+_refyearsets_ec			integer[];
+BEGIN
+
+IF _panels IS NULL THEN
+	RAISE NOTICE 'Input array of panels is NULL!';
+END IF;
+-- test on the same length of each array (except estimation_cells)
+IF
+	array_length(_panels,1) != array_length(_refyearsets,1)
+THEN
+	RAISE EXCEPTION 'Input arrays of panels (%) and refyearsets (%) are not the same length.', _panels, _refyearsets;
+END IF; 
+
+-- loop through an array of estimation cells
+FOREACH _estimation_cell IN ARRAY _estimation_cells
+LOOP
+	_target_label := (
+			SELECT		replace(
+						replace(
+							concat(coalesce(t2.label,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+						'x,',''),
+					',x','') AS label
+			FROM		@extschema@.t_variable AS t1
+			LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+			LEFT JOIN	@extschema@.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
+			LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
+			LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
+			WHERE
+				t1.id = _variable
+			);
 
 
-INSERT INTO @extschema@.t_estimation_period (estimate_date_begin, estimate_date_end)
-SELECT DISTINCT estimate_date_begin, estimate_date_end
-FROM @extschema@.t_total_estimate_conf
-ORDER BY estimate_date_begin, estimate_date_end;
+	_change_variable := (
+			SELECT		CASE WHEN t3.id = 2 THEN true ELSE false END
+			FROM 		@extschema@.t_variable AS t1
+			LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+			LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
+			WHERE t1.id = _variable
+			);
+		
 
+	_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = _estimation_cell);
+
+	-- find out which panels belongs to specified estimation_cell
+	SELECT
+		array_agg(t3.panel ORDER BY t2.id), array_agg(t4.refyearset ORDER BY t2.id)
+	FROM
+		@extschema@.t_panel AS t1
+	INNER JOIN
+		@extschema@.t_stratum_in_estimation_cell AS t2
+	ON
+		t1.stratum = t2.stratum
+	INNER JOIN
+		unnest(_panels) WITH ORDINALITY AS t3(panel, id)
+	ON t1.id = t3.panel
+	INNER JOIN
+		unnest(_refyearsets) WITH ORDINALITY AS t4(refyearset, id)
+	ON t3.id = t4.id
+	WHERE t2.estimation_cell = _estimation_cell
+	INTO _panels_ec, _refyearsets_ec;
+	
+	-- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
+	PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
+
+	-- insert into table t_total_estimate_conf
+	INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, aux_conf)
+	VALUES
+		(_estimation_cell, _estimation_period, concat('1p;T=',_target_label,';Cell=',_cell,_note), _variable, 1, NULL)
+	RETURNING id
+	INTO _total_estimate_conf;
+
+
+		-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
+
+		-- if it is change variable, the panels resulted in previous query are those who have the target variable available,
+		-- that, they have been measured at least twice, otherwise the change target variable would not be available
+		-- but there must be also reference for the beginning of the reference period of sample panel
+		-- in other words, the sample panel must be measured twice WITHIN the given period
+		-- the given period must be specified according to estimation of the change e.g.
+		
+		-- reference year sets for panel is lets say 2011 and 2016
+		-- for the estimation of state the given period would be only 1.1.2016-31.12.2016
+		-- byt for the estimation of the change it must be 1.1.2011-31.12.2016 to take this panel accounted
+/*
+		IF _change_variable = true
+		THEN
+			SELECT
+				array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
+				array_agg(t1.panel ORDER BY t1.panel) AS panels
+			FROM
+				@extschema@.t_panel AS t1
+			INNER JOIN
+				@extschema@.cm_refyearset2panel_mapping AS t2
+			ON	t1.id = t2.panel
+			INNER JOIN
+				@extschema@.t_reference_year_set AS t3
+			ON	t2.reference_year_set = t3.id
+			WHERE
+				t2.panel = ANY(_panels_ec) AND		-- panels measured twice
+				NOT t3.id = ANY(_refyearsets_ec) AND	-- give away reference year sets already accounted
+				t3.reference_date_begin >= $5 AND	-- condition for the given period
+				t3.reference_date_end <= $6
+			INTO _stratas_wp, _panels_wp;			-- resulted list of panels used for calculation
+		END IF;
+*/
+
+	-- insert into table t_panel2total_2ndph_estimate_conf
+	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
+	SELECT
+		_total_estimate_conf, panel, reference_year_set
+	FROM
+		unnest(_panels_ec) WITH ORDINALITY AS t1(panel, id)
+	INNER JOIN
+		unnest(_refyearsets_ec) WITH ORDINALITY AS t2(reference_year_set,id)
+	ON
+		t1.id = t2.id;
+
+	-- insert into table t_estimate_conf
+	INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+	SELECT 1, _total_estimate_conf, NULL;
+
+	RETURN _total_estimate_conf;
+END LOOP;
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer[],integer[],integer[],integer,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';
+
+-- </function>
+
+DROP FUNCTION @extschema@.fn_est_configuration(integer,date,date,character varying,integer,integer[]);
+
+-- <function="fn_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_est_configuration.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_est_configuration(integer, regclass)
+--DROP FUNCTION @extschema@.fn_est_configuration(integer,integer,character varying,integer,integer[]);
+CREATE OR REPLACE FUNCTION @extschema@.fn_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _panels integer[] DEFAULT NULL)
+RETURNS setof integer
+AS
+$function$
+DECLARE
+_total_estimate_conf		integer;
+_estimate_date_begin		date;
+_estimate_date_end		date;
+_stratas			integer[];
+_panels_used			integer[];
+_refyearsets			integer[];
+_estimation_cells		integer[];
+BEGIN
+
+_estimation_cells := array[_estimation_cell];
+-- panels order
+IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
+END IF;
+
+SELECT estimate_date_begin, estimate_date_end
+FROM @extschema@.c_estimation_period
+WHERE id = _estimation_period
+INTO _estimate_date_begin, _estimate_date_end;
+
+IF _estimate_date_begin IS NULL OR _estimate_date_end IS NULL
+THEN
+	RAISE EXCEPTION 'At leats one of the estimate period dates (%, %) is NULL!', _estimate_date_begin, _estimate_date_end;
+END IF;
+
+	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
+	WITH w_data AS MATERIALIZED (
+		SELECT
+			stratum, panel, reference_year_set, reference_year_set_fit, total, is_max
+		FROM
+			@extschema@.fn_get_panels_in_estimation_cells(_estimation_cells, _estimate_date_begin, _estimate_date_end, _target_variable)
+		)
+	SELECT
+		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
+		array_agg(panel ORDER BY panel) AS panels,
+		array_agg(reference_year_set ORDER BY panel) AS refyearsets
+	FROM
+		w_data
+	WHERE
+		-- pick up the most dense panel with target variable
+		CASE WHEN _panels IS NOT NULL THEN ARRAY[panel] <@ _panels ELSE
+		is_max = true
+		END
+	INTO _stratas, _panels_used, _refyearsets;
+
+	-- simple check if panels found are the same as panels required
+	IF _panels IS NOT NULL AND (_panels != _panels_used OR _panels_used IS NULL)
+	THEN
+		RAISE EXCEPTION 'Required panels does not meet the computation criteria (measured target variable for given estimation period)!
+Only these panels from specified array can be used: (%). Or You can try to not specify panels, the function will try to find the maximum of possible panels.', _panels_used;
+	END IF;
+
+RETURN QUERY
+	SELECT @extschema@.fn_1p_est_configuration(_panels_used, _refyearsets, _estimation_cells, _estimation_period, _note, _target_variable);
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+COMMENT ON FUNCTION @extschema@.fn_est_configuration(integer, integer, varchar, integer, integer[]) IS 'Wrapper function. Handles data between fn_get_panels_in_estimation_cells and fn_1p_est_configuration.';
+
+-- </function>
+
+DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean);
+
+-- <function="fn_2p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_2p_est_configuration.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_2p_est_configuration(integer, regclass)
+--DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean);
+CREATE OR REPLACE FUNCTION @extschema@.fn_2p_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
+RETURNS integer
+AS
+$function$
+DECLARE
+_total_estimate_conf		integer;
+_estimate_date_begin		date;
+_estimate_date_end		date;
+_stratas			integer[];
+_stratas_wp			integer[];
+_panels				integer[];
+_refyearsets			integer[];
+_panels_aux			integer[];
+_param_area			integer;
+_param_area_code		varchar;
+_target_label			varchar;
+_model				integer;
+_cell				varchar;
+BEGIN
+
+-- test for existing g_betas
+-- otherwise the configuration cannot be done (sometimes the g_betas cannot be computed)
+-- so this prevents to configure non-computable estimates
+
+IF (SELECT count(*) FROM @extschema@.t_g_beta WHERE aux_conf = $5) = 0
+THEN
+	RAISE EXCEPTION 'G-betas for required aux_conf are not available. The computation of it was not run or is not able to compute (mostly the problem of matrix inversion).';
+END IF;
+
+SELECT estimate_date_begin, estimate_date_end
+FROM @extschema@.c_estimation_period
+WHERE id = _estimation_period
+INTO _estimate_date_begin, _estimate_date_end;
+
+IF _estimate_date_begin IS NULL OR _estimate_date_end IS NULL
+THEN
+	RAISE EXCEPTION 'At leats one of the estimate period dates (%, %) is NULL!', _estimate_date_begin, _estimate_date_end;
+END IF;
+
+
+-- create the label of estimate
+_target_label := (
+		SELECT		replace(
+					replace(
+						concat(coalesce(t2.label,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+					'x,',''),
+			       	',x','') AS label
+		FROM		@extschema@.t_variable AS t1
+		LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+		LEFT JOIN	@extschema@.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
+		LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
+		LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
+		WHERE
+			t1.id = $4
+		);
+
+_param_area := (SELECT param_area FROM @extschema@.t_aux_conf WHERE id = $5);
+_model := (SELECT model FROM @extschema@.t_aux_conf WHERE id = $5);
+_param_area_code := (SELECT param_area_code FROM @extschema@.f_a_param_area WHERE gid = _param_area);
+_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
+
+-- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
+PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
+
+-- insert into table t_total_estimate_conf
+INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf)
+VALUES
+	($1, $2, concat('2p;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $4, 2, $6, $5)
+ON CONFLICT (estimation_cell, estimation_period, target_variable, phase_estimate_type, force_synthetic, coalesce(aux_conf,0))
+DO NOTHING
+RETURNING id
+INTO _total_estimate_conf;
+
+IF _total_estimate_conf IS NOT NULL THEN
+
+	-- test on param_area_coverage
+		SELECT
+			array_agg(t1.id ORDER BY t1.id)
+		FROM
+			@extschema@.t_stratum AS t1
+		INNER JOIN
+			@extschema@.f_a_param_area AS t2
+		ON
+			-- buffered stratum?
+			-- no, if only buffer of the stratum would intersect the cell, 
+			-- no consequences on estimate would be introduced, the buffer is in general used only for the edge effect compensation (the compensated area is within non-buffered stratum)
+			ST_Intersects(t1.geom, t2.geom) AND NOT ST_Touches(t1.geom, t2.geom)
+		WHERE
+			t2.gid = _param_area
+		INTO _stratas;
+
+		IF _stratas IS NULL
+		THEN
+			RAISE EXCEPTION 'The specified cell is not intersected by any stratum. Choose another estimation cell.';
+		END IF;
+
+	-- existing panels configured in panel2aux_conf
+		SELECT
+			array_agg(panel ORDER BY panel)
+		FROM
+			@extschema@.t_panel2aux_conf AS t1
+		WHERE
+			t1.aux_conf = $5
+		INTO _panels_aux;
+
+
+	-- check of panel2total_2ndph
+	-- and addition of panels from param_area - is the target variable available not only in cell?
+
+		WITH w_data AS MATERIALIZED (
+			SELECT
+				t1.id AS stratum, t2.id AS panel, t9.id AS reference_year_set, t2.plot_count AS total
+			FROM
+				@extschema@.t_stratum AS t1
+			INNER JOIN
+				@extschema@.t_panel AS t2
+			ON
+				t1.id = t2.stratum
+			INNER JOIN
+				@extschema@.cm_refyearset2panel_mapping AS t8
+			ON
+				t2.id = t8.panel --AND
+				--t8.id = t9.reference_year_set
+			INNER JOIN
+				@extschema@.t_reference_year_set AS t9
+			ON
+				t8.reference_year_set = t9.id
+			INNER JOIN
+				@extschema@.t_available_datasets AS t6
+			ON
+				t2.id = t6.panel AND
+				t9.id = t6.reference_year_set
+			INNER JOIN
+				@extschema@.t_variable AS t7
+			ON
+				t6.variable = t7.id
+			WHERE
+				array[t1.id] <@ _stratas AND
+				t7.id = $4 AND 
+				(t9.reference_date_begin >= _estimate_date_begin AND
+				t9.reference_date_end <= _estimate_date_end)
+			GROUP BY
+				t1.id, t2.id, t9.id
+		)
+		SELECT
+			array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
+			array_agg(panel ORDER BY panel) AS panels,
+			array_agg(reference_year_set ORDER BY panel) AS refyearsets
+		FROM
+			(SELECT
+				stratum, panel, reference_year_set,
+				total,
+				max(total) OVER(PARTITION BY stratum, panel, reference_year_set) AS max_total
+			FROM
+				w_data
+			) AS t1
+		WHERE
+			-- pick up the most dense panel with target variable
+			total = max_total
+		INTO _stratas_wp, _panels, _refyearsets;
+
+		IF _panels != _panels_aux OR _panels IS NULL
+		THEN
+			RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! total_estimate_conf: %, panels: %, panels_aux: %', _total_estimate_conf, _panels, _panels_aux;
+		END IF;
+
+	-- insert into table t_panel2total_2ndph_estimate_conf
+	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
+	SELECT
+		_total_estimate_conf, panel, reference_year_set
+	FROM
+		unnest(_panels) WITH ORDINALITY AS t1(panel, id)
+	INNER JOIN
+		unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
+	ON
+		t1.id = t2.id;
+
+	-- insert into table t_estimate_conf
+	INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+	SELECT 1, _total_estimate_conf, NULL;
+
+	IF	(
+			SELECT
+				array_agg(t_variable.id ORDER BY t_variable.id)
+			FROM @extschema@.t_aux_total
+			INNER JOIN @extschema@.t_variable 		ON (t_aux_total.variable = t_variable.id)
+			INNER JOIN @extschema@.c_estimation_cell 	ON (t_aux_total.estimation_cell = c_estimation_cell.id)
+			INNER JOIN @extschema@.t_model_variables 	ON t_model_variables.variable = t_variable.id
+			INNER JOIN @extschema@.t_model 			ON t_model.id = t_model_variables.model
+			INNER JOIN @extschema@.t_aux_conf 		ON t_aux_conf.model = t_model_variables.model
+			WHERE 	c_estimation_cell.id = $1 AND
+				t_aux_conf.id = $5 AND
+				t_aux_total.is_latest
+
+		)
+		!= (
+			SELECT
+				array_agg(t_model_variables.variable order by variable)
+			FROM @extschema@.t_aux_conf
+			INNER JOIN @extschema@.t_model ON t_model.id = t_aux_conf.model
+			INNER JOIN @extschema@.t_model_variables ON t_model_variables.model = t_model.id
+			WHERE t_aux_conf.id = $5
+		)
+	THEN
+		RAISE EXCEPTION 'fn_2p_est_configuration: t_aux_total not found! (total_estimate_conf: %)', _total_estimate_conf;
+	END IF;
+
+ELSE
+	RAISE NOTICE 'Required configuration already exists!';
+END IF;
+
+RETURN _total_estimate_conf;
+
+
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+--COMMENT ON FUNCTION @extschema@.fn_2p_est_configuration() IS '.';
+
+-- </function>
 
 -- <function="fn_get_panels_in_estimation_cells" schema="extschema" src="functions/extschema/configuration/fn_get_panels_in_estimation_cells.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_get_panels_in_estimation_cells(integer, regclass)
+--DROP FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer,date,date,character varying,integer,integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_get_panels_in_estimation_cells(_estimation_cells integer[], _estimate_date_begin date, _estimate_date_end date, _target_variable integer)
+RETURNS TABLE (
+stratum 			integer,
+stratum_label 			varchar(20),
+panel 				integer,
+panel_label			varchar(20),
+panel_subset			integer,
+reference_year_set 		integer,
+reference_year_set_label 	varchar(20),
+reference_date_begin 		date,
+reference_date_end 		date,
+reference_year_set_fit 		boolean,
+portion_of_panel_inside		double precision,
+portion_of_period_covered	double precision,
+total 				integer,
+is_max				boolean
+)
+AS
+$function$
+DECLARE
+_change_variable 	boolean;
+_estimation_cell	integer;
+_cell_area_m2		double precision;
+_stratas_all		integer[];
+_stratas		integer[];
+_sum_stratas_m2		double precision;
+_result_test		boolean;
+
+BEGIN
+
+_change_variable := (
+		SELECT		CASE WHEN t3.id = 2 THEN true ELSE false END
+		FROM 		@extschema@.t_variable AS t1
+		LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+		LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
+		WHERE t1.id = $5
+		);
+	
+-- panels order
+--IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
+--END IF;
+
+FOREACH _estimation_cell IN ARRAY _estimation_cells
+LOOP
+
+	-- cell data
+	WITH w_cell AS (
+		-- cell geometry can be divided into smaller blocks, thats why sum() 
+		SELECT estimation_cell, sum(st_area(geom)) AS area_m2
+		FROM @extschema@.f_a_cell
+		WHERE estimation_cell = _estimation_cell
+		GROUP BY estimation_cell
+	)
+	SELECT	area_m2
+	FROM w_cell
+	INTO _cell_area_m2;
+
+	-- stratas in cell
+	WITH w_stratas AS (
+		SELECT t1.stratum, t1.area_m2
+		FROM @extschema@.t_stratum_in_estimation_cell AS t1
+		WHERE estimation_cell = _estimation_cell
+	)
+	SELECT	array_agg(t1.stratum), sum(t1.area_m2)
+	FROM w_stratas AS t1
+	INTO _stratas, _sum_stratas_m2;
+
+	IF _sum_stratas_m2 IS NULL
+	THEN
+		RAISE EXCEPTION 'Estimation cell is not covered by any stratum (estimation_cell = %).', _estimation_cell;
+	END IF;
+
+	-- test on cell coverage
+	-- two decimal places considered when comparing the final product of division with 1
+	_result_test := (SELECT CASE WHEN round(_sum_stratas_m2::numeric/_cell_area_m2::numeric, 2) = 1 THEN true ELSE false END);
+	
+	IF _result_test = false
+	THEN
+		RAISE WARNING 'The intersection of stratas and cell (% ha) is less than area of whole estimation cell (% ha).', 
+				round(_sum_stratas_m2::numeric/10000.0,1), round(_cell_area_m2::numeric/10000.0,1);
+	END IF;
+
+	_stratas_all := _stratas_all || _stratas;
+
+END LOOP;
+
+-- return the list of panels for given target variable
+-- if the reference time period is met then it is stated in column reference_year_set_fit
+RETURN QUERY
+WITH w_data AS (
+	SELECT
+		t1.id AS stratum,
+		t1.stratum AS stratum_label, 
+		t2.panel, 
+		t2.panel_label,
+		t2.panel_subset,
+		t2.reference_year_set,
+		t2.reference_year_set_label,
+		t2.reference_date_begin,
+		t2.reference_date_end,
+		t2.reference_year_set_fit,
+		t2.estimate_range,
+		t2.reference_range,
+		t2.intersection_range,
+
+		-- find out what portion of panel is inside the estimate range
+		CASE WHEN isempty(intersection_range) = false
+		THEN
+			EXTRACT(DAYS FROM (upper(intersection_range) - lower(intersection_range))) / -- interval of intersection
+			EXTRACT(DAYS FROM (upper(reference_range) - lower(reference_range))) -- interval of reference period
+
+		ELSE
+			0 -- 0 percent of panel inside the period
+		END AS portion_of_panel_inside,
+
+		-- find out what portion of estimation period is covered by panel
+		CASE WHEN isempty(intersection_range) = false
+		THEN
+			EXTRACT(DAYS FROM (upper(intersection_range) - lower(intersection_range))) / -- interval of intersection
+			EXTRACT(DAYS FROM (upper(estimate_range) - lower(estimate_range))) -- interval of estimation period
+		ELSE 0 -- 0 percent covered by panel
+		END AS portion_of_period_covered,
+		t2.total
+	FROM
+		(SELECT t1.id, t1.stratum FROM @extschema@.t_stratum AS t1 WHERE array[id] <@ _stratas_all) AS t1
+	-- could be inner join, every stratum has to have at least one panel
+	-- but in case of not available target variable, stratum would disappear from the list
+	LEFT JOIN
+		(SELECT
+			t2.stratum,
+			t2.id AS panel,
+			t2.panel AS panel_label,
+			t2.plot_count AS total,
+			t2.panel_subset,
+			t4.id AS reference_year_set,
+			t4.reference_year_set AS reference_year_set_label,
+			t4.reference_date_begin,
+			t4.reference_date_end,
+			-- test if reference_year_set fits the parameteres given
+			CASE
+			WHEN 	t4.reference_date_begin >= $2 AND
+				t4.reference_date_end <= $3 
+			THEN true
+			ELSE false
+			END AS reference_year_set_fit,
+
+			-- range of estimation period
+			tsrange(_estimate_date_begin,_estimate_date_end) AS estimate_range,
+			-- range of reference period
+			tsrange(t4.reference_date_begin,t4.reference_date_end) AS reference_range,
+
+			-- intersection of dates
+			tsrange(t4.reference_date_begin,t4.reference_date_end) * 
+			tsrange(_estimate_date_begin,_estimate_date_end) AS intersection_range
+
+		FROM
+			@extschema@.t_panel AS t2
+		-- inner join, assuming every panel has SOME reference_year_set mapping
+		INNER JOIN
+			@extschema@.cm_refyearset2panel_mapping AS t3
+		ON
+			t2.id = t3.panel
+		-- again inner join, I am curious, what other reference year sets are possible in case the required dates does not fit (but target variable available)
+		INNER JOIN
+			@extschema@.t_reference_year_set AS t4
+		ON
+			t3.reference_year_set = t4.id
+		-- inner join, target variable must fit
+		INNER JOIN
+			@extschema@.t_available_datasets AS t5
+		ON
+			t2.id = t5.panel AND
+			t4.id = t5.reference_year_set AND
+			t5.variable = $4 
+		) AS t2
+	ON
+		t1.id = t2.stratum
+
+), w_max AS (
+	SELECT 
+		t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, t1.panel_subset,
+		t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, 
+		t1.portion_of_panel_inside, t1.portion_of_period_covered,
+		t1.total,
+		-- maximum number of plots for a group of panels with the same reference_year_set 
+		-- and within belonging to the required reference period
+		max(t1.total) OVER(PARTITION BY t1.stratum, t1.reference_year_set, t1.reference_year_set_fit) AS max_total
+	FROM w_data AS t1
+)
+SELECT
+	t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, t1.panel_subset,
+	t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, 
+	t1.portion_of_panel_inside, t1.portion_of_period_covered, t1.total,
+	CASE WHEN t1.total = t1.max_total THEN true ELSE false END AS is_max
+FROM
+	w_max AS t1;
+
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+COMMENT ON FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer[], date, date, integer) IS 'Function returns list of stratas and panels in the estimation cell. For each panel there is an indicator (reference_year_set_fit) if the panel lies within estimation period and indicator max which tells if the panel is the one with the maximum possible plots.';
+
 -- </function>
 
 

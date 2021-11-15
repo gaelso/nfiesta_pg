@@ -70,10 +70,11 @@ with w_confs AS MATERIALIZED (
 		t_variable.id as variable, t_variable.target_variable, c_target_variable.label as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
 		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
-		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end
 ------------------------additional info end-------------------------------------
 	from @extschema@.t_estimate_conf
         inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
 	left join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
         left join @extschema@.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
 	left join @extschema@.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = t_total_estimate_conf_denom.aux_conf

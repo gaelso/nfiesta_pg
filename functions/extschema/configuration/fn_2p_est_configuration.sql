@@ -13,13 +13,15 @@
 --
 
 -- Function: @extschema@.fn_2p_est_configuration(integer, regclass)
---DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,date,date,character varying,integer,integer);
-CREATE OR REPLACE FUNCTION @extschema@.fn_2p_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
+--DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean);
+CREATE OR REPLACE FUNCTION @extschema@.fn_2p_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
 RETURNS integer
 AS
 $function$
 DECLARE
 _total_estimate_conf		integer;
+_estimate_date_begin		date;
+_estimate_date_end		date;
 _stratas			integer[];
 _stratas_wp			integer[];
 _panels				integer[];
@@ -36,10 +38,21 @@ BEGIN
 -- otherwise the configuration cannot be done (sometimes the g_betas cannot be computed)
 -- so this prevents to configure non-computable estimates
 
-IF (SELECT count(*) FROM @extschema@.t_g_beta WHERE aux_conf = $6) = 0
+IF (SELECT count(*) FROM @extschema@.t_g_beta WHERE aux_conf = $5) = 0
 THEN
 	RAISE EXCEPTION 'G-betas for required aux_conf are not available. The computation of it was not run or is not able to compute (mostly the problem of matrix inversion).';
 END IF;
+
+SELECT estimate_date_begin, estimate_date_end
+FROM @extschema@.c_estimation_period
+WHERE id = _estimation_period
+INTO _estimate_date_begin, _estimate_date_end;
+
+IF _estimate_date_begin IS NULL OR _estimate_date_end IS NULL
+THEN
+	RAISE EXCEPTION 'At leats one of the estimate period dates (%, %) is NULL!', _estimate_date_begin, _estimate_date_end;
+END IF;
+
 
 -- create the label of estimate
 _target_label := (
@@ -54,11 +67,11 @@ _target_label := (
 		LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
 		LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 		WHERE
-			t1.id = $5
+			t1.id = $4
 		);
 
-_param_area := (SELECT param_area FROM @extschema@.t_aux_conf WHERE id = $6);
-_model := (SELECT model FROM @extschema@.t_aux_conf WHERE id = $6);
+_param_area := (SELECT param_area FROM @extschema@.t_aux_conf WHERE id = $5);
+_model := (SELECT model FROM @extschema@.t_aux_conf WHERE id = $5);
 _param_area_code := (SELECT param_area_code FROM @extschema@.f_a_param_area WHERE gid = _param_area);
 _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 
@@ -66,10 +79,10 @@ _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
 
 -- insert into table t_total_estimate_conf
-INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimate_date_begin, estimate_date_end, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf)
+INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf)
 VALUES
-	($1, $2, $3, concat('2p;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $5, 2, $7, $6)
-ON CONFLICT (estimation_cell, estimate_date_begin, estimate_date_end, target_variable, phase_estimate_type, force_synthetic, coalesce(aux_conf,0))
+	($1, $2, concat('2p;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $4, 2, $6, $5)
+ON CONFLICT (estimation_cell, estimation_period, target_variable, phase_estimate_type, force_synthetic, coalesce(aux_conf,0))
 DO NOTHING
 RETURNING id
 INTO _total_estimate_conf;
@@ -103,7 +116,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 		FROM
 			@extschema@.t_panel2aux_conf AS t1
 		WHERE
-			t1.aux_conf = $6
+			t1.aux_conf = $5
 		INTO _panels_aux;
 
 
@@ -139,9 +152,9 @@ IF _total_estimate_conf IS NOT NULL THEN
 				t6.variable = t7.id
 			WHERE
 				array[t1.id] <@ _stratas AND
-				t7.id = $5 AND 
-				(t9.reference_date_begin >= $2 AND
-				t9.reference_date_end <= $3)
+				t7.id = $4 AND 
+				(t9.reference_date_begin >= _estimate_date_begin AND
+				t9.reference_date_end <= _estimate_date_end)
 			GROUP BY
 				t1.id, t2.id, t9.id
 		)
@@ -192,7 +205,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 			INNER JOIN @extschema@.t_model 			ON t_model.id = t_model_variables.model
 			INNER JOIN @extschema@.t_aux_conf 		ON t_aux_conf.model = t_model_variables.model
 			WHERE 	c_estimation_cell.id = $1 AND
-				t_aux_conf.id = $6 AND
+				t_aux_conf.id = $5 AND
 				t_aux_total.is_latest
 
 		)
@@ -202,7 +215,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 			FROM @extschema@.t_aux_conf
 			INNER JOIN @extschema@.t_model ON t_model.id = t_aux_conf.model
 			INNER JOIN @extschema@.t_model_variables ON t_model_variables.model = t_model.id
-			WHERE t_aux_conf.id = $6
+			WHERE t_aux_conf.id = $5
 		)
 	THEN
 		RAISE EXCEPTION 'fn_2p_est_configuration: t_aux_total not found! (total_estimate_conf: %)', _total_estimate_conf;

@@ -44,8 +44,7 @@ where estimate_type_str = '2p_total'
 order by v_conf_overview.estimation_cell, t_variable.id, v_conf_overview.aux_conf
 ;
 */
-
-with w_data (
+WITH w_data (
 	v_conf_overview__estimation_cell_label,
 	t_total_estimate_conf__estimate_date_begin,
 	t_total_estimate_conf__estimate_date_end,
@@ -284,8 +283,7 @@ with w_data (
 )
 select nfiesta_test.fn_2p_est_configuration(
 	c_estimation_cell.id::integer,
-	t_total_estimate_conf__estimate_date_begin::date,
-	t_total_estimate_conf__estimate_date_end::date,
+	c_estimation_period.id,
 	''::varchar,
 	t_variable__id::integer,
 	f_a_param_area.gid::integer,
@@ -297,6 +295,9 @@ inner join nfiesta_test.t_aux_conf ON (
 	t_aux_conf.model = w_data.t_aux_conf__model and
 	t_aux_conf.sigma = w_data.t_aux_conf__sigma)
 inner join nfiesta_test.c_estimation_cell ON (c_estimation_cell.label = w_data.v_conf_overview__estimation_cell_label)
+inner join nfiesta_test.c_estimation_period ON 
+		w_data.t_total_estimate_conf__estimate_date_begin::date = c_estimation_period.estimate_date_begin AND
+		w_data.t_total_estimate_conf__estimate_date_end::date = c_estimation_period.estimate_date_end
 ;
 
 with w_data (
@@ -314,8 +315,7 @@ with w_data (
 )
 select nfiesta_test.fn_2p_est_configuration(
 	c_estimation_cell.id::integer,
-	t_total_estimate_conf__estimate_date_begin::date,
-	t_total_estimate_conf__estimate_date_end::date,
+	c_estimation_period.id,
 	''::varchar,
 	t_variable__id::integer,
 	f_a_param_area.gid::integer,
@@ -327,6 +327,10 @@ inner join nfiesta_test.t_aux_conf ON (
 	t_aux_conf.model = w_data.t_aux_conf__model and
 	t_aux_conf.sigma = w_data.t_aux_conf__sigma)
 inner join nfiesta_test.c_estimation_cell ON (c_estimation_cell.label = w_data.v_conf_overview__estimation_cell_label)
+inner join nfiesta_test.c_estimation_period ON 
+		w_data.t_total_estimate_conf__estimate_date_begin::date = c_estimation_period.estimate_date_begin AND
+		w_data.t_total_estimate_conf__estimate_date_end::date = c_estimation_period.estimate_date_end
+
 ;
 
 ------------------------------------------2p/2p

@@ -19,12 +19,13 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end, 
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
 		array_agg(t_panel2total_2ndph_estimate_conf.panel order by panel) as t_panel2total_2ndph_estimate_conf_panels,
 		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
 	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where t_estimate_conf.estimate_type = 2
 	and t_result.is_latest
@@ -33,7 +34,7 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable,
-		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end, 
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
 		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
 )
 , w_node_sum as (
