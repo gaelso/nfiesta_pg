@@ -54,37 +54,22 @@ WITH
 w_configuration AS MATERIALIZED (
 	with w_a AS MATERIALIZED (
 		select
-			t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.param_area,
+			t_total_estimate_conf.estimation_cell,
 			array_agg(t_total_estimate_conf.id order by t_total_estimate_conf.target_variable) as t_total_estimate_conf__id,
-			array_agg(t_aux_conf.id order by t_total_estimate_conf.target_variable) as t_aux_conf__id,
-			array_agg(t_total_estimate_conf.target_variable order by t_total_estimate_conf.target_variable) as target_attributes,
-			t_total_estimate_conf.aux_conf
+			array_agg(t_total_estimate_conf.target_variable order by t_total_estimate_conf.target_variable) as target_attributes
 		from @extschema@.t_total_estimate_conf
-		left join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
 		where t_total_estimate_conf.id = ' || conf_id || '
-		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model,
-			t_aux_conf.param_area, t_total_estimate_conf.aux_conf
+		group by t_total_estimate_conf.estimation_cell
 	)
 	select
 		t_total_estimate_conf__id[1] as id,
-		w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id,
-		w_a.param_area, w_a.estimation_cell as cell, w_a.model,
-		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
+		w_a.t_total_estimate_conf__id,
+		w_a.estimation_cell as cell,
+		w_a.target_attributes
 	from w_a
-	left join @extschema@.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
-	left join @extschema@.t_model ON t_model.id = t_aux_conf.model
-	left join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
-	group by w_a.estimation_cell, w_a.model, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
+	group by w_a.estimation_cell, w_a.target_attributes, w_a.t_total_estimate_conf__id
 	order by id limit 1
 )
-/*, w_cell_selection AS MATERIALIZED (
-	SELECT
-		w_configuration.id as conf_id,
-		gid as cell_gid,
-		geom
-	FROM @extschema@.f_a_cell
-	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.estimation_cell)
-)*/
 ---------------------------------------------------------
 -- Data block
 ---------------------------------------------------------
@@ -95,7 +80,6 @@ w_configuration AS MATERIALIZED (
 		t_panel2total_2ndph_estimate_conf.panel,
 		f_p_plot.geom,
 		cm_cluster2panel_mapping.sampling_weight,
-		t_stratum.id AS f_a_sampling_stratum_gid,
 		case when t_cluster_configuration.cluster_design then
 			t_stratum.buffered_area_m2/10000
 		else
@@ -111,7 +95,6 @@ w_configuration AS MATERIALIZED (
 	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join @extschema@.t_stratum ON t_panel.stratum = t_stratum.id
 	left join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
-	--inner join @extschema@.f_a_cell ON (f_a_cell.estimation_cell = cm_plot2cell_mapping.estimation_cell and w_configuration.cell = f_a_cell.estimation_cell)
 )
 , w_ldsity_plot AS MATERIALIZED (
 
@@ -121,6 +104,7 @@ w_configuration AS MATERIALIZED (
 			w_plot.stratum,
                         w_plot.panel,
 			w_plot.cluster,
+			w_plot.sampling_weight,
 			t_variable.id as attribute,
 			t_cluster_configuration.plots_per_cluster,
 			w_plot.plot_is_in_cell,
@@ -148,6 +132,7 @@ w_configuration AS MATERIALIZED (
 		w_ldsity_plot.stratum,
                 w_ldsity_plot.panel,
 		w_ldsity_plot.plots_per_cluster,
+		w_ldsity_plot.sampling_weight,
 		count(*) as plcount,
 		sum(w_ldsity_plot.plot_is_in_cell::int) > 0 as cluster_is_in_cell,
 		sum(w_ldsity_plot.ldsity * plot_is_in_cell::int)/w_ldsity_plot.plots_per_cluster AS ldsity_D,
@@ -155,48 +140,35 @@ w_configuration AS MATERIALIZED (
 		w_ldsity_plot.is_aux, w_ldsity_plot.is_target,
 		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint) as geom
 	FROM       w_ldsity_plot
-	GROUP BY conf_id, stratum, panel, cluster, plots_per_cluster, attribute, is_aux, is_target
+	GROUP BY conf_id, stratum, panel, cluster, sampling_weight, plots_per_cluster, attribute, is_aux, is_target
 	ORDER BY stratum, cluster, attribute
 )
 , w_clusters AS MATERIALIZED (-------------------------LIST OF CLUSTERS
-	SELECT conf_id, lambda_d_plus, f_a_sampling_stratum_gid, cluster, sampling_weight
+	SELECT conf_id, lambda_d_plus, stratum, cluster, sampling_weight
 	FROM w_plot
-	GROUP BY conf_id, lambda_d_plus, f_a_sampling_stratum_gid, cluster, sampling_weight
+	GROUP BY conf_id, lambda_d_plus, stratum, cluster, sampling_weight
 )
 , w_strata_sum AS MATERIALIZED (
 	select
 		conf_id,
-		f_a_sampling_stratum_gid,
+		stratum,
 		lambda_d_plus,
 		count(*) as nb_sampling_units, sum(sampling_weight) as sweight_strata_sum
 	from w_clusters AS t1
-	group by conf_id, f_a_sampling_stratum_gid, lambda_d_plus
-)
-, w_pix AS MATERIALIZED (-------------------------INCLUSION DENSITY PIX
-	SELECT
-		w_clusters.conf_id,
-		w_clusters.f_a_sampling_stratum_gid AS stratum,
-		w_clusters.cluster,
-		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * w_clusters.sampling_weight) as pix,
-		w_clusters.sampling_weight as sweight
-	FROM w_clusters
-	INNER JOIN w_strata_sum ON w_clusters.f_a_sampling_stratum_gid = w_strata_sum.f_a_sampling_stratum_gid
+	group by conf_id, stratum, lambda_d_plus
 )
 , w_1p_data AS MATERIALIZED (
-	with w_ldsity_cluster AS MATERIALIZED (select * from w_ldsity_cluster)
-	select 
-		/*w_ldsity_cluster.conf_id, */w_ldsity_cluster.gid, w_ldsity_cluster.cluster, 
-		w_ldsity_cluster.attribute, w_ldsity_cluster.stratum, w_ldsity_cluster.plots_per_cluster, 
-		w_ldsity_cluster.plcount, w_ldsity_cluster.cluster_is_in_cell, w_ldsity_cluster.ldsity_d, 
-		w_ldsity_cluster.ldsity_d_plus, 
+	select
+		w_ldsity_cluster.gid, w_ldsity_cluster.cluster,
+		w_ldsity_cluster.attribute, w_ldsity_cluster.stratum, w_ldsity_cluster.plots_per_cluster,
+		w_ldsity_cluster.plcount, w_ldsity_cluster.cluster_is_in_cell, w_ldsity_cluster.ldsity_d,
+		w_ldsity_cluster.ldsity_d_plus,
 		w_ldsity_cluster.is_aux, w_ldsity_cluster.is_target, w_ldsity_cluster.geom,
 		NULL::double precision as ldsity_res_D, NULL::double precision as ldsity_res_D_plus,
-		NULL::double precision as pix, w_pix.sweight, NULL::double precision as DELTA_T__G_beta, 
+		NULL::double precision as pix,  w_ldsity_cluster.sampling_weight as sweight, NULL::double precision as DELTA_T__G_beta,
 		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
 	from w_ldsity_cluster
-	INNER JOIN w_pix USING (conf_id, cluster, stratum)
-	--INNER JOIN w_DELTA_G_beta ON (w_pix.conf_id = w_DELTA_G_beta.conf_id and cluster = w_DELTA_G_beta.c)
-	inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
+	INNER JOIN w_strata_sum ON w_ldsity_cluster.stratum = w_strata_sum.stratum
 )
 select * from w_1p_data;
 ';
