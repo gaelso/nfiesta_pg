@@ -66,10 +66,14 @@ ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_begin;
 ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_end;
 
 -- sequence privileges
+
+-- lookup for panel and refyearset groups
 CREATE TABLE @extschema@.c_panel_refyearset_group (
 id		serial		NOT NULL,
 label		varchar(200) 	NOT NULL,
 description	text,
+panels		integer[],
+reference_year_sets integer[],
 CONSTRAINT pkey__c_panel_refyearset_group__id PRIMARY KEY (id)
 );
 
@@ -85,13 +89,89 @@ CREATE TABLE @extschema@.t_panel_refyearset_group (
 id			serial		NOT NULL,
 panel_refyearset_group	integer		NOT NULL,
 panel			integer		NOT NULL,
-refyearset		integer		NOT NULL,
+reference_year_set	integer		NOT NULL,
 CONSTRAINT pkey__t_panel_refyearset_group PRIMARY KEY (id)
 );
 
 ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
 fkey__t_panel_refyearset_group__c_panel_refyearset_group FOREIGN KEY (panel_refyearset_group)
 REFERENCES @extschema@.c_panel_refyearset_group (id);
+
+ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
+fkey__t_panel_refyearset_group__t_panel FOREIGN KEY (panel)
+REFERENCES @extschema@.t_panel (id);
+
+ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
+fkey__t_panel_refyearset_group__t_reference_year_set FOREIGN KEY (reference_year_set)
+REFERENCES @extschema@.t_reference_year_set (id);
+
+WITH w_array AS (
+	SELECT 	total_estimate_conf, 
+		array_agg(t1.panel ORDER BY t1.panel, t1.reference_year_set) AS panels, 
+		array_agg(t1.reference_year_set ORDER BY t1.panel, t1.reference_year_set) AS refyearsets,
+		min(extract('year' FROM reference_date_begin)) AS year_begin,
+		max(extract('year' FROM reference_date_end)) AS year_end,
+		sum(plot_count) AS plot_sum
+	FROM @extschema@.t_panel2total_2ndph_estimate_conf AS t1
+	INNER JOIN @extschema@.t_reference_year_set AS t2
+	ON t1.reference_year_set = t2.id
+	INNER JOIN @extschema@.t_panel AS t3
+	ON t1.panel = t3.id
+	GROUP BY total_estimate_conf
+),
+w_dist AS (
+	SELECT DISTINCT
+		panels, refyearsets, year_begin, year_end, plot_sum
+	FROM w_array
+),
+w_lookup AS (
+	INSERT INTO @extschema@.c_panel_refyearset_group (label, description, panels, reference_year_sets)
+	SELECT concat(year_begin, '-', year_end, ';', plot_sum), NULL, panels, refyearsets
+	FROM w_dist
+	RETURNING id, panels, reference_year_sets
+)
+INSERT INTO @extschema@.t_panel_refyearset_group(panel_refyearset_group,panel,reference_year_set)
+SELECT
+	t1.id AS panel_refyearset_group, panel, reference_year_set
+FROM
+	w_lookup AS t1
+INNER JOIN
+	(SELECT t1.id AS panel_refyearset_group, t2.panel, t2.panel_id 
+	FROM 	w_lookup AS t1, 
+		unnest(t1.panels) WITH ORDINALITY AS t2(panel, panel_id)
+	) AS t2
+ON t1.id = t2.panel_refyearset_group
+INNER JOIN
+	(SELECT t1.id AS panel_refyearset_group, t2.reference_year_set, t2.ref_id 
+	FROM 	w_lookup AS t1, 
+		unnest(t1.panels) WITH ORDINALITY AS t2(reference_year_set, ref_id)
+	) AS t3
+ON t1.id = t3.panel_refyearset_group AND t2.panel_id = t3.ref_id;
+;
+
+
+UPDATE @extschema@.t_total_estimate_conf SET panel_refyearset_group = t1.panel_refyearset_group
+FROM
+	(SELECT
+		t1.total_estimate_conf,
+		t2.id AS panel_refyearset_group
+
+	FROM	(SELECT 
+			t1.total_estimate_conf, 
+			array_agg(t1.panel ORDER BY t1.panel, t1.reference_year_set) AS panels, 
+			array_agg(t1.reference_year_set ORDER BY panel, t1.reference_year_set) AS refyearsets
+		FROM @extschema@.t_panel2total_2ndph_estimate_conf AS t1
+		GROUP BY t1.total_estimate_conf
+		) AS t1
+	INNER JOIN
+			@extschema@.c_panel_refyearset_group AS t2
+	ON t1.panels = t2.panels AND t1.refyearsets = t2.reference_year_sets
+	) AS t1
+WHERE t_total_estimate_conf.id = t1.total_estimate_conf;
+
+
+
+
 
 -- <view name="v_add_res_total_attr" schema="extschema" src="views/extschema/v_add_res_total_attr.sql">
 --
