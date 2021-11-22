@@ -152,7 +152,7 @@ w_plot AS MATERIALIZED (
 		w_ldsity_cluster.gid, w_ldsity_cluster.cluster,
 		w_ldsity_cluster.attribute, w_ldsity_cluster.stratum, w_ldsity_cluster.plots_per_cluster,
 		w_ldsity_cluster.plcount, w_ldsity_cluster.cluster_is_in_cell, w_ldsity_cluster.ldsity_d,
-		w_ldsity_cluster.ldsity_d_plus,
+		w_ldsity_cluster.ldsity_d_plus, false::boolean as is_aux, true::boolean as is_target,
 		w_ldsity_cluster.geom,
 		NULL::double precision as ldsity_res_D, NULL::double precision as ldsity_res_D_plus,
 		NULL::double precision as pix,  w_ldsity_cluster.sampling_weight as sweight, NULL::double precision as DELTA_T__G_beta,
