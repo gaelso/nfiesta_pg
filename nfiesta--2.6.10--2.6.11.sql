@@ -12,7 +12,6 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-
 -- new lookup_table with estimation_period
 CREATE TABLE @extschema@.c_estimation_period (
 id			serial 		NOT NULL,
@@ -34,6 +33,16 @@ ukey__c_estimation_period__estimate_date_begin_end UNIQUE
 ALTER TABLE @extschema@.c_estimation_period ADD CONSTRAINT
 ukey__c_estimation_period__label UNIQUE
 (label);
+
+GRANT SELECT ON TABLE @extschema@.c_estimation_period TO PUBLIC;
+GRANT SELECT ON SEQUENCE @extschema@.c_estimation_period_id_seq TO PUBLIC;
+
+COMMENT ON TABLE @extschema@.c_estimation_period IS 'Lookup table with estimation periods specifically bounded with two dates (begin, end).';
+COMMENT ON COLUMN @extschema@.c_estimation_period.id IS 'Identificator of the category.';
+COMMENT ON COLUMN @extschema@.c_estimation_period.estimate_date_begin IS 'Begin of the estimation period.';
+COMMENT ON COLUMN @extschema@.c_estimation_period.estimate_date_end IS 'End of the estimation period.';
+COMMENT ON COLUMN @extschema@.c_estimation_period.label IS 'Label of the category.';
+COMMENT ON COLUMN @extschema@.c_estimation_period.description IS 'Detailed description of the category.';
 
 INSERT INTO @extschema@.c_estimation_period (estimate_date_begin, estimate_date_end)
 SELECT DISTINCT estimate_date_begin, estimate_date_end
@@ -65,8 +74,6 @@ USING btree (estimation_cell, estimation_period, target_variable, phase_estimate
 ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_begin;
 ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_end;
 
--- sequence privileges
-
 -- lookup for panel and refyearset groups
 CREATE TABLE @extschema@.c_panel_refyearset_group (
 id		serial		NOT NULL,
@@ -77,6 +84,15 @@ reference_year_sets integer[],
 CONSTRAINT pkey__c_panel_refyearset_group__id PRIMARY KEY (id)
 );
 
+GRANT SELECT ON TABLE @extschema@.c_panel_refyearset_group TO PUBLIC;
+GRANT SELECT ON SEQUENCE @extschema@.c_panel_refyearset_group_id_seq TO PUBLIC;
+
+COMMENT ON TABLE @extschema@.c_panel_refyearset_group IS 'Lookup table with named aggregated sets of panels and corresponding reference year sets.';
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.id IS 'Identificator of the category.';
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.label IS 'Label of the category.';
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.description IS 'Detailed description of the category.';
+
+-- addition of reference in t_total_estimate_conf
 ALTER TABLE @extschema@.t_total_estimate_conf ADD COLUMN panel_refyearset_group integer;
 
 ALTER TABLE @extschema@.t_total_estimate_conf ADD CONSTRAINT
@@ -105,6 +121,16 @@ ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
 fkey__t_panel_refyearset_group__t_reference_year_set FOREIGN KEY (reference_year_set)
 REFERENCES @extschema@.t_reference_year_set (id);
 
+GRANT SELECT ON TABLE @extschema@.t_panel_refyearset_group TO PUBLIC;
+GRANT SELECT ON SEQUENCE @extschema@.t_panel_refyearset_group_id_seq TO PUBLIC;
+
+COMMENT ON TABLE @extschema@.t_panel_refyearset_group IS 'Concrete group of panels and corresponding reference year sets under the labeled lookup item.';
+COMMENT ON COLUMN @extschema@.t_panel_refyearset_group.panel_refyearset_group IS 'Identificator of the group, foreign key to table c_panel_refyearset_group.';
+COMMENT ON COLUMN @extschema@.t_panel_refyearset_group.panel IS 'Identificator of the panel, foreign key to table t_panel.';
+COMMENT ON COLUMN @extschema@.t_panel_refyearset_group.reference_year_set IS 'Identificator of the reference year set, foregin key to table t_reference_year_set.';
+
+
+-- data
 WITH w_array AS (
 	SELECT 	total_estimate_conf, 
 		array_agg(t1.panel ORDER BY t1.panel, t1.reference_year_set) AS panels, 
@@ -169,8 +195,16 @@ FROM
 	) AS t1
 WHERE t_total_estimate_conf.id = t1.total_estimate_conf;
 
+-- deletion of redundant columns
+ALTER TABLE @extschema@.c_panel_refyearset_group DROP COLUMN panels;
+ALTER TABLE @extschema@.c_panel_refyearset_group DROP COLUMN reference_year_sets;
 
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_estimation_period','');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_panel_refyearset_group','');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_panel_refyearset_group','');
 
+-- drop of current table which holds combination of panels and reference_year_sets
+DROP TABLE @extschema@.t_panel2total_2ndph_estimate_conf;
 
 
 -- <view name="v_add_res_total_attr" schema="extschema" src="views/extschema/v_add_res_total_attr.sql">
