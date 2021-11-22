@@ -32,7 +32,7 @@
 -- DROP FUNCTION nfiesta_test.fn_add_aux_total_attr(integer);
 
 CREATE OR REPLACE FUNCTION nfiesta_test.fn_add_aux_total_attr(
-    IN variables integer--[]
+    IN variables integer[]
 )
   RETURNS TABLE(
 	estimation_cell		integer,
@@ -46,8 +46,11 @@ CREATE OR REPLACE FUNCTION nfiesta_test.fn_add_aux_total_attr(
 $BODY$
 DECLARE
 	_complete_query text;
+	_array_text text;
 BEGIN
 	--------------------------------QUERY--------------------------------
+	_array_text := quote_literal(variables::text);
+	--raise notice 'variables: %',  _array_text;
 	_complete_query := '
 with w_auxtotal_cell_var as not materialized (
 	select
@@ -55,7 +58,7 @@ with w_auxtotal_cell_var as not materialized (
 		t_aux_total.aux_total,
 		t_aux_total.variable
 	from nfiesta_test.t_aux_total
-	where t_aux_total.is_latest and t_aux_total.variable = ' || variables || ' --&& ' || variables || '
+	where t_aux_total.is_latest and t_aux_total.variable IN (SELECT UNNEST(' || _array_text || '::integer[]))
 )
 , w_node_sum as (
 	select
@@ -110,20 +113,20 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function nfiesta_test.fn_add_aux_total_attr(integer/*[]*/) is
-	'Function showing auxiliary total attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.';
+comment on function nfiesta_test.fn_add_aux_total_attr(integer[]) is
+	'Function showing auxiliary total attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.'
+'Auxiliary total estimation cell. FKEY to c_estimation_cell.id.'
+'Auxiliary total attribute -- variable. FKEY to t_variable.id.'
+'Aggregated class auxiliary total.'
+'Sum of sub-classes auxiliary totals (belonging to aggregated class).'
+'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.'
+'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.'
+'Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.'
+;
 
-/*'Auxiliary total estimation cell. FKEY to c_estimation_cell.id.';
-'Auxiliary total attribute -- variable. FKEY to t_variable.id.';
-'Aggregated class auxiliary total.';
-'Sum of sub-classes auxiliary totals (belonging to aggregated class).';
-'Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.';
-'Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.';
-'Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.';
-*/
 GRANT EXECUTE ON FUNCTION nfiesta_test.fn_add_aux_total_attr TO PUBLIC;
 
 --test
---select nfiesta_test.fn_add_aux_total_attr(5);
+select (nfiesta_test.fn_add_aux_total_attr(ARRAY[1,2,3,4,5,6])).*;
 
 -- </function>
