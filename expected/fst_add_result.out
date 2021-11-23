@@ -649,7 +649,7 @@ select estimation_cell, aux_conf, force_synthetic, denominator,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_res_ratio_attr
 where diff > 0.01 or diff is null
-order by variable, aux_conf, force_synthetic, denominator, estimation_cell;
+order by variable, aux_conf, force_synthetic, denominator, estimation_cell, variables_def;
  estimation_cell | aux_conf | force_synthetic | denominator | estimate_conf | variable |  point_est   | point_est_sum | variables_def | variables_found | estimate_confs_found |     diff     
 -----------------+----------+-----------------+-------------+---------------+----------+--------------+---------------+---------------+-----------------+----------------------+--------------
               46 |        4 | f               |         184 |          1387 |        1 | 0.2446522872 |               | {7,8}         | {NULL}          | {NULL}               |             
@@ -1399,8 +1399,8 @@ order by variable, aux_conf, force_synthetic, denominator, estimation_cell;
               81 |       15 | f               |         324 |          1430 |        3 | 0.1068117755 |               | {11,12}       | {NULL}          | {NULL}               |             
               81 |       15 | t               |         324 |          1431 |        3 | 0.1134899247 |               | {11,12}       | {NULL}          | {NULL}               |             
               32 |       16 | f               |         128 |          1347 |        3 | 0.3160224699 |               | {11,12}       | {NULL}          | {NULL}               |             
-              83 |       16 | f               |         332 |          1437 |        3 | 0.4494798639 |               | {11,12}       | {NULL}          | {NULL}               |             
               83 |       16 | f               |         332 |          1437 |        3 | 0.4494798639 |  0.4383721378 | {1,2}         | {1}             | {1439}               | 2.5338576712
+              83 |       16 | f               |         332 |          1437 |        3 | 0.4494798639 |               | {11,12}       | {NULL}          | {NULL}               |             
               83 |       16 | t               |         332 |          1436 |        3 | 0.4574625103 |               | {11,12}       | {NULL}          | {NULL}               |             
                2 |       17 | f               |           8 |          1294 |        3 | 0.8782581814 |               | {11,12}       | {NULL}          | {NULL}               |             
               33 |       17 | f               |         132 |          1350 |        3 | 0.5891823582 |               | {11,12}       | {NULL}          | {NULL}               |             
@@ -1475,8 +1475,8 @@ order by variable, aux_conf, force_synthetic, denominator, estimation_cell;
               22 |          |                 |          88 |           574 |        3 | 0.3408693864 |               | {11,12}       | {NULL}          | {NULL}               |             
               23 |          |                 |          92 |           577 |        3 | 0.3129755688 |               | {11,12}       | {NULL}          | {NULL}               |             
               24 |          |                 |          96 |           580 |        3 | 0.3318362894 |               | {11,12}       | {NULL}          | {NULL}               |             
-              25 |          |                 |         100 |           583 |        3 |              |               | {11,12}       | {NULL}          | {NULL}               |             
               25 |          |                 |         100 |           583 |        3 |              |               | {1,2}         | {1,2}           | {581,582}            |             
+              25 |          |                 |         100 |           583 |        3 |              |               | {11,12}       | {NULL}          | {NULL}               |             
               26 |          |                 |         104 |           586 |        3 | 0.1747481780 |               | {11,12}       | {NULL}          | {NULL}               |             
               27 |          |                 |         108 |           589 |        3 | 0.3364214109 |               | {11,12}       | {NULL}          | {NULL}               |             
               28 |          |                 |         112 |           592 |        3 | 0.3516484572 |               | {11,12}       | {NULL}          | {NULL}               |             
@@ -1578,10 +1578,10 @@ order by variable, aux_conf, force_synthetic, denominator, estimation_cell;
              122 |          |                 |         488 |           874 |        3 | 0.4827586207 |               | {11,12}       | {NULL}          | {NULL}               |             
              123 |          |                 |         492 |           877 |        3 |              |               | {1,2}         | {1,2}           | {875,876}            |             
              123 |          |                 |         492 |           877 |        3 |              |               | {11,12}       | {NULL}          | {NULL}               |             
-             124 |          |                 |         496 |           880 |        3 |              |               | {11,12}       | {NULL}          | {NULL}               |             
              124 |          |                 |         496 |           880 |        3 |              |               | {1,2}         | {1,2}           | {878,879}            |             
-             125 |          |                 |         500 |           883 |        3 |              |               | {11,12}       | {NULL}          | {NULL}               |             
+             124 |          |                 |         496 |           880 |        3 |              |               | {11,12}       | {NULL}          | {NULL}               |             
              125 |          |                 |         500 |           883 |        3 |              |               | {1,2}         | {1,2}           | {881,882}            |             
+             125 |          |                 |         500 |           883 |        3 |              |               | {11,12}       | {NULL}          | {NULL}               |             
              126 |          |                 |         504 |           886 |        3 |              |               | {1,2}         | {1,2}           | {884,885}            |             
              126 |          |                 |         504 |           886 |        3 |              |               | {11,12}       | {NULL}          | {NULL}               |             
              127 |          |                 |         508 |           889 |        3 |              |               | {1,2}         | {1,2}           | {887,888}            |             
