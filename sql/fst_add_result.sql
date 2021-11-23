@@ -4,7 +4,7 @@ select estimation_cell, aux_conf, force_synthetic,
 	round(diff::numeric, 10) as diff
 from (select (nfiesta_test.fn_add_res_total_attr((select array_agg(id order by id) from nfiesta_test.t_estimate_conf))).*) as fn
 where diff > 0.01 or diff is null
-order by variable, aux_conf, force_synthetic, estimation_cell;
+order by variable, aux_conf, force_synthetic, estimation_cell, variables_def;
 
 select variable, aux_conf, force_synthetic,
 	estimate_conf, estimation_cell, round(point_est::numeric, 10) as point_est,
