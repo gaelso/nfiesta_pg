@@ -4,7 +4,7 @@ select estimation_cell, aux_conf, force_synthetic,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_res_total_attr
 where diff > 0.01 or diff is null
-order by variable, aux_conf, force_synthetic, estimation_cell;
+order by variable, aux_conf, force_synthetic, estimation_cell, variables_def;
  estimation_cell | aux_conf | force_synthetic | estimate_conf | variable |     point_est     |  point_est_sum   | variables_def | variables_found | estimate_confs_found |     diff     
 -----------------+----------+-----------------+---------------+----------+-------------------+------------------+---------------+-----------------+----------------------+--------------
               46 |        4 | f               |           984 |        1 |    735.4229870877 |                  | {7,8}         | {NULL}          | {NULL}               |             
@@ -412,8 +412,8 @@ order by variable, aux_conf, force_synthetic, estimation_cell;
               81 |       15 | f               |          1028 |        3 |   6365.9849142387 |                  | {11,12}       | {NULL}          | {NULL}               |             
               81 |       15 | t               |          1029 |        3 |   6764.0027956674 |                  | {11,12}       | {NULL}          | {NULL}               |             
               32 |       16 | f               |           944 |        3 |  79152.4211068319 |                  | {11,12}       | {NULL}          | {NULL}               |             
-              83 |       16 | f               |          1036 |        3 |  28155.1180392168 |                  | {11,12}       | {NULL}          | {NULL}               |             
               83 |       16 | f               |          1036 |        3 |  28155.1180392168 | 27459.3375092802 | {1,2}         | {1}             | {1038}               | 2.5338576712
+              83 |       16 | f               |          1036 |        3 |  28155.1180392168 |                  | {11,12}       | {NULL}          | {NULL}               |             
               83 |       16 | t               |          1035 |        3 |  28655.1456736583 |                  | {11,12}       | {NULL}          | {NULL}               |             
                2 |       17 | f               |           891 |        3 |  56856.9707261059 |                  | {11,12}       | {NULL}          | {NULL}               |             
               33 |       17 | f               |           947 |        3 | 121261.4517938040 |                  | {11,12}       | {NULL}          | {NULL}               |             
