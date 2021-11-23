@@ -22,7 +22,7 @@ select estimation_cell, aux_conf, force_synthetic, denominator,
 	round(diff::numeric, 10) as diff
 from nfiesta_test.v_add_res_ratio_attr
 where diff > 0.01 or diff is null
-order by variable, aux_conf, force_synthetic, denominator, estimation_cell;
+order by variable, aux_conf, force_synthetic, denominator, estimation_cell, variables_def;
 
 ------------------------------------------
 
