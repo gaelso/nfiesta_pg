@@ -29,6 +29,6 @@ select variable,
 	round(aux_total_sum::numeric, 10) as aux_total_sum,
 	estimation_cells_def, estimation_cells_found,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_add_aux_total_geo
+from (select (nfiesta_test.fn_add_aux_total_geo((select array_agg(id order by id) from nfiesta_test.c_estimation_cell))).*) as fn
 where diff > 0.01 or diff is null
 order by estimation_cell, variable;

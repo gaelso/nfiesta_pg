@@ -100,6 +100,7 @@ $BODY$
 
 comment on function @extschema@.fn_add_aux_total_attr(integer[]) is
 	'Function showing auxiliary total attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+Function input argument is array of attributes -- variables (FKEY to t_variable.id).
 Resulting table has following columns:
 Auxiliary total estimation cell. FKEY to c_estimation_cell.id.
 Auxiliary total attribute -- variable. FKEY to t_variable.id.
