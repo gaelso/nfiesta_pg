@@ -112,5 +112,3 @@ Relative difference between aggregated class auxiliary total and sum of sub-clas
 ;
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_aux_total_geo TO PUBLIC;
-
-
