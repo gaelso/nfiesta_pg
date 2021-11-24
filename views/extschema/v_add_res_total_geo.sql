@@ -28,12 +28,12 @@ with w_res_cell_var as not materialized (
 	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
 	inner join (
 		select
-			total_estimate_conf, stratum, array_agg(t_panel.id order by t_panel.id) as panels
-		from @extschema@.t_panel2total_2ndph_estimate_conf
-		inner join @extschema@.t_panel on (t_panel2total_2ndph_estimate_conf.panel = t_panel.id)
-		group by total_estimate_conf, stratum
+			panel_refyearset_group, stratum, array_agg(t_panel.id order by t_panel.id) as panels
+		from @extschema@.t_panel_refyearset_group
+		inner join @extschema@.t_panel on (t_panel_refyearset_group.panel = t_panel.id)
+		group by panel_refyearset_group, stratum
 		) as est_conf_stratum
-		ON est_conf_stratum.total_estimate_conf = t_total_estimate_conf.id
+		ON est_conf_stratum.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
 	where t_estimate_conf.estimate_type = 1
 	and t_result.is_latest
 	group by

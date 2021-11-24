@@ -54,8 +54,8 @@ WITH
 w_plot AS MATERIALIZED (
 	select
 		f_p_plot.gid, t_total_estimate_conf.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
-		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel2total_2ndph_estimate_conf.reference_year_set,
-		t_panel2total_2ndph_estimate_conf.panel,
+		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel_refyearset_group.reference_year_set,
+		t_panel_refyearset_group.panel,
 		f_p_plot.geom,
 		cm_cluster2panel_mapping.sampling_weight,
 		case when t_cluster_configuration.cluster_design then
@@ -65,8 +65,9 @@ w_plot AS MATERIALIZED (
 		end as lambda_d_plus,
 		plots_per_cluster, t_total_estimate_conf.target_variable as target_attributes
 	from @extschema@.t_total_estimate_conf
-	inner join @extschema@.t_panel2total_2ndph_estimate_conf on t_total_estimate_conf.id = t_panel2total_2ndph_estimate_conf.total_estimate_conf
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2total_2ndph_estimate_conf.panel
+	inner join @extschema@.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join @extschema@.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
 	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
