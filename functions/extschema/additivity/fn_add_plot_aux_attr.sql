@@ -17,7 +17,8 @@
 -- DROP FUNCTION @extschema@.fn_add_plot_aux_attr(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_aux_attr(
-    IN variables integer[]
+	IN variables integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	plot			integer,
@@ -98,7 +99,9 @@ with w_plot_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -110,17 +113,19 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_aux_attr(integer[]) is
-	'Function showing plot level auxiliary local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of auxiliary local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
-Function input argument is array of attributes -- variables (FKEY to t_variable.id).
+comment on function @extschema@.fn_add_plot_aux_attr(integer[], double precision, boolean) is
+'Function showing plot level auxiliary local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of auxiliary local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+Function input argument is:
+ * Array of attributes -- variables (FKEY to t_variable.id).
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Plot. FKEY to f_p_plot.gid.
-Auxiliary total attribute -- variable. FKEY to t_variable.id.
-Aggregated class local density.
-Sum of sub-classes local densities (belonging to aggregated class).
-Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
-Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
-Relative difference between aggregated class local densities and sum of sub-classes local densities.';
-;
+ * Plot. FKEY to f_p_plot.gid.
+ * Auxiliary total attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class local density.
+ * Sum of sub-classes local densities (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
+ * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_aux_attr TO PUBLIC;

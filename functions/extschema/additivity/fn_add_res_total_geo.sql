@@ -17,7 +17,8 @@
 -- DROP FUNCTION @extschema@.fn_add_res_total_geo(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_res_total_geo(
-    IN est_confs integer[]
+	IN est_confs integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	variable		integer,
@@ -141,7 +142,9 @@ with w_res_cell_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -153,20 +156,23 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_res_total_geo(integer[]) is
+comment on function @extschema@.fn_add_res_total_geo(integer[], double precision, boolean) is
 	'Fnction showing total estimates geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.
-Function input argument is array of estimate configuration ids. FKEY to t_estimate_conf.id.
+Function input argument is:
+ * Array of estimate configuration ids. FKEY to t_estimate_conf.id.
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Estimate attribute -- variable. FKEY to t_variable.id.
-Estimate auxiliary configuration. FKEY to t_aux_conf.id.
-Parameter showing whether estimate is forced to be synthetic.
-Estimate configuration id. FKEY to t_estimate_conf.id.
-Estimate estimation cell. FKEY to c_estimation_cell.id.
-Aggregated class point estimate.
-Sum of sub-classes point estimates (belonging to aggregated class).
-Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.
-Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.
-Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
-Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+ * Estimate attribute -- variable. FKEY to t_variable.id.
+ * Estimate auxiliary configuration. FKEY to t_aux_conf.id.
+ * Parameter showing whether estimate is forced to be synthetic.
+ * Estimate configuration id. FKEY to t_estimate_conf.id.
+ * Estimate estimation cell. FKEY to c_estimation_cell.id.
+ * Aggregated class point estimate.
+ * Sum of sub-classes point estimates (belonging to aggregated class).
+ * Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.
+ * Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.
+ * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
+ * Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_geo TO PUBLIC;

@@ -17,7 +17,8 @@
 -- DROP FUNCTION @extschema@.fn_add_aux_total_geo(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_aux_total_geo(
-    IN estimation_cells integer[]
+	IN estimation_cells integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	variable		integer,
@@ -86,7 +87,9 @@ with w_auxtotal_cell_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -98,17 +101,19 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_aux_total_geo(integer[]) is
-	'Function showing auxiliary total geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.
-Function input argument is array of esimation cells (FKEY to c_estimation_cell.id).
+comment on function @extschema@.fn_add_aux_total_geo(integer[], double precision, boolean) is
+'Function showing auxiliary total geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.
+Function input argument is:
+ * Aarray of esimation cells (FKEY to c_estimation_cell.id).
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Auxiliary total attribute -- variable. FKEY to t_variable.id.
-Auxiliary total estimation cell. FKEY to c_estimation_cell.id.
-Aggregated class auxiliary total.
-Sum of sub-classes auxiliary totals (belonging to aggregated class).
-Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.
-Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.
-Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.'
-;
+ * Auxiliary total attribute -- variable. FKEY to t_variable.id.
+ * Auxiliary total estimation cell. FKEY to c_estimation_cell.id.
+ * Aggregated class auxiliary total.
+ * Sum of sub-classes auxiliary totals (belonging to aggregated class).
+ * Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.
+ * Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.
+ * Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_aux_total_geo TO PUBLIC;

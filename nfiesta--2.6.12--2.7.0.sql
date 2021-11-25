@@ -32,7 +32,8 @@
 -- DROP FUNCTION @extschema@.fn_add_aux_total_attr(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_aux_total_attr(
-    IN variables integer[]
+	IN variables integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	estimation_cell		integer,
@@ -101,7 +102,9 @@ with w_auxtotal_cell_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -113,18 +116,20 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_aux_total_attr(integer[]) is
-	'Function showing auxiliary total attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
-Function input argument is array of attributes -- variables (FKEY to t_variable.id).
+comment on function @extschema@.fn_add_aux_total_attr(integer[], double precision, boolean) is
+'Function showing auxiliary total attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+Function input argument is:
+ * Array of attributes -- variables (FKEY to t_variable.id).
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Auxiliary total estimation cell. FKEY to c_estimation_cell.id.
-Auxiliary total attribute -- variable. FKEY to t_variable.id.
-Aggregated class auxiliary total.
-Sum of sub-classes auxiliary totals (belonging to aggregated class).
-Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
-Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
-Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.'
-;
+ * Auxiliary total estimation cell. FKEY to c_estimation_cell.id.
+ * Auxiliary total attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class auxiliary total.
+ * Sum of sub-classes auxiliary totals (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
+ * Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_aux_total_attr TO PUBLIC;
 
@@ -150,7 +155,8 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_aux_total_attr TO PUBLIC;
 -- DROP FUNCTION @extschema@.fn_add_aux_total_geo(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_aux_total_geo(
-    IN estimation_cells integer[]
+	IN estimation_cells integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	variable		integer,
@@ -219,7 +225,9 @@ with w_auxtotal_cell_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -231,18 +239,20 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_aux_total_geo(integer[]) is
-	'Function showing auxiliary total geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.
-Function input argument is array of esimation cells (FKEY to c_estimation_cell.id).
+comment on function @extschema@.fn_add_aux_total_geo(integer[], double precision, boolean) is
+'Function showing auxiliary total geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.
+Function input argument is:
+ * Aarray of esimation cells (FKEY to c_estimation_cell.id).
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Auxiliary total attribute -- variable. FKEY to t_variable.id.
-Auxiliary total estimation cell. FKEY to c_estimation_cell.id.
-Aggregated class auxiliary total.
-Sum of sub-classes auxiliary totals (belonging to aggregated class).
-Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.
-Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.
-Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.'
-;
+ * Auxiliary total attribute -- variable. FKEY to t_variable.id.
+ * Auxiliary total estimation cell. FKEY to c_estimation_cell.id.
+ * Aggregated class auxiliary total.
+ * Sum of sub-classes auxiliary totals (belonging to aggregated class).
+ * Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.
+ * Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.
+ * Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_aux_total_geo TO PUBLIC;
 
@@ -268,7 +278,8 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_aux_total_geo TO PUBLIC;
 -- DROP FUNCTION @extschema@.fn_add_plot_aux_attr(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_aux_attr(
-    IN variables integer[]
+	IN variables integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	plot			integer,
@@ -349,7 +360,9 @@ with w_plot_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -361,18 +374,20 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_aux_attr(integer[]) is
-	'Function showing plot level auxiliary local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of auxiliary local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
-Function input argument is array of attributes -- variables (FKEY to t_variable.id).
+comment on function @extschema@.fn_add_plot_aux_attr(integer[], double precision, boolean) is
+'Function showing plot level auxiliary local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of auxiliary local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+Function input argument is:
+ * Array of attributes -- variables (FKEY to t_variable.id).
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Plot. FKEY to f_p_plot.gid.
-Auxiliary total attribute -- variable. FKEY to t_variable.id.
-Aggregated class local density.
-Sum of sub-classes local densities (belonging to aggregated class).
-Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
-Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
-Relative difference between aggregated class local densities and sum of sub-classes local densities.';
-;
+ * Plot. FKEY to f_p_plot.gid.
+ * Auxiliary total attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class local density.
+ * Sum of sub-classes local densities (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
+ * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_aux_attr TO PUBLIC;
 
@@ -398,7 +413,8 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_aux_attr TO PUBLIC;
 -- DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_target_attr(
-    IN variables integer[]
+	IN variables integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	plot			integer,
@@ -480,7 +496,9 @@ with w_plot_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -492,19 +510,21 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_target_attr(integer[]) is
-	'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
-Function input argument is array of attributes -- variables (FKEY to t_variable.id).
+comment on function @extschema@.fn_add_plot_target_attr(integer[], double precision, boolean) is
+'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+Function input argument is:
+ * Array of attributes -- variables (FKEY to t_variable.id).
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Plot. FKEY to f_p_plot.gid.
-Reference year set. FKEY to t_reference_year_set.id.
-Target total attribute -- variable. FKEY to t_variable.id.
-Aggregated class local density.
-Sum of sub-classes local densities (belonging to aggregated class).
-Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
-Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
-Relative difference between aggregated class local densities and sum of sub-classes local densities.';
-;
+ * Plot. FKEY to f_p_plot.gid.
+ * Reference year set. FKEY to t_reference_year_set.id.
+ * Target total attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class local density.
+ * Sum of sub-classes local densities (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
+ * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_target_attr TO PUBLIC;
 
@@ -530,7 +550,8 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_target_attr TO PUBLIC;
 -- DROP FUNCTION @extschema@.fn_add_res_ratio_attr(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_res_ratio_attr(
-    IN est_confs integer[]
+	IN est_confs integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	estimation_cell		integer,
@@ -643,7 +664,9 @@ with w_res_cell_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -655,22 +678,25 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_res_ratio_attr(integer[]) is
-	'Function showing ratio estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
-Function input argument is array of estimate configuration ids. FKEY to t_estimate_conf.id.
+comment on function @extschema@.fn_add_res_ratio_attr(integer[], double precision, boolean) is
+'Function showing ratio estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+Function input argument is:
+ * Array of estimate configuration ids. FKEY to t_estimate_conf.id.
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Estimate estimation cell. FKEY to c_estimation_cell.id.
-Estimate auxiliary configuration. FKEY to t_aux_conf.id.
-Parameter showing whether estimate is forced to be synthetic.
-Estimate configuration id. FKEY to t_estimate_conf.id.
-Estimate configuration id of denominator. FKEY to t_estimate_conf.id.
-Estimate attribute -- variable. FKEY to t_variable.id.
-Aggregated class point estimate.
-Sum of sub-classes point estimates (belonging to aggregated class).
-Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
-Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
-Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
-Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+ * Estimate estimation cell. FKEY to c_estimation_cell.id.
+ * Estimate auxiliary configuration. FKEY to t_aux_conf.id.
+ * Parameter showing whether estimate is forced to be synthetic.
+ * Estimate configuration id. FKEY to t_estimate_conf.id.
+ * Estimate configuration id of denominator. FKEY to t_estimate_conf.id.
+ * Estimate attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class point estimate.
+ * Sum of sub-classes point estimates (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
+ * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
+ * Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_ratio_attr TO PUBLIC;
 
@@ -696,7 +722,8 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_ratio_attr TO PUBLIC;
 -- DROP FUNCTION @extschema@.fn_add_res_total_attr(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_res_total_attr(
-    IN est_confs integer[]
+	IN est_confs integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	estimation_cell		integer,
@@ -808,7 +835,9 @@ with w_res_cell_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -820,21 +849,24 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_res_total_attr(integer[]) is
+comment on function @extschema@.fn_add_res_total_attr(integer[], double precision, boolean) is
 	'Function showing total estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
-Function input argument is array of estimate configuration ids. FKEY to t_estimate_conf.id.
+Function input argument is:
+ * Array of estimate configuration ids. FKEY to t_estimate_conf.id.
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Estimate estimation cell. FKEY to c_estimation_cell.id.
-Estimate auxiliary configuration. FKEY to t_aux_conf.id.
-Parameter showing whether estimate is forced to be synthetic.
-Estimate configuration id. FKEY to t_estimate_conf.id.
-Estimate attribute -- variable. FKEY to t_variable.id.
-Aggregated class point estimate.
-Sum of sub-classes point estimates (belonging to aggregated class).
-Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
-Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
-Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
-Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+ * Estimate estimation cell. FKEY to c_estimation_cell.id.
+ * Estimate auxiliary configuration. FKEY to t_aux_conf.id.
+ * Parameter showing whether estimate is forced to be synthetic.
+ * Estimate configuration id. FKEY to t_estimate_conf.id.
+ * Estimate attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class point estimate.
+ * Sum of sub-classes point estimates (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
+ * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
+ * Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_attr TO PUBLIC;
 
@@ -860,7 +892,8 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_attr TO PUBLIC;
 -- DROP FUNCTION @extschema@.fn_add_res_total_geo(integer);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_res_total_geo(
-    IN est_confs integer[]
+	IN est_confs integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	variable		integer,
@@ -984,7 +1017,9 @@ with w_res_cell_var as not materialized (
 		end as diff
 	from w_edge_sum
 )
-select * from w_diff order by diff desc
+select * from w_diff
+where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+order by diff desc
 ;
 ';
 
@@ -996,21 +1031,24 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_res_total_geo(integer[]) is
+comment on function @extschema@.fn_add_res_total_geo(integer[], double precision, boolean) is
 	'Fnction showing total estimates geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.
-Function input argument is array of estimate configuration ids. FKEY to t_estimate_conf.id.
+Function input argument is:
+ * Array of estimate configuration ids. FKEY to t_estimate_conf.id.
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
-Estimate attribute -- variable. FKEY to t_variable.id.
-Estimate auxiliary configuration. FKEY to t_aux_conf.id.
-Parameter showing whether estimate is forced to be synthetic.
-Estimate configuration id. FKEY to t_estimate_conf.id.
-Estimate estimation cell. FKEY to c_estimation_cell.id.
-Aggregated class point estimate.
-Sum of sub-classes point estimates (belonging to aggregated class).
-Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.
-Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.
-Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
-Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+ * Estimate attribute -- variable. FKEY to t_variable.id.
+ * Estimate auxiliary configuration. FKEY to t_aux_conf.id.
+ * Parameter showing whether estimate is forced to be synthetic.
+ * Estimate configuration id. FKEY to t_estimate_conf.id.
+ * Estimate estimation cell. FKEY to c_estimation_cell.id.
+ * Aggregated class point estimate.
+ * Sum of sub-classes point estimates (belonging to aggregated class).
+ * Estimation cells defined in hierarchy (v_estimation_cell_hierarchy). Array of FKEYs to c_estimation_cell.id.
+ * Estimation cells found in data (t_result). Array of FKEYs to c_estimation_cell.id.
+ * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
+ * Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_geo TO PUBLIC;
 
