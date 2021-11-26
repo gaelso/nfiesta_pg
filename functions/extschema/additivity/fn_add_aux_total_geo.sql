@@ -104,7 +104,7 @@ $BODY$
 comment on function @extschema@.fn_add_aux_total_geo(integer[], double precision, boolean) is
 'Function showing auxiliary total geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.
 Function input argument is:
- * Aarray of esimation cells (FKEY to c_estimation_cell.id).
+ * Aarray of esimation cells (FKEY to c_estimation_cell.id). All est. cells to be checked (aggregated class together with sub-classes) need to be passed.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
