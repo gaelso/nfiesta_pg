@@ -147,7 +147,7 @@ $BODY$
 comment on function @extschema@.fn_add_res_total_attr(integer[], double precision, boolean) is
 	'Function showing total estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
 Function input argument is:
- * Array of estimate configuration ids. FKEY to t_estimate_conf.id.
+ * Array of estimate configuration ids. FKEY to t_estimate_conf.id. All est. conf. ids to be checked (aggregated class together with sub-classes) need to be passed.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
