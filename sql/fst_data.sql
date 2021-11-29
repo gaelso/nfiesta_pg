@@ -493,6 +493,15 @@ select
 	sampling_weight
 from csv.clusters;
 
+with w_data as (
+	select panel, sum(sampling_weight) as sweight_panel_sum
+	from nfiesta_test.cm_cluster2panel_mapping
+	group by panel order by panel
+)
+update nfiesta_test.t_panel set sweight_panel_sum = w_data.sweight_panel_sum
+from w_data
+where t_panel.id = w_data.panel;
+
 --
 -- Data for Name: f_p_plot; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
