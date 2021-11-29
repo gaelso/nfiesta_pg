@@ -12,5 +12,5 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-alter table @extschema@.t_panel add column sweight_panel_sum double precision;
+alter table @extschema@.t_panel add column sweight_panel_sum double precision not null;
 comment on column @extschema@.t_panel.sweight_panel_sum is 'Sum of sampling weights for all sampling units in the panel.';
