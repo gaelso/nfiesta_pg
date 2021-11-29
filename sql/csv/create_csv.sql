@@ -66,9 +66,6 @@ CREATE OR REPLACE TEMPORARY VIEW v_panels AS (
 		t_panel.panel,
 		t_panel.label,
 		t_cluster_configuration.cluster_configuration,
-		t_panel.cluster_count,
-		t_panel.plot_count,
-		t_panel.sweight_panel_sum,
 		t_panel.comment
 	from nfiesta_test.t_cluster_configuration
 	inner join nfiesta_test.t_panel ON t_panel.cluster_configuration = t_cluster_configuration.id

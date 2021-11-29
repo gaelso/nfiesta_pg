@@ -392,8 +392,6 @@ CREATE FOREIGN TABLE csv.panels (
 	panel			character varying(20)		not null,
 	label			character varying(120)		not null,
 	cluster_configuration	character varying(20)		not null,
-	cluster_count		integer				not null,
-	plot_count		integer				not null,
 	comment			text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/panels.csv' );
