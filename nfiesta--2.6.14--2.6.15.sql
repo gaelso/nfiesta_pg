@@ -1192,6 +1192,7 @@ _param_area_code		varchar;
 _target_label			varchar;
 _model				integer;
 _cell				varchar;
+_panel_refyearset_group		integer;
 BEGIN
 
 -- test for existing g_betas
@@ -1227,7 +1228,7 @@ _target_label := (
 		LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
 		LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 		WHERE
-			t1.id = $4
+			t1.id = _target_variable
 		);
 
 _param_area := (SELECT param_area FROM @extschema@.t_aux_conf WHERE id = $5);
@@ -1266,9 +1267,9 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 			@extschema@.t_panel_refyearset_group AS t1
 		INNER JOIN
 			@extschema@.t_aux_conf AS t2
-		ON	t1.id = t2.panel_refyearset_group
+		ON	t1.panel_refyearset_group = t2.panel_refyearset_group
 		WHERE
-			t2.aux_conf = $5
+			t2.id = _aux_conf
 		INTO _panels_aux;
 
 	-- check of panel2total_2ndph
@@ -1303,7 +1304,7 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 				t6.variable = t7.id
 			WHERE
 				array[t1.id] <@ _stratas AND
-				t7.id = $4 AND 
+				t7.id = _target_variable AND 
 				(t9.reference_date_begin >= _estimate_date_begin AND
 				t9.reference_date_end <= _estimate_date_end)
 			GROUP BY
@@ -1328,7 +1329,8 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 
 		IF _panels != _panels_aux OR _panels IS NULL
 		THEN
-			RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! total_estimate_conf: %, panels: %, panels_aux: %', _total_estimate_conf, _panels, _panels_aux;
+			RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! aux_conf: %, panels: %, panels_aux: %',
+			_aux_conf, _panels, _panels_aux;
 		END IF;
 
 	_panel_refyearset_group := (
@@ -2081,6 +2083,7 @@ create temporary table w_configuration ON COMMIT DROP AS (
 	select
 		t_total_estimate_conf__id[1] as id,
 		t_total_estimate_conf__panel_refyearset_group[1] AS panel_refyearset_group,
+		t_total_estimate_conf__panel_refyearset_group,
 		w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id,
 		w_a.param_area, w_a.estimation_cell as cell, w_a.model, w_a.sigma, w_a.force_synthetic,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
@@ -2088,7 +2091,8 @@ create temporary table w_configuration ON COMMIT DROP AS (
 	inner join @extschema@.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
 	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
-	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
+	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, 
+		w_a.t_total_estimate_conf__id, w_a.t_total_estimate_conf__panel_refyearset_group, w_a.t_aux_conf__id
 	order by id limit 1
 );' using fn_2p_data.conf_id;
 analyze w_configuration;
@@ -2128,7 +2132,7 @@ w_param_area_selection AS NOT MATERIALIZED (
 	from w_configuration
         inner join @extschema@.t_panel_refyearset_group on w_configuration.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
 	--inner join @extschema@.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
-	inner join @extschema@.t_panel ON (t_panel.id = t_panel2total_2ndph_estimate_conf.panel)
+	inner join @extschema@.t_panel ON (t_panel.id = t_panel_refyearset_group.panel)
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
 	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
@@ -2232,7 +2236,7 @@ create temporary table w_strata_sum ON COMMIT DROP as (
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
 	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id

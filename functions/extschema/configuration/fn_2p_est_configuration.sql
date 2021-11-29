@@ -32,6 +32,7 @@ _param_area_code		varchar;
 _target_label			varchar;
 _model				integer;
 _cell				varchar;
+_panel_refyearset_group		integer;
 BEGIN
 
 -- test for existing g_betas
@@ -67,7 +68,7 @@ _target_label := (
 		LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
 		LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 		WHERE
-			t1.id = $4
+			t1.id = _target_variable
 		);
 
 _param_area := (SELECT param_area FROM @extschema@.t_aux_conf WHERE id = $5);
@@ -106,9 +107,9 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 			@extschema@.t_panel_refyearset_group AS t1
 		INNER JOIN
 			@extschema@.t_aux_conf AS t2
-		ON	t1.id = t2.panel_refyearset_group
+		ON	t1.panel_refyearset_group = t2.panel_refyearset_group
 		WHERE
-			t2.aux_conf = $5
+			t2.id = _aux_conf
 		INTO _panels_aux;
 
 	-- check of panel2total_2ndph
@@ -143,7 +144,7 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 				t6.variable = t7.id
 			WHERE
 				array[t1.id] <@ _stratas AND
-				t7.id = $4 AND 
+				t7.id = _target_variable AND 
 				(t9.reference_date_begin >= _estimate_date_begin AND
 				t9.reference_date_end <= _estimate_date_end)
 			GROUP BY
@@ -168,7 +169,8 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 
 		IF _panels != _panels_aux OR _panels IS NULL
 		THEN
-			RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! total_estimate_conf: %, panels: %, panels_aux: %', _total_estimate_conf, _panels, _panels_aux;
+			RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! aux_conf: %, panels: %, panels_aux: %',
+			_aux_conf, _panels, _panels_aux;
 		END IF;
 
 	_panel_refyearset_group := (

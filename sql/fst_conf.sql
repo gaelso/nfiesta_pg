@@ -623,7 +623,9 @@ with w_data (t_panel__panel, f_a_param_area__param_area_code, t_aux_conf__model,
 	INNER JOIN nfiesta_test.f_a_param_area AS t2
 	ON t2.param_area_code = t1.f_a_param_area__param_area_code
 	INNER JOIN nfiesta_test.t_aux_conf AS t3
-	ON t1.t_aux_conf__model = t3.model AND t1.t_aux_conf__sigma = t3.sigma	
+	ON 	t2.gid = t3.param_area AND 
+		t1.t_aux_conf__model = t3.model AND 
+		t1.t_aux_conf__sigma = t3.sigma	
 ),
 w_agg AS (
 		SELECT
@@ -655,7 +657,7 @@ FROM w_ins_c AS t1
 INNER JOIN
 	w_agg AS t2
 ON t1.panels = t2.panels
-WHERE t1.id = t2.aux_conf;
+WHERE t_aux_conf.id = t2.aux_conf;
 
 
 ALTER TABLE nfiesta_test.c_panel_refyearset_group DROP COLUMN panels;

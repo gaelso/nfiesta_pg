@@ -68,6 +68,7 @@ create temporary table w_configuration ON COMMIT DROP AS (
 	select
 		t_total_estimate_conf__id[1] as id,
 		t_total_estimate_conf__panel_refyearset_group[1] AS panel_refyearset_group,
+		t_total_estimate_conf__panel_refyearset_group,
 		w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id,
 		w_a.param_area, w_a.estimation_cell as cell, w_a.model, w_a.sigma, w_a.force_synthetic,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
@@ -75,7 +76,8 @@ create temporary table w_configuration ON COMMIT DROP AS (
 	inner join @extschema@.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
 	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
-	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
+	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, 
+		w_a.t_total_estimate_conf__id, w_a.t_total_estimate_conf__panel_refyearset_group, w_a.t_aux_conf__id
 	order by id limit 1
 );' using fn_2p_data.conf_id;
 analyze w_configuration;
@@ -115,7 +117,7 @@ w_param_area_selection AS NOT MATERIALIZED (
 	from w_configuration
         inner join @extschema@.t_panel_refyearset_group on w_configuration.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
 	--inner join @extschema@.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
-	inner join @extschema@.t_panel ON (t_panel.id = t_panel2total_2ndph_estimate_conf.panel)
+	inner join @extschema@.t_panel ON (t_panel.id = t_panel_refyearset_group.panel)
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
 	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
@@ -219,7 +221,7 @@ create temporary table w_strata_sum ON COMMIT DROP as (
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
 	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
