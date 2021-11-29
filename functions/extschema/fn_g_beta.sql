@@ -34,7 +34,8 @@ WITH
 w_configuration AS MATERIALIZED (
 	select 
 		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_aux_conf.sigma, t_model.description,
-		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes
+		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes,
+		t_aux_conf.panel_refyearset_group
 	from @extschema@.t_aux_conf 
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
 	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
@@ -45,18 +46,19 @@ w_configuration AS MATERIALIZED (
 	SELECT
 		w_configuration.id as conf_id,
 		gid as param_area_gid,
-		geom
+		geom,
+		panel_refyearset_group
 	FROM @extschema@.f_a_param_area
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
 , w_plot AS MATERIALIZED (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
 	select distinct 
 		w_param_area_selection.conf_id, f_p_plot.gid, t_cluster.id as cluster, t_panel.stratum,
-		t_panel2aux_conf.panel, 
+		t_panel_refyearset_group.panel, 
 		f_p_plot.geom
 	from w_param_area_selection 
-	inner join @extschema@.t_panel2aux_conf on w_param_area_selection.conf_id = t_panel2aux_conf.aux_conf
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join @extschema@.t_panel_refyearset_group on w_param_area_selection.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
+	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
 	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
@@ -127,8 +129,8 @@ w_configuration AS MATERIALIZED (
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = w_configuration.id
-	inner join @extschema@.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2aux_conf.panel
+	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
+	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
 	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id

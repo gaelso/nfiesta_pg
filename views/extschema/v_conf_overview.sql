@@ -20,6 +20,7 @@ with w_confs AS MATERIALIZED (
 		t_total_estimate_conf.id as total_estimate_conf,
 		t_total_estimate_conf.panel_refyearset_group,
 		t_aux_conf.id as aux_conf,
+		t_aux_conf.panel_refyearset_group AS aux_conf_prg,
 		t_total_estimate_conf_denom.id as total_estimate_conf__denom,
 		t_aux_conf_denom.id as aux_conf__denom,
 		case 	when 
@@ -98,7 +99,8 @@ with w_confs AS MATERIALIZED (
 		array_agg(t_panel_refyearset_group.reference_year_set order by t_panel_refyearset_group.panel) as ref_year_sets
 	from w_confs
 	inner join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs.panel_refyearset_group)
-	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.panel_refyearset_group, w_confs.aux_conf, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
+	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.panel_refyearset_group, 
+			w_confs.aux_conf, w_confs.aux_conf_prg, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
 			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
 			w_confs.param_area, w_confs.param_area_code,
 			w_confs.model, w_confs.model_description,
@@ -108,10 +110,11 @@ with w_confs AS MATERIALIZED (
 			w_confs.estimate_date_begin, w_confs.estimate_date_end
 )
 	select w_confs_2nd_panels.*,
-		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
+		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as aux_conf_panels
 	from w_confs_2nd_panels
-	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.aux_conf)
-	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.panel_refyearset_group, w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
+	left join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.id = w_confs_2nd_panels.aux_conf_prg)
+	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.panel_refyearset_group, 
+			w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.aux_conf_prg, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
 			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
 			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_code,
 			w_confs_2nd_panels.model, w_confs_2nd_panels.model_description,

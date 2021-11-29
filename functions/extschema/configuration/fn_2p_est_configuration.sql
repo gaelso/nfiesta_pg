@@ -78,17 +78,6 @@ _cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 -- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
 PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
 
--- insert into table t_total_estimate_conf
-INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf)
-VALUES
-	($1, $2, concat('2p;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $4, 2, $6, $5)
-ON CONFLICT (estimation_cell, estimation_period, target_variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0))
-DO NOTHING
-RETURNING id
-INTO _total_estimate_conf;
-
-IF _total_estimate_conf IS NOT NULL THEN
-
 	-- test on param_area_coverage
 		SELECT
 			array_agg(t1.id ORDER BY t1.id)
@@ -112,13 +101,15 @@ IF _total_estimate_conf IS NOT NULL THEN
 
 	-- existing panels configured in panel2aux_conf
 		SELECT
-			array_agg(panel ORDER BY panel)
+			array_agg(t1.panel ORDER BY t1.panel)
 		FROM
-			@extschema@.t_panel2aux_conf AS t1
+			@extschema@.t_panel_refyearset_group AS t1
+		INNER JOIN
+			@extschema@.t_aux_conf AS t2
+		ON	t1.id = t2.panel_refyearset_group
 		WHERE
-			t1.aux_conf = $5
+			t2.aux_conf = $5
 		INTO _panels_aux;
-
 
 	-- check of panel2total_2ndph
 	-- and addition of panels from param_area - is the target variable available not only in cell?
@@ -180,17 +171,21 @@ IF _total_estimate_conf IS NOT NULL THEN
 			RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! total_estimate_conf: %, panels: %, panels_aux: %', _total_estimate_conf, _panels, _panels_aux;
 		END IF;
 
-	-- insert into table t_panel2total_2ndph_estimate_conf
-	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
-	SELECT
-		_total_estimate_conf, panel, reference_year_set
-	FROM
-		unnest(_panels) WITH ORDINALITY AS t1(panel, id)
-	INNER JOIN
-		unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
-	ON
-		t1.id = t2.id;
+	_panel_refyearset_group := (
+				SELECT panel_refyearset_group 
+				FROM @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets, array[_estimation_cell]));
 
+-- insert into table t_total_estimate_conf
+INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf, panel_refyearset_group)
+VALUES
+	($1, $2, concat('2p;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $4, 2, $6, $5, _panel_refyearset_group)
+ON CONFLICT (estimation_cell, estimation_period, target_variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0))
+DO NOTHING
+RETURNING id
+INTO _total_estimate_conf;
+
+IF _total_estimate_conf IS NOT NULL
+THEN
 	-- insert into table t_estimate_conf
 	INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 	SELECT 1, _total_estimate_conf, NULL;
@@ -220,10 +215,10 @@ IF _total_estimate_conf IS NOT NULL THEN
 	THEN
 		RAISE EXCEPTION 'fn_2p_est_configuration: t_aux_total not found! (total_estimate_conf: %)', _total_estimate_conf;
 	END IF;
-
 ELSE
 	RAISE NOTICE 'Required configuration already exists!';
 END IF;
+
 
 RETURN _total_estimate_conf;
 
