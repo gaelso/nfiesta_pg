@@ -1145,7 +1145,7 @@ RETURN QUERY
 	SELECT
 		@extschema@.fn_1p_est_configuration(panel_refyearset_group, estimation_cell, _estimation_period, _note, _target_variable)
 	FROM
-		@extschema@.fn_get_panel_refyearset_group(_panels_used, _refyearsets, _estimation_cells);
+		@extschema@.fn_get_panel_refyearset_group4cells(_panels_used, _refyearsets, _estimation_cells);
 END;
 $function$
 LANGUAGE plpgsql
@@ -1333,9 +1333,16 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 			_aux_conf, _panels, _panels_aux;
 		END IF;
 
-	_panel_refyearset_group := (
+		_panel_refyearset_group := (
 				SELECT panel_refyearset_group 
-				FROM @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets, array[_estimation_cell]));
+				FROM @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets));
+
+		IF _panel_refyearset_group IS NULL
+		THEN
+			_panel_refyearset_group := (
+				SELECT panel_refyearset_group 
+				FROM @extschema@.fn_save_panel_refyearset_group(_panels, _refyearsets));
+		END IF;
 
 -- insert into table t_total_estimate_conf
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf, panel_refyearset_group)
@@ -1632,9 +1639,150 @@ COMMENT ON FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer[], dat
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_get_panel_refyearset_group(integer[], integer[], integer[], varchar, text)
---DROP FUNCTION @extschema@.fn_get_panel_refyearset_group(integer[], integer[], integer[], varchar, text);
+-- Function: @extschema@.fn_get_panel_refyearset_group(integer[], integer[])
+--DROP FUNCTION @extschema@.fn_get_panel_refyearset_group(integer[], integer[]);
 CREATE OR REPLACE FUNCTION @extschema@.fn_get_panel_refyearset_group(
+		_panels integer[], _refyearsets integer[]) 
+RETURNS integer
+AS
+$function$
+DECLARE
+_panel_refyearset_group		integer;
+BEGIN
+
+IF _panels IS NULL THEN
+	RAISE NOTICE 'Input array of panels is NULL!';
+END IF;
+-- test on the same length of each array (except estimation_cells)
+IF
+	array_length(_panels,1) != array_length(_refyearsets,1)
+THEN
+	RAISE EXCEPTION 'Input arrays of panels (%) and refyearsets (%) are not the same length.', _panels, _refyearsets;
+END IF; 
+
+	WITH w_lookup AS (
+		SELECT 	t1.panel_refyearset_group,
+			array_agg(panel ORDER BY panel, reference_year_set) AS panels, 
+			array_agg(reference_year_set ORDER BY panel, reference_year_set) AS refyearsets
+		FROM @extschema@.t_panel_refyearset_group AS t1
+		GROUP BY t1.panel_refyearset_group
+	)
+	SELECT panel_refyearset_group
+	FROM w_lookup
+	WHERE panels = _panels AND refyearsets = _refyearsets
+	INTO _panel_refyearset_group;
+
+	RETURN _panel_refyearset_group;
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+COMMENT ON FUNCTION @extschema@.fn_get_panel_refyearset_group(integer[],integer[]) IS 'Returns identificator of panel_refyearset_group.';
+
+-- </function>
+
+-- <function="fn_save_panel_refyearset_group" schema="extschema" src="functions/extschema/configuration/fn_save_panel_refyearset_group.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_save_panel_refyearset_group(integer[], integer[], varchar, text)
+--DROP FUNCTION @extschema@.fn_save_panel_refyearset_group(integer[], integer[], varchar, text);
+CREATE OR REPLACE FUNCTION @extschema@.fn_save_panel_refyearset_group(
+		_panels integer[], _refyearsets integer[], 
+		_label varchar DEFAULT NULL, _description text DEFAULT NULL)
+RETURNS integer
+AS
+$function$
+DECLARE
+_panel_refyearset_group		integer;
+BEGIN
+
+IF _panels IS NULL THEN
+	RAISE NOTICE 'Input array of panels is NULL!';
+END IF;
+-- test on the same length of each array (except estimation_cells)
+IF
+	array_length(_panels,1) != array_length(_refyearsets,1)
+THEN
+	RAISE EXCEPTION 'Input arrays of panels (%) and refyearsets (%) are not the same length.', _panels, _refyearsets;
+END IF; 
+
+	SELECT @extschema@.fn_save_panel_refyearset_group (_panels, _refyearsets)
+	INTO _panel_refyearset_group;
+
+	IF _panel_refyearset_group IS NULL
+	THEN
+		IF _label IS NULL THEN
+			_label := concat('no_of_panels: ',
+					(SELECT count(id)::text FROM @extschema@.t_panel
+					WHERE array[id] <@ _panels_ec),
+					';',
+					(SELECT concat(min(reference_date_begin)::text,'-',max(reference_date_end)::text) 
+					FROM @extschema@.t_reference_year_set
+					WHERE array[id] <@ _refyearsets_ec)
+					);
+		END IF;
+
+		IF _description IS NULL THEN
+			_description := _label;
+		END IF;
+
+		INSERT INTO @extschema@.c_panel_refyearset_group (label, description)
+		SELECT _label, _description
+		RETURNING id INTO _panel_refyearset_group;
+
+		INSERT INTO @extschema@.t_panel_refyearset_group (panel_refyearset_group, panel, reference_year_set)
+		SELECT
+			_panel_refyearset_group, t1.panel, t2.reference_year_set
+		FROM
+			unnest(_panels_ec) WITH ORDINALITY AS t1(panel,id)
+		INNER JOIN
+			unnest(_refyearsets_ec) WITH ORDINALITY AS t2(reference_year_set,id)
+		ON t1.id = t2.id;
+	ELSE
+		RAISE EXCEPTION 'Specified combination of panels and reference year sets is already present in the DB! (panel_refyear_set_group = %)', _panel_refyearset_group;
+	END IF;
+
+	RETURN _panel_refyearset_group;
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+COMMENT ON FUNCTION @extschema@.fn_save_panel_refyearset_group(integer[],integer[],varchar,text) IS 'Returns panel_refyearset_group identificator for newly inserted group.';
+
+-- </function>
+
+-- <function="fn_get_panel_refyearset_group4cells" schema="extschema" src="functions/extschema/configuration/fn_get_panel_refyearset_group4cells.sql">
+--
+-- Copyright 2017, 2021 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_get_panel_refyearset_group4cells(integer[], integer[], integer[], varchar, text)
+--DROP FUNCTION @extschema@.fn_get_panel_refyearset_group4cells(integer[], integer[], integer[], varchar, text);
+CREATE OR REPLACE FUNCTION @extschema@.fn_get_panel_refyearset_group4cells(
 		_panels integer[], _refyearsets integer[], 
 		_estimation_cells integer[], _label varchar DEFAULT NULL, _description text DEFAULT NULL)
 RETURNS TABLE (estimation_cell integer, panel_refyearset_group integer)
@@ -1643,7 +1791,6 @@ $function$
 DECLARE
 _estimation_cell		integer;
 _panel_refyearset_group		integer;
-_stratas_wp			integer[];
 _panels_ec			integer[];
 _refyearsets_ec			integer[];
 BEGIN
@@ -1679,52 +1826,14 @@ LOOP
 	WHERE t2.estimation_cell = _estimation_cell
 	INTO _panels_ec, _refyearsets_ec;
 
-	WITH w_lookup AS (
-		SELECT 	t1.panel_refyearset_group,
-			array_agg(panel ORDER BY panel, reference_year_set) AS panels, 
-			array_agg(reference_year_set ORDER BY panel, reference_year_set) AS refyearsets
-		FROM @extschema@.t_panel_refyearset_group AS t1
-		GROUP BY t1.panel_refyearset_group
-	)
-	,w_ec AS (
-		SELECT _panels_ec AS panels, _refyearsets_ec AS refyearsets
-	)
-	SELECT t1.panel_refyearset_group, t1.panels, t1.refyearsets
-	FROM w_lookup AS t1
-	INNER JOIN w_ec AS t2
-	ON t1.panels = t2.panels AND t1.refyearsets = t2.refyearsets	
+	SELECT @extschema@.fn_get_panel_refyearset_group(_panels_ec, _refyearsets_ec)
 	INTO _panel_refyearset_group;
 	
 
 	IF _panel_refyearset_group IS NULL
 	THEN
-		IF _label IS NULL THEN
-			_label := concat('no_of_panels: ',
-					(SELECT count(id)::text FROM @extschema@.t_panel
-					WHERE array[id] <@ _panels_ec),
-					';',
-					(SELECT concat(min(reference_date_begin)::text,'-',max(reference_date_end)::text) 
-					FROM @extschema@.t_reference_year_set
-					WHERE array[id] <@ _refyearsets_ec)
-					);
-		END IF;
-
-		IF _description IS NULL THEN
-			_description := _label;
-		END IF;
-
-		INSERT INTO @extschema@.c_panel_refyearset_group (label, description)
-		SELECT _label, _description
-		RETURNING id INTO _panel_refyearset_group;
-
-		INSERT INTO @extschema@.t_panel_refyearset_group (panel_refyearset_group, panel, reference_year_set)
-		SELECT
-			_panel_refyearset_group, t1.panel, t2.reference_year_set
-		FROM
-			unnest(_panels_ec) WITH ORDINALITY AS t1(panel,id)
-		INNER JOIN
-			unnest(_refyearsets_ec) WITH ORDINALITY AS t2(reference_year_set,id)
-		ON t1.id = t2.id;
+		SELECT @extschema@.fn_save_panel_refyearset_group(_panels_ec, _refyearsets_ec)
+		INTO _panel_refyearset_group;
 	END IF;
 
 	estimation_cell := _estimation_cell;
@@ -1737,7 +1846,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_get_panel_refyearset_group(integer[],integer[],integer[],varchar,text) IS 'Returns table with estimation cells and belonging panel_refyearset_group (if necessary, provides insert into lookup).';
+COMMENT ON FUNCTION @extschema@.fn_get_panel_refyearset_group4cells(integer[],integer[],integer[],varchar,text) IS 'Returns table with estimation cells and belonging panel_refyearset_group (if necessary, provides insert into lookup).';
 
 -- </function>
 

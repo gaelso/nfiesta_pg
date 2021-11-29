@@ -173,9 +173,16 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 			_aux_conf, _panels, _panels_aux;
 		END IF;
 
-	_panel_refyearset_group := (
+		_panel_refyearset_group := (
 				SELECT panel_refyearset_group 
-				FROM @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets, array[_estimation_cell]));
+				FROM @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets));
+
+		IF _panel_refyearset_group IS NULL
+		THEN
+			_panel_refyearset_group := (
+				SELECT panel_refyearset_group 
+				FROM @extschema@.fn_save_panel_refyearset_group(_panels, _refyearsets));
+		END IF;
 
 -- insert into table t_total_estimate_conf
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf, panel_refyearset_group)

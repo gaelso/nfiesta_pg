@@ -74,7 +74,7 @@ RETURN QUERY
 	SELECT
 		@extschema@.fn_1p_est_configuration(panel_refyearset_group, estimation_cell, _estimation_period, _note, _target_variable)
 	FROM
-		@extschema@.fn_get_panel_refyearset_group(_panels_used, _refyearsets, _estimation_cells);
+		@extschema@.fn_get_panel_refyearset_group4cells(_panels_used, _refyearsets, _estimation_cells);
 END;
 $function$
 LANGUAGE plpgsql
