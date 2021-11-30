@@ -795,7 +795,7 @@ with w_confs AS MATERIALIZED (
 	select w_confs_2nd_panels.*,
 		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as aux_conf_panels
 	from w_confs_2nd_panels
-	left join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.id = w_confs_2nd_panels.aux_conf_prg)
+	left join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs_2nd_panels.aux_conf_prg)
 	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.panel_refyearset_group, 
 			w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.aux_conf_prg, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
 			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
@@ -1333,15 +1333,11 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 			_aux_conf, _panels, _panels_aux;
 		END IF;
 
-		_panel_refyearset_group := (
-				SELECT panel_refyearset_group 
-				FROM @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets));
+		_panel_refyearset_group := (SELECT @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets));
 
 		IF _panel_refyearset_group IS NULL
 		THEN
-			_panel_refyearset_group := (
-				SELECT panel_refyearset_group 
-				FROM @extschema@.fn_save_panel_refyearset_group(_panels, _refyearsets));
+			_panel_refyearset_group := (SELECT @extschema@.fn_save_panel_refyearset_group(_panels, _refyearsets));
 		END IF;
 
 -- insert into table t_total_estimate_conf
@@ -1719,7 +1715,7 @@ THEN
 	RAISE EXCEPTION 'Input arrays of panels (%) and refyearsets (%) are not the same length.', _panels, _refyearsets;
 END IF; 
 
-	SELECT @extschema@.fn_save_panel_refyearset_group (_panels, _refyearsets)
+	SELECT @extschema@.fn_get_panel_refyearset_group (_panels, _refyearsets)
 	INTO _panel_refyearset_group;
 
 	IF _panel_refyearset_group IS NULL
@@ -1727,11 +1723,11 @@ END IF;
 		IF _label IS NULL THEN
 			_label := concat('no_of_panels: ',
 					(SELECT count(id)::text FROM @extschema@.t_panel
-					WHERE array[id] <@ _panels_ec),
+					WHERE array[id] <@ _panels),
 					';',
 					(SELECT concat(min(reference_date_begin)::text,'-',max(reference_date_end)::text) 
 					FROM @extschema@.t_reference_year_set
-					WHERE array[id] <@ _refyearsets_ec)
+					WHERE array[id] <@ _refyearsets)
 					);
 		END IF;
 
@@ -1747,9 +1743,9 @@ END IF;
 		SELECT
 			_panel_refyearset_group, t1.panel, t2.reference_year_set
 		FROM
-			unnest(_panels_ec) WITH ORDINALITY AS t1(panel,id)
+			unnest(_panels) WITH ORDINALITY AS t1(panel,id)
 		INNER JOIN
-			unnest(_refyearsets_ec) WITH ORDINALITY AS t2(reference_year_set,id)
+			unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
 		ON t1.id = t2.id;
 	ELSE
 		RAISE EXCEPTION 'Specified combination of panels and reference year sets is already present in the DB! (panel_refyear_set_group = %)', _panel_refyearset_group;

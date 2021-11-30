@@ -173,15 +173,11 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 			_aux_conf, _panels, _panels_aux;
 		END IF;
 
-		_panel_refyearset_group := (
-				SELECT panel_refyearset_group 
-				FROM @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets));
+		_panel_refyearset_group := (SELECT @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets));
 
 		IF _panel_refyearset_group IS NULL
 		THEN
-			_panel_refyearset_group := (
-				SELECT panel_refyearset_group 
-				FROM @extschema@.fn_save_panel_refyearset_group(_panels, _refyearsets));
+			_panel_refyearset_group := (SELECT @extschema@.fn_save_panel_refyearset_group(_panels, _refyearsets));
 		END IF;
 
 -- insert into table t_total_estimate_conf
