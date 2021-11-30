@@ -65,7 +65,7 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable,
-		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end, 
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
 		t_total_estimate_conf.aux_conf, force_synthetic
 )
 , w_node_sum as (
