@@ -571,10 +571,9 @@ insert into nfiesta_test.cm_plot2cluster_config_mapping (cluster_configuration, 
 select
 	t_cluster_configuration.id,
 	f_p_plot.gid
-from nfiesta_test.f_p_plot
-inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster 
-inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
-inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+from csv.plots
+inner join nfiesta_test.f_p_plot ON (plots.plot = f_p_plot.plot)
+inner join nfiesta_test.t_panel ON plots.panel = t_panel.panel
 inner join nfiesta_test.t_cluster_configuration ON t_cluster_configuration.id = t_panel.cluster_configuration
 group by t_cluster_configuration.id, f_p_plot.gid
 order by t_cluster_configuration.id, f_p_plot.gid
