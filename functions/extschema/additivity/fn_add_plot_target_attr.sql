@@ -117,7 +117,7 @@ $BODY$
 comment on function @extschema@.fn_add_plot_target_attr(integer[], double precision, boolean) is
 'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
 Function input argument is:
- * Array of attributes -- variables (FKEY to t_variable.id).
+ * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
