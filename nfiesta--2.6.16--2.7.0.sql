@@ -437,7 +437,8 @@ with w_res_cell_var as not materialized (
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
-		json_agg(row_to_json((SELECT d FROM (SELECT est_conf_stratum.stratum, est_conf_stratum.panels) d)))::jsonb as strata_panels,
+		json_agg(row_to_json((SELECT d FROM (SELECT est_conf_stratum.stratum, est_conf_stratum.panels) d))
+			order by est_conf_stratum.stratum)::jsonb as strata_panels,
 		t_total_estimate_conf.aux_conf, force_synthetic
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
@@ -2936,7 +2937,7 @@ $BODY$
 comment on function @extschema@.fn_add_res_total_attr(integer[], double precision, boolean) is
 	'Function showing total estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
 Function input argument is:
- * Array of estimate configuration ids. FKEY to t_estimate_conf.id.
+ * Array of estimate configuration ids. FKEY to t_estimate_conf.id. All est. conf. ids to be checked (aggregated class together with sub-classes) need to be passed.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
@@ -3008,7 +3009,8 @@ with w_res_cell_var as not materialized (
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
-		json_agg(row_to_json((SELECT d FROM (SELECT est_conf_stratum.stratum, est_conf_stratum.panels) d)))::jsonb as strata_panels,
+		json_agg(row_to_json((SELECT d FROM (SELECT est_conf_stratum.stratum, est_conf_stratum.panels) d))
+			order by est_conf_stratum.stratum)::jsonb as strata_panels,
 		t_total_estimate_conf.aux_conf, force_synthetic
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
@@ -3119,7 +3121,7 @@ $BODY$
 comment on function @extschema@.fn_add_res_total_geo(integer[], double precision, boolean) is
 	'Fnction showing total estimates geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.
 Function input argument is:
- * Array of estimate configuration ids. FKEY to t_estimate_conf.id.
+ * Array of estimate configuration ids. FKEY to t_estimate_conf.id. All est. conf. ids to be checked (aggregated class together with sub-classes) need to be passed.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
@@ -3292,7 +3294,7 @@ $BODY$
 comment on function @extschema@.fn_add_res_ratio_attr(integer[], double precision, boolean) is
 'Function showing ratio estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
 Function input argument is:
- * Array of estimate configuration ids. FKEY to t_estimate_conf.id.
+ * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
