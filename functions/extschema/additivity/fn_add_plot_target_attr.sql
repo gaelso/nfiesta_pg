@@ -36,7 +36,7 @@ DECLARE
 	_array_text text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := quote_literal(variables::text);
+	_array_text := concat(quote_literal(variables::text), '::integer[]');
 	--raise notice 'variables: %',  _array_text;
 	_complete_query := '
 with w_plot_var as not materialized (
@@ -54,7 +54,7 @@ with w_plot_var as not materialized (
 		and t_available_datasets.variable = t_target_data.variable
 		and t_available_datasets.reference_year_set = t_target_data.reference_year_set
 		and t_target_data.is_latest)
-	WHERE t_available_datasets.variable IN (SELECT UNNEST(' || _array_text || '::integer[]))
+	WHERE t_available_datasets.variable = ANY (' || _array_text || ')
 )
 , w_node_sum as (
 	select

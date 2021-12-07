@@ -35,7 +35,7 @@ DECLARE
 	_array_text text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := quote_literal(variables::text);
+	_array_text := concat(quote_literal(variables::text), '::integer[]');
 	--raise notice 'variables: %',  _array_text;
 	_complete_query := '
 with w_auxtotal_cell_var as not materialized (
@@ -44,7 +44,8 @@ with w_auxtotal_cell_var as not materialized (
 		t_aux_total.aux_total,
 		t_aux_total.variable
 	from @extschema@.t_aux_total
-	where t_aux_total.is_latest and t_aux_total.variable IN (SELECT UNNEST(' || _array_text || '::integer[]))
+	where t_aux_total.is_latest
+	and t_aux_total.variable = ANY (' || _array_text || ')
 )
 , w_node_sum as (
 	select

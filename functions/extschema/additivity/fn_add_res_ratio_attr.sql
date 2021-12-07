@@ -40,7 +40,7 @@ DECLARE
 	_array_text text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := quote_literal(est_confs::text);
+	_array_text := concat(quote_literal(est_confs::text), '::integer[]');
 	--raise notice 'est_confs: %',  _array_text;
 	_complete_query := '
 with w_res_cell_var as not materialized (
@@ -58,7 +58,7 @@ with w_res_cell_var as not materialized (
 	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where (t_estimate_conf.estimate_type = 2)
 	and (t_result.is_latest)
-	and (t_result.estimate_conf IN (SELECT UNNEST(' || _array_text || '::integer[])))
+	and (t_result.estimate_conf = ANY (' || _array_text || '))
 	group by 
 		t_result.estimate_conf,
 		t_result.point,
