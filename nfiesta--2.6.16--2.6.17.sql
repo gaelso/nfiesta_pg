@@ -1057,10 +1057,10 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_geo TO PUBLIC;
 
 -- </function>
 
-drop view nfiesta_test.v_add_aux_total_attr;
-drop view nfiesta_test.v_add_aux_total_geo;
-drop view nfiesta_test.v_add_plot_aux_attr;
-drop view nfiesta_test.v_add_plot_target_attr;
-drop view nfiesta_test.v_add_res_ratio_attr;
-drop view nfiesta_test.v_add_res_total_attr;
-drop view nfiesta_test.v_add_res_total_geo;
+drop view @extschema@.v_add_aux_total_attr;
+drop view @extschema@.v_add_aux_total_geo;
+drop view @extschema@.v_add_plot_aux_attr;
+drop view @extschema@.v_add_plot_target_attr;
+drop view @extschema@.v_add_res_ratio_attr;
+drop view @extschema@.v_add_res_total_attr;
+drop view @extschema@.v_add_res_total_geo;
