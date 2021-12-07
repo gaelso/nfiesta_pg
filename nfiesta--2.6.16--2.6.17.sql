@@ -584,15 +584,13 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
-		array_agg(t_panel_refyearset_group.panel order by panel) as panels,
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end, 
+		array_agg(t_panel2total_2ndph_estimate_conf.panel order by panel) as t_panel2total_2ndph_estimate_conf_panels,
 		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
-	inner join @extschema@.c_panel_refyearset_group ON c_panel_refyearset_group.id = t_total_estimate_conf.panel_refyearset_group
-	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where (t_estimate_conf.estimate_type = 2)
 	and (t_result.is_latest)
 	and (t_result.estimate_conf = ANY (' || _array_text || '))
@@ -601,22 +599,22 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable,
-		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end,
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end,
 		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
 )
 , w_node_sum as (
 	select
 		estimation_cell,
 		w_res_cell_var.t_variable__id, aux_conf, force_synthetic, denominator,
-		estimate_date_begin, estimate_date_end, panels,
+		estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels,
 		estimate_conf as node_estimate_confs,
 		sum(point) as node_sum,
 		hierarchy.node,
 		hierarchy.edges as edges_def
 	from w_res_cell_var
 	inner join @extschema@.v_variable_hierarchy 	as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
-	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def, denominator
-	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def, denominator
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def, denominator
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def, denominator
 )
 , w_edge_sum as (
 	select
@@ -624,7 +622,7 @@ with w_res_cell_var as not materialized (
 		w_node_sum.aux_conf,
 		w_node_sum.force_synthetic,
 		w_node_sum.node_estimate_confs, w_node_sum.denominator,
-		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.panels,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
 		w_node_sum.node,
 		w_node_sum.node_sum,
 		w_node_sum.edges_def,
@@ -636,7 +634,7 @@ with w_res_cell_var as not materialized (
 		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
 		and w_res_cell_var.estimate_date_begin = w_node_sum.estimate_date_begin
 		and w_res_cell_var.estimate_date_end = w_node_sum.estimate_date_end
-		and w_res_cell_var.panels = w_node_sum.panels
+		and w_res_cell_var.t_panel2total_2ndph_estimate_conf_panels = w_node_sum.t_panel2total_2ndph_estimate_conf_panels
 		and case when
 			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
 			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
@@ -646,7 +644,7 @@ with w_res_cell_var as not materialized (
 		and w_res_cell_var.t_variable__id = any(w_node_sum.edges_def)) and w_res_cell_var.denominator = w_node_sum.denominator
 	group by w_node_sum.estimation_cell, 
 		w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs, w_node_sum.denominator,
-		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.panels,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
 		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
 )
 , w_diff as (
@@ -757,15 +755,13 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
-		array_agg(t_panel_refyearset_group.panel order by panel) as panels,
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end, 
+		array_agg(t_panel2total_2ndph_estimate_conf.panel order by panel) as t_panel2total_2ndph_estimate_conf_panels,
 		t_total_estimate_conf.aux_conf, force_synthetic
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
-	inner join @extschema@.c_panel_refyearset_group ON c_panel_refyearset_group.id = t_total_estimate_conf.panel_refyearset_group
-	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where (t_estimate_conf.estimate_type = 1)
 	and (t_result.is_latest)
 	and (t_result.estimate_conf = ANY (' || _array_text || '))
@@ -774,22 +770,22 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable,
-		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end, 
 		t_total_estimate_conf.aux_conf, force_synthetic
 )
 , w_node_sum as (
 	select
 		estimation_cell,
 		w_res_cell_var.t_variable__id, aux_conf, force_synthetic,
-		estimate_date_begin, estimate_date_end, panels,
+		estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels,
 		estimate_conf as node_estimate_confs,
 		sum(point) as node_sum,
 		hierarchy.node,
 		hierarchy.edges as edges_def
 	from w_res_cell_var
 	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
-	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def
-	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, t_panel2total_2ndph_estimate_conf_panels, estimate_conf, node, edges_def
 )
 , w_edge_sum as (
 	select
@@ -797,7 +793,7 @@ with w_res_cell_var as not materialized (
 		w_node_sum.aux_conf,
 		w_node_sum.force_synthetic,
 		w_node_sum.node_estimate_confs,
-		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.panels,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
 		w_node_sum.node,
 		w_node_sum.node_sum,
 		w_node_sum.edges_def,
@@ -809,7 +805,7 @@ with w_res_cell_var as not materialized (
 		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
 		and w_res_cell_var.estimate_date_begin = w_node_sum.estimate_date_begin
 		and w_res_cell_var.estimate_date_end = w_node_sum.estimate_date_end
-		and w_res_cell_var.panels = w_node_sum.panels
+		and w_res_cell_var.t_panel2total_2ndph_estimate_conf_panels = w_node_sum.t_panel2total_2ndph_estimate_conf_panels
 		and case when
 			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
 			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
@@ -819,7 +815,7 @@ with w_res_cell_var as not materialized (
 		and w_res_cell_var.t_variable__id = any(w_node_sum.edges_def))
 	group by w_node_sum.estimation_cell, 
 		w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
-		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.panels,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.t_panel2total_2ndph_estimate_conf_panels,
 		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
 )
 , w_diff as (
@@ -929,22 +925,21 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable as t_variable__id,
-		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end,
 		json_agg(row_to_json((SELECT d FROM (SELECT est_conf_stratum.stratum, est_conf_stratum.panels) d))
 			order by est_conf_stratum.stratum)::jsonb as strata_panels,
 		t_total_estimate_conf.aux_conf, force_synthetic
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
 	inner join (
 		select
-			panel_refyearset_group, stratum, array_agg(t_panel.id order by t_panel.id) as panels
-		from @extschema@.t_panel_refyearset_group
-		inner join @extschema@.t_panel on (t_panel_refyearset_group.panel = t_panel.id)
-		group by panel_refyearset_group, stratum
+			total_estimate_conf, stratum, array_agg(t_panel.id order by t_panel.id) as panels
+		from @extschema@.t_panel2total_2ndph_estimate_conf
+		inner join @extschema@.t_panel on (t_panel2total_2ndph_estimate_conf.panel = t_panel.id)
+		group by total_estimate_conf, stratum
 		) as est_conf_stratum
-		ON est_conf_stratum.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
+		ON est_conf_stratum.total_estimate_conf = t_total_estimate_conf.id
 	where (t_estimate_conf.estimate_type = 1)
 	and (t_result.is_latest)
 	and (t_result.estimate_conf = ANY (' || _array_text || '))
@@ -953,7 +948,7 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.target_variable,
-		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end,
+		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end,
 		t_total_estimate_conf.aux_conf, force_synthetic
 )
 , w_node_sum as (
