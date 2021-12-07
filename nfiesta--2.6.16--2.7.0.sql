@@ -17,8 +17,8 @@ CREATE TABLE @extschema@.c_estimation_period (
 id			serial 		NOT NULL,
 estimate_date_begin	date 		NOT NULL,
 estimate_date_end	date 		NOT NULL,
-label			varchar(200),
-description		text,
+label			varchar(200)	NOT NULL,
+description		text		NOT NULL,
 CONSTRAINT pkey__c_estimation_period PRIMARY KEY (id)
 );
 
@@ -78,7 +78,7 @@ ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_end;
 CREATE TABLE @extschema@.c_panel_refyearset_group (
 id		serial		NOT NULL,
 label		varchar(200) 	NOT NULL,
-description	text,
+description	text		NOT NULL,
 panels		integer[],
 reference_year_sets integer[],
 CONSTRAINT pkey__c_panel_refyearset_group__id PRIMARY KEY (id)

@@ -12,10 +12,10 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 WITH w_period AS (
-	INSERT INTO nfiesta_test.c_estimation_period(estimate_date_begin, estimate_date_end, label)
+	INSERT INTO nfiesta_test.c_estimation_period(estimate_date_begin, estimate_date_end, label, description)
 	SELECT 
 		'2011-01-01'::date as estimate_date_begin, '2015-12-31'::date as estimate_date_end,
-		'NIL2'
+		'NFI2', 'NFI2 cycle'
 	RETURNING id
 ), w_data (estimation_cell, estimation_period, note, target_variable) as (
 	select
