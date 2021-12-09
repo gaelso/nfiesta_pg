@@ -12,8 +12,21 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-alter table @extschema@.t_panel add column sweight_panel_sum double precision not null;
+alter table @extschema@.t_panel add column sweight_panel_sum double precision;
 comment on column @extschema@.t_panel.sweight_panel_sum is 'Sum of sampling weights for all sampling units in the panel.';
+
+with w_clusters_data as (
+	select cm_cluster2panel_mapping.panel, sum(sampling_weight) + random() as sweight_panel_sum
+	from @extschema@.t_panel
+	inner join @extschema@.cm_cluster2panel_mapping on (t_panel.id = cm_cluster2panel_mapping.panel)
+	group by cm_cluster2panel_mapping.panel order by cm_cluster2panel_mapping.panel
+)
+update @extschema@.t_panel set sweight_panel_sum = w_clusters_data.sweight_panel_sum
+from w_clusters_data
+where t_panel.id = w_clusters_data.panel
+;
+
+alter table @extschema@.t_panel alter column sweight_panel_sum set not null;
 
 -- <function_name="fn_1p_data" function_schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --

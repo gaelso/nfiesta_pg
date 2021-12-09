@@ -12,5 +12,5 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 -- update extension
--- ALTER EXTENSION nfiesta UPDATE TO '2.5.X';
+ALTER EXTENSION nfiesta UPDATE TO '2.6.19';
 -- insert data to new tables
