@@ -204,7 +204,7 @@ with w_clusters_data as (
 	from csv.plots
 	group by panel order by panel
 )
-insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, comment, cluster_count, plot_count, sweight_panel_sum)
+insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, comment, cluster_count, plot_count/*, sweight_panel_sum*/)
 select
 	(select id from nfiesta_test.t_stratum where t_stratum.stratum = panels.stratum) as stratum,
 	panels.panel,
@@ -212,8 +212,8 @@ select
 	label,
 	comment,
 	w_clusters_data.cluster_count,
-	w_plots_data.plot_count,
-	w_clusters_data.sweight_panel_sum
+	w_plots_data.plot_count/*,
+	w_clusters_data.sweight_panel_sum*/
 from csv.panels, w_clusters_data, w_plots_data
 where panels.panel = w_clusters_data.panel and panels.panel = w_plots_data.panel
 order by panels.strata_set, panels.stratum, panels.panel;
