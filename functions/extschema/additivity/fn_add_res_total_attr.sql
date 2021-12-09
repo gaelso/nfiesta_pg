@@ -131,7 +131,10 @@ with w_res_cell_var as not materialized (
 	from w_edge_sum
 )
 select * from w_diff
-where (diff >= ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
 order by diff desc
 ;
 ';
