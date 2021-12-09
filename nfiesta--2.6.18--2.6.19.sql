@@ -16,7 +16,7 @@ alter table @extschema@.t_panel add column sweight_panel_sum double precision;
 comment on column @extschema@.t_panel.sweight_panel_sum is 'Sum of sampling weights for all sampling units in the panel.';
 
 with w_clusters_data as (
-	select cm_cluster2panel_mapping.panel, sum(sampling_weight) + random() as sweight_panel_sum
+	select cm_cluster2panel_mapping.panel, sum(sampling_weight) as sweight_panel_sum
 	from @extschema@.t_panel
 	inner join @extschema@.cm_cluster2panel_mapping on (t_panel.id = cm_cluster2panel_mapping.panel)
 	group by cm_cluster2panel_mapping.panel order by cm_cluster2panel_mapping.panel
