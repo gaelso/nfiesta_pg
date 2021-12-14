@@ -55,7 +55,7 @@ BEGIN
 -------------------------------------------------------------------------------
 
 	with w_data AS MATERIALIZED (
-		select * from @extschema@.fn_1p_data(' || conf_id || ') where is_target
+		select * from @extschema@.fn_1p_data(' || conf_id || ') where is_target and ldsity_d > 0
 	)
 -------------------------------------------------------------------------------
 ------------------------------------RESULTS------------------------------------
