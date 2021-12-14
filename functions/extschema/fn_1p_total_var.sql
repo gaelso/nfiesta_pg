@@ -64,14 +64,14 @@ BEGIN
 		order by attribute
 )
 , w_est1p_stratum AS MATERIALIZED (
-	SELECT 
-		stratum, attribute, 
-		(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).*
+	SELECT
+		stratum, attribute,
+		htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units) as res
 	from w_data_agg
 )
 , w_est1p AS MATERIALIZED (
 	SELECT
-		attribute, sum(total) as point1p, sum(var) AS var1p
+		attribute, sum((res).total) as point1p, sum((res).var) AS var1p
 	from w_est1p_stratum group by attribute order by attribute
 )
 , w_units_json AS MATERIALIZED (
