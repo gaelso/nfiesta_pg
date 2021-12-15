@@ -73,7 +73,7 @@ BEGIN
 		from w_est1p_stratum__nom
 		right join (select distinct attribute from w_data__nom) as conf on (w_est1p_stratum__nom.attribute = conf.attribute)
 		group by conf.attribute order by conf.attribute
-	)	
+	)
 ------------------------------------denominator-----------------------------------
         , w_data__denom AS MATERIALIZED (
 		select * from (select (@extschema@.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
