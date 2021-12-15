@@ -72,8 +72,11 @@ BEGIN
 )
 , w_est1p AS MATERIALIZED (
 	SELECT
-		attribute, sum((res).total) as point1p, sum((res).var) AS var1p
-	from w_est1p_stratum group by attribute order by attribute
+		conf.attribute,
+		coalesce(sum((res).total), 0.0) as point1p, coalesce(sum((res).var), 0.0) AS var1p
+	from w_est1p_stratum
+	right join (select distinct attribute from w_data) as conf on (w_est1p_stratum.attribute = conf.attribute)
+	group by conf.attribute order by conf.attribute
 )
 , w_units_json AS MATERIALIZED (
 	select attribute, array_to_json(array_agg(row_to_json(t))) as s_units from
@@ -122,8 +125,8 @@ BEGIN
 	from w_res_pow_2, w_check
 )
 select
-	w_est1p.attribute, 
-	point1p,  var1p,
+	w_est1p.attribute,
+	point1p, var1p,
 	NULL::double precision as point2p, NULL::double precision as var2p,
 	min_ssize, act_ssize,
 	s_units
