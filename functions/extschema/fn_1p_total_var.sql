@@ -40,7 +40,7 @@ BEGIN
 -------------------------------------------------------------------------------
 
 	with w_data AS MATERIALIZED (
-		select * from @extschema@.fn_1p_data(' || conf_id || ') where is_target and ldsity_d > 0
+		select * from @extschema@.fn_1p_data(' || conf_id || ') where is_target
 	)
 -------------------------------------------------------------------------------
 ------------------------------------RESULTS------------------------------------
@@ -60,6 +60,7 @@ BEGIN
 		array_agg(sweight order by cluster) as sweights
 	FROM
 		w_data
+		where ldsity_d > 0
 		group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
 		order by attribute
 )
@@ -79,7 +80,7 @@ BEGIN
 	(
 		select
 			stratum, attribute,
-			count(*) as s_units_param_area, 
+			count(*) as s_units_param_area,
 			sum(cluster_is_in_cell::int) as s_units_cell,
 			sum((ldsity_d != 0)::int) as s_units_cell_nonzero
 		from w_data
