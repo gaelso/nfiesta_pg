@@ -55,20 +55,24 @@ BEGIN
 			array_agg(ldsity_d order by cluster) as ldsitys,
 			array_agg(sweight order by cluster) as sweights
 		FROM
-			w_data__nom 
-			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
+			w_data__nom
+			where ldsity_d > 0
+			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
 			order by attribute
 	)
 	, w_est1p_stratum__nom  AS MATERIALIZED (
-		SELECT 
-			stratum, attribute, 
-			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
-		from w_data_agg__nom 
+		SELECT
+			stratum, attribute,
+			htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units) as res
+		from w_data_agg__nom
 	)
 	, w_est1p__nom  AS MATERIALIZED (
 		SELECT
-			attribute, sum(total) as point1p, sum(var) AS var1p 
-		from w_est1p_stratum__nom  group by attribute order by attribute
+			conf.attribute,
+			coalesce(sum((res).total), 0.0) as point1p, coalesce(sum((res).var), 0.0) AS var1p
+		from w_est1p_stratum__nom
+		right join (select distinct attribute from w_data__nom) as conf on (w_est1p_stratum__nom.attribute = conf.attribute)
+		group by conf.attribute order by conf.attribute
 	)
 ------------------------------------denominator-----------------------------------
         , w_data__denom AS MATERIALIZED (
