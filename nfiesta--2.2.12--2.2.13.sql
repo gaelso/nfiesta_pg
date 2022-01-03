@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -15,7 +15,7 @@
 DROP FUNCTION IF EXISTS @extschema@.fn_raise_notice(text);
 -- <function name="fn_raise_notice.sql" schema="extschema" src="functions/extschema/fn_raise_notice.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -49,7 +49,7 @@ $$ language plpgsql;
 
 -- <function name="fn_2p_data.sql" schema="extschema" src="functions/extschema/fn_2p_data.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -526,7 +526,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p_data(integer) IS 'Function preparing data 
 
 -- <function name="fn_2p_est_configuration.sql" schema="extschema" src="functions/extschema/configuration/fn_2p_est_configuration.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.

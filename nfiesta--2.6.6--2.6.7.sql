@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -14,7 +14,7 @@
 
 -- <view view_name="v_add_res_ratio_attr" view_schema="extschema" src="views/extschema/v_add_res_ratio_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -138,7 +138,7 @@ comment on column @extschema@.v_add_res_ratio_attr.denominator		is 'Estimate con
 
 -- <view view_name="v_add_res_total_attr" view_schema="extschema" src="views/extschema/v_add_res_total_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -261,7 +261,7 @@ comment on column @extschema@.v_add_res_total_attr.diff			is 'Relative differenc
 
 -- <view view_name="v_add_res_total_geo" view_schema="extschema" src="views/extschema/v_add_res_total_geo.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.

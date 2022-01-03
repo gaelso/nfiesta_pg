@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -21,7 +21,7 @@ ALTER TYPE @extschema@.estimate_result ADD ATTRIBUTE act_ssize bigint;
  DROP FUNCTION @extschema@.fn_1p_total_var(integer);
 -- <function name="fn_1p_total_var" schema="extschema" src="functions/extschema/fn_1p_total_var.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -167,7 +167,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p_total_var(integer) IS 'Function computing 
 DROP FUNCTION @extschema@.fn_2p_total_var(integer);
 -- <function name="fn_2p_total_var" schema="extschema" src="functions/extschema/fn_2p_total_var.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -490,7 +490,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p_total_var(integer) IS 'Function computing 
 DROP FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer);
 -- <function name="fn_1p1p_ratio_var" schema="extschema" src="functions/extschema/fn_1p1p_ratio_var.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -722,7 +722,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer) IS 'Function
 DROP FUNCTION @extschema@.fn_1p2p_ratio_var(integer, integer);
 -- <function name="fn_1p2p_ratio_var" schema="extschema" src="functions/extschema/fn_1p2p_ratio_var.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1119,7 +1119,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p2p_ratio_var(integer, integer) IS 'Function
 DROP FUNCTION @extschema@.fn_2p1p_ratio_var(integer, integer);
 -- <function name="fn_2p1p_ratio_var" schema="extschema" src="functions/extschema/fn_2p1p_ratio_var.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1516,7 +1516,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p1p_ratio_var(integer, integer) IS 'Function
 DROP FUNCTION @extschema@.fn_2p2p_ratio_var(integer, integer);
 -- <function name="fn_2p2p_ratio_var" schema="extschema" src="functions/extschema/fn_2p2p_ratio_var.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2041,7 +2041,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p2p_ratio_var(integer, integer) IS 'Function
 DROP FUNCTION @extschema@.fn_make_estimate_table(integer);
 -- <function name="fn_make_estimate_table" schema="extschema" src="functions/extschema/fn_make_estimate_table.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2196,7 +2196,7 @@ COMMENT ON FUNCTION @extschema@.fn_make_estimate_table(integer) IS 'Wrapper func
 
 -- <function name="fn_make_estimate_table" schema="extschema" src="functions/extschema/fn_make_estimate.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.

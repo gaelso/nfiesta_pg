@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -14,7 +14,7 @@
 
 -- <view view_name="v_add_aux_total_attr" view_schema="extschema" src="views/extschema/v_add_aux_total_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -97,7 +97,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_aux_total_attr TO PUBLIC;
 
 -- <view view_name="v_add_aux_total_geo" view_schema="extschema" src="views/extschema/v_add_aux_total_geo.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -180,7 +180,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_aux_total_geo TO PUBLIC;
 
 -- <view view_name="v_add_plot_aux_attr" view_schema="extschema" src="views/extschema/v_add_plot_aux_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -275,7 +275,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_plot_aux_attr TO PUBLIC;
 
 -- <view view_name="v_add_plot_target_attr" view_schema="extschema" src="views/extschema/v_add_plot_target_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -370,7 +370,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_plot_aux_attr TO PUBLIC;
 
 -- <view view_name="v_add_res_ratio_attr" view_schema="extschema" src="views/extschema/v_add_res_ratio_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -496,7 +496,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_res_ratio_attr TO PUBLIC;
 
 -- <view view_name="v_add_res_total_attr" view_schema="extschema" src="views/extschema/v_add_res_total_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -621,7 +621,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_res_total_attr TO PUBLIC;
 
 -- <view view_name="v_add_res_total_geo" view_schema="extschema" src="views/extschema/v_add_res_total_geo.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -758,7 +758,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_res_total_geo TO PUBLIC;
 
 -- <view view_name="v_conf_overview" view_schema="extschema" src="views/extschema/v_conf_overview.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -886,7 +886,7 @@ GRANT SELECT ON TABLE @extschema@.v_conf_overview TO PUBLIC;
 
 -- <view view_name="v_estimation_cell_hierarchy" view_schema="extschema" src="views/extschema/v_estimation_cell_hierarchy.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -911,7 +911,7 @@ GRANT SELECT ON TABLE @extschema@.v_estimation_cell_hierarchy TO PUBLIC;
 
 -- <view view_name="v_variable_hierarchy" view_schema="extschema" src="views/extschema/v_variable_hierarchy.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
