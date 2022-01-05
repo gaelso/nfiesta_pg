@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -25,7 +25,7 @@ DROP FUNCTION @extschema@.fn_get_panels_in_estimation_cell(integer, date, date, 
 
 -- <function name="fn_get_panels_in_estimation_cells" schema="extschema" src="functions/extschema/configuration/fn_get_panels_in_estimation_cells.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -249,7 +249,7 @@ COMMENT ON FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer[], dat
 DROP FUNCTION @extschema@.fn_est_configuration(integer,date,date,character varying,integer,integer[]);
 -- <function name="fn_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_est_configuration.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -322,7 +322,7 @@ COMMENT ON FUNCTION @extschema@.fn_est_configuration(integer, date, date, varcha
 DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], integer, date, date, character varying, integer);
 -- <function name="fn_1p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_1p_est_configuration.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.

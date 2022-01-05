@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -78,7 +78,7 @@ delete from @extschema@.t_auxiliary_data where value = 0;
 
 -- <function name="fn_1p_data" schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -292,7 +292,7 @@ COMMENT ON FUNCTION @extschema@.fn_1p_data(integer) IS 'Function preparing data 
 
 -- <function name="fn_2p_data" schema="extschema" src="functions/extschema/fn_2p_data.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -839,7 +839,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p_data(integer) IS 'Function preparing data 
 
 -- <function name="fn_g_beta" schema="extschema" src="functions/extschema/fn_g_beta.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1107,7 +1107,7 @@ COMMENT ON FUNCTION @extschema@.fn_G_beta(integer) IS 'Function computing matrix
 
 -- <function name="fn_1p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_1p_est_configuration.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1344,7 +1344,7 @@ PARALLEL SAFE;
 
 -- <function name="fn_2p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_2p_est_configuration.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1588,7 +1588,7 @@ drop view @extschema@.v_add_plot_target_attr;
 
 -- <view name="v_add_plot_target_attr" schema="extschema" src="views/extschema/v_add_plot_target_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1662,7 +1662,7 @@ drop view @extschema@.v_add_plot_aux_attr;
 
 -- <view name="v_add_plot_aux_attr" schema="extschema" src="views/extschema/v_add_plot_aux_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.

@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -13,6 +13,6 @@
 --
 
 -- update extension
--- ALTER EXTENSION nfiesta UPDATE TO '2.5.X';
+--ALTER EXTENSION nfiesta UPDATE TO '2.6.19';
 
--- insert data to new tables
+-- insert data to new tables (in changescript)

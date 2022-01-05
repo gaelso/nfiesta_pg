@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -35,7 +35,7 @@ DECLARE
 	_array_text text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := quote_literal(variables::text);
+	_array_text := concat(quote_literal(variables::text), '::integer[]');
 	--raise notice 'variables: %',  _array_text;
 	_complete_query := '
 with w_plot_var as not materialized (
@@ -52,7 +52,7 @@ with w_plot_var as not materialized (
 		f_p_plot.gid = t_auxiliary_data.plot
 		and t_available_datasets.variable = t_auxiliary_data.variable
 		and t_auxiliary_data.is_latest)
-	WHERE t_available_datasets.variable IN (SELECT UNNEST(' || _array_text || '::integer[]))
+	WHERE t_available_datasets.variable = ANY (' || _array_text || ')
 
 )
 , w_node_sum as (
@@ -100,7 +100,10 @@ with w_plot_var as not materialized (
 	from w_edge_sum
 )
 select * from w_diff
-where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
 order by diff desc
 ;
 ';

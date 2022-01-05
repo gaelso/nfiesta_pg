@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -16,7 +16,7 @@ drop materialized view if exists @extschema@.v_ldsity_conf;
 
 -- <view name="v_ldsity_conf.sql" schema="extschema" src="views/extschema/v_ldsity_conf.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.

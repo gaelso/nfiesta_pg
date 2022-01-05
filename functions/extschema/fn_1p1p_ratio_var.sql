@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -40,9 +40,9 @@ BEGIN
 ------------------------------------2p RATIO-----------------------------------
 -------------------------------------------------------------------------------
 	with w_conf AS MATERIALIZED (
-            select nom.id as nom_conf_id, denom.id as denom_conf_id 
-            from (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id || ') as nom 
-            , (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
+            select nom.id as nom_conf_id, denom.id as denom_conf_id
+            from (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id || ') as nom
+            , (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom
         )
 ------------------------------------nominator-----------------------------------
         , w_data__nom AS MATERIALIZED (
@@ -55,21 +55,25 @@ BEGIN
 			array_agg(ldsity_d order by cluster) as ldsitys,
 			array_agg(sweight order by cluster) as sweights
 		FROM
-			w_data__nom 
-			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
+			w_data__nom
+			where ldsity_d > 0
+			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
 			order by attribute
 	)
 	, w_est1p_stratum__nom  AS MATERIALIZED (
-		SELECT 
-			stratum, attribute, 
-			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
-		from w_data_agg__nom 
+		SELECT
+			stratum, attribute,
+			htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units) as res
+		from w_data_agg__nom
 	)
 	, w_est1p__nom  AS MATERIALIZED (
 		SELECT
-			attribute, sum(total) as point1p, sum(var) AS var1p 
-		from w_est1p_stratum__nom  group by attribute order by attribute
-	)	
+			conf.attribute,
+			coalesce(sum((res).total), 0.0) as point1p, coalesce(sum((res).var), 0.0) AS var1p
+		from w_est1p_stratum__nom
+		right join (select distinct attribute from w_data__nom) as conf on (w_est1p_stratum__nom.attribute = conf.attribute)
+		group by conf.attribute order by conf.attribute
+	)
 ------------------------------------denominator-----------------------------------
         , w_data__denom AS MATERIALIZED (
 		select * from (select (@extschema@.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
@@ -81,20 +85,24 @@ BEGIN
 			array_agg(ldsity_d order by cluster) as ldsitys,
 			array_agg(sweight order by cluster) as sweights
 		FROM
-			w_data__denom 
-			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
+			w_data__denom
+			where ldsity_d > 0
+			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
 			order by attribute
 	)
 	, w_est1p_stratum__denom  AS MATERIALIZED (
-		SELECT 
-			stratum, attribute, 
-			(htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
-		from w_data_agg__denom 
+		SELECT
+			stratum, attribute,
+			htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units) as res
+		from w_data_agg__denom
 	)
 	, w_est1p__denom  AS MATERIALIZED (
 		SELECT
-			attribute, sum(total) as point1p, sum(var) AS var1p 
-		from w_est1p_stratum__denom  group by attribute order by attribute
+			conf.attribute,
+			coalesce(sum((res).total), 0.0) as point1p, coalesce(sum((res).var), 0.0) AS var1p
+		from w_est1p_stratum__denom
+		right join (select distinct attribute from w_data__denom) as conf on (w_est1p_stratum__denom.attribute = conf.attribute)
+		group by conf.attribute order by conf.attribute
 	)
 -------------------------------------------------------------------------------
 ------------------------------------RESULTS------------------------------------

@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -39,7 +39,7 @@ DECLARE
 	_array_text text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := quote_literal(est_confs::text);
+	_array_text := concat(quote_literal(est_confs::text), '::integer[]');
 	--raise notice 'est_confs: %',  _array_text;
 	_complete_query := '
 with w_res_cell_var as not materialized (
@@ -66,7 +66,7 @@ with w_res_cell_var as not materialized (
 		ON est_conf_stratum.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
 	where (t_estimate_conf.estimate_type = 1)
 	and (t_result.is_latest)
-	and (t_result.estimate_conf IN (SELECT UNNEST(' || _array_text || '::integer[])))
+	and (t_result.estimate_conf = ANY (' || _array_text || '))
 	group by
 		t_result.estimate_conf,
 		t_result.point,
@@ -145,7 +145,10 @@ with w_res_cell_var as not materialized (
 	from w_edge_sum
 )
 select * from w_diff
-where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
 order by diff desc
 ;
 ';

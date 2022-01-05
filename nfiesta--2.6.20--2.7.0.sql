@@ -289,7 +289,7 @@ DROP TABLE @extschema@.t_panel2aux_conf;
 
 -- <view name="v_add_res_total_attr" schema="extschema" src="views/extschema/v_add_res_total_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -416,7 +416,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_res_total_attr TO PUBLIC;
 
 -- <view name="v_add_res_total_geo" schema="extschema" src="views/extschema/v_add_res_total_geo.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -555,7 +555,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_res_total_geo TO PUBLIC;
 
 -- <view name="v_add_res_ratio_attr" schema="extschema" src="views/extschema/v_add_res_ratio_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -683,7 +683,7 @@ GRANT SELECT ON TABLE @extschema@.v_add_res_ratio_attr TO PUBLIC;
 
 -- <view name="v_conf_overview" schema="extschema" src="views/extschema/v_conf_overview.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -816,7 +816,7 @@ GRANT SELECT ON TABLE @extschema@.v_conf_overview TO PUBLIC;
 
 -- <function="fn_1p_data" schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -868,19 +868,20 @@ WITH
 ---------------------------------------------------------
 -- Data block
 ---------------------------------------------------------
-w_plot AS MATERIALIZED (
+w_ldsity_plot AS MATERIALIZED (
 	select
-		f_p_plot.gid, t_total_estimate_conf.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
-		cm_plot2cell_mapping.id IS NOT NULL AS plot_is_in_cell, t_panel_refyearset_group.reference_year_set,
+		f_p_plot.gid,
+		t_total_estimate_conf.id as conf_id,
+		t_panel.stratum,
+		t_cluster.id as cluster,
+		t_panel_refyearset_group.reference_year_set,
 		t_panel_refyearset_group.panel,
-		f_p_plot.geom,
 		cm_cluster2panel_mapping.sampling_weight,
-		case when t_cluster_configuration.cluster_design then
-			t_stratum.buffered_area_m2/10000
-		else
-			t_stratum.area_m2/10000
-		end as lambda_d_plus,
-		plots_per_cluster, t_total_estimate_conf.target_variable as target_attributes
+		t_total_estimate_conf.target_variable as attribute,
+		plots_per_cluster,
+		true AS plot_is_in_cell,
+		coalesce(t_target_data.value, 0) as ldsity,
+		f_p_plot.geom
 	from @extschema@.t_total_estimate_conf
 	inner join @extschema@.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id
 	inner join @extschema@.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
@@ -892,30 +893,14 @@ w_plot AS MATERIALIZED (
 	inner join @extschema@.t_cluster_configuration ON (t_panel.cluster_configuration = t_cluster_configuration.id
 											and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
 	inner join @extschema@.t_stratum ON t_panel.stratum = t_stratum.id
-	left join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell 
+	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell 
 											and cm_plot2cell_mapping.plot = f_p_plot.gid)
+	left join @extschema@.t_target_data on (
+		f_p_plot.gid = t_target_data.plot and
+		t_panel2total_2ndph_estimate_conf.reference_year_set = t_target_data.reference_year_set and
+		t_total_estimate_conf.target_variable = t_target_data.variable and
+		t_target_data.is_latest)
 	where t_total_estimate_conf.id = ' || conf_id || '
-)
-, w_ldsity_plot AS MATERIALIZED (
-		select
-			w_plot.gid,
-			w_plot.conf_id,
-			w_plot.stratum,
-            w_plot.panel,
-			w_plot.cluster,
-			w_plot.sampling_weight,
-			w_plot.target_attributes as attribute,
-			w_plot.plots_per_cluster,
-			w_plot.plot_is_in_cell,
-			coalesce(t_target_data.value, 0) as ldsity,
-			w_plot.geom
-		from w_plot as w_plot
-		left join @extschema@.t_target_data on (
-			w_plot.gid = t_target_data.plot and
-			w_plot.reference_year_set = t_target_data.reference_year_set and
-			w_plot.target_attributes = t_target_data.variable and
-			t_target_data.is_latest)
-		where w_plot.plot_is_in_cell
 )
 , w_ldsity_cluster AS MATERIALIZED (
 	SELECT
@@ -936,19 +921,22 @@ w_plot AS MATERIALIZED (
 	GROUP BY conf_id, stratum, panel, cluster, sampling_weight, plots_per_cluster, attribute
 	ORDER BY stratum, cluster, attribute
 )
-, w_clusters AS MATERIALIZED (-------------------------LIST OF CLUSTERS
-	SELECT conf_id, lambda_d_plus, stratum, cluster, sampling_weight
-	FROM w_plot
-	GROUP BY conf_id, lambda_d_plus, stratum, cluster, sampling_weight
-)
 , w_strata_sum AS MATERIALIZED (
 	select
-		conf_id,
-		stratum,
-		lambda_d_plus,
-		count(*) as nb_sampling_units, sum(sampling_weight) as sweight_strata_sum
-	from w_clusters AS t1
-	group by conf_id, stratum, lambda_d_plus
+		t.conf_id,
+		t_panel.stratum,
+		case when t_cluster_configuration.cluster_design then
+			t_stratum.buffered_area_m2/10000
+		else
+			t_stratum.area_m2/10000
+		end as lambda_d_plus,
+		sum(t_panel.cluster_count) as nb_sampling_units,
+		sum(t_panel.sweight_panel_sum) as sweight_strata_sum
+	from @extschema@.t_stratum
+	inner join @extschema@.t_panel on (t_panel.stratum = t_stratum.id)
+	inner join @extschema@.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+	inner join (select distinct conf_id, panel from w_ldsity_plot) as t on (t_panel.id = t.panel)
+	group by conf_id, t_panel.stratum, lambda_d_plus
 )
 , w_1p_data AS MATERIALIZED (
 	select
@@ -982,7 +970,7 @@ DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[
 
 -- <function="fn_1p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_1p_est_configuration.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1071,7 +1059,7 @@ DROP FUNCTION @extschema@.fn_est_configuration(integer,date,date,character varyi
 
 -- <function="fn_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_est_configuration.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1160,7 +1148,7 @@ DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,date,date,character va
 
 -- <function="fn_2p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_2p_est_configuration.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1400,7 +1388,7 @@ PARALLEL SAFE;
 
 -- <function="fn_get_panels_in_estimation_cells" schema="extschema" src="functions/extschema/configuration/fn_get_panels_in_estimation_cells.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -1849,7 +1837,7 @@ COMMENT ON FUNCTION @extschema@.fn_get_panel_refyearset_group4cells(integer[],in
 
 -- <function="fn_G_beta" schema="extschema" src="functions/extschema/fn_g_beta.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2120,7 +2108,7 @@ COMMENT ON FUNCTION @extschema@.fn_G_beta(integer) IS 'Function computing matrix
 
 -- <function="fn_2p_data" schema="extschema" src="functions/extschema/fn_2p_data.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2675,7 +2663,7 @@ COMMENT ON FUNCTION @extschema@.fn_2p_data(integer) IS 'Function preparing data 
 
 -- <function="fn_delete_aux_conf" schema="extschema" src="functions/extschema/configuration/fn_delete_aux_conf.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2727,7 +2715,7 @@ COMMENT ON FUNCTION @extschema@.fn_delete_aux_conf(integer) IS 'Function for aux
 
 -- <function="fn_delete_total_estimate_conf" schema="extschema" src="functions/extschema/configuration/fn_delete_total_estimate_conf.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2787,7 +2775,7 @@ COMMENT ON FUNCTION @extschema@.fn_delete_total_estimate_conf(integer) IS 'Funct
 
 -- <function="fn_add_res_total_attr" schema="extschema" src="functions/extschema/additivity/fn_add_res_total_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2827,7 +2815,7 @@ DECLARE
 	_array_text text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := quote_literal(est_confs::text);
+	_array_text := concat(quote_literal(est_confs::text), '::integer[]');
 	--raise notice 'est_confs: %',  _array_text;
 	_complete_query := '
 with w_res_cell_var as not materialized (
@@ -2847,7 +2835,7 @@ with w_res_cell_var as not materialized (
 	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
 	where (t_estimate_conf.estimate_type = 1)
 	and (t_result.is_latest)
-	and (t_result.estimate_conf IN (SELECT UNNEST(' || _array_text || '::integer[])))
+	and (t_result.estimate_conf = ANY (' || _array_text || '))
 	group by 
 		t_result.estimate_conf,
 		t_result.point,
@@ -2921,7 +2909,10 @@ with w_res_cell_var as not materialized (
 	from w_edge_sum
 )
 select * from w_diff
-where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
 order by diff desc
 ;
 ';
@@ -2959,7 +2950,7 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_attr TO PUBLIC;
 
 -- <function="fn_add_res_total_geo" schema="extschema" src="functions/extschema/additivity/fn_add_res_total_geo.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -2999,7 +2990,7 @@ DECLARE
 	_array_text text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := quote_literal(est_confs::text);
+	_array_text := concat(quote_literal(est_confs::text), '::integer[]');
 	--raise notice 'est_confs: %',  _array_text;
 	_complete_query := '
 with w_res_cell_var as not materialized (
@@ -3026,7 +3017,7 @@ with w_res_cell_var as not materialized (
 		ON est_conf_stratum.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
 	where (t_estimate_conf.estimate_type = 1)
 	and (t_result.is_latest)
-	and (t_result.estimate_conf IN (SELECT UNNEST(' || _array_text || '::integer[])))
+	and (t_result.estimate_conf = ANY (' || _array_text || '))
 	group by
 		t_result.estimate_conf,
 		t_result.point,
@@ -3105,7 +3096,10 @@ with w_res_cell_var as not materialized (
 	from w_edge_sum
 )
 select * from w_diff
-where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
 order by diff desc
 ;
 ';
@@ -3143,7 +3137,7 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_geo TO PUBLIC;
 
 -- <function="fn_add_res_ratio_attr" schema="extschema" src="functions/extschema/additivity/fn_add_res_ratio_attr.sql">
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -3184,7 +3178,7 @@ DECLARE
 	_array_text text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := quote_literal(est_confs::text);
+	_array_text := concat(quote_literal(est_confs::text), '::integer[]');
 	--raise notice 'est_confs: %',  _array_text;
 	_complete_query := '
 with w_res_cell_var as not materialized (
@@ -3204,7 +3198,7 @@ with w_res_cell_var as not materialized (
 	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
 	where (t_estimate_conf.estimate_type = 2)
 	and (t_result.is_latest)
-	and (t_result.estimate_conf IN (SELECT UNNEST(' || _array_text || '::integer[])))
+	and (t_result.estimate_conf = ANY (' || _array_text || '))
 	group by 
 		t_result.estimate_conf,
 		t_result.point,
@@ -3278,7 +3272,10 @@ with w_res_cell_var as not materialized (
 	from w_edge_sum
 )
 select * from w_diff
-where (diff > ' || min_diff || ') or (diff is null = ' || include_null_diff || ')
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
 order by diff desc
 ;
 ';

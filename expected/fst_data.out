@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2021 ÚHÚL
+-- Copyright 2017, 2022 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -172,6 +172,18 @@ from csv.strata ;
 --
 -- Data for Name: t_panel; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
+CREATE FOREIGN TABLE csv.plots (
+	country			integer				not null,
+	strata_set		character varying(20)		not null,
+	stratum			character varying(20)		not null,
+	panel			character varying(20)		not null,
+	cluster			character varying(20)		not null,
+	plot			character varying(20)		not null,
+	plot_geometry		text,
+	coordinates_degraded	boolean,
+	comment			text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plots.csv' );
 CREATE FOREIGN TABLE csv.panels (
 	country			integer				not null,
 	strata_set		character varying(20)		not null,
@@ -179,21 +191,32 @@ CREATE FOREIGN TABLE csv.panels (
 	panel			character varying(20)		not null,
 	label			character varying(120)		not null,
 	cluster_configuration	character varying(20)		not null,
-	cluster_count		integer				not null,
-	plot_count		integer				not null,
 	comment			text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/panels.csv' );
-insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, cluster_count, plot_count, comment)
+with w_clusters_data as (
+	select panel, count(*) as cluster_count, sum(sampling_weight) as sweight_panel_sum
+	from csv.clusters
+	group by panel order by panel
+)
+, w_plots_data as (
+	select panel, count(*) as plot_count
+	from csv.plots
+	group by panel order by panel
+)
+insert into nfiesta_test.t_panel(stratum, panel, cluster_configuration, label, comment, cluster_count, plot_count, sweight_panel_sum)
 select
 	(select id from nfiesta_test.t_stratum where t_stratum.stratum = panels.stratum) as stratum,
-	panel,
+	panels.panel,
 	(select id from nfiesta_test.t_cluster_configuration where t_cluster_configuration.cluster_configuration = panels.cluster_configuration) as cluster_configuration,
 	label,
-	cluster_count,
-	plot_count,
-	comment
-from csv.panels ;
+	comment,
+	w_clusters_data.cluster_count,
+	w_plots_data.plot_count,
+	w_clusters_data.sweight_panel_sum
+from csv.panels, w_clusters_data, w_plots_data
+where panels.panel = w_clusters_data.panel and panels.panel = w_plots_data.panel
+order by panels.strata_set, panels.stratum, panels.panel;
 with w_stratum as (
 	SELECT
 		t_stratum.id,
@@ -278,18 +301,6 @@ from csv.clusters;
 --
 -- Data for Name: f_p_plot; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
-CREATE FOREIGN TABLE csv.plots (
-	country			integer				not null,
-	strata_set		character varying(20)		not null,
-	stratum			character varying(20)		not null,
-	panel			character varying(20)		not null,
-	cluster			character varying(20)		not null,
-	plot			character varying(20)		not null,
-	plot_geometry		text,
-	coordinates_degraded	boolean,
-	comment			text
-) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plots.csv' );
 insert into nfiesta_test.f_p_plot(plot, geom, cluster, coordinates_degraded, comment)
 select
 	plot,
@@ -335,10 +346,9 @@ insert into nfiesta_test.cm_plot2cluster_config_mapping (cluster_configuration, 
 select
 	t_cluster_configuration.id,
 	f_p_plot.gid
-from nfiesta_test.f_p_plot
-inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster 
-inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
-inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+from csv.plots
+inner join nfiesta_test.f_p_plot ON (plots.plot = f_p_plot.plot)
+inner join nfiesta_test.t_panel ON plots.panel = t_panel.panel
 inner join nfiesta_test.t_cluster_configuration ON t_cluster_configuration.id = t_panel.cluster_configuration
 group by t_cluster_configuration.id, f_p_plot.gid
 order by t_cluster_configuration.id, f_p_plot.gid

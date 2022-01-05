@@ -1628,7 +1628,7 @@ select estimation_cell, aux_conf, force_synthetic,
 	estimate_conf, variable, round(point_est::numeric, 10) as point_est,
 	round(point_est_sum::numeric, 10) as point_est_sum, variables_def, variables_found, estimate_confs_found,
 	round(diff::numeric, 10) as diff
-from nfiesta_test.v_add_res_total_attr
+from (select (nfiesta_test.fn_add_res_total_attr((select array_agg(id order by id) from nfiesta_test.t_estimate_conf), 0.0)).*) as fn
 where variables_found && ARRAY[7, 8, 9, 10, 11, 12]
 order by variable, aux_conf, force_synthetic, estimation_cell;
  estimation_cell | aux_conf | force_synthetic | estimate_conf | variable |     point_est     |   point_est_sum   | variables_def | variables_found | estimate_confs_found |     diff     
