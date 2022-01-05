@@ -500,7 +500,7 @@ w_ldsity_plot AS MATERIALIZED (
 											and cm_plot2cell_mapping.plot = f_p_plot.gid)
 	left join @extschema@.t_target_data on (
 		f_p_plot.gid = t_target_data.plot and
-		t_panel2total_2ndph_estimate_conf.reference_year_set = t_target_data.reference_year_set and
+		t_panel_refyearset_group.reference_year_set = t_target_data.reference_year_set and
 		t_total_estimate_conf.target_variable = t_target_data.variable and
 		t_target_data.is_latest)
 	where t_total_estimate_conf.id = ' || conf_id || '
