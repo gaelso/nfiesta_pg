@@ -44,8 +44,8 @@ COMMENT ON COLUMN @extschema@.c_estimation_period.estimate_date_end IS 'End of t
 COMMENT ON COLUMN @extschema@.c_estimation_period.label IS 'Label of the category.';
 COMMENT ON COLUMN @extschema@.c_estimation_period.description IS 'Detailed description of the category.';
 
-INSERT INTO @extschema@.c_estimation_period (estimate_date_begin, estimate_date_end)
-SELECT DISTINCT estimate_date_begin, estimate_date_end
+INSERT INTO @extschema@.c_estimation_period (estimate_date_begin, estimate_date_end, label, description)
+SELECT DISTINCT estimate_date_begin, estimate_date_end, concat(estimate_date_begin::text, estimate_date_end::text)::text, 'nefunkcni' --	TOTO JE POTREBA OPRAVIT!!!
 FROM @extschema@.t_total_estimate_conf
 ORDER BY estimate_date_begin, estimate_date_end;
 
@@ -160,7 +160,7 @@ w_dist AS (
 ),
 w_lookup AS (
 	INSERT INTO @extschema@.c_panel_refyearset_group (label, description, panels, reference_year_sets)
-	SELECT concat(year_begin, '-', year_end, ';', plot_sum), NULL, panels, refyearsets
+	SELECT concat(year_begin, '-', year_end, ';', plot_sum), 'nefunkcni', panels, refyearsets  --TOTO JE POTREBA OPRAVIT!!!
 	FROM w_dist
 	RETURNING id, panels, reference_year_sets
 )
