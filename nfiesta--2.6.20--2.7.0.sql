@@ -45,7 +45,9 @@ COMMENT ON COLUMN @extschema@.c_estimation_period.label IS 'Label of the categor
 COMMENT ON COLUMN @extschema@.c_estimation_period.description IS 'Detailed description of the category.';
 
 INSERT INTO @extschema@.c_estimation_period (estimate_date_begin, estimate_date_end, label, description)
-SELECT DISTINCT estimate_date_begin, estimate_date_end, concat(estimate_date_begin::text, estimate_date_end::text)::text, 'nefunkcni' --	TOTO JE POTREBA OPRAVIT!!!
+SELECT DISTINCT estimate_date_begin, estimate_date_end, 
+	concat(estimate_date_begin::text, '-', estimate_date_end::text)::text,
+	concat(estimate_date_begin::text, '-', estimate_date_end::text)::text
 FROM @extschema@.t_total_estimate_conf
 ORDER BY estimate_date_begin, estimate_date_end;
 
@@ -145,7 +147,8 @@ WITH w_array AS (
 		array_agg(t1.reference_year_set ORDER BY t1.panel, t1.reference_year_set) AS refyearsets,
 		min(extract('year' FROM reference_date_begin)) AS year_begin,
 		max(extract('year' FROM reference_date_end)) AS year_end,
-		sum(plot_count) AS plot_sum
+		sum(plot_count) AS plot_sum,
+		count(distinct t3.id) AS panel_count
 	FROM @extschema@.t_panel2total_2ndph_estimate_conf AS t1
 	INNER JOIN @extschema@.t_reference_year_set AS t2
 	ON t1.reference_year_set = t2.id
@@ -155,12 +158,14 @@ WITH w_array AS (
 ),
 w_dist AS (
 	SELECT DISTINCT
-		panels, refyearsets, year_begin, year_end, plot_sum
+		panels, refyearsets, year_begin, year_end, plot_sum, panel_count
 	FROM w_array
 ),
 w_lookup AS (
 	INSERT INTO @extschema@.c_panel_refyearset_group (label, description, panels, reference_year_sets)
-	SELECT concat(year_begin, '-', year_end, ';', plot_sum), 'nefunkcni', panels, refyearsets  --TOTO JE POTREBA OPRAVIT!!!
+	SELECT 	concat('no_of_panels:', panel_count,';',year_begin,'-',year_end,';plot_count:',plot_sum), 
+		concat('no_of_panels:', panel_count,';',year_begin,'-',year_end,';plot_count:',plot_sum), 
+		panels, refyearsets
 	FROM w_dist
 	RETURNING id, panels, reference_year_sets
 )
