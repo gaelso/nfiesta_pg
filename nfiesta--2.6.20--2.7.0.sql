@@ -208,45 +208,37 @@ WHERE t_total_estimate_conf.id = t1.total_estimate_conf;
 WITH w_array AS (
 	SELECT 	aux_conf, 
 		array_agg(t1.panel ORDER BY t1.panel, t1.reference_year_set) AS panels, 
-		array_agg(t1.reference_year_set ORDER BY t1.panel, t1.reference_year_set) AS refyearsets,
-		min(extract('year' FROM reference_date_begin)) AS year_begin,
-		max(extract('year' FROM reference_date_end)) AS year_end,
-		sum(plot_count) AS plot_sum
+		sum(plot_count) AS plot_sum,
+		count(distinct t3.id) AS panel_count
 	FROM nfiesta_test.t_panel2aux_conf AS t1
-	LEFT JOIN nfiesta_test.t_reference_year_set AS t2
-	ON t1.reference_year_set = t2.id
 	INNER JOIN nfiesta_test.t_panel AS t3
 	ON t1.panel = t3.id
 	GROUP BY aux_conf
 ),
 w_dist AS (
 	SELECT DISTINCT
-		panels, refyearsets, year_begin, year_end, plot_sum
+		panels, plot_sum, panel_count
 	FROM w_array
 ),
 w_lookup AS (
 	INSERT INTO nfiesta_test.c_panel_refyearset_group (label, description, panels, reference_year_sets)
-	SELECT concat(year_begin, '-', year_end, ';', plot_sum), NULL, panels, refyearsets
+	SELECT 	concat('no_of_panels:', panel_count,';plot_count:',plot_sum), 
+		concat('no_of_panels:', panel_count,';plot_count:',plot_sum), 
+		panels, NULL::int[] AS reference_year_sets
 	FROM w_dist
 	EXCEPT
 	SELECT label, description, panels, reference_year_sets
 	FROM nfiesta_test.c_panel_refyearset_group
-	RETURNING id, panels, reference_year_sets
+	RETURNING id, panels
 )
-INSERT INTO nfiesta_test.t_panel_refyearset_group(panel_refyearset_group,panel,reference_year_set)
+INSERT INTO nfiesta_test.t_panel_refyearset_group(panel_refyearset_group,panel)
 SELECT
-	t1.panel_refyearset_group, panel, reference_year_set
+	t1.panel_refyearset_group, panel
 FROM
 	(SELECT t1.id AS panel_refyearset_group, t2.panel, t2.panel_id 
 	FROM 	w_lookup AS t1, 
 		unnest(t1.panels) WITH ORDINALITY AS t2(panel, panel_id)
 	) AS t1
-LEFT JOIN
-	(SELECT t1.id AS panel_refyearset_group, t2.reference_year_set, t2.ref_id 
-	FROM 	w_lookup AS t1, 
-		unnest(t1.reference_year_sets) WITH ORDINALITY AS t2(reference_year_set, ref_id)
-	) AS t2
-ON t1.panel_refyearset_group = t2.panel_refyearset_group AND t1.panel_id = t2.ref_id;
 ;
 
 UPDATE nfiesta_test.t_aux_conf SET panel_refyearset_group = t1.panel_refyearset_group
@@ -257,14 +249,14 @@ FROM
 
 	FROM	(SELECT 
 			t1.aux_conf, 
-			array_agg(t1.panel ORDER BY t1.panel, t1.reference_year_set) AS panels, 
-			array_agg(t1.reference_year_set ORDER BY panel, t1.reference_year_set) AS refyearsets
+			array_agg(t1.panel ORDER BY t1.panel, t1.reference_year_set) AS panels 
 		FROM nfiesta_test.t_panel2aux_conf AS t1
 		GROUP BY t1.aux_conf
 		) AS t1
 	INNER JOIN
-			nfiesta_test.c_panel_refyearset_group AS t2
-	ON t1.panels = t2.panels AND t1.refyearsets = t2.reference_year_sets
+		nfiesta_test.c_panel_refyearset_group AS t2
+	ON t1.panels = t2.panels
+	WHERE t2.reference_year_sets IS NULL
 	) AS t1
 WHERE t_aux_conf.id = t1.aux_conf;
 
@@ -2916,5 +2908,5 @@ Resulting table has following columns:
 GRANT EXECUTE ON FUNCTION nfiesta_test.fn_add_res_ratio_attr TO PUBLIC;
 
 -- </function>
-
+*/
 
