@@ -139,6 +139,9 @@ COMMENT ON COLUMN @extschema@.t_panel_refyearset_group.panel_refyearset_group IS
 COMMENT ON COLUMN @extschema@.t_panel_refyearset_group.panel IS 'Identificator of the panel, foreign key to table t_panel.';
 COMMENT ON COLUMN @extschema@.t_panel_refyearset_group.reference_year_set IS 'Identificator of the reference year set, foregin key to table t_reference_year_set.';
 
+ALTER TABLE @extschema@.t_total_estimate_conf ALTER COLUMN estimation_period SET NOT NULL;
+ALTER TABLE @extschema@.t_total_estimate_conf ALTER COLUMN panel_refyearset_group SET NOT NULL;
+ALTER TABLE @extschema@.t_aux_conf ALTER COLUMN panel_refyearset_group SET NOT NULL;
 
 -- data for 1p
 WITH w_array AS (
