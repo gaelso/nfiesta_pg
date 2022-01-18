@@ -13,7 +13,7 @@
 --
 
 -- new lookup_table with estimation_period
-CREATE TABLE nfiesta_test.c_estimation_period (
+CREATE TABLE @extschema@.c_estimation_period (
 id			serial 		NOT NULL,
 estimate_date_begin	date 		NOT NULL,
 estimate_date_end	date 		NOT NULL,
@@ -22,59 +22,59 @@ description		text		NOT NULL,
 CONSTRAINT pkey__c_estimation_period PRIMARY KEY (id)
 );
 
-ALTER TABLE nfiesta_test.c_estimation_period ADD CONSTRAINT
+ALTER TABLE @extschema@.c_estimation_period ADD CONSTRAINT
 chck__c_estimation_period__estimate_date_begin_end CHECK
 (estimate_date_begin < estimate_date_end);
 
-ALTER TABLE nfiesta_test.c_estimation_period ADD CONSTRAINT
+ALTER TABLE @extschema@.c_estimation_period ADD CONSTRAINT
 ukey__c_estimation_period__estimate_date_begin_end UNIQUE
 (estimate_date_begin, estimate_date_end);
 
-ALTER TABLE nfiesta_test.c_estimation_period ADD CONSTRAINT
+ALTER TABLE @extschema@.c_estimation_period ADD CONSTRAINT
 ukey__c_estimation_period__label UNIQUE
 (label);
 
-GRANT SELECT ON TABLE nfiesta_test.c_estimation_period TO PUBLIC;
-GRANT SELECT ON SEQUENCE nfiesta_test.c_estimation_period_id_seq TO PUBLIC;
+GRANT SELECT ON TABLE @extschema@.c_estimation_period TO PUBLIC;
+GRANT SELECT ON SEQUENCE @extschema@.c_estimation_period_id_seq TO PUBLIC;
 
-COMMENT ON TABLE nfiesta_test.c_estimation_period IS 'Lookup table with estimation periods specifically bounded with two dates (begin, end).';
-COMMENT ON COLUMN nfiesta_test.c_estimation_period.id IS 'Identificator of the category.';
-COMMENT ON COLUMN nfiesta_test.c_estimation_period.estimate_date_begin IS 'Begin of the estimation period.';
-COMMENT ON COLUMN nfiesta_test.c_estimation_period.estimate_date_end IS 'End of the estimation period.';
-COMMENT ON COLUMN nfiesta_test.c_estimation_period.label IS 'Label of the category.';
-COMMENT ON COLUMN nfiesta_test.c_estimation_period.description IS 'Detailed description of the category.';
+COMMENT ON TABLE @extschema@.c_estimation_period IS 'Lookup table with estimation periods specifically bounded with two dates (begin, end).';
+COMMENT ON COLUMN @extschema@.c_estimation_period.id IS 'Identificator of the category.';
+COMMENT ON COLUMN @extschema@.c_estimation_period.estimate_date_begin IS 'Begin of the estimation period.';
+COMMENT ON COLUMN @extschema@.c_estimation_period.estimate_date_end IS 'End of the estimation period.';
+COMMENT ON COLUMN @extschema@.c_estimation_period.label IS 'Label of the category.';
+COMMENT ON COLUMN @extschema@.c_estimation_period.description IS 'Detailed description of the category.';
 
-INSERT INTO nfiesta_test.c_estimation_period (estimate_date_begin, estimate_date_end, label, description)
+INSERT INTO @extschema@.c_estimation_period (estimate_date_begin, estimate_date_end, label, description)
 SELECT DISTINCT estimate_date_begin, estimate_date_end, 
 	concat(estimate_date_begin::text, '-', estimate_date_end::text)::text,
 	concat(estimate_date_begin::text, '-', estimate_date_end::text)::text
-FROM nfiesta_test.t_total_estimate_conf
+FROM @extschema@.t_total_estimate_conf
 ORDER BY estimate_date_begin, estimate_date_end;
 
 -- add reference to this new lookup
-ALTER TABLE nfiesta_test.t_total_estimate_conf ADD COLUMN estimation_period integer;
-COMMENT ON COLUMN nfiesta_test.t_total_estimate_conf.estimation_period IS 'Estimation period, foreign key to lookup table c_estimation_period.';
+ALTER TABLE @extschema@.t_total_estimate_conf ADD COLUMN estimation_period integer;
+COMMENT ON COLUMN @extschema@.t_total_estimate_conf.estimation_period IS 'Estimation period, foreign key to lookup table c_estimation_period.';
 
-ALTER TABLE nfiesta_test.t_total_estimate_conf ADD CONSTRAINT
+ALTER TABLE @extschema@.t_total_estimate_conf ADD CONSTRAINT
 fkey__t_total_estimate_conf__c_estimation_period FOREIGN KEY (estimation_period)
-REFERENCES nfiesta_test.c_estimation_period;
+REFERENCES @extschema@.c_estimation_period;
 
-UPDATE nfiesta_test.t_total_estimate_conf SET estimation_period = t1.id
-FROM nfiesta_test.c_estimation_period AS t1
+UPDATE @extschema@.t_total_estimate_conf SET estimation_period = t1.id
+FROM @extschema@.c_estimation_period AS t1
 WHERE 	t_total_estimate_conf.estimate_date_begin = t1.estimate_date_begin AND
 	t_total_estimate_conf.estimate_date_end = t1.estimate_date_end;
 
-DROP VIEW nfiesta_test.v_conf_overview;
+DROP VIEW @extschema@.v_conf_overview;
 
-DROP INDEX nfiesta_test.uidx__t_total_estimate_conf__all_columns;
-CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON nfiesta_test.t_total_estimate_conf
+DROP INDEX @extschema@.uidx__t_total_estimate_conf__all_columns;
+CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON @extschema@.t_total_estimate_conf
 USING btree (estimation_cell, estimation_period, target_variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0));
 
-ALTER TABLE nfiesta_test.t_total_estimate_conf DROP COLUMN estimate_date_begin;
-ALTER TABLE nfiesta_test.t_total_estimate_conf DROP COLUMN estimate_date_end;
+ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_begin;
+ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_end;
 
 -- lookup for panel and refyearset groups
-CREATE TABLE nfiesta_test.c_panel_refyearset_group (
+CREATE TABLE @extschema@.c_panel_refyearset_group (
 id		serial		NOT NULL,
 label		varchar(200) 	NOT NULL,
 description	text		NOT NULL,
@@ -83,35 +83,35 @@ reference_year_sets integer[],
 CONSTRAINT pkey__c_panel_refyearset_group__id PRIMARY KEY (id)
 );
 
-GRANT SELECT ON TABLE nfiesta_test.c_panel_refyearset_group TO PUBLIC;
-GRANT SELECT ON SEQUENCE nfiesta_test.c_panel_refyearset_group_id_seq TO PUBLIC;
+GRANT SELECT ON TABLE @extschema@.c_panel_refyearset_group TO PUBLIC;
+GRANT SELECT ON SEQUENCE @extschema@.c_panel_refyearset_group_id_seq TO PUBLIC;
 
-COMMENT ON TABLE nfiesta_test.c_panel_refyearset_group IS 'Lookup table with named aggregated sets of panels and corresponding reference year sets.';
-COMMENT ON COLUMN nfiesta_test.c_panel_refyearset_group.id IS 'Identificator of the category.';
-COMMENT ON COLUMN nfiesta_test.c_panel_refyearset_group.label IS 'Label of the category.';
-COMMENT ON COLUMN nfiesta_test.c_panel_refyearset_group.description IS 'Detailed description of the category.';
+COMMENT ON TABLE @extschema@.c_panel_refyearset_group IS 'Lookup table with named aggregated sets of panels and corresponding reference year sets.';
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.id IS 'Identificator of the category.';
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.label IS 'Label of the category.';
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.description IS 'Detailed description of the category.';
 
 -- addition of reference in t_total_estimate_conf
-ALTER TABLE nfiesta_test.t_total_estimate_conf ADD COLUMN panel_refyearset_group integer;
+ALTER TABLE @extschema@.t_total_estimate_conf ADD COLUMN panel_refyearset_group integer;
 
-ALTER TABLE nfiesta_test.t_total_estimate_conf ADD CONSTRAINT
+ALTER TABLE @extschema@.t_total_estimate_conf ADD CONSTRAINT
 fkey__t_total_estimate_conf__c_panel_refyearset_group FOREIGN KEY (panel_refyearset_group)
-REFERENCES nfiesta_test.c_panel_refyearset_group (id);
+REFERENCES @extschema@.c_panel_refyearset_group (id);
 
-COMMENT ON COLUMN nfiesta_test.t_total_estimate_conf.panel_refyearset_group IS 'Group of panels and appropriate reference year sets used in the estimate of total. This group determines the dataset which enters the calculation. Foreign key to table c_panel_refyearset_group.';
+COMMENT ON COLUMN @extschema@.t_total_estimate_conf.panel_refyearset_group IS 'Group of panels and appropriate reference year sets used in the estimate of total. This group determines the dataset which enters the calculation. Foreign key to table c_panel_refyearset_group.';
 
 -- addition of reference in t_aux_conf
-ALTER TABLE nfiesta_test.t_aux_conf ADD COLUMN panel_refyearset_group integer;
+ALTER TABLE @extschema@.t_aux_conf ADD COLUMN panel_refyearset_group integer;
 
-ALTER TABLE nfiesta_test.t_aux_conf ADD CONSTRAINT
+ALTER TABLE @extschema@.t_aux_conf ADD CONSTRAINT
 fkey__t_aux_conf__c_panel_refyearset_group FOREIGN KEY (panel_refyearset_group)
-REFERENCES nfiesta_test.c_panel_refyearset_group (id);
+REFERENCES @extschema@.c_panel_refyearset_group (id);
 
-COMMENT ON COLUMN nfiesta_test.t_aux_conf.panel_refyearset_group IS 'Group of panels and appropriate reference year sets used in the estimate of total. This group determines the dataset which enters the calculation. Foreign key to table c_panel_refyearset_group.';
+COMMENT ON COLUMN @extschema@.t_aux_conf.panel_refyearset_group IS 'Group of panels and appropriate reference year sets used in the estimate of total. This group determines the dataset which enters the calculation. Foreign key to table c_panel_refyearset_group.';
 
 -- t_panel2total_1stph_estimate_conf - unresolved
 
-CREATE TABLE nfiesta_test.t_panel_refyearset_group (
+CREATE TABLE @extschema@.t_panel_refyearset_group (
 id			serial		NOT NULL,
 panel_refyearset_group	integer		NOT NULL,
 panel			integer		NOT NULL,
@@ -119,25 +119,25 @@ reference_year_set	integer,
 CONSTRAINT pkey__t_panel_refyearset_group PRIMARY KEY (id)
 );
 
-ALTER TABLE nfiesta_test.t_panel_refyearset_group ADD CONSTRAINT
+ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
 fkey__t_panel_refyearset_group__c_panel_refyearset_group FOREIGN KEY (panel_refyearset_group)
-REFERENCES nfiesta_test.c_panel_refyearset_group (id);
+REFERENCES @extschema@.c_panel_refyearset_group (id);
 
-ALTER TABLE nfiesta_test.t_panel_refyearset_group ADD CONSTRAINT
+ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
 fkey__t_panel_refyearset_group__t_panel FOREIGN KEY (panel)
-REFERENCES nfiesta_test.t_panel (id);
+REFERENCES @extschema@.t_panel (id);
 
-ALTER TABLE nfiesta_test.t_panel_refyearset_group ADD CONSTRAINT
+ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
 fkey__t_panel_refyearset_group__t_reference_year_set FOREIGN KEY (reference_year_set)
-REFERENCES nfiesta_test.t_reference_year_set (id);
+REFERENCES @extschema@.t_reference_year_set (id);
 
-GRANT SELECT ON TABLE nfiesta_test.t_panel_refyearset_group TO PUBLIC;
-GRANT SELECT ON SEQUENCE nfiesta_test.t_panel_refyearset_group_id_seq TO PUBLIC;
+GRANT SELECT ON TABLE @extschema@.t_panel_refyearset_group TO PUBLIC;
+GRANT SELECT ON SEQUENCE @extschema@.t_panel_refyearset_group_id_seq TO PUBLIC;
 
-COMMENT ON TABLE nfiesta_test.t_panel_refyearset_group IS 'Concrete group of panels and corresponding reference year sets under the labeled lookup item.';
-COMMENT ON COLUMN nfiesta_test.t_panel_refyearset_group.panel_refyearset_group IS 'Identificator of the group, foreign key to table c_panel_refyearset_group.';
-COMMENT ON COLUMN nfiesta_test.t_panel_refyearset_group.panel IS 'Identificator of the panel, foreign key to table t_panel.';
-COMMENT ON COLUMN nfiesta_test.t_panel_refyearset_group.reference_year_set IS 'Identificator of the reference year set, foregin key to table t_reference_year_set.';
+COMMENT ON TABLE @extschema@.t_panel_refyearset_group IS 'Concrete group of panels and corresponding reference year sets under the labeled lookup item.';
+COMMENT ON COLUMN @extschema@.t_panel_refyearset_group.panel_refyearset_group IS 'Identificator of the group, foreign key to table c_panel_refyearset_group.';
+COMMENT ON COLUMN @extschema@.t_panel_refyearset_group.panel IS 'Identificator of the panel, foreign key to table t_panel.';
+COMMENT ON COLUMN @extschema@.t_panel_refyearset_group.reference_year_set IS 'Identificator of the reference year set, foregin key to table t_reference_year_set.';
 
 -- data for 1p
 WITH w_array AS (
@@ -148,10 +148,10 @@ WITH w_array AS (
 		max(extract('year' FROM reference_date_end)) AS year_end,
 		sum(plot_count) AS plot_sum,
 		count(distinct t3.id) AS panel_count
-	FROM nfiesta_test.t_panel2total_2ndph_estimate_conf AS t1
-	INNER JOIN nfiesta_test.t_reference_year_set AS t2
+	FROM @extschema@.t_panel2total_2ndph_estimate_conf AS t1
+	INNER JOIN @extschema@.t_reference_year_set AS t2
 	ON t1.reference_year_set = t2.id
-	INNER JOIN nfiesta_test.t_panel AS t3
+	INNER JOIN @extschema@.t_panel AS t3
 	ON t1.panel = t3.id
 	GROUP BY total_estimate_conf
 ),
@@ -161,14 +161,14 @@ w_dist AS (
 	FROM w_array
 ),
 w_lookup AS (
-	INSERT INTO nfiesta_test.c_panel_refyearset_group (label, description, panels, reference_year_sets)
+	INSERT INTO @extschema@.c_panel_refyearset_group (label, description, panels, reference_year_sets)
 	SELECT 	concat('no_of_panels:', panel_count,';',year_begin,'-',year_end,';plot_count:',plot_sum), 
 		concat('no_of_panels:', panel_count,';',year_begin,'-',year_end,';plot_count:',plot_sum), 
 		panels, refyearsets
 	FROM w_dist
 	RETURNING id, panels, reference_year_sets
 )
-INSERT INTO nfiesta_test.t_panel_refyearset_group(panel_refyearset_group,panel,reference_year_set)
+INSERT INTO @extschema@.t_panel_refyearset_group(panel_refyearset_group,panel,reference_year_set)
 SELECT
 	t1.panel_refyearset_group, panel, reference_year_set
 FROM
@@ -185,7 +185,7 @@ ON t1.panel_refyearset_group = t2.panel_refyearset_group AND t1.panel_id = t2.re
 ;
 
 
-UPDATE nfiesta_test.t_total_estimate_conf SET panel_refyearset_group = t1.panel_refyearset_group
+UPDATE @extschema@.t_total_estimate_conf SET panel_refyearset_group = t1.panel_refyearset_group
 FROM
 	(SELECT
 		t1.total_estimate_conf,
@@ -195,11 +195,11 @@ FROM
 			t1.total_estimate_conf, 
 			array_agg(t1.panel ORDER BY t1.panel, t1.reference_year_set) AS panels, 
 			array_agg(t1.reference_year_set ORDER BY panel, t1.reference_year_set) AS refyearsets
-		FROM nfiesta_test.t_panel2total_2ndph_estimate_conf AS t1
+		FROM @extschema@.t_panel2total_2ndph_estimate_conf AS t1
 		GROUP BY t1.total_estimate_conf
 		) AS t1
 	INNER JOIN
-			nfiesta_test.c_panel_refyearset_group AS t2
+			@extschema@.c_panel_refyearset_group AS t2
 	ON t1.panels = t2.panels AND t1.refyearsets = t2.reference_year_sets
 	) AS t1
 WHERE t_total_estimate_conf.id = t1.total_estimate_conf;
@@ -210,8 +210,8 @@ WITH w_array AS (
 		array_agg(t1.panel ORDER BY t1.panel, t1.reference_year_set) AS panels, 
 		sum(plot_count) AS plot_sum,
 		count(distinct t3.id) AS panel_count
-	FROM nfiesta_test.t_panel2aux_conf AS t1
-	INNER JOIN nfiesta_test.t_panel AS t3
+	FROM @extschema@.t_panel2aux_conf AS t1
+	INNER JOIN @extschema@.t_panel AS t3
 	ON t1.panel = t3.id
 	GROUP BY aux_conf
 ),
@@ -221,17 +221,17 @@ w_dist AS (
 	FROM w_array
 ),
 w_lookup AS (
-	INSERT INTO nfiesta_test.c_panel_refyearset_group (label, description, panels, reference_year_sets)
+	INSERT INTO @extschema@.c_panel_refyearset_group (label, description, panels, reference_year_sets)
 	SELECT 	concat('no_of_panels:', panel_count,';plot_count:',plot_sum), 
 		concat('no_of_panels:', panel_count,';plot_count:',plot_sum), 
 		panels, NULL::int[] AS reference_year_sets
 	FROM w_dist
 	EXCEPT
 	SELECT label, description, panels, reference_year_sets
-	FROM nfiesta_test.c_panel_refyearset_group
+	FROM @extschema@.c_panel_refyearset_group
 	RETURNING id, panels
 )
-INSERT INTO nfiesta_test.t_panel_refyearset_group(panel_refyearset_group,panel)
+INSERT INTO @extschema@.t_panel_refyearset_group(panel_refyearset_group,panel)
 SELECT
 	t1.panel_refyearset_group, panel
 FROM
@@ -241,7 +241,7 @@ FROM
 	) AS t1
 ;
 
-UPDATE nfiesta_test.t_aux_conf SET panel_refyearset_group = t1.panel_refyearset_group
+UPDATE @extschema@.t_aux_conf SET panel_refyearset_group = t1.panel_refyearset_group
 FROM
 	(SELECT
 		t1.aux_conf,
@@ -250,32 +250,32 @@ FROM
 	FROM	(SELECT 
 			t1.aux_conf, 
 			array_agg(t1.panel ORDER BY t1.panel, t1.reference_year_set) AS panels 
-		FROM nfiesta_test.t_panel2aux_conf AS t1
+		FROM @extschema@.t_panel2aux_conf AS t1
 		GROUP BY t1.aux_conf
 		) AS t1
 	INNER JOIN
-		nfiesta_test.c_panel_refyearset_group AS t2
+		@extschema@.c_panel_refyearset_group AS t2
 	ON t1.panels = t2.panels
 	WHERE t2.reference_year_sets IS NULL
 	) AS t1
 WHERE t_aux_conf.id = t1.aux_conf;
 
 -- set not null
-ALTER TABLE nfiesta_test.t_total_estimate_conf ALTER COLUMN estimation_period SET NOT NULL;
-ALTER TABLE nfiesta_test.t_total_estimate_conf ALTER COLUMN panel_refyearset_group SET NOT NULL;
-ALTER TABLE nfiesta_test.t_aux_conf ALTER COLUMN panel_refyearset_group SET NOT NULL;
+ALTER TABLE @extschema@.t_total_estimate_conf ALTER COLUMN estimation_period SET NOT NULL;
+ALTER TABLE @extschema@.t_total_estimate_conf ALTER COLUMN panel_refyearset_group SET NOT NULL;
+ALTER TABLE @extschema@.t_aux_conf ALTER COLUMN panel_refyearset_group SET NOT NULL;
 
 -- deletion of redundant columns
-ALTER TABLE nfiesta_test.c_panel_refyearset_group DROP COLUMN panels;
-ALTER TABLE nfiesta_test.c_panel_refyearset_group DROP COLUMN reference_year_sets;
+ALTER TABLE @extschema@.c_panel_refyearset_group DROP COLUMN panels;
+ALTER TABLE @extschema@.c_panel_refyearset_group DROP COLUMN reference_year_sets;
 
-SELECT pg_catalog.pg_extension_config_dump('nfiesta_test.c_estimation_period','');
-SELECT pg_catalog.pg_extension_config_dump('nfiesta_test.c_panel_refyearset_group','');
-SELECT pg_catalog.pg_extension_config_dump('nfiesta_test.t_panel_refyearset_group','');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_estimation_period','');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_panel_refyearset_group','');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_panel_refyearset_group','');
 
 -- drop of current table which holds combination of panels and reference_year_sets
-DROP TABLE nfiesta_test.t_panel2total_2ndph_estimate_conf;
-DROP TABLE nfiesta_test.t_panel2aux_conf;
+DROP TABLE @extschema@.t_panel2total_2ndph_estimate_conf;
+DROP TABLE @extschema@.t_panel2aux_conf;
 -- t_panel2total_1stph_estimate_conf
 
 -- <view name="v_conf_overview" schema="extschema" src="views/extschema/v_conf_overview.sql">
@@ -293,8 +293,8 @@ DROP TABLE nfiesta_test.t_panel2aux_conf;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- drop view if exists nfiesta_test.v_conf_overview;
-create or replace view nfiesta_test.v_conf_overview as (
+-- drop view if exists @extschema@.v_conf_overview;
+create or replace view @extschema@.v_conf_overview as (
 with w_confs AS MATERIALIZED (
 	select
 		t_estimate_conf.id as estimate_conf,
@@ -355,22 +355,22 @@ with w_confs AS MATERIALIZED (
 		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end
 ------------------------additional info end-------------------------------------
-	from nfiesta_test.t_estimate_conf
-        inner join nfiesta_test.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join nfiesta_test.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
-	left join nfiesta_test.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
-        left join nfiesta_test.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
-	left join nfiesta_test.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = t_total_estimate_conf_denom.aux_conf
+	from @extschema@.t_estimate_conf
+        inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	left join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
+        left join @extschema@.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
+	left join @extschema@.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = t_total_estimate_conf_denom.aux_conf
 ------------------------additional info begin-----------------------------------
-	left join nfiesta_test.f_a_param_area on (t_aux_conf.param_area = f_a_param_area.gid)
-	left join nfiesta_test.t_model on (t_aux_conf.model = t_model.id)
-	left join nfiesta_test.f_a_param_area as f_a_param_area_denom on (t_aux_conf_denom.param_area = f_a_param_area_denom.gid)
-	left join nfiesta_test.t_model as t_model_denom on (t_aux_conf_denom.model = t_model_denom.id)
-	inner join nfiesta_test.c_estimation_cell on (t_total_estimate_conf.estimation_cell = c_estimation_cell.id)
-	inner join nfiesta_test.t_variable on (t_total_estimate_conf.target_variable = t_variable.id)
-	inner join nfiesta_test.c_target_variable on (t_variable.target_variable = c_target_variable.id)
-	left join nfiesta_test.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
-	left join nfiesta_test.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
+	left join @extschema@.f_a_param_area on (t_aux_conf.param_area = f_a_param_area.gid)
+	left join @extschema@.t_model on (t_aux_conf.model = t_model.id)
+	left join @extschema@.f_a_param_area as f_a_param_area_denom on (t_aux_conf_denom.param_area = f_a_param_area_denom.gid)
+	left join @extschema@.t_model as t_model_denom on (t_aux_conf_denom.model = t_model_denom.id)
+	inner join @extschema@.c_estimation_cell on (t_total_estimate_conf.estimation_cell = c_estimation_cell.id)
+	inner join @extschema@.t_variable on (t_total_estimate_conf.target_variable = t_variable.id)
+	inner join @extschema@.c_target_variable on (t_variable.target_variable = c_target_variable.id)
+	left join @extschema@.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
+	left join @extschema@.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
 ------------------------additional info end-------------------------------------
 	order by t_estimate_conf.id
 )
@@ -379,7 +379,7 @@ with w_confs AS MATERIALIZED (
 		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as panels,
 		array_agg(t_panel_refyearset_group.reference_year_set order by t_panel_refyearset_group.panel) as ref_year_sets
 	from w_confs
-	inner join nfiesta_test.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs.panel_refyearset_group)
+	inner join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs.panel_refyearset_group)
 	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.panel_refyearset_group, 
 			w_confs.aux_conf, w_confs.aux_conf_prg, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
 			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
@@ -393,7 +393,7 @@ with w_confs AS MATERIALIZED (
 	select w_confs_2nd_panels.*,
 		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as aux_conf_panels
 	from w_confs_2nd_panels
-	left join nfiesta_test.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs_2nd_panels.aux_conf_prg)
+	left join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs_2nd_panels.aux_conf_prg)
 	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.panel_refyearset_group, 
 			w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.aux_conf_prg, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
 			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
@@ -405,9 +405,9 @@ with w_confs AS MATERIALIZED (
 			w_confs_2nd_panels.panels, w_confs_2nd_panels.ref_year_sets
 
 );
---select * from nfiesta_test.v_conf_overview;
+--select * from @extschema@.v_conf_overview;
 
-GRANT SELECT ON TABLE nfiesta_test.v_conf_overview TO PUBLIC;
+GRANT SELECT ON TABLE @extschema@.v_conf_overview TO PUBLIC;
 
 -- </view>
 
@@ -426,11 +426,11 @@ GRANT SELECT ON TABLE nfiesta_test.v_conf_overview TO PUBLIC;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_1p_data(integer)
+-- Function: @extschema@.fn_1p_data(integer)
 
--- DROP FUNCTION nfiesta_test.fn_1p_data(integer);
+-- DROP FUNCTION @extschema@.fn_1p_data(integer);
 
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_1p_data(
+CREATE OR REPLACE FUNCTION @extschema@.fn_1p_data(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -479,20 +479,20 @@ w_ldsity_plot AS MATERIALIZED (
 		true AS plot_is_in_cell,
 		coalesce(t_target_data.value, 0) as ldsity,
 		f_p_plot.geom
-	from nfiesta_test.t_total_estimate_conf
-	inner join nfiesta_test.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id
-	inner join nfiesta_test.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
-	inner join nfiesta_test.t_panel ON t_panel.id = t_panel_refyearset_group.panel
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	inner join nfiesta_test.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
-	inner join nfiesta_test.f_p_plot ON f_p_plot."cluster" = t_cluster.id
-	inner join nfiesta_test.cm_plot2cluster_config_mapping on f_p_plot.gid = cm_plot2cluster_config_mapping.plot
-	inner join nfiesta_test.t_cluster_configuration ON (t_panel.cluster_configuration = t_cluster_configuration.id
+	from @extschema@.t_total_estimate_conf
+	inner join @extschema@.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join @extschema@.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	inner join @extschema@.cm_plot2cluster_config_mapping on f_p_plot.gid = cm_plot2cluster_config_mapping.plot
+	inner join @extschema@.t_cluster_configuration ON (t_panel.cluster_configuration = t_cluster_configuration.id
 											and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
-	inner join nfiesta_test.t_stratum ON t_panel.stratum = t_stratum.id
-	inner join nfiesta_test.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell 
+	inner join @extschema@.t_stratum ON t_panel.stratum = t_stratum.id
+	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell 
 											and cm_plot2cell_mapping.plot = f_p_plot.gid)
-	left join nfiesta_test.t_target_data on (
+	left join @extschema@.t_target_data on (
 		f_p_plot.gid = t_target_data.plot and
 		t_panel_refyearset_group.reference_year_set = t_target_data.reference_year_set and
 		t_total_estimate_conf.target_variable = t_target_data.variable and
@@ -529,9 +529,9 @@ w_ldsity_plot AS MATERIALIZED (
 		end as lambda_d_plus,
 		sum(t_panel.cluster_count) as nb_sampling_units,
 		sum(t_panel.sweight_panel_sum) as sweight_strata_sum
-	from nfiesta_test.t_stratum
-	inner join nfiesta_test.t_panel on (t_panel.stratum = t_stratum.id)
-	inner join nfiesta_test.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+	from @extschema@.t_stratum
+	inner join @extschema@.t_panel on (t_panel.stratum = t_stratum.id)
+	inner join @extschema@.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
 	inner join (select distinct conf_id, panel from w_ldsity_plot) as t on (t_panel.id = t.panel)
 	group by conf_id, t_panel.stratum, lambda_d_plus
 )
@@ -559,11 +559,11 @@ $BODY$
   COST 100
   ROWS 100000;
 
-COMMENT ON FUNCTION nfiesta_test.fn_1p_data(integer) IS 'Function preparing data for regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_1p_data(integer) IS 'Function preparing data for regression estimate.';
 
 -- </function>
 
-DROP FUNCTION nfiesta_test.fn_1p_est_configuration(integer[], integer[], integer[], date, date, character varying, integer);
+DROP FUNCTION @extschema@.fn_1p_est_configuration(integer[], integer[], integer[], date, date, character varying, integer);
 
 -- <function="fn_1p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_1p_est_configuration.sql">
 --
@@ -580,9 +580,9 @@ DROP FUNCTION nfiesta_test.fn_1p_est_configuration(integer[], integer[], integer
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_1p_est_configuration(integer, integer, integer, varchar, integer)
---DROP FUNCTION nfiesta_test.fn_1p_est_configuration(integer, integer, integer, character varying, integer);
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_1p_est_configuration(
+-- Function: @extschema@.fn_1p_est_configuration(integer, integer, integer, varchar, integer)
+--DROP FUNCTION @extschema@.fn_1p_est_configuration(integer, integer, integer, character varying, integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(
 		_panel_refyearset_group integer, 
 		_estimation_cell integer, _estimation_period integer, 
 		_note varchar, _variable integer)
@@ -603,11 +603,11 @@ BEGIN
 							concat(coalesce(t2.label,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 						'x,',''),
 					',x','') AS label
-			FROM		nfiesta_test.t_variable AS t1
-			LEFT JOIN 	nfiesta_test.c_target_variable AS t2 ON t1.target_variable = t2.id
-			LEFT JOIN	nfiesta_test.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
-			LEFT JOIN	nfiesta_test.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
-			LEFT JOIN	nfiesta_test.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
+			FROM		@extschema@.t_variable AS t1
+			LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+			LEFT JOIN	@extschema@.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
+			LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
+			LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 			WHERE
 				t1.id = _variable
 			);
@@ -615,20 +615,20 @@ BEGIN
 
 	_change_variable := (
 			SELECT		CASE WHEN t3.id = 2 THEN true ELSE false END
-			FROM 		nfiesta_test.t_variable AS t1
-			LEFT JOIN 	nfiesta_test.c_target_variable AS t2 ON t1.target_variable = t2.id
-			LEFT JOIN	nfiesta_test.c_state_or_change AS t3 ON t2.state_or_change = t3.id
+			FROM 		@extschema@.t_variable AS t1
+			LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+			LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
 			WHERE t1.id = _variable
 			);
 		
 
-	_cell := (SELECT label FROM nfiesta_test.c_estimation_cell WHERE id = _estimation_cell);
+	_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = _estimation_cell);
 
 	-- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
-	PERFORM setval('nfiesta_test.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM nfiesta_test.t_total_estimate_conf), FALSE);
+	PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
 
 	-- insert into table t_total_estimate_conf
-	INSERT INTO nfiesta_test.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, 
+	INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, 
 							target_variable, phase_estimate_type, aux_conf, panel_refyearset_group)
 	VALUES
 		(_estimation_cell, _estimation_period, concat('1p;T=',_target_label,';Cell=',_cell,_note), _variable, 1, NULL, _panel_refyearset_group)
@@ -639,7 +639,7 @@ BEGIN
 		-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
 
 	-- insert into table t_estimate_conf
-	INSERT INTO nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+	INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 	SELECT 1, _total_estimate_conf, NULL;
 
 	RETURN _total_estimate_conf;
@@ -648,11 +648,11 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta_test.fn_1p_est_configuration(integer,integer,integer,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';
+COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer,integer,integer,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';
 
 -- </function>
 
-DROP FUNCTION nfiesta_test.fn_est_configuration(integer,date,date,character varying,integer,integer[]);
+DROP FUNCTION @extschema@.fn_est_configuration(integer,date,date,character varying,integer,integer[]);
 
 -- <function="fn_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_est_configuration.sql">
 --
@@ -669,9 +669,9 @@ DROP FUNCTION nfiesta_test.fn_est_configuration(integer,date,date,character vary
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_est_configuration(integer, regclass)
---DROP FUNCTION nfiesta_test.fn_est_configuration(integer,integer,character varying,integer,integer[]);
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _panels integer[] DEFAULT NULL)
+-- Function: @extschema@.fn_est_configuration(integer, regclass)
+--DROP FUNCTION @extschema@.fn_est_configuration(integer,integer,character varying,integer,integer[]);
+CREATE OR REPLACE FUNCTION @extschema@.fn_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _panels integer[] DEFAULT NULL)
 RETURNS setof integer
 AS
 $function$
@@ -691,7 +691,7 @@ IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) F
 END IF;
 
 SELECT estimate_date_begin, estimate_date_end
-FROM nfiesta_test.c_estimation_period
+FROM @extschema@.c_estimation_period
 WHERE id = _estimation_period
 INTO _estimate_date_begin, _estimate_date_end;
 
@@ -705,7 +705,7 @@ END IF;
 		SELECT
 			stratum, panel, reference_year_set, reference_year_set_fit, total, is_max
 		FROM
-			nfiesta_test.fn_get_panels_in_estimation_cells(_estimation_cells, _estimate_date_begin, _estimate_date_end, _target_variable)
+			@extschema@.fn_get_panels_in_estimation_cells(_estimation_cells, _estimate_date_begin, _estimate_date_end, _target_variable)
 		)
 	SELECT
 		array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
@@ -729,19 +729,19 @@ Only these panels from specified array can be used: (%). Or You can try to not s
 
 RETURN QUERY
 	SELECT
-		nfiesta_test.fn_1p_est_configuration(panel_refyearset_group, estimation_cell, _estimation_period, _note, _target_variable)
+		@extschema@.fn_1p_est_configuration(panel_refyearset_group, estimation_cell, _estimation_period, _note, _target_variable)
 	FROM
-		nfiesta_test.fn_get_panel_refyearset_group4cells(_panels_used, _refyearsets, _estimation_cells);
+		@extschema@.fn_get_panel_refyearset_group4cells(_panels_used, _refyearsets, _estimation_cells);
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta_test.fn_est_configuration(integer, integer, varchar, integer, integer[]) IS 'Wrapper function. Handles data between fn_get_panels_in_estimation_cells and fn_1p_est_configuration.';
+COMMENT ON FUNCTION @extschema@.fn_est_configuration(integer, integer, varchar, integer, integer[]) IS 'Wrapper function. Handles data between fn_get_panels_in_estimation_cells and fn_1p_est_configuration.';
 
 -- </function>
 
-DROP FUNCTION nfiesta_test.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean);
+DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,date,date,character varying,integer,integer,boolean);
 
 -- <function="fn_2p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_2p_est_configuration.sql">
 --
@@ -758,9 +758,9 @@ DROP FUNCTION nfiesta_test.fn_2p_est_configuration(integer,date,date,character v
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_2p_est_configuration(integer, regclass)
---DROP FUNCTION nfiesta_test.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean);
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_2p_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
+-- Function: @extschema@.fn_2p_est_configuration(integer, regclass)
+--DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean);
+CREATE OR REPLACE FUNCTION @extschema@.fn_2p_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
 RETURNS integer
 AS
 $function$
@@ -785,13 +785,13 @@ BEGIN
 -- otherwise the configuration cannot be done (sometimes the g_betas cannot be computed)
 -- so this prevents to configure non-computable estimates
 
-IF (SELECT count(*) FROM nfiesta_test.t_g_beta WHERE aux_conf = $5) = 0
+IF (SELECT count(*) FROM @extschema@.t_g_beta WHERE aux_conf = $5) = 0
 THEN
 	RAISE EXCEPTION 'G-betas for required aux_conf are not available. The computation of it was not run or is not able to compute (mostly the problem of matrix inversion).';
 END IF;
 
 SELECT estimate_date_begin, estimate_date_end
-FROM nfiesta_test.c_estimation_period
+FROM @extschema@.c_estimation_period
 WHERE id = _estimation_period
 INTO _estimate_date_begin, _estimate_date_end;
 
@@ -808,30 +808,30 @@ _target_label := (
 						concat(coalesce(t2.label,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 					'x,',''),
 			       	',x','') AS label
-		FROM		nfiesta_test.t_variable AS t1
-		LEFT JOIN 	nfiesta_test.c_target_variable AS t2 ON t1.target_variable = t2.id
-		LEFT JOIN	nfiesta_test.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
-		LEFT JOIN	nfiesta_test.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
-		LEFT JOIN	nfiesta_test.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
+		FROM		@extschema@.t_variable AS t1
+		LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+		LEFT JOIN	@extschema@.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
+		LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
+		LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 		WHERE
 			t1.id = _target_variable
 		);
 
-_param_area := (SELECT param_area FROM nfiesta_test.t_aux_conf WHERE id = $5);
-_model := (SELECT model FROM nfiesta_test.t_aux_conf WHERE id = $5);
-_param_area_code := (SELECT param_area_code FROM nfiesta_test.f_a_param_area WHERE gid = _param_area);
-_cell := (SELECT label FROM nfiesta_test.c_estimation_cell WHERE id = $1);
+_param_area := (SELECT param_area FROM @extschema@.t_aux_conf WHERE id = $5);
+_model := (SELECT model FROM @extschema@.t_aux_conf WHERE id = $5);
+_param_area_code := (SELECT param_area_code FROM @extschema@.f_a_param_area WHERE gid = _param_area);
+_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
 
 -- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
-PERFORM setval('nfiesta_test.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM nfiesta_test.t_total_estimate_conf), FALSE);
+PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
 
 	-- test on param_area_coverage
 		SELECT
 			array_agg(t1.id ORDER BY t1.id)
 		FROM
-			nfiesta_test.t_stratum AS t1
+			@extschema@.t_stratum AS t1
 		INNER JOIN
-			nfiesta_test.f_a_param_area AS t2
+			@extschema@.f_a_param_area AS t2
 		ON
 			-- buffered stratum?
 			-- no, if only buffer of the stratum would intersect the cell, 
@@ -850,9 +850,9 @@ PERFORM setval('nfiesta_test.t_total_estimate_conf_id_seq', (SELECT coalesce(max
 		SELECT
 			array_agg(t1.panel ORDER BY t1.panel)
 		FROM
-			nfiesta_test.t_panel_refyearset_group AS t1
+			@extschema@.t_panel_refyearset_group AS t1
 		INNER JOIN
-			nfiesta_test.t_aux_conf AS t2
+			@extschema@.t_aux_conf AS t2
 		ON	t1.panel_refyearset_group = t2.panel_refyearset_group
 		WHERE
 			t2.id = _aux_conf
@@ -865,27 +865,27 @@ PERFORM setval('nfiesta_test.t_total_estimate_conf_id_seq', (SELECT coalesce(max
 			SELECT
 				t1.id AS stratum, t2.id AS panel, t9.id AS reference_year_set, t2.plot_count AS total
 			FROM
-				nfiesta_test.t_stratum AS t1
+				@extschema@.t_stratum AS t1
 			INNER JOIN
-				nfiesta_test.t_panel AS t2
+				@extschema@.t_panel AS t2
 			ON
 				t1.id = t2.stratum
 			INNER JOIN
-				nfiesta_test.cm_refyearset2panel_mapping AS t8
+				@extschema@.cm_refyearset2panel_mapping AS t8
 			ON
 				t2.id = t8.panel --AND
 				--t8.id = t9.reference_year_set
 			INNER JOIN
-				nfiesta_test.t_reference_year_set AS t9
+				@extschema@.t_reference_year_set AS t9
 			ON
 				t8.reference_year_set = t9.id
 			INNER JOIN
-				nfiesta_test.t_available_datasets AS t6
+				@extschema@.t_available_datasets AS t6
 			ON
 				t2.id = t6.panel AND
 				t9.id = t6.reference_year_set
 			INNER JOIN
-				nfiesta_test.t_variable AS t7
+				@extschema@.t_variable AS t7
 			ON
 				t6.variable = t7.id
 			WHERE
@@ -919,15 +919,15 @@ PERFORM setval('nfiesta_test.t_total_estimate_conf_id_seq', (SELECT coalesce(max
 			_aux_conf, _panels, _panels_aux;
 		END IF;
 
-		_panel_refyearset_group := (SELECT nfiesta_test.fn_get_panel_refyearset_group(_panels, _refyearsets));
+		_panel_refyearset_group := (SELECT @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets));
 
 		IF _panel_refyearset_group IS NULL
 		THEN
-			_panel_refyearset_group := (SELECT nfiesta_test.fn_save_panel_refyearset_group(_panels, _refyearsets));
+			_panel_refyearset_group := (SELECT @extschema@.fn_save_panel_refyearset_group(_panels, _refyearsets));
 		END IF;
 
 -- insert into table t_total_estimate_conf
-INSERT INTO nfiesta_test.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf, panel_refyearset_group)
+INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, target_variable, phase_estimate_type, force_synthetic, aux_conf, panel_refyearset_group)
 VALUES
 	($1, $2, concat('2p;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $4, 2, $6, $5, _panel_refyearset_group)
 ON CONFLICT (estimation_cell, estimation_period, target_variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0))
@@ -938,18 +938,18 @@ INTO _total_estimate_conf;
 IF _total_estimate_conf IS NOT NULL
 THEN
 	-- insert into table t_estimate_conf
-	INSERT INTO nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+	INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 	SELECT 1, _total_estimate_conf, NULL;
 
 	IF	(
 			SELECT
 				array_agg(t_variable.id ORDER BY t_variable.id)
-			FROM nfiesta_test.t_aux_total
-			INNER JOIN nfiesta_test.t_variable 		ON (t_aux_total.variable = t_variable.id)
-			INNER JOIN nfiesta_test.c_estimation_cell 	ON (t_aux_total.estimation_cell = c_estimation_cell.id)
-			INNER JOIN nfiesta_test.t_model_variables 	ON t_model_variables.variable = t_variable.id
-			INNER JOIN nfiesta_test.t_model 			ON t_model.id = t_model_variables.model
-			INNER JOIN nfiesta_test.t_aux_conf 		ON t_aux_conf.model = t_model_variables.model
+			FROM @extschema@.t_aux_total
+			INNER JOIN @extschema@.t_variable 		ON (t_aux_total.variable = t_variable.id)
+			INNER JOIN @extschema@.c_estimation_cell 	ON (t_aux_total.estimation_cell = c_estimation_cell.id)
+			INNER JOIN @extschema@.t_model_variables 	ON t_model_variables.variable = t_variable.id
+			INNER JOIN @extschema@.t_model 			ON t_model.id = t_model_variables.model
+			INNER JOIN @extschema@.t_aux_conf 		ON t_aux_conf.model = t_model_variables.model
 			WHERE 	c_estimation_cell.id = $1 AND
 				t_aux_conf.id = $5 AND
 				t_aux_total.is_latest
@@ -958,9 +958,9 @@ THEN
 		!= (
 			SELECT
 				array_agg(t_model_variables.variable order by variable)
-			FROM nfiesta_test.t_aux_conf
-			INNER JOIN nfiesta_test.t_model ON t_model.id = t_aux_conf.model
-			INNER JOIN nfiesta_test.t_model_variables ON t_model_variables.model = t_model.id
+			FROM @extschema@.t_aux_conf
+			INNER JOIN @extschema@.t_model ON t_model.id = t_aux_conf.model
+			INNER JOIN @extschema@.t_model_variables ON t_model_variables.model = t_model.id
 			WHERE t_aux_conf.id = $5
 		)
 	THEN
@@ -979,7 +979,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
---COMMENT ON FUNCTION nfiesta_test.fn_2p_est_configuration() IS '.';
+--COMMENT ON FUNCTION @extschema@.fn_2p_est_configuration() IS '.';
 
 -- </function>
 
@@ -998,9 +998,9 @@ PARALLEL SAFE;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_get_panels_in_estimation_cells(integer, regclass)
---DROP FUNCTION nfiesta_test.fn_get_panels_in_estimation_cells(integer,date,date,character varying,integer,integer);
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_get_panels_in_estimation_cells(_estimation_cells integer[], _estimate_date_begin date, _estimate_date_end date, _target_variable integer)
+-- Function: @extschema@.fn_get_panels_in_estimation_cells(integer, regclass)
+--DROP FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer,date,date,character varying,integer,integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_get_panels_in_estimation_cells(_estimation_cells integer[], _estimate_date_begin date, _estimate_date_end date, _target_variable integer)
 RETURNS TABLE (
 stratum 			integer,
 stratum_label 			varchar(20),
@@ -1032,9 +1032,9 @@ BEGIN
 
 _change_variable := (
 		SELECT		CASE WHEN t3.id = 2 THEN true ELSE false END
-		FROM 		nfiesta_test.t_variable AS t1
-		LEFT JOIN 	nfiesta_test.c_target_variable AS t2 ON t1.target_variable = t2.id
-		LEFT JOIN	nfiesta_test.c_state_or_change AS t3 ON t2.state_or_change = t3.id
+		FROM 		@extschema@.t_variable AS t1
+		LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
+		LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
 		WHERE t1.id = $5
 		);
 	
@@ -1049,7 +1049,7 @@ LOOP
 	WITH w_cell AS (
 		-- cell geometry can be divided into smaller blocks, thats why sum() 
 		SELECT estimation_cell, sum(st_area(geom)) AS area_m2
-		FROM nfiesta_test.f_a_cell
+		FROM @extschema@.f_a_cell
 		WHERE estimation_cell = _estimation_cell
 		GROUP BY estimation_cell
 	)
@@ -1060,7 +1060,7 @@ LOOP
 	-- stratas in cell
 	WITH w_stratas AS (
 		SELECT t1.stratum, t1.area_m2
-		FROM nfiesta_test.t_stratum_in_estimation_cell AS t1
+		FROM @extschema@.t_stratum_in_estimation_cell AS t1
 		WHERE estimation_cell = _estimation_cell
 	)
 	SELECT	array_agg(t1.stratum), sum(t1.area_m2)
@@ -1124,7 +1124,7 @@ WITH w_data AS (
 		END AS portion_of_period_covered,
 		t2.total
 	FROM
-		(SELECT t1.id, t1.stratum FROM nfiesta_test.t_stratum AS t1 WHERE array[id] <@ _stratas_all) AS t1
+		(SELECT t1.id, t1.stratum FROM @extschema@.t_stratum AS t1 WHERE array[id] <@ _stratas_all) AS t1
 	-- could be inner join, every stratum has to have at least one panel
 	-- but in case of not available target variable, stratum would disappear from the list
 	LEFT JOIN
@@ -1156,20 +1156,20 @@ WITH w_data AS (
 			tsrange(_estimate_date_begin,_estimate_date_end) AS intersection_range
 
 		FROM
-			nfiesta_test.t_panel AS t2
+			@extschema@.t_panel AS t2
 		-- inner join, assuming every panel has SOME reference_year_set mapping
 		INNER JOIN
-			nfiesta_test.cm_refyearset2panel_mapping AS t3
+			@extschema@.cm_refyearset2panel_mapping AS t3
 		ON
 			t2.id = t3.panel
 		-- again inner join, I am curious, what other reference year sets are possible in case the required dates does not fit (but target variable available)
 		INNER JOIN
-			nfiesta_test.t_reference_year_set AS t4
+			@extschema@.t_reference_year_set AS t4
 		ON
 			t3.reference_year_set = t4.id
 		-- inner join, target variable must fit
 		INNER JOIN
-			nfiesta_test.t_available_datasets AS t5
+			@extschema@.t_available_datasets AS t5
 		ON
 			t2.id = t5.panel AND
 			t4.id = t5.reference_year_set AND
@@ -1202,7 +1202,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta_test.fn_get_panels_in_estimation_cells(integer[], date, date, integer) IS 'Function returns list of stratas and panels in the estimation cell. For each panel there is an indicator (reference_year_set_fit) if the panel lies within estimation period and indicator max which tells if the panel is the one with the maximum possible plots.';
+COMMENT ON FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer[], date, date, integer) IS 'Function returns list of stratas and panels in the estimation cell. For each panel there is an indicator (reference_year_set_fit) if the panel lies within estimation period and indicator max which tells if the panel is the one with the maximum possible plots.';
 
 -- </function>
 
@@ -1221,9 +1221,9 @@ COMMENT ON FUNCTION nfiesta_test.fn_get_panels_in_estimation_cells(integer[], da
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_get_panel_refyearset_group(integer[], integer[])
---DROP FUNCTION nfiesta_test.fn_get_panel_refyearset_group(integer[], integer[]);
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_get_panel_refyearset_group(
+-- Function: @extschema@.fn_get_panel_refyearset_group(integer[], integer[])
+--DROP FUNCTION @extschema@.fn_get_panel_refyearset_group(integer[], integer[]);
+CREATE OR REPLACE FUNCTION @extschema@.fn_get_panel_refyearset_group(
 		_panels integer[], _refyearsets integer[]) 
 RETURNS integer
 AS
@@ -1246,7 +1246,7 @@ END IF;
 		SELECT 	t1.panel_refyearset_group,
 			array_agg(panel ORDER BY panel, reference_year_set) AS panels, 
 			array_agg(reference_year_set ORDER BY panel, reference_year_set) AS refyearsets
-		FROM nfiesta_test.t_panel_refyearset_group AS t1
+		FROM @extschema@.t_panel_refyearset_group AS t1
 		GROUP BY t1.panel_refyearset_group
 	)
 	SELECT panel_refyearset_group
@@ -1260,7 +1260,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta_test.fn_get_panel_refyearset_group(integer[],integer[]) IS 'Returns identificator of panel_refyearset_group.';
+COMMENT ON FUNCTION @extschema@.fn_get_panel_refyearset_group(integer[],integer[]) IS 'Returns identificator of panel_refyearset_group.';
 
 -- </function>
 
@@ -1279,9 +1279,9 @@ COMMENT ON FUNCTION nfiesta_test.fn_get_panel_refyearset_group(integer[],integer
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_save_panel_refyearset_group(integer[], integer[], varchar, text)
---DROP FUNCTION nfiesta_test.fn_save_panel_refyearset_group(integer[], integer[], varchar, text);
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_save_panel_refyearset_group(
+-- Function: @extschema@.fn_save_panel_refyearset_group(integer[], integer[], varchar, text)
+--DROP FUNCTION @extschema@.fn_save_panel_refyearset_group(integer[], integer[], varchar, text);
+CREATE OR REPLACE FUNCTION @extschema@.fn_save_panel_refyearset_group(
 		_panels integer[], _refyearsets integer[], 
 		_label varchar DEFAULT NULL, _description text DEFAULT NULL)
 RETURNS integer
@@ -1301,18 +1301,18 @@ THEN
 	RAISE EXCEPTION 'Input arrays of panels (%) and refyearsets (%) are not the same length.', _panels, _refyearsets;
 END IF; 
 
-	SELECT nfiesta_test.fn_get_panel_refyearset_group (_panels, _refyearsets)
+	SELECT @extschema@.fn_get_panel_refyearset_group (_panels, _refyearsets)
 	INTO _panel_refyearset_group;
 
 	IF _panel_refyearset_group IS NULL
 	THEN
 		IF _label IS NULL THEN
 			_label := concat('no_of_panels: ',
-					(SELECT count(id)::text FROM nfiesta_test.t_panel
+					(SELECT count(id)::text FROM @extschema@.t_panel
 					WHERE array[id] <@ _panels),
 					';',
 					(SELECT concat(min(reference_date_begin)::text,'-',max(reference_date_end)::text) 
-					FROM nfiesta_test.t_reference_year_set
+					FROM @extschema@.t_reference_year_set
 					WHERE array[id] <@ _refyearsets)
 					);
 		END IF;
@@ -1321,11 +1321,11 @@ END IF;
 			_description := _label;
 		END IF;
 
-		INSERT INTO nfiesta_test.c_panel_refyearset_group (label, description)
+		INSERT INTO @extschema@.c_panel_refyearset_group (label, description)
 		SELECT _label, _description
 		RETURNING id INTO _panel_refyearset_group;
 
-		INSERT INTO nfiesta_test.t_panel_refyearset_group (panel_refyearset_group, panel, reference_year_set)
+		INSERT INTO @extschema@.t_panel_refyearset_group (panel_refyearset_group, panel, reference_year_set)
 		SELECT
 			_panel_refyearset_group, t1.panel, t2.reference_year_set
 		FROM
@@ -1343,7 +1343,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta_test.fn_save_panel_refyearset_group(integer[],integer[],varchar,text) IS 'Returns panel_refyearset_group identificator for newly inserted group.';
+COMMENT ON FUNCTION @extschema@.fn_save_panel_refyearset_group(integer[],integer[],varchar,text) IS 'Returns panel_refyearset_group identificator for newly inserted group.';
 
 -- </function>
 
@@ -1362,9 +1362,9 @@ COMMENT ON FUNCTION nfiesta_test.fn_save_panel_refyearset_group(integer[],intege
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_get_panel_refyearset_group4cells(integer[], integer[], integer[], varchar, text)
---DROP FUNCTION nfiesta_test.fn_get_panel_refyearset_group4cells(integer[], integer[], integer[], varchar, text);
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_get_panel_refyearset_group4cells(
+-- Function: @extschema@.fn_get_panel_refyearset_group4cells(integer[], integer[], integer[], varchar, text)
+--DROP FUNCTION @extschema@.fn_get_panel_refyearset_group4cells(integer[], integer[], integer[], varchar, text);
+CREATE OR REPLACE FUNCTION @extschema@.fn_get_panel_refyearset_group4cells(
 		_panels integer[], _refyearsets integer[], 
 		_estimation_cells integer[], _label varchar DEFAULT NULL, _description text DEFAULT NULL)
 RETURNS TABLE (estimation_cell integer, panel_refyearset_group integer)
@@ -1394,9 +1394,9 @@ LOOP
 	SELECT
 		array_agg(t3.panel ORDER BY t2.id), array_agg(t4.refyearset ORDER BY t2.id)
 	FROM
-		nfiesta_test.t_panel AS t1
+		@extschema@.t_panel AS t1
 	INNER JOIN
-		nfiesta_test.t_stratum_in_estimation_cell AS t2
+		@extschema@.t_stratum_in_estimation_cell AS t2
 	ON
 		t1.stratum = t2.stratum
 	INNER JOIN
@@ -1408,13 +1408,13 @@ LOOP
 	WHERE t2.estimation_cell = _estimation_cell
 	INTO _panels_ec, _refyearsets_ec;
 
-	SELECT nfiesta_test.fn_get_panel_refyearset_group(_panels_ec, _refyearsets_ec)
+	SELECT @extschema@.fn_get_panel_refyearset_group(_panels_ec, _refyearsets_ec)
 	INTO _panel_refyearset_group;
 	
 
 	IF _panel_refyearset_group IS NULL
 	THEN
-		SELECT nfiesta_test.fn_save_panel_refyearset_group(_panels_ec, _refyearsets_ec)
+		SELECT @extschema@.fn_save_panel_refyearset_group(_panels_ec, _refyearsets_ec)
 		INTO _panel_refyearset_group;
 	END IF;
 
@@ -1428,7 +1428,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta_test.fn_get_panel_refyearset_group4cells(integer[],integer[],integer[],varchar,text) IS 'Returns table with estimation cells and belonging panel_refyearset_group (if necessary, provides insert into lookup).';
+COMMENT ON FUNCTION @extschema@.fn_get_panel_refyearset_group4cells(integer[],integer[],integer[],varchar,text) IS 'Returns table with estimation cells and belonging panel_refyearset_group (if necessary, provides insert into lookup).';
 
 -- </function>
 
@@ -1447,11 +1447,11 @@ COMMENT ON FUNCTION nfiesta_test.fn_get_panel_refyearset_group4cells(integer[],i
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_G_beta(integer)
+-- Function: @extschema@.fn_G_beta(integer)
 
--- DROP FUNCTION nfiesta_test.fn_G_beta(integer);
+-- DROP FUNCTION @extschema@.fn_G_beta(integer);
 
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_G_beta(
+CREATE OR REPLACE FUNCTION @extschema@.fn_G_beta(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -1471,9 +1471,9 @@ w_configuration AS MATERIALIZED (
 		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_aux_conf.sigma, t_model.description,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes,
 		t_aux_conf.panel_refyearset_group
-	from nfiesta_test.t_aux_conf 
-	inner join nfiesta_test.t_model ON t_model.id = t_aux_conf.model
-	inner join nfiesta_test.t_model_variables ON t_model_variables.model = t_model.id
+	from @extschema@.t_aux_conf 
+	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
+	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
         where t_aux_conf.id = ' || conf_id || '
 	group by t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_model.description
 )
@@ -1483,7 +1483,7 @@ w_configuration AS MATERIALIZED (
 		gid as param_area_gid,
 		geom,
 		panel_refyearset_group
-	FROM nfiesta_test.f_a_param_area
+	FROM @extschema@.f_a_param_area
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
 , w_plot AS MATERIALIZED (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
@@ -1492,13 +1492,13 @@ w_configuration AS MATERIALIZED (
 		t_panel_refyearset_group.panel, 
 		f_p_plot.geom
 	from w_param_area_selection 
-	inner join nfiesta_test.t_panel_refyearset_group on w_param_area_selection.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
-	inner join nfiesta_test.t_panel ON t_panel.id = t_panel_refyearset_group.panel
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	inner join nfiesta_test.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
-	inner join nfiesta_test.f_p_plot ON f_p_plot."cluster" = t_cluster.id
-	inner join nfiesta_test.cm_plot2param_area_mapping ON cm_plot2param_area_mapping.plot = f_p_plot.gid
-	inner join nfiesta_test.f_a_param_area ON (f_a_param_area.gid = cm_plot2param_area_mapping.param_area and w_param_area_selection.param_area_gid = f_a_param_area.gid)
+	inner join @extschema@.t_panel_refyearset_group on w_param_area_selection.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
+	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	inner join @extschema@.cm_plot2param_area_mapping ON cm_plot2param_area_mapping.plot = f_p_plot.gid
+	inner join @extschema@.f_a_param_area ON (f_a_param_area.gid = cm_plot2param_area_mapping.param_area and w_param_area_selection.param_area_gid = f_a_param_area.gid)
 )
 , w_ldsity_plot AS MATERIALIZED (
 	SELECT
@@ -1513,11 +1513,11 @@ w_configuration AS MATERIALIZED (
 		w_plot.geom,
 		true as is_aux
 	FROM w_plot
-	inner join nfiesta_test.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-	inner join nfiesta_test.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+	inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+	inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 	inner join w_configuration on w_plot.conf_id = w_configuration.id
-	left join nfiesta_test.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
-	left join nfiesta_test.t_auxiliary_data on (
+	left join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
+	left join @extschema@.t_auxiliary_data on (
 		w_plot.gid = t_auxiliary_data.plot and
 		t_variable.id = t_auxiliary_data.variable and
 		t_auxiliary_data.is_latest)
@@ -1563,12 +1563,12 @@ w_configuration AS MATERIALIZED (
 		plots_per_cluster,
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
-	inner join nfiesta_test.t_aux_conf on t_aux_conf.id = w_configuration.id
-	inner join nfiesta_test.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
-	inner join nfiesta_test.t_panel ON t_panel.id = t_panel_refyearset_group.panel
-	inner join nfiesta_test.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
-	inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_aux_conf on t_aux_conf.id = w_configuration.id
+	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
+	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
+	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
 )
 , w_pix AS MATERIALIZED (-------------------------INCLUSION DENSITY PIX
@@ -1578,7 +1578,7 @@ w_configuration AS MATERIALIZED (
 		w_clusters.cluster,
 		v_strata_sum.sweight_strata_sum / (v_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix
 	FROM w_clusters
-        INNER JOIN nfiesta_test.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster
+        INNER JOIN @extschema@.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster
 								and w_clusters.panel = cm_cluster2panel_mapping.panel)
 	INNER JOIN w_strata_sum as v_strata_sum ON w_clusters.stratum = v_strata_sum.f_a_sampling_stratum_gid
 )
@@ -1652,7 +1652,7 @@ w_configuration AS MATERIALIZED (
 	select conf_id, array_agg(val order by r) as val from w_agg group by conf_id
 )
 , w_inv AS MATERIALIZED (
-	select conf_id, nfiesta_test.fn_inverse(val) AS val from w_aggagg
+	select conf_id, @extschema@.fn_inverse(val) AS val from w_aggagg
 )
 , w_inv_id AS MATERIALIZED (
 	select conf_id, mid, invval from w_inv, unnest(w_inv.val) WITH ORDINALITY AS t(invval, mid)
@@ -1699,7 +1699,7 @@ $BODY$
   ROWS 100000;
 ;
 
-COMMENT ON FUNCTION nfiesta_test.fn_G_beta(integer) IS 'Function computing matrix G_beta used for regression estimators. G_beta is dependent on model and parametrization domain (not cell). Matrix is represented by variable (row) and cluster (column) indices.';
+COMMENT ON FUNCTION @extschema@.fn_G_beta(integer) IS 'Function computing matrix G_beta used for regression estimators. G_beta is dependent on model and parametrization domain (not cell). Matrix is represented by variable (row) and cluster (column) indices.';
 
 -- </function>
 
@@ -1718,11 +1718,11 @@ COMMENT ON FUNCTION nfiesta_test.fn_G_beta(integer) IS 'Function computing matri
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_2p_data(integer)
+-- Function: @extschema@.fn_2p_data(integer)
 
--- DROP FUNCTION nfiesta_test.fn_2p_data(integer);
+-- DROP FUNCTION @extschema@.fn_2p_data(integer);
 
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_2p_data(
+CREATE OR REPLACE FUNCTION @extschema@.fn_2p_data(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -1765,8 +1765,8 @@ create temporary table w_configuration ON COMMIT DROP AS (
 			array_agg(t_aux_conf.id order by t_total_estimate_conf.target_variable) as t_aux_conf__id,
 			array_agg(t_total_estimate_conf.target_variable order by t_total_estimate_conf.target_variable) as target_attributes,
 			t_total_estimate_conf.aux_conf
-		from nfiesta_test.t_total_estimate_conf
-		inner join nfiesta_test.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
+		from @extschema@.t_total_estimate_conf
+		inner join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
 		where t_total_estimate_conf.id = $1
 		group by t_total_estimate_conf.estimation_cell, t_aux_conf.model, t_aux_conf.sigma, t_total_estimate_conf.force_synthetic,
 			t_aux_conf.param_area, t_total_estimate_conf.aux_conf
@@ -1779,9 +1779,9 @@ create temporary table w_configuration ON COMMIT DROP AS (
 		w_a.param_area, w_a.estimation_cell as cell, w_a.model, w_a.sigma, w_a.force_synthetic,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
 	from w_a
-	inner join nfiesta_test.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
-	inner join nfiesta_test.t_model ON t_model.id = t_aux_conf.model
-	inner join nfiesta_test.t_model_variables ON t_model_variables.model = t_model.id
+	inner join @extschema@.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
+	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
+	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
 	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, 
 		w_a.t_total_estimate_conf__id, w_a.t_total_estimate_conf__panel_refyearset_group, w_a.t_aux_conf__id
 	order by id limit 1
@@ -1794,7 +1794,7 @@ create temporary table w_cell_selection ON COMMIT DROP AS (
 		w_configuration.id as conf_id,
 		estimation_cell as estimation_cell,
 		geom
-	FROM nfiesta_test.f_a_cell
+	FROM @extschema@.f_a_cell
 	INNER JOIN w_configuration ON (w_configuration.cell = f_a_cell.estimation_cell)
 );';
 analyze w_cell_selection;
@@ -1807,7 +1807,7 @@ w_param_area_selection AS NOT MATERIALIZED (
 		w_configuration.id as conf_id,
 		gid as param_area_gid,
 		geom
-	FROM nfiesta_test.f_a_param_area
+	FROM @extschema@.f_a_param_area
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
 ---------------------------------------------------------
@@ -1821,14 +1821,14 @@ w_param_area_selection AS NOT MATERIALIZED (
 		t_panel_refyearset_group.reference_year_set as reference_year_set, t_panel_refyearset_group.panel as panel,
 		f_p_plot.geom
 	from w_configuration
-        inner join nfiesta_test.t_panel_refyearset_group on w_configuration.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
-	--inner join nfiesta_test.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
-	inner join nfiesta_test.t_panel ON (t_panel.id = t_panel_refyearset_group.panel)
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	inner join nfiesta_test.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
-	inner join nfiesta_test.f_p_plot ON f_p_plot."cluster" = t_cluster.id
-	left join nfiesta_test.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
-	inner join nfiesta_test.cm_plot2param_area_mapping ON (cm_plot2param_area_mapping.param_area = w_configuration.param_area and cm_plot2param_area_mapping.plot = f_p_plot.gid)
+        inner join @extschema@.t_panel_refyearset_group on w_configuration.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
+	--inner join @extschema@.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
+	inner join @extschema@.t_panel ON (t_panel.id = t_panel_refyearset_group.panel)
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	left join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
+	inner join @extschema@.cm_plot2param_area_mapping ON (cm_plot2param_area_mapping.param_area = w_configuration.param_area and cm_plot2param_area_mapping.plot = f_p_plot.gid)
 )
 select * from w_plot
 );';
@@ -1850,11 +1850,11 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			true as is_aux, false as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join nfiesta_test.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-		inner join nfiesta_test.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 		inner join w_configuration on w_plot.conf_id = w_configuration.id
-		inner join nfiesta_test.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
-		left join nfiesta_test.t_auxiliary_data on (
+		inner join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
+		left join @extschema@.t_auxiliary_data on (
 			w_plot.gid = t_auxiliary_data.plot and
 			t_variable.id = t_auxiliary_data.variable and
 			t_auxiliary_data.is_latest)
@@ -1872,11 +1872,11 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			false as is_aux, true as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join nfiesta_test.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-		inner join nfiesta_test.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 		inner join w_configuration on w_plot.conf_id = w_configuration.id
-                inner join nfiesta_test.t_variable on (t_variable.id = ANY (w_configuration.target_attributes))
-		left join nfiesta_test.t_target_data on (
+                inner join @extschema@.t_variable on (t_variable.id = ANY (w_configuration.target_attributes))
+		left join @extschema@.t_target_data on (
 			w_plot.gid = t_target_data.plot and
 			w_plot.reference_year_set = t_target_data.reference_year_set and
 			t_variable.id = t_target_data.variable and
@@ -1925,12 +1925,12 @@ create temporary table w_strata_sum ON COMMIT DROP as (
 		plots_per_cluster,
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
-	inner join nfiesta_test.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
-	inner join nfiesta_test.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
-	inner join nfiesta_test.t_panel ON t_panel.id = t_panel_refyearset_group.panel
-	inner join nfiesta_test.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
-	inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
+	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
+	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
+	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
 );';
 analyze w_strata_sum;
@@ -1974,7 +1974,7 @@ w_pix AS NOT MATERIALIZED (-------------------------INCLUSION DENSITY PIX
 		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix,
 		cm_cluster2panel_mapping.sampling_weight as sweight
 	FROM w_clusters
-	INNER JOIN nfiesta_test.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster 
+	INNER JOIN @extschema@.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster 
 								and w_clusters.panel = cm_cluster2panel_mapping.panel)
 	INNER JOIN w_strata_sum as w_strata_sum ON w_clusters.stratum = w_strata_sum.f_a_sampling_stratum_gid
 )
@@ -1987,7 +1987,7 @@ create temporary table w_t_G_beta ON COMMIT DROP as (
         select
                 w_configuration.id as conf_id,
                 t_g_beta.variable as r, t_g_beta.cluster as c, t_g_beta.val
-        from nfiesta_test.t_g_beta
+        from @extschema@.t_g_beta
         inner join w_configuration on (t_g_beta.aux_conf = w_configuration.t_aux_conf__id[1])
 	where t_g_beta.is_latest
 );';
@@ -2055,8 +2055,8 @@ with w_I AS NOT MATERIALIZED (
 , w_t AS NOT MATERIALIZED (
 	with w_aux_total as (
 		select estimation_cell as cell, t_variable.id as attribute, aux_total
-		from nfiesta_test.t_aux_total
-		inner join nfiesta_test.t_variable on (t_aux_total.variable = t_variable.id)
+		from @extschema@.t_aux_total
+		inner join @extschema@.t_variable on (t_aux_total.variable = t_variable.id)
 		where t_aux_total.is_latest
 	)
 	, w_aux_ldsity as (
@@ -2067,7 +2067,7 @@ with w_I AS NOT MATERIALIZED (
 		w_aux_total.attribute as r,
 		1 as c,
 		coalesce(w_aux_total.aux_total,
-			nfiesta_test.fn_raise_notice(
+			@extschema@.fn_raise_notice(
 				format(''fn_2p_data.w_t: t_aux_total not found! (conf_id:%s attribute:%s)'',
 					w_cell_selection.conf_id,
 					w_aux_ldsity.attribute),
@@ -2254,7 +2254,7 @@ $$
   COST 100
   ROWS 100000;
 
-COMMENT ON FUNCTION nfiesta_test.fn_2p_data(integer) IS 'Function preparing data for regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_2p_data(integer) IS 'Function preparing data for regression estimate.';
 
 -- </function>
 
@@ -2273,9 +2273,9 @@ COMMENT ON FUNCTION nfiesta_test.fn_2p_data(integer) IS 'Function preparing data
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_delete_aux_conf(integer)
---DROP FUNCTION nfiesta_test.fn_delete_aux_conf(integer);
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_delete_aux_conf(_aux_conf integer)
+-- Function: @extschema@.fn_delete_aux_conf(integer)
+--DROP FUNCTION @extschema@.fn_delete_aux_conf(integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_delete_aux_conf(_aux_conf integer)
 RETURNS void
 AS
 $function$
@@ -2284,19 +2284,19 @@ BEGIN
 
 -- 2nd order tables
 -- t_g_beta
-DELETE FROM nfiesta_test.t_g_beta WHERE aux_conf = $1;
+DELETE FROM @extschema@.t_g_beta WHERE aux_conf = $1;
 RAISE NOTICE 'Deleting t_g_betas...';
 -- t_panel2aux_conf
---DELETE FROM nfiesta_test.t_panel2aux_conf WHERE aux_conf = $1;
+--DELETE FROM @extschema@.t_panel2aux_conf WHERE aux_conf = $1;
 --RAISE NOTICE 'Deleting panel to auxiliary configuration mapping...';
 -- t_total_estimate_conf
-PERFORM	nfiesta_test.fn_delete_total_estimate_conf(id)
-FROM	nfiesta_test.t_total_estimate_conf
+PERFORM	@extschema@.fn_delete_total_estimate_conf(id)
+FROM	@extschema@.t_total_estimate_conf
 WHERE	aux_conf = $1;
 
 -- 1st order table
 -- t_aux_conf
-DELETE FROM nfiesta_test.t_aux_conf WHERE id = $1;
+DELETE FROM @extschema@.t_aux_conf WHERE id = $1;
 RAISE NOTICE 'Deleting auxiliary configuration = %.', $1;
 
 RETURN;
@@ -2306,7 +2306,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL UNSAFE;
 
-COMMENT ON FUNCTION nfiesta_test.fn_delete_aux_conf(integer) IS 'Function for auxiliary configuration deletion with all records in referenced tables.';
+COMMENT ON FUNCTION @extschema@.fn_delete_aux_conf(integer) IS 'Function for auxiliary configuration deletion with all records in referenced tables.';
 
 -- </function>
 
@@ -2325,9 +2325,9 @@ COMMENT ON FUNCTION nfiesta_test.fn_delete_aux_conf(integer) IS 'Function for au
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_delete_total_estimate_conf(integer)
---DROP FUNCTION nfiesta_test.fn_delete_total_estimate_conf(integer);
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_delete_total_estimate_conf(_total_estimate_conf integer)
+-- Function: @extschema@.fn_delete_total_estimate_conf(integer)
+--DROP FUNCTION @extschema@.fn_delete_total_estimate_conf(integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_delete_total_estimate_conf(_total_estimate_conf integer)
 RETURNS void
 AS
 $function$
@@ -2337,9 +2337,9 @@ BEGIN
 
 -- 3rd order tables
 -- t_result
-DELETE FROM nfiesta_test.t_result WHERE estimate_conf IN (
+DELETE FROM @extschema@.t_result WHERE estimate_conf IN (
 	SELECT 	id
-	FROM 	nfiesta_test.t_estimate_conf
+	FROM 	@extschema@.t_estimate_conf
 	WHERE	total_estimate_conf = $1 OR
 		denominator = $1)
 	;
@@ -2347,17 +2347,17 @@ RAISE NOTICE 'Deleting results.';
 
 -- 2nd order tables
 -- t_panel2total_1stph_estimate_conf, 2ndph
---DELETE FROM nfiesta_test.t_panel2total_2ndph_estimate_conf WHERE total_estimate_conf = $1;
---DELETE FROM nfiesta_test.t_panel2total_1stph_estimate_conf WHERE total_estimate_conf = $1;
+--DELETE FROM @extschema@.t_panel2total_2ndph_estimate_conf WHERE total_estimate_conf = $1;
+--DELETE FROM @extschema@.t_panel2total_1stph_estimate_conf WHERE total_estimate_conf = $1;
 --RAISE NOTICE 'Deleting panel to total_estimate_conf mapping...';
 -- t_estimate_conf
-WITH w AS MATERIALIZED (DELETE FROM nfiesta_test.t_estimate_conf WHERE total_estimate_conf = $1 OR denominator = $1 RETURNING id)
+WITH w AS MATERIALIZED (DELETE FROM @extschema@.t_estimate_conf WHERE total_estimate_conf = $1 OR denominator = $1 RETURNING id)
 SELECT array_agg(id) FROM w INTO _estimate_conf;
 RAISE NOTICE 'Deleting estimate configurations (%).', _estimate_conf;
 
 -- 1st order table
 -- t_total_estimate_conf
-DELETE FROM nfiesta_test.t_total_estimate_conf WHERE id = $1;
+DELETE FROM @extschema@.t_total_estimate_conf WHERE id = $1;
 RAISE NOTICE 'Deleting total estimate configuration = %.', $1;
 
 RETURN;
@@ -2366,7 +2366,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL UNSAFE;
 
-COMMENT ON FUNCTION nfiesta_test.fn_delete_total_estimate_conf(integer) IS 'Function for auxiliary configuration deletion with all records in referenced tables.';
+COMMENT ON FUNCTION @extschema@.fn_delete_total_estimate_conf(integer) IS 'Function for auxiliary configuration deletion with all records in referenced tables.';
 
 -- </function>
 
@@ -2385,11 +2385,11 @@ COMMENT ON FUNCTION nfiesta_test.fn_delete_total_estimate_conf(integer) IS 'Func
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_add_res_total_attr(integer)
+-- Function: @extschema@.fn_add_res_total_attr(integer)
 
--- DROP FUNCTION nfiesta_test.fn_add_res_total_attr(integer);
+-- DROP FUNCTION @extschema@.fn_add_res_total_attr(integer);
 
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_add_res_total_attr(
+CREATE OR REPLACE FUNCTION @extschema@.fn_add_res_total_attr(
 	IN est_confs integer[],
 	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
@@ -2424,12 +2424,12 @@ with w_res_cell_var as not materialized (
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
 		array_agg(t_panel_refyearset_group.panel order by panel) as panels,
 		t_total_estimate_conf.aux_conf, force_synthetic
-	from nfiesta_test.t_result
-	inner join nfiesta_test.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
-	inner join nfiesta_test.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join nfiesta_test.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
-	inner join nfiesta_test.c_panel_refyearset_group ON c_panel_refyearset_group.id = t_total_estimate_conf.panel_refyearset_group
-	inner join nfiesta_test.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	from @extschema@.t_result
+	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
+	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	inner join @extschema@.c_panel_refyearset_group ON c_panel_refyearset_group.id = t_total_estimate_conf.panel_refyearset_group
+	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
 	where (t_estimate_conf.estimate_type = 1)
 	and (t_result.is_latest)
 	and (t_result.estimate_conf = ANY (' || _array_text || '))
@@ -2451,7 +2451,7 @@ with w_res_cell_var as not materialized (
 		hierarchy.node,
 		hierarchy.edges as edges_def
 	from w_res_cell_var
-	inner join nfiesta_test.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
 	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def
 	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def
 )
@@ -2522,7 +2522,7 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function nfiesta_test.fn_add_res_total_attr(integer[], double precision, boolean) is
+comment on function @extschema@.fn_add_res_total_attr(integer[], double precision, boolean) is
 	'Function showing total estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
 Function input argument is:
  * Array of estimate configuration ids. FKEY to t_estimate_conf.id. All est. conf. ids to be checked (aggregated class together with sub-classes) need to be passed.
@@ -2541,7 +2541,7 @@ Resulting table has following columns:
  * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
  * Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 
-GRANT EXECUTE ON FUNCTION nfiesta_test.fn_add_res_total_attr TO PUBLIC;
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_attr TO PUBLIC;
 
 -- </function>
 
@@ -2560,11 +2560,11 @@ GRANT EXECUTE ON FUNCTION nfiesta_test.fn_add_res_total_attr TO PUBLIC;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_add_res_total_geo(integer)
+-- Function: @extschema@.fn_add_res_total_geo(integer)
 
--- DROP FUNCTION nfiesta_test.fn_add_res_total_geo(integer);
+-- DROP FUNCTION @extschema@.fn_add_res_total_geo(integer);
 
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_add_res_total_geo(
+CREATE OR REPLACE FUNCTION @extschema@.fn_add_res_total_geo(
 	IN est_confs integer[],
 	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
@@ -2600,15 +2600,15 @@ with w_res_cell_var as not materialized (
 		json_agg(row_to_json((SELECT d FROM (SELECT est_conf_stratum.stratum, est_conf_stratum.panels) d))
 			order by est_conf_stratum.stratum)::jsonb as strata_panels,
 		t_total_estimate_conf.aux_conf, force_synthetic
-	from nfiesta_test.t_result
-	inner join nfiesta_test.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
-	inner join nfiesta_test.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join nfiesta_test.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	from @extschema@.t_result
+	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
+	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
 	inner join (
 		select
 			panel_refyearset_group, stratum, array_agg(t_panel.id order by t_panel.id) as panels
-		from nfiesta_test.t_panel_refyearset_group
-		inner join nfiesta_test.t_panel on (t_panel_refyearset_group.panel = t_panel.id)
+		from @extschema@.t_panel_refyearset_group
+		inner join @extschema@.t_panel on (t_panel_refyearset_group.panel = t_panel.id)
 		group by panel_refyearset_group, stratum
 		) as est_conf_stratum
 		ON est_conf_stratum.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
@@ -2633,7 +2633,7 @@ with w_res_cell_var as not materialized (
 		hierarchy.node,
 		hierarchy.edges as edges_def
 	from w_res_cell_var
-	inner join nfiesta_test.v_estimation_cell_hierarchy	as hierarchy on (hierarchy.node = w_res_cell_var.estimation_cell)
+	inner join @extschema@.v_estimation_cell_hierarchy	as hierarchy on (hierarchy.node = w_res_cell_var.estimation_cell)
 	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, strata_panels, estimate_conf, node, edges_def
 	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, strata_panels, estimate_conf, node, edges_def
 )
@@ -2709,7 +2709,7 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function nfiesta_test.fn_add_res_total_geo(integer[], double precision, boolean) is
+comment on function @extschema@.fn_add_res_total_geo(integer[], double precision, boolean) is
 	'Fnction showing total estimates geographic additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_estimation_cell_hierarchy.
 Function input argument is:
  * Array of estimate configuration ids. FKEY to t_estimate_conf.id. All est. conf. ids to be checked (aggregated class together with sub-classes) need to be passed.
@@ -2728,7 +2728,7 @@ Resulting table has following columns:
  * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
  * Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 
-GRANT EXECUTE ON FUNCTION nfiesta_test.fn_add_res_total_geo TO PUBLIC;
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_geo TO PUBLIC;
 
 -- </function>
 
@@ -2747,11 +2747,11 @@ GRANT EXECUTE ON FUNCTION nfiesta_test.fn_add_res_total_geo TO PUBLIC;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta_test.fn_add_res_ratio_attr(integer)
+-- Function: @extschema@.fn_add_res_ratio_attr(integer)
 
--- DROP FUNCTION nfiesta_test.fn_add_res_ratio_attr(integer);
+-- DROP FUNCTION @extschema@.fn_add_res_ratio_attr(integer);
 
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_add_res_ratio_attr(
+CREATE OR REPLACE FUNCTION @extschema@.fn_add_res_ratio_attr(
 	IN est_confs integer[],
 	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
@@ -2787,12 +2787,12 @@ with w_res_cell_var as not materialized (
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
 		array_agg(t_panel_refyearset_group.panel order by panel) as panels,
 		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
-	from nfiesta_test.t_result
-	inner join nfiesta_test.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
-	inner join nfiesta_test.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join nfiesta_test.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
-	inner join nfiesta_test.c_panel_refyearset_group ON c_panel_refyearset_group.id = t_total_estimate_conf.panel_refyearset_group
-	inner join nfiesta_test.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	from @extschema@.t_result
+	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
+	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	inner join @extschema@.c_panel_refyearset_group ON c_panel_refyearset_group.id = t_total_estimate_conf.panel_refyearset_group
+	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
 	where (t_estimate_conf.estimate_type = 2)
 	and (t_result.is_latest)
 	and (t_result.estimate_conf = ANY (' || _array_text || '))
@@ -2814,7 +2814,7 @@ with w_res_cell_var as not materialized (
 		hierarchy.node,
 		hierarchy.edges as edges_def
 	from w_res_cell_var
-	inner join nfiesta_test.v_variable_hierarchy 	as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy 	as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
 	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def, denominator
 	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def, denominator
 )
@@ -2885,7 +2885,7 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function nfiesta_test.fn_add_res_ratio_attr(integer[], double precision, boolean) is
+comment on function @extschema@.fn_add_res_ratio_attr(integer[], double precision, boolean) is
 'Function showing ratio estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
 Function input argument is:
  * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
@@ -2905,8 +2905,7 @@ Resulting table has following columns:
  * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
  * Relative difference between aggregated class estimate and sum of sub-classes estimates.';
 
-GRANT EXECUTE ON FUNCTION nfiesta_test.fn_add_res_ratio_attr TO PUBLIC;
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_ratio_attr TO PUBLIC;
 
 -- </function>
-*/
 
