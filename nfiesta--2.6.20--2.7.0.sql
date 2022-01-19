@@ -787,7 +787,7 @@ BEGIN
 
 IF (SELECT count(*) FROM @extschema@.t_g_beta WHERE aux_conf = $5) = 0
 THEN
-	RAISE EXCEPTION 'G-betas for required aux_conf are not available. The computation of it was not run or is not able to compute (mostly the problem of matrix inversion).';
+	RAISE EXCEPTION 'G-betas for required aux_conf (%) are not available (cell=%, period=%). The computation of it was not run or is not able to compute (mostly the problem of matrix inversion).', _aux_conf, _estimation_cell, _estimation_period;
 END IF;
 
 SELECT estimate_date_begin, estimate_date_end

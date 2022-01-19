@@ -223,17 +223,6 @@ COPY nfiesta_test.t_model  FROM stdin;
 \.
 
 --
--- Data for Name: t_aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-insert into nfiesta_test.t_aux_conf( param_area, model, description, sigma)
-select
-	gid,
-	1 as model,
-	concat(param_area_code, ' - ', 'forest from OLIL') as description,
-	false as sigma
-from nfiesta_test.f_a_param_area order by gid;
-
 --
 -- Data for Name: t_aux_total; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -530,6 +519,19 @@ inner join nfiesta_test.t_aux_conf ON t_aux_conf.id = t_panel2aux_conf.aux_conf
 inner join nfiesta_test.f_a_param_area ON (t_aux_conf.param_area = f_a_param_area.gid)
 inner join nfiesta_test.t_panel ON t_panel.id = t_panel2aux_conf.panel;
 */
+
+-- Data for Name: t_aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+--insert into nfiesta_test.t_aux_conf( param_area, model, description, sigma)
+--select
+--	gid,
+--	1 as model,
+--	concat(param_area_code, ' - ', 'forest from OLIL') as description,
+--	false as sigma
+--from nfiesta_test.f_a_param_area
+--where gid != 2 order by gid;
+
+
 -- add temporary column
 alter table nfiesta_test.c_panel_refyearset_group add column panels integer[];
 -- query
@@ -615,33 +617,23 @@ with w_data (t_panel__panel, f_a_param_area__param_area_code, t_aux_conf__model,
 		('NFRD12- 2plots', '50kmE480N295', 1, 'f'::boolean),
 --		('NFRD7- 2plots', 'NFR33', 1, 'f'::boolean),
 		('NFRD12- 2plots', 'NFRD12', 1, 'f'::boolean)
-)
--- panel, param_area_code, model, sigma
-, w_aux_conf AS (
-	SELECT t3.id AS aux_conf, t1.t_panel__panel AS panel
-	FROM w_data AS t1
-	INNER JOIN nfiesta_test.f_a_param_area AS t2
-	ON t2.param_area_code = t1.f_a_param_area__param_area_code
-	INNER JOIN nfiesta_test.t_aux_conf AS t3
-	ON 	t2.gid = t3.param_area AND 
-		t1.t_aux_conf__model = t3.model AND 
-		t1.t_aux_conf__sigma = t3.sigma	
 ),
-w_agg AS (
-		SELECT
-			concat('no_of_panels: ', count(t2.id)::text) AS label,
-			aux_conf,
-			array_agg(t2.id) AS panels
-		FROM w_aux_conf AS t1
-		INNER JOIN
-			nfiesta_test.t_panel AS t2
-		ON t1.panel = t2.panel
-		GROUP BY aux_conf
+w_panels AS (
+	SELECT
+		array_agg(t1.id ORDER BY t1.id) AS panels,
+		f_a_param_area__param_area_code AS param_area_code, t_aux_conf__model AS model, t_aux_conf__sigma AS sigma
+	FROM nfiesta_test.t_panel AS t1
+	INNER JOIN w_data AS t2
+	ON t1.panel = t2.t_panel__panel
+	GROUP BY t2.f_a_param_area__param_area_code, t2.t_aux_conf__model, t2.t_aux_conf__sigma
 ),
 w_ins_c AS (
 		INSERT INTO nfiesta_test.c_panel_refyearset_group (label, description, panels)
-		SELECT label, label, panels
-		FROM w_agg
+		SELECT DISTINCT
+			concat('no_of_panels: ', array_length(panels,1)::text,';',panels::text),
+			concat('no_of_panels: ', array_length(panels,1)::text,';',panels::text),
+			panels
+		FROM w_panels
 		RETURNING id, panels
 ),
 w_ins_t AS (
@@ -652,12 +644,20 @@ w_ins_t AS (
 		w_ins_c AS t1,
 		unnest(t1.panels) AS t2(panel)
 )
-UPDATE nfiesta_test.t_aux_conf SET panel_refyearset_group = t1.id
-FROM w_ins_c AS t1
-INNER JOIN
-	w_agg AS t2
-ON t1.panels = t2.panels
-WHERE t_aux_conf.id = t2.aux_conf;
+-- param_area_code, model, sigma
+INSERT INTO nfiesta_test.t_aux_conf( param_area, model, description, sigma, panel_refyearset_group)
+SELECT
+	t2.gid,
+	t1.model,
+	concat(t2.param_area_code, ' - ', 'forest from OLIL') AS description,
+	t1.sigma,
+	t3.id
+FROM w_panels AS t1
+INNER JOIN nfiesta_test.f_a_param_area AS t2
+ON t2.param_area_code = t1.param_area_code
+INNER JOIN w_ins_c AS t3
+ON t1.panels = t3.panels
+ORDER BY gid;
 
 
 ALTER TABLE nfiesta_test.c_panel_refyearset_group DROP COLUMN panels;

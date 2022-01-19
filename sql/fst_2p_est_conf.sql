@@ -286,7 +286,7 @@ select nfiesta_test.fn_2p_est_configuration(
 	c_estimation_period.id,
 	''::varchar,
 	t_variable__id::integer,
-	f_a_param_area.gid::integer,
+	t_aux_conf.id::integer,
 	v_conf_overview__force_synthetic::boolean)
 from w_data
 inner join nfiesta_test.f_a_param_area ON (f_a_param_area.param_area_code = w_data.f_a_param_area__param_area_code)
@@ -318,7 +318,7 @@ select nfiesta_test.fn_2p_est_configuration(
 	c_estimation_period.id,
 	''::varchar,
 	t_variable__id::integer,
-	f_a_param_area.gid::integer,
+	t_aux_conf.id::integer,
 	v_conf_overview__force_synthetic::boolean)
 from w_data
 inner join nfiesta_test.f_a_param_area ON (f_a_param_area.param_area_code = w_data.f_a_param_area__param_area_code)
