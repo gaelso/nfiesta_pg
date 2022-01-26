@@ -2909,3 +2909,189 @@ GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_ratio_attr TO PUBLIC;
 
 -- </function>
 
+
+--ADDDING LABEL_EN AND DESCRIPTION_EN TO THE LOOKUP TABLES
+
+ALTER TABLE @extschema@.c_area_domain
+ADD COLUMN label_en character varying(250);
+
+COMMENT ON COLUMN @extschema@.c_area_domain.label_en IS 'Label of area domain.';
+
+ALTER TABLE @extschema@.c_area_domain
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_area_domain.description_en IS 'Description of area domain.';
+
+ALTER TABLE @extschema@.c_area_domain_category
+ADD COLUMN label_en character varying(250);
+
+COMMENT ON COLUMN @extschema@.c_area_domain_category.label_en IS 'Label of area domain.';
+
+ALTER TABLE @extschema@.c_area_domain_category
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_area_domain_category.description_en IS 'Description of area domain.';
+
+ALTER TABLE @extschema@.c_auxiliary_variable
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_auxiliary_variable.label_en IS 'Label of auxiliary variable.';
+
+ALTER TABLE @extschema@.c_auxiliary_variable
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_auxiliary_variable.description_en IS 'Description of auxiliary variable.';
+
+ALTER TABLE @extschema@.c_auxiliary_variable_category
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_auxiliary_variable_category.label_en IS 'Label of auxiliary variable category.';
+
+ALTER TABLE @extschema@.c_auxiliary_variable_category
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_auxiliary_variable_category.description_en IS 'Description of auxiliary variable category.';
+
+ALTER TABLE @extschema@.c_country
+ADD COLUMN label_en character varying(100);
+
+COMMENT ON COLUMN @extschema@.c_country.label_en IS 'Label (code) of the country.';
+
+ALTER TABLE @extschema@.c_country
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_country.description_en IS 'Description (name) of the country.';
+
+ALTER TABLE @extschema@.c_estimation_cell
+ADD COLUMN label_en character varying(20);
+
+COMMENT ON COLUMN @extschema@.c_estimation_cell.label_en IS 'Label of estimation cell.';
+
+ALTER TABLE @extschema@.c_estimation_cell
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_estimation_cell.description_en IS 'Description of estimation cell.';
+
+ALTER TABLE @extschema@.c_estimation_cell_collection
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_estimation_cell_collection.label_en IS 'Label of estimation cell collection.';
+
+ALTER TABLE @extschema@.c_estimation_cell_collection
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_estimation_cell_collection.description_en IS 'Description of estimation cell collection.';
+
+ALTER TABLE @extschema@.c_estimation_period
+ADD COLUMN label_en character varying(200);
+
+COMMENT ON COLUMN @extschema@.c_estimation_period.label_en IS 'Label of the category.';
+
+ALTER TABLE @extschema@.c_estimation_period
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_estimation_period.description_en IS 'Detailed description of the category.';
+
+ALTER TABLE @extschema@.c_panel_refyearset_group
+ADD COLUMN label_en character varying(200);
+
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.label_en IS 'Label of the category.';
+
+ALTER TABLE @extschema@.c_panel_refyearset_group
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.description_en IS 'Detailed description of the category.';
+
+ALTER TABLE @extschema@.c_param_area_type
+ADD COLUMN label_en character varying(100);
+
+COMMENT ON COLUMN @extschema@.c_param_area_type.label_en IS 'Short description of the type (e.g. Inspire 100x100 with buffer).';
+
+ALTER TABLE @extschema@.c_param_area_type
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_param_area_type.description_en IS 'Description of the type.';
+
+ALTER TABLE @extschema@.c_state_or_change
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_state_or_change.label_en IS 'Label of the state or change category.';
+
+ALTER TABLE @extschema@.c_state_or_change
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_state_or_change.description_en IS 'Description of the state or change category.';
+
+ALTER TABLE @extschema@.c_sub_population
+ADD COLUMN label_en character varying(250);
+
+COMMENT ON COLUMN @extschema@.c_sub_population.label_en IS 'Label of sub-population.';
+
+ALTER TABLE @extschema@.c_sub_population
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_sub_population.description_en IS 'Description of sub-population.';
+
+ALTER TABLE @extschema@.c_sub_population_category
+ADD COLUMN label_en character varying(250);
+
+COMMENT ON COLUMN @extschema@.c_sub_population_category.label_en IS 'Label of sub-population category.';
+
+ALTER TABLE @extschema@.c_sub_population_category
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_sub_population_category.description_en IS 'Description of sub-population category.';
+
+ALTER TABLE @extschema@.c_variable_type
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_variable_type.label_en IS 'Label of variable type.';
+
+ALTER TABLE @extschema@.c_variable_type
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_variable_type.description_en IS 'Description of variable type.';
+
+
+--CHANGES IN THE COLUMNS OF THE C_TARGET_VARIABLE TABLE 
+
+ALTER TABLE @extschema@.c_target_variable
+  RENAME COLUMN label TO etl_join_id;
+
+ALTER TABLE @extschema@.c_target_variable
+DROP COLUMN description;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
