@@ -129,9 +129,9 @@ FROM
 --
 
 COPY nfiesta_test.c_param_area_type  FROM stdin;
-1	INSPIRE 50x50 km	INSPIRE grid 50x50 km.
-2	stratum	Area covering all the stratum.
-3	strata set	Area covering all the strata set.
+1	INSPIRE 50x50 km	INSPIRE grid 50x50 km.	\N	\N
+2	stratum	Area covering all the stratum.	\N	\N
+3	strata set	Area covering all the strata set.	\N	\N
 \.
 
 --

@@ -600,7 +600,7 @@ BEGIN
 	_target_label := (
 			SELECT		replace(
 						replace(
-							concat(coalesce(t2.label,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+							concat(coalesce(t2.etl_join_id,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 						'x,',''),
 					',x','') AS label
 			FROM		@extschema@.t_variable AS t1
@@ -805,7 +805,7 @@ END IF;
 _target_label := (
 		SELECT		replace(
 					replace(
-						concat(coalesce(t2.label,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+						concat(coalesce(t2.etl_join_id,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 					'x,',''),
 			       	',x','') AS label
 		FROM		@extschema@.t_variable AS t1
@@ -3056,11 +3056,32 @@ COMMENT ON COLUMN @extschema@.c_variable_type.description_en IS 'Description of 
 --CHANGES IN THE COLUMNS OF THE C_TARGET_VARIABLE TABLE 
 
 ALTER TABLE @extschema@.c_target_variable
-  RENAME COLUMN label TO etl_join_id;
+RENAME COLUMN label TO etl_join_id;
 
 ALTER TABLE @extschema@.c_target_variable
 DROP COLUMN description;
 
+
+
+--INDICES OF FKI__T_RESULT__T_ESTIMATE_CONF AND FKI__T_TOTAL_ESTIMATE_CONF__T_VARIABLE
+
+--Index fki__t_result__t_estimate_conf
+DROP INDEX IF EXISTS @extschema@.fki__t_result__t_estimate_conf;
+CREATE INDEX fki__t_result__t_estimate_conf
+	ON @extschema@.t_result
+	USING btree(estimate_conf);
+
+COMMENT ON INDEX @extschema@.fki__t_result__t_estimate_conf
+IS 'Index for looking up final results that belong to selected estimate configuration.';
+
+--Index fki__t_total_estimate_conf__t_variable
+DROP INDEX IF EXISTS @extschema@.fki__t_total_estimate_conf__t_variable;
+CREATE INDEX fki__t_total_estimate_conf__t_variable
+	ON @extschema@.t_total_estimate_conf
+	USING btree(target_variable);
+
+COMMENT ON INDEX @extschema@.fki__t_total_estimate_conf__t_variable
+IS 'Index for looking up total estimate configurations that belong to selected attribute category.';
 
 
 
