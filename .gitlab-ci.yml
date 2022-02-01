@@ -22,7 +22,7 @@ test1:
     # run automated tests
     - make installcheck
     - cd ..
-    - cd nfiesta_htc/extension
+    - cd nfiesta_sdesign/extension
     - sudo make install
     # not possible to run test in this directory (absolute path to data CSV files)
     - cd ../../..
