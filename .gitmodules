@@ -1,0 +1,6 @@
+[submodule "deps/nfiesta_sdesign"]
+	path = deps/nfiesta_sdesign
+	url = https://gitlab.com/nfiesta/nfiesta_sdesign.git
+[submodule "deps/nfiesta_htc"]
+	path = deps/nfiesta_htc
+	url = https://gitlab.com/nfiesta/nfiesta_htc.git
