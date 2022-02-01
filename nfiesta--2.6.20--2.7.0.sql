@@ -278,6 +278,180 @@ DROP TABLE @extschema@.t_panel2total_2ndph_estimate_conf;
 DROP TABLE @extschema@.t_panel2aux_conf;
 -- t_panel2total_1stph_estimate_conf
 
+
+--ADDDING LABEL_EN AND DESCRIPTION_EN TO THE LOOKUP TABLES
+
+ALTER TABLE @extschema@.c_area_domain
+ADD COLUMN label_en character varying(250);
+
+COMMENT ON COLUMN @extschema@.c_area_domain.label_en IS 'Label of area domain.';
+
+ALTER TABLE @extschema@.c_area_domain
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_area_domain.description_en IS 'Description of area domain.';
+
+ALTER TABLE @extschema@.c_area_domain_category
+ADD COLUMN label_en character varying(250);
+
+COMMENT ON COLUMN @extschema@.c_area_domain_category.label_en IS 'Label of area domain.';
+
+ALTER TABLE @extschema@.c_area_domain_category
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_area_domain_category.description_en IS 'Description of area domain.';
+
+ALTER TABLE @extschema@.c_auxiliary_variable
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_auxiliary_variable.label_en IS 'Label of auxiliary variable.';
+
+ALTER TABLE @extschema@.c_auxiliary_variable
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_auxiliary_variable.description_en IS 'Description of auxiliary variable.';
+
+ALTER TABLE @extschema@.c_auxiliary_variable_category
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_auxiliary_variable_category.label_en IS 'Label of auxiliary variable category.';
+
+ALTER TABLE @extschema@.c_auxiliary_variable_category
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_auxiliary_variable_category.description_en IS 'Description of auxiliary variable category.';
+
+ALTER TABLE @extschema@.c_country
+ADD COLUMN label_en character varying(100);
+
+COMMENT ON COLUMN @extschema@.c_country.label_en IS 'Label (code) of the country.';
+
+ALTER TABLE @extschema@.c_country
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_country.description_en IS 'Description (name) of the country.';
+
+ALTER TABLE @extschema@.c_estimation_cell
+ADD COLUMN label_en character varying(20);
+
+COMMENT ON COLUMN @extschema@.c_estimation_cell.label_en IS 'Label of estimation cell.';
+
+ALTER TABLE @extschema@.c_estimation_cell
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_estimation_cell.description_en IS 'Description of estimation cell.';
+
+ALTER TABLE @extschema@.c_estimation_cell_collection
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_estimation_cell_collection.label_en IS 'Label of estimation cell collection.';
+
+ALTER TABLE @extschema@.c_estimation_cell_collection
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_estimation_cell_collection.description_en IS 'Description of estimation cell collection.';
+
+ALTER TABLE @extschema@.c_estimation_period
+ADD COLUMN label_en character varying(200);
+
+COMMENT ON COLUMN @extschema@.c_estimation_period.label_en IS 'Label of the category.';
+
+ALTER TABLE @extschema@.c_estimation_period
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_estimation_period.description_en IS 'Detailed description of the category.';
+
+ALTER TABLE @extschema@.c_panel_refyearset_group
+ADD COLUMN label_en character varying(200);
+
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.label_en IS 'Label of the category.';
+
+ALTER TABLE @extschema@.c_panel_refyearset_group
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_panel_refyearset_group.description_en IS 'Detailed description of the category.';
+
+ALTER TABLE @extschema@.c_param_area_type
+ADD COLUMN label_en character varying(100);
+
+COMMENT ON COLUMN @extschema@.c_param_area_type.label_en IS 'Short description of the type (e.g. Inspire 100x100 with buffer).';
+
+ALTER TABLE @extschema@.c_param_area_type
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_param_area_type.description_en IS 'Description of the type.';
+
+ALTER TABLE @extschema@.c_state_or_change
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_state_or_change.label_en IS 'Label of the state or change category.';
+
+ALTER TABLE @extschema@.c_state_or_change
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_state_or_change.description_en IS 'Description of the state or change category.';
+
+ALTER TABLE @extschema@.c_sub_population
+ADD COLUMN label_en character varying(250);
+
+COMMENT ON COLUMN @extschema@.c_sub_population.label_en IS 'Label of sub-population.';
+
+ALTER TABLE @extschema@.c_sub_population
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_sub_population.description_en IS 'Description of sub-population.';
+
+ALTER TABLE @extschema@.c_sub_population_category
+ADD COLUMN label_en character varying(250);
+
+COMMENT ON COLUMN @extschema@.c_sub_population_category.label_en IS 'Label of sub-population category.';
+
+ALTER TABLE @extschema@.c_sub_population_category
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_sub_population_category.description_en IS 'Description of sub-population category.';
+
+ALTER TABLE @extschema@.c_variable_type
+ADD COLUMN label_en character varying(120);
+
+COMMENT ON COLUMN @extschema@.c_variable_type.label_en IS 'Label of variable type.';
+
+ALTER TABLE @extschema@.c_variable_type
+ADD COLUMN description_en text;
+
+COMMENT ON COLUMN @extschema@.c_variable_type.description_en IS 'Description of variable type.';
+
+
+--CHANGES IN THE COLUMNS OF THE C_TARGET_VARIABLE TABLE 
+
+ALTER TABLE @extschema@.c_target_variable
+RENAME COLUMN label TO etl_join_id;
+
+ALTER TABLE @extschema@.c_target_variable
+DROP COLUMN description;
+
+
+
+--INDICES OF FKI__T_RESULT__T_ESTIMATE_CONF AND FKI__T_TOTAL_ESTIMATE_CONF__T_VARIABLE
+
+--Index fki__t_result__t_estimate_conf
+DROP INDEX IF EXISTS @extschema@.fki__t_result__t_estimate_conf;
+CREATE INDEX fki__t_result__t_estimate_conf
+	ON @extschema@.t_result
+	USING btree(estimate_conf);
+
+COMMENT ON INDEX @extschema@.fki__t_result__t_estimate_conf
+IS 'Index for looking up final results that belong to selected estimate configuration.';
+
+--Index fki__t_total_estimate_conf__t_variable
+DROP INDEX IF EXISTS @extschema@.fki__t_total_estimate_conf__t_variable;
+CREATE INDEX fki__t_total_estimate_conf__t_variable
+	ON @extschema@.t_total_estimate_conf
+	USING btree(target_variable);
+
+COMMENT ON INDEX @extschema@.fki__t_total_estimate_conf__t_variable
+IS 'Index for looking up total estimate configurations that belong to selected attribute category.';
+
 -- <view name="v_conf_overview" schema="extschema" src="views/extschema/v_conf_overview.sql">
 --
 -- Copyright 2017, 2022 ÚHÚL
@@ -350,7 +524,7 @@ with w_confs AS MATERIALIZED (
 		coalesce(t_aux_conf.model, t_aux_conf_denom.model) as model, 
 		coalesce(t_model.description, t_model_denom.description) as model_description,
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
-		t_variable.id as variable, t_variable.target_variable, c_target_variable.label as target_variable_label, 
+		t_variable.id as variable, t_variable.target_variable, c_target_variable.etl_join_id as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
 		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end
@@ -600,7 +774,7 @@ BEGIN
 	_target_label := (
 			SELECT		replace(
 						replace(
-							concat(coalesce(t2.label,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+							concat(coalesce(t2.etl_join_id,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 						'x,',''),
 					',x','') AS label
 			FROM		@extschema@.t_variable AS t1
@@ -805,7 +979,7 @@ END IF;
 _target_label := (
 		SELECT		replace(
 					replace(
-						concat(coalesce(t2.label,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+						concat(coalesce(t2.etl_join_id,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 					'x,',''),
 			       	',x','') AS label
 		FROM		@extschema@.t_variable AS t1
