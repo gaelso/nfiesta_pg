@@ -99,7 +99,10 @@ installcheck-all:
 	make installcheck-fst-add
 
 installcheck-data:
+	ln -sfn /builds/nfiesta/nfiesta_pg/deps/nfiesta_sdesign/ /builds/nfiesta/nfiesta_sdesign
 	psql -d contrib_regression -c "drop database if exists contrib_regression_data;" -c "create database contrib_regression_data template contrib_regression;"
+	psql -d contrib_regression -f /builds/nfiesta/nfiesta_sdesign/extension/sql/csv.sql
+	psql -d contrib_regression -f /builds/nfiesta/nfiesta_sdesign/extension/sql/fn_import_data.sql
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_data" REGRESS="fst_data fst_conf fst_update fst_analyze"
 
 installcheck-fst:
