@@ -39,7 +39,7 @@ select
 	sweights_sum, pix_sum
 from w_agg
 inner join nfiesta_test.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
-inner join nfiesta_test.t_stratum on (w_agg.stratum = t_stratum.id)
+inner join sdesign.t_stratum on (w_agg.stratum = t_stratum.id)
 inner join nfiesta_test.t_variable on (w_agg.attribute = t_variable.id)
 left join nfiesta_test.c_target_variable on (t_variable.target_variable = c_target_variable.id)
 left join nfiesta_test.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)

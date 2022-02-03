@@ -105,14 +105,14 @@ select
 from csv.estimation_cell_hierarchy;
 
 -- table with intersection of estimation_cells and stratas
-INSERT INTO nfiesta_test.t_stratum_in_estimation_cell (stratum, estimation_cell, geom, area_m2)
+INSERT INTO sdesign.t_stratum_in_estimation_cell (stratum, estimation_cell, geom, area_m2)
 SELECT
 	stratum, estimation_cell, ST_Multi(geom), ST_Area(geom)
 FROM
 	(SELECT
 		t1.id AS stratum, t2.estimation_cell, ST_Intersection(t1.geom, t2.geom) AS geom
 	FROM
-		nfiesta_test.t_stratum AS t1
+		sdesign.t_stratum AS t1
 	INNER JOIN
 		(SELECT estimation_cell, ST_Multi(ST_Union(geom)) AS geom 
 		FROM nfiesta_test.f_a_cell
@@ -525,10 +525,10 @@ COPY nfiesta_test.t_model_variables  FROM stdin;
 /*
 select
 	format ('(''%s'', ''%s'', %s, ''%s''::boolean),', t_panel.panel, f_a_param_area.param_area_code, t_aux_conf.model, t_aux_conf.sigma)
-from nfiesta_test.t_panel2aux_conf
+from sdesign.t_panel2aux_conf
 inner join nfiesta_test.t_aux_conf ON t_aux_conf.id = t_panel2aux_conf.aux_conf
 inner join nfiesta_test.f_a_param_area ON (t_aux_conf.param_area = f_a_param_area.gid)
-inner join nfiesta_test.t_panel ON t_panel.id = t_panel2aux_conf.panel;
+inner join sdesign.t_panel ON t_panel.id = t_panel2aux_conf.panel;
 */
 
 with w_data (t_panel__panel, f_a_param_area__param_area_code, t_aux_conf__model, t_aux_conf__sigma) as (
@@ -614,7 +614,7 @@ with w_data (t_panel__panel, f_a_param_area__param_area_code, t_aux_conf__model,
 --		('NFRD7- 2plots', 'NFR33', 1, 'f'::boolean),
 		('NFRD12- 2plots', 'NFRD12', 1, 'f'::boolean)
 )
-insert into nfiesta_test.t_panel2aux_conf (aux_conf, panel)
+insert into sdesign.t_panel2aux_conf (aux_conf, panel)
 select
 	(select id from nfiesta_test.t_aux_conf where
 		t_aux_conf.param_area = (
@@ -623,7 +623,7 @@ select
 		t_aux_conf.model = w_data.t_aux_conf__model and
 		t_aux_conf.sigma = w_data.t_aux_conf__sigma
 	),
-	(select id from nfiesta_test.t_panel where t_panel.panel = w_data.t_panel__panel)
+	(select id from sdesign.t_panel where t_panel.panel = w_data.t_panel__panel)
 from w_data
 ;
 
@@ -693,7 +693,7 @@ SELECT pg_catalog.setval('nfiesta_test.t_model_variables_id_seq', (select max(id
 -- Name: t_panel2aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.t_panel2aux_conf_id_seq', (select max(id) from nfiesta_test.t_panel2aux_conf), true);
+SELECT pg_catalog.setval('sdesign.t_panel2aux_conf_id_seq', (select max(id) from sdesign.t_panel2aux_conf), true);
 
 --
 -- PostgreSQL database dump complete

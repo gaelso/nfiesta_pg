@@ -26,13 +26,13 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 		c_estimation_cell_collection.label as estimation_cell_collection,
 		c_estimation_cell.label as estimation_cell,
 		NULL::text as comment
-	from nfiesta_test.f_p_plot
-	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
-	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
-	inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join nfiesta_test.t_strata_set ON t_strata_set.id = t_stratum.strata_set
-	inner join nfiesta_test.c_country ON c_country.id = t_strata_set.country
+	from sdesign.f_p_plot
+	inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join sdesign.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join sdesign.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+	inner join sdesign.c_country ON c_country.id = t_strata_set.country
 	inner join nfiesta_test.cm_plot2cell_mapping ON cm_plot2cell_mapping.plot = f_p_plot.gid
 	inner join nfiesta_test.c_estimation_cell ON c_estimation_cell.id = cm_plot2cell_mapping.estimation_cell
 	inner join nfiesta_test.c_estimation_cell_collection ON c_estimation_cell_collection.id = c_estimation_cell.estimation_cell_collection
@@ -58,20 +58,20 @@ CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 	FROM
 		nfiesta_test.t_available_datasets AS t1
 	INNER JOIN
-		nfiesta_test.t_panel AS t2 ON t1.panel = t2.id
+		sdesign.t_panel AS t2 ON t1.panel = t2.id
 	INNER JOIN
 		nfiesta_test.t_variable AS t3 ON t1.variable = t3.id
 	LEFT JOIN
-		nfiesta_test.t_reference_year_set AS t4 ON t1.reference_year_set = t4.id
+		sdesign.t_reference_year_set AS t4 ON t1.reference_year_set = t4.id
 	LEFT JOIN
 		nfiesta_test.c_sub_population_category AS t5 ON t3.sub_population_category = t5.id
 	LEFT JOIN
 		nfiesta_test.c_area_domain_category AS t6 ON t3.area_domain_category = t5.id
 	LEFT JOIN
 		nfiesta_test.c_auxiliary_variable_category AS t7 ON t3.auxiliary_variable_category = t7.id
-	INNER JOIN nfiesta_test.t_stratum ON t_stratum.id = t2.stratum
-	INNER JOIN nfiesta_test.t_strata_set ON t_strata_set.id = t_stratum.strata_set
-	INNER JOIN nfiesta_test.c_country ON c_country.id = t_strata_set.country
+	INNER JOIN sdesign.t_stratum ON t_stratum.id = t2.stratum
+	INNER JOIN sdesign.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+	INNER JOIN sdesign.c_country ON c_country.id = t_strata_set.country
 );
 
 \COPY (SELECT * FROM v_available_datasets) TO '/builds/nfiesta/nfiesta_pg/sql/csv/available_datasets.csv' DELIMITER ',' CSV HEADER;
@@ -98,13 +98,13 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data AS (
 		c_auxiliary_variable_category.id AS auxiliary_variable_category,
 		coalesce(t_auxiliary_data.value,0) as value,
 		NULL::text as comment
-	from nfiesta_test.f_p_plot
-	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
-	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
-	inner join nfiesta_test.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join nfiesta_test.t_strata_set ON t_strata_set.id = t_stratum.strata_set
-	inner join nfiesta_test.c_country ON c_country.id = t_strata_set.country
+	from sdesign.f_p_plot
+	inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join sdesign.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join sdesign.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+	inner join sdesign.c_country ON c_country.id = t_strata_set.country
 	INNER JOIN 	nfiesta_test.t_available_datasets 
 	ON 		t_available_datasets.panel = t_panel.id
 	LEFT JOIN 	w_indb AS t_auxiliary_data 
@@ -131,27 +131,27 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 	SELECT	t7.country, t7.strata_set, t6.stratum, t5.panel, t3.cluster, t2.plot, 
 		t10.target_variable, t9.reference_year_set, t11.sub_population, t11.id AS sub_population_category, t12.area_domain, t12.id AS area_domain_category, 
 		coalesce(t1.value,0) AS value, NULL::text AS comment
-	FROM	nfiesta_test.f_p_plot AS t2
+	FROM	sdesign.f_p_plot AS t2
 	INNER JOIN
-		nfiesta_test.t_cluster AS t3
+		sdesign.t_cluster AS t3
 	ON	t2.cluster = t3.id
 	INNER JOIN
-		nfiesta_test.cm_cluster2panel_mapping AS t4
+		sdesign.cm_cluster2panel_mapping AS t4
 	ON	t3.id = t4.cluster
 	INNER JOIN
-		nfiesta_test.t_panel AS t5
+		sdesign.t_panel AS t5
 	ON	t4.panel = t5.id
 	INNER JOIN
-		nfiesta_test.t_stratum AS t6
+		sdesign.t_stratum AS t6
 	ON	t5.stratum = t6.id
 	INNER JOIN
-		nfiesta_test.t_strata_set AS t7
+		sdesign.t_strata_set AS t7
 	ON	t6.strata_set = t7.id
 	INNER JOIN
 		nfiesta_test.t_available_datasets AS t8
 	ON	t5.id = t8.panel
 	INNER JOIN
-		nfiesta_test.t_reference_year_set AS t9
+		sdesign.t_reference_year_set AS t9
 	ON	t8.reference_year_set = t9.id
 	LEFT JOIN
 		w_indb AS t1

@@ -280,7 +280,7 @@ with w_dist_associations as (
 )
 insert into nfiesta_test.cm_plot2cell_mapping(plot, estimation_cell)
 select
-	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = w_dist_associations.plot),
+	(select gid from sdesign.f_p_plot where f_p_plot.plot = w_dist_associations.plot),
 	(select id from nfiesta_test.c_estimation_cell where c_estimation_cell.label = w_dist_associations.estimation_cell)
 from w_dist_associations
 order by plot, estimation_cell
@@ -351,7 +351,7 @@ OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/
 
 insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
 select
-	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
+	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
 	value,
 	(SELECT id
 	FROM
@@ -385,9 +385,9 @@ OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/
 
 insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
 select
-	(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_target_data.plot),
+	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
 	value,
-	(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
+	(select id from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
 	(select id from
 		(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
 		where (
@@ -426,8 +426,8 @@ OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/
 
 INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable)
 SELECT
-	(SELECT id FROM nfiesta_test.t_panel WHERE t_panel.panel = available_datasets.panel),
-	(SELECT id FROM nfiesta_test.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
+	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
+	(SELECT id FROM sdesign.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
 	(SELECT id FROM nfiesta_test.t_variable
 		WHERE (
 			CASE WHEN t_variable.target_variable IS NOT NULL THEN
