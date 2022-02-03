@@ -83,9 +83,9 @@ LOOP
 	SELECT
 		array_agg(t3.panel ORDER BY t2.id), array_agg(t4.refyearset ORDER BY t2.id)
 	FROM
-		@extschema@.t_panel AS t1
+		sdesign.t_panel AS t1
 	INNER JOIN
-		@extschema@.t_stratum_in_estimation_cell AS t2
+		sdesign.t_stratum_in_estimation_cell AS t2
 	ON
 		t1.stratum = t2.stratum
 	INNER JOIN
@@ -126,12 +126,12 @@ LOOP
 				array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
 				array_agg(t1.panel ORDER BY t1.panel) AS panels
 			FROM
-				@extschema@.t_panel AS t1
+				sdesign.t_panel AS t1
 			INNER JOIN
-				@extschema@.cm_refyearset2panel_mapping AS t2
+				sdesign.cm_refyearset2panel_mapping AS t2
 			ON	t1.id = t2.panel
 			INNER JOIN
-				@extschema@.t_reference_year_set AS t3
+				sdesign.t_reference_year_set AS t3
 			ON	t2.reference_year_set = t3.id
 			WHERE
 				t2.panel = ANY(_panels_ec) AND		-- panels measured twice
@@ -143,7 +143,7 @@ LOOP
 */
 
 	-- insert into table t_panel2total_2ndph_estimate_conf
-	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
+	INSERT INTO sdesign.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
 	SELECT
 		_total_estimate_conf, panel, reference_year_set
 	FROM

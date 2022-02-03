@@ -74,7 +74,7 @@ LOOP
 	-- stratas in cell
 	WITH w_stratas AS (
 		SELECT t1.stratum, t1.area_m2
-		FROM @extschema@.t_stratum_in_estimation_cell AS t1
+		FROM sdesign.t_stratum_in_estimation_cell AS t1
 		WHERE estimation_cell = _estimation_cell
 	)
 	SELECT	array_agg(t1.stratum), sum(t1.area_m2)
@@ -138,7 +138,7 @@ WITH w_data AS (
 		END AS portion_of_period_covered,
 		t2.total
 	FROM
-		(SELECT t1.id, t1.stratum FROM @extschema@.t_stratum AS t1 WHERE array[id] <@ _stratas_all) AS t1
+		(SELECT t1.id, t1.stratum FROM sdesign.t_stratum AS t1 WHERE array[id] <@ _stratas_all) AS t1
 	-- could be inner join, every stratum has to have at least one panel
 	-- but in case of not available target variable, stratum would disappear from the list
 	LEFT JOIN
@@ -170,15 +170,15 @@ WITH w_data AS (
 			tsrange(_estimate_date_begin,_estimate_date_end) AS intersection_range
 
 		FROM
-			@extschema@.t_panel AS t2
+			sdesign.t_panel AS t2
 		-- inner join, assuming every panel has SOME reference_year_set mapping
 		INNER JOIN
-			@extschema@.cm_refyearset2panel_mapping AS t3
+			sdesign.cm_refyearset2panel_mapping AS t3
 		ON
 			t2.id = t3.panel
 		-- again inner join, I am curious, what other reference year sets are possible in case the required dates does not fit (but target variable available)
 		INNER JOIN
-			@extschema@.t_reference_year_set AS t4
+			sdesign.t_reference_year_set AS t4
 		ON
 			t3.reference_year_set = t4.id
 		-- inner join, target variable must fit

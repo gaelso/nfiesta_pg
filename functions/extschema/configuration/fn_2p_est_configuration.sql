@@ -80,7 +80,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 		SELECT
 			array_agg(t1.id ORDER BY t1.id)
 		FROM
-			@extschema@.t_stratum AS t1
+			sdesign.t_stratum AS t1
 		INNER JOIN
 			@extschema@.f_a_param_area AS t2
 		ON
@@ -101,7 +101,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 		SELECT
 			array_agg(panel ORDER BY panel)
 		FROM
-			@extschema@.t_panel2aux_conf AS t1
+			sdesign.t_panel2aux_conf AS t1
 		WHERE
 			t1.aux_conf = $6
 		INTO _panels_aux;
@@ -114,18 +114,18 @@ IF _total_estimate_conf IS NOT NULL THEN
 			SELECT
 				t1.id AS stratum, t2.id AS panel, t9.id AS reference_year_set, t2.plot_count AS total
 			FROM
-				@extschema@.t_stratum AS t1
+				sdesign.t_stratum AS t1
 			INNER JOIN
-				@extschema@.t_panel AS t2
+				sdesign.t_panel AS t2
 			ON
 				t1.id = t2.stratum
 			INNER JOIN
-				@extschema@.cm_refyearset2panel_mapping AS t8
+				sdesign.cm_refyearset2panel_mapping AS t8
 			ON
 				t2.id = t8.panel --AND
 				--t8.id = t9.reference_year_set
 			INNER JOIN
-				@extschema@.t_reference_year_set AS t9
+				sdesign.t_reference_year_set AS t9
 			ON
 				t8.reference_year_set = t9.id
 			INNER JOIN
@@ -168,7 +168,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 		END IF;
 
 	-- insert into table t_panel2total_2ndph_estimate_conf
-	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
+	INSERT INTO sdesign.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
 	SELECT
 		_total_estimate_conf, panel, reference_year_set
 	FROM
