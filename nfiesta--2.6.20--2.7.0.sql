@@ -12,9 +12,6 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--------------------------------------------------CREATE EXTENSION---------------------------------
-create extension nfiesta_sdesign;
-
 -------------------------------------------------COPY DYNAMIC DATA--------------------------------
 insert into sdesign.c_country				select * from @extschema@.c_country order by id;
 insert into sdesign.t_strata_set			select * from @extschema@.t_strata_set order by id;
@@ -3247,15 +3244,15 @@ GRANT SELECT ON TABLE @extschema@.v_conf_overview TO PUBLIC;
 -------------------------------------------------DELETE OBSOLETE TABLES------------------------
 
 drop table @extschema@.cm_refyearset2panel_mapping;
-drop table @extschema@.t_plot_measurement_dates
-drop table @extschema@.t_reference_year_set
-drop table @extschema@.t_inventory_campaign
+drop table @extschema@.t_plot_measurement_dates;
+drop table @extschema@.t_reference_year_set;
+drop table @extschema@.t_inventory_campaign;
 drop table @extschema@.cm_plot2cluster_config_mapping;
 drop table @extschema@.cm_cluster2panel_mapping;
 drop table @extschema@.f_p_plot;
 drop table @extschema@.t_cluster;
-drop table @extschema@.t_panel
+drop table @extschema@.t_panel;
 drop table @extschema@.t_cluster_configuration;
-drop table @extschema@.t_stratum
-drop table @extschema@.t_strata_set
+drop table @extschema@.t_stratum;
+drop table @extschema@.t_strata_set;
 drop table @extschema@.c_country;
