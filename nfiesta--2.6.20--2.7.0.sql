@@ -69,6 +69,11 @@ alter table nfiesta_test.t_panel2total_2ndph_estimate_conf add constraint fkey__
 alter table nfiesta_test.t_available_datasets drop constraint t_available_datasets_panel_fkey;
 alter table nfiesta_test.t_available_datasets add constraint fkey__t_available_datasets__t_panel
 	FOREIGN KEY (panel) REFERENCES sdesign.t_panel (id);
+-------------------------------------------------t_stratum
+--fkey__t_stratum_in_estimation_cell__t_stratum
+alter table nfiesta_test.t_stratum_in_estimation_cell drop constraint fkey__t_stratum_in_estimation_cell__t_stratum;
+alter table nfiesta_test.t_stratum_in_estimation_cell add constraint fkey__t_stratum_in_estimation_cell__t_stratum
+	FOREIGN KEY (stratum) REFERENCES sdesign.t_stratum (id);
 -------------------------------------------------t_reference_year_set
 --fkey__t_panel2aux_conf__t_reference_year_set
 alter table nfiesta_test.t_panel2aux_conf drop constraint fkey__t_panel2aux_conf__t_reference_year_set;
