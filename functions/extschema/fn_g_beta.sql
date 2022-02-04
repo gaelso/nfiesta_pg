@@ -55,7 +55,7 @@ w_configuration AS MATERIALIZED (
 		t_panel2aux_conf.panel, 
 		f_p_plot.geom
 	from w_param_area_selection 
-	inner join sdesign.t_panel2aux_conf on w_param_area_selection.conf_id = t_panel2aux_conf.aux_conf
+	inner join @extschema@.t_panel2aux_conf on w_param_area_selection.conf_id = t_panel2aux_conf.aux_conf
 	inner join sdesign.t_panel ON t_panel.id = t_panel2aux_conf.panel
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
@@ -127,7 +127,7 @@ w_configuration AS MATERIALIZED (
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = w_configuration.id
-	inner join sdesign.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
+	inner join @extschema@.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
 	inner join sdesign.t_panel ON t_panel.id = t_panel2aux_conf.panel
 	inner join sdesign.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum

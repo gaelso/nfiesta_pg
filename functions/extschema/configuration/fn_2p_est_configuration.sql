@@ -101,7 +101,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 		SELECT
 			array_agg(panel ORDER BY panel)
 		FROM
-			sdesign.t_panel2aux_conf AS t1
+			@extschema@.t_panel2aux_conf AS t1
 		WHERE
 			t1.aux_conf = $6
 		INTO _panels_aux;
@@ -168,7 +168,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 		END IF;
 
 	-- insert into table t_panel2total_2ndph_estimate_conf
-	INSERT INTO sdesign.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
+	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
 	SELECT
 		_total_estimate_conf, panel, reference_year_set
 	FROM

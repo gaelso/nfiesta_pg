@@ -65,7 +65,7 @@ w_ldsity_plot AS MATERIALIZED (
 		coalesce(t_target_data.value, 0) as ldsity,
 		f_p_plot.geom
 	from @extschema@.t_total_estimate_conf
-	inner join sdesign.t_panel2total_2ndph_estimate_conf on t_total_estimate_conf.id = t_panel2total_2ndph_estimate_conf.total_estimate_conf
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf on t_total_estimate_conf.id = t_panel2total_2ndph_estimate_conf.total_estimate_conf
 	inner join sdesign.t_panel ON t_panel.id = t_panel2total_2ndph_estimate_conf.panel
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"

@@ -26,7 +26,7 @@ BEGIN
 DELETE FROM @extschema@.t_g_beta WHERE aux_conf = $1;
 RAISE NOTICE 'Deleting t_g_betas...';
 -- t_panel2aux_conf
-DELETE FROM sdesign.t_panel2aux_conf WHERE aux_conf = $1;
+DELETE FROM @extschema@.t_panel2aux_conf WHERE aux_conf = $1;
 RAISE NOTICE 'Deleting panel to auxiliary configuration mapping...';
 -- t_total_estimate_conf
 PERFORM	@extschema@.fn_delete_total_estimate_conf(id)

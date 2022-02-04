@@ -25,7 +25,7 @@ with w_res_cell_var as not materialized (
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join sdesign.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where t_estimate_conf.estimate_type = 2
 	and t_result.is_latest
 	group by 

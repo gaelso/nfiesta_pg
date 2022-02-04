@@ -143,7 +143,7 @@ LOOP
 */
 
 	-- insert into table t_panel2total_2ndph_estimate_conf
-	INSERT INTO sdesign.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
+	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
 	SELECT
 		_total_estimate_conf, panel, reference_year_set
 	FROM

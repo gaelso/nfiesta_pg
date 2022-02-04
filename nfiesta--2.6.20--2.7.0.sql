@@ -371,7 +371,7 @@ with w_res_cell_var as not materialized (
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join sdesign.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where (t_estimate_conf.estimate_type = 2)
 	and (t_result.is_latest)
 	and (t_result.estimate_conf = ANY (' || _array_text || '))
@@ -544,7 +544,7 @@ with w_res_cell_var as not materialized (
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join sdesign.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where (t_estimate_conf.estimate_type = 1)
 	and (t_result.is_latest)
 	and (t_result.estimate_conf = ANY (' || _array_text || '))
@@ -720,7 +720,7 @@ with w_res_cell_var as not materialized (
 	inner join (
 		select
 			total_estimate_conf, stratum, array_agg(t_panel.id order by t_panel.id) as panels
-		from sdesign.t_panel2total_2ndph_estimate_conf
+		from @extschema@.t_panel2total_2ndph_estimate_conf
 		inner join sdesign.t_panel on (t_panel2total_2ndph_estimate_conf.panel = t_panel.id)
 		group by total_estimate_conf, stratum
 		) as est_conf_stratum
@@ -990,7 +990,7 @@ LOOP
 */
 
 	-- insert into table t_panel2total_2ndph_estimate_conf
-	INSERT INTO sdesign.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
+	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
 	SELECT
 		_total_estimate_conf, panel, reference_year_set
 	FROM
@@ -1118,7 +1118,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 		SELECT
 			array_agg(panel ORDER BY panel)
 		FROM
-			sdesign.t_panel2aux_conf AS t1
+			@extschema@.t_panel2aux_conf AS t1
 		WHERE
 			t1.aux_conf = $6
 		INTO _panels_aux;
@@ -1185,7 +1185,7 @@ IF _total_estimate_conf IS NOT NULL THEN
 		END IF;
 
 	-- insert into table t_panel2total_2ndph_estimate_conf
-	INSERT INTO sdesign.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
+	INSERT INTO @extschema@.t_panel2total_2ndph_estimate_conf (total_estimate_conf, panel, reference_year_set)
 	SELECT
 		_total_estimate_conf, panel, reference_year_set
 	FROM
@@ -1269,7 +1269,7 @@ BEGIN
 DELETE FROM @extschema@.t_g_beta WHERE aux_conf = $1;
 RAISE NOTICE 'Deleting t_g_betas...';
 -- t_panel2aux_conf
-DELETE FROM sdesign.t_panel2aux_conf WHERE aux_conf = $1;
+DELETE FROM @extschema@.t_panel2aux_conf WHERE aux_conf = $1;
 RAISE NOTICE 'Deleting panel to auxiliary configuration mapping...';
 -- t_total_estimate_conf
 PERFORM	@extschema@.fn_delete_total_estimate_conf(id)
@@ -1328,8 +1328,8 @@ RAISE NOTICE 'Deleting results.';
 
 -- 2nd order tables
 -- t_panel2total_1stph_estimate_conf, 2ndph
-DELETE FROM sdesign.t_panel2total_2ndph_estimate_conf WHERE total_estimate_conf = $1;
-DELETE FROM sdesign.t_panel2total_1stph_estimate_conf WHERE total_estimate_conf = $1;
+DELETE FROM @extschema@.t_panel2total_2ndph_estimate_conf WHERE total_estimate_conf = $1;
+DELETE FROM @extschema@.t_panel2total_1stph_estimate_conf WHERE total_estimate_conf = $1;
 RAISE NOTICE 'Deleting panel to total_estimate_conf mapping...';
 -- t_estimate_conf
 WITH w AS MATERIALIZED (DELETE FROM @extschema@.t_estimate_conf WHERE total_estimate_conf = $1 OR denominator = $1 RETURNING id)
@@ -1640,7 +1640,7 @@ w_ldsity_plot AS MATERIALIZED (
 		coalesce(t_target_data.value, 0) as ldsity,
 		f_p_plot.geom
 	from @extschema@.t_total_estimate_conf
-	inner join sdesign.t_panel2total_2ndph_estimate_conf on t_total_estimate_conf.id = t_panel2total_2ndph_estimate_conf.total_estimate_conf
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf on t_total_estimate_conf.id = t_panel2total_2ndph_estimate_conf.total_estimate_conf
 	inner join sdesign.t_panel ON t_panel.id = t_panel2total_2ndph_estimate_conf.panel
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
@@ -1835,8 +1835,8 @@ w_param_area_selection AS NOT MATERIALIZED (
 		t_panel2total_2ndph_estimate_conf.reference_year_set as reference_year_set, t_panel2total_2ndph_estimate_conf.panel as panel,
 		f_p_plot.geom
 	from w_configuration
-        inner join sdesign.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
-	--inner join sdesign.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
+        inner join @extschema@.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
+	--inner join @extschema@.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
 	inner join sdesign.t_panel ON (t_panel.id = t_panel2total_2ndph_estimate_conf.panel)
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
@@ -1940,7 +1940,7 @@ create temporary table w_strata_sum ON COMMIT DROP as (
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
-	inner join sdesign.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
+	inner join @extschema@.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
 	inner join sdesign.t_panel ON t_panel.id = t_panel2aux_conf.panel
 	inner join sdesign.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
@@ -2329,7 +2329,7 @@ w_configuration AS MATERIALIZED (
 		t_panel2aux_conf.panel, 
 		f_p_plot.geom
 	from w_param_area_selection 
-	inner join sdesign.t_panel2aux_conf on w_param_area_selection.conf_id = t_panel2aux_conf.aux_conf
+	inner join @extschema@.t_panel2aux_conf on w_param_area_selection.conf_id = t_panel2aux_conf.aux_conf
 	inner join sdesign.t_panel ON t_panel.id = t_panel2aux_conf.panel
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
@@ -2401,7 +2401,7 @@ w_configuration AS MATERIALIZED (
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = w_configuration.id
-	inner join sdesign.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
+	inner join @extschema@.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
 	inner join sdesign.t_panel ON t_panel.id = t_panel2aux_conf.panel
 	inner join sdesign.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
@@ -2755,7 +2755,7 @@ with w_res_cell_var as not materialized (
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join sdesign.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where t_estimate_conf.estimate_type = 2
 	and t_result.is_latest
 	group by 
@@ -2880,7 +2880,7 @@ with w_res_cell_var as not materialized (
 	from @extschema@.t_result
 	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
 	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join sdesign.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf ON t_panel2total_2ndph_estimate_conf.total_estimate_conf = t_total_estimate_conf.id
 	where t_estimate_conf.estimate_type = 1
 	and t_result.is_latest
 	group by 
@@ -3008,7 +3008,7 @@ with w_res_cell_var as not materialized (
 	inner join (
 		select
 			total_estimate_conf, stratum, array_agg(t_panel.id order by t_panel.id) as panels
-		from sdesign.t_panel2total_2ndph_estimate_conf
+		from @extschema@.t_panel2total_2ndph_estimate_conf
 		inner join sdesign.t_panel on (t_panel2total_2ndph_estimate_conf.panel = t_panel.id)
 		group by total_estimate_conf, stratum
 		) as est_conf_stratum
@@ -3211,7 +3211,7 @@ with w_confs AS MATERIALIZED (
 		array_agg(t_panel2total_2ndph_estimate_conf.panel order by t_panel2total_2ndph_estimate_conf.panel) as t_panel2total_2ndph_estimate_conf_panels,
 		array_agg(t_panel2total_2ndph_estimate_conf.reference_year_set order by t_panel2total_2ndph_estimate_conf.panel) as est_data_2ndph_ref_year_sets
 	from w_confs
-	inner join sdesign.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.total_estimate_conf)
+	inner join @extschema@.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.total_estimate_conf)
 	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.aux_conf, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
 			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
 			w_confs.param_area, w_confs.param_area_code,
@@ -3224,7 +3224,7 @@ with w_confs AS MATERIALIZED (
 	select w_confs_2nd_panels.*,
 		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
 	from w_confs_2nd_panels
-	left join sdesign.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.aux_conf)
+	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.aux_conf)
 	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
 			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
 			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_code,

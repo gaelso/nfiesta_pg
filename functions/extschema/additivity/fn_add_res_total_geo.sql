@@ -58,7 +58,7 @@ with w_res_cell_var as not materialized (
 	inner join (
 		select
 			total_estimate_conf, stratum, array_agg(t_panel.id order by t_panel.id) as panels
-		from sdesign.t_panel2total_2ndph_estimate_conf
+		from @extschema@.t_panel2total_2ndph_estimate_conf
 		inner join sdesign.t_panel on (t_panel2total_2ndph_estimate_conf.panel = t_panel.id)
 		group by total_estimate_conf, stratum
 		) as est_conf_stratum
