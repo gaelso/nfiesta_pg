@@ -12,27 +12,33 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--------------------------------------------------1 CREATE EXTENSION---------------------------------
+-------------------------------------------------CREATE EXTENSION---------------------------------
 create extension nfiesta_sdesign;
 
--------------------------------------------------2 COPY DYNAMIC DATA--------------------------------
-insert into sdesign.c_country select * from nfiesta_test.c_country order by id;
-insert into sdesign.t_strata_set select * from nfiesta_test.t_strata_set order by id;
-insert into sdesign.t_stratum select * from nfiesta_test.t_stratum order by id;
-insert into sdesign.t_cluster_configuration select * from nfiesta_test.t_cluster_configuration order by id;
-insert into sdesign.t_panel select * from nfiesta_test.t_panel order by id;
+-------------------------------------------------COPY DYNAMIC DATA--------------------------------
+insert into sdesign.c_country				select * from @extschema@.c_country order by id;
+insert into sdesign.t_strata_set			select * from @extschema@.t_strata_set order by id;
+insert into sdesign.t_stratum				select * from @extschema@.t_stratum order by id;
+insert into sdesign.t_cluster_configuration		select * from @extschema@.t_cluster_configuration order by id;
+insert into sdesign.t_panel				select * from @extschema@.t_panel order by id;
 
-insert into sdesign.t_cluster select * from nfiesta_test.t_cluster order by id;
-insert into sdesign.f_p_plot select * from nfiesta_test.f_p_plot order by gid;
-insert into sdesign.cm_cluster2panel_mapping select * from nfiesta_test.cm_cluster2panel_mapping order by id;
-insert into sdesign.cm_plot2cluster_config_mapping select * from nfiesta_test.cm_plot2cluster_config_mapping order by id;
+insert into sdesign.t_cluster				select * from @extschema@.t_cluster order by id;
+insert into sdesign.f_p_plot				select * from @extschema@.f_p_plot order by gid;
+insert into sdesign.cm_cluster2panel_mapping		select * from @extschema@.cm_cluster2panel_mapping order by id;
+insert into sdesign.cm_plot2cluster_config_mapping	select * from @extschema@.cm_plot2cluster_config_mapping order by id;
 
-insert into sdesign.t_inventory_campaign select * from nfiesta_test.t_inventory_campaign order by id;
-insert into sdesign.t_reference_year_set select * from nfiesta_test.t_reference_year_set order by id;
-insert into sdesign.t_plot_measurement_dates select * from nfiesta_test.t_plot_measurement_dates order by id;
-insert into sdesign.cm_refyearset2panel_mapping select * from nfiesta_test.cm_refyearset2panel_mapping order by id;
+insert into sdesign.t_inventory_campaign		select * from @extschema@.t_inventory_campaign order by id;
+insert into sdesign.t_reference_year_set		select * from @extschema@.t_reference_year_set order by id;
+insert into sdesign.t_plot_measurement_dates		select * from @extschema@.t_plot_measurement_dates order by id;
+insert into sdesign.cm_refyearset2panel_mapping		select * from @extschema@.cm_refyearset2panel_mapping order by id;
 
--------------------------------------------------3 ADJUST FUNCTIONS AND VIEWS------------------------
+-------------------------------------------------ADJUST FOREIGN KEYS--------------------------------
+--fkey__cm_plot2cell_mapping__f_p_plot
+alter table nfiesta_test.cm_plot2cell_mapping drop constraint fkey__cm_plot2cell_mapping__f_p_plot;
+alter table nfiesta_test.cm_plot2cell_mapping add constraint fkey__cm_plot2cell_mapping__f_p_plot
+	FOREIGN KEY (plot) REFERENCES sdesign.f_p_plot (gid);
+
+-------------------------------------------------ADJUST FUNCTIONS AND VIEWS------------------------
 
 -- <function_name="" function_schema="extschema" src="functions/extschema/additivity/fn_add_plot_aux_attr.sql">
 --
@@ -3238,7 +3244,7 @@ GRANT SELECT ON TABLE @extschema@.v_conf_overview TO PUBLIC;
 
 -- </view>
 
--------------------------------------------------4 DELETE OBSOLETE TABLES------------------------
+-------------------------------------------------DELETE OBSOLETE TABLES------------------------
 
 drop table @extschema@.cm_refyearset2panel_mapping;
 drop table @extschema@.t_plot_measurement_dates
