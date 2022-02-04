@@ -30,10 +30,49 @@ insert into sdesign.t_plot_measurement_dates		select * from @extschema@.t_plot_m
 insert into sdesign.cm_refyearset2panel_mapping		select * from @extschema@.cm_refyearset2panel_mapping order by id;
 
 -------------------------------------------------ADJUST FOREIGN KEYS--------------------------------
+-------------------------------------------------f_p_plot
 --fkey__cm_plot2cell_mapping__f_p_plot
 alter table nfiesta_test.cm_plot2cell_mapping drop constraint fkey__cm_plot2cell_mapping__f_p_plot;
 alter table nfiesta_test.cm_plot2cell_mapping add constraint fkey__cm_plot2cell_mapping__f_p_plot
 	FOREIGN KEY (plot) REFERENCES sdesign.f_p_plot (gid);
+--fkey__cm_plot2param_area_mapping__f_p_plot
+alter table nfiesta_test.cm_plot2param_area_mapping drop constraint fkey__cm_plot2param_area_mapping__f_p_plot;
+alter table nfiesta_test.cm_plot2param_area_mapping add constraint fkey__cm_plot2param_area_mapping__f_p_plot
+	FOREIGN KEY (plot) REFERENCES sdesign.f_p_plot (gid);
+--fkey__t_auxiliary_data__f_p_plot
+alter table nfiesta_test.t_auxiliary_data drop constraint fkey__t_auxiliary_data__f_p_plot;
+alter table nfiesta_test.t_auxiliary_data add constraint fkey__t_auxiliary_data__f_p_plot
+	FOREIGN KEY (plot) REFERENCES sdesign.f_p_plot (gid);
+--fkey__t_target_data__f_p_plot
+alter table nfiesta_test.t_target_data drop constraint fkey__t_target_data__f_p_plot;
+alter table nfiesta_test.t_target_data add constraint fkey__t_target_data__f_p_plot
+	FOREIGN KEY (plot) REFERENCES sdesign.f_p_plot (gid);
+-------------------------------------------------t_cluster
+--fkey__t_g_beta__t_cluster
+alter table nfiesta_test.t_g_beta drop constraint fkey__t_g_beta__t_cluster;
+alter table nfiesta_test.t_g_beta add constraint fkey__t_g_beta__t_cluster
+	FOREIGN KEY (cluster) REFERENCES sdesign.t_cluster (id);
+-------------------------------------------------t_reference_year_set
+--fkey__t_panel2aux_conf__t_reference_year_set
+alter table nfiesta_test.t_panel2aux_conf drop constraint fkey__t_panel2aux_conf__t_reference_year_set;
+alter table nfiesta_test.t_panel2aux_conf add constraint fkey__t_panel2aux_conf__t_reference_year_set
+	FOREIGN KEY (reference_year_set) REFERENCES sdesign.t_reference_year_set (id);
+--fkey__t_panel2total_1stph_est_data__t_reference_year_set
+alter table nfiesta_test.t_panel2total_1stph_estimate_conf drop constraint fkey__t_panel2total_1stph_est_data__t_reference_year_set;
+alter table nfiesta_test.t_panel2total_1stph_estimate_conf add constraint fkey__t_panel2total_1stph_est_data__t_reference_year_set
+	FOREIGN KEY (reference_year_set) REFERENCES sdesign.t_reference_year_set (id);
+--fkey__t_panel2total_2ndph_est_data__t_reference_year_set
+alter table nfiesta_test.t_panel2total_2ndph_estimate_conf drop constraint fkey__t_panel2total_2ndph_est_data__t_reference_year_set;
+alter table nfiesta_test.t_panel2total_2ndph_estimate_conf add constraint fkey__t_panel2total_2ndph_est_data__t_reference_year_set
+	FOREIGN KEY (reference_year_set) REFERENCES sdesign.t_reference_year_set (id);
+--fkey__t_target_data__t_reference_year_set
+alter table nfiesta_test.t_target_data drop constraint fkey__t_target_data__t_reference_year_set;
+alter table nfiesta_test.t_target_data add constraint fkey__t_target_data__t_reference_year_set
+	FOREIGN KEY (reference_year_set) REFERENCES sdesign.t_reference_year_set (id);
+--t_available_datasets_reference_year_set_fkey
+alter table nfiesta_test.t_available_datasets drop constraint t_available_datasets_reference_year_set_fkey;
+alter table nfiesta_test.t_available_datasets add constraint t_available_datasets_reference_year_set_fkey
+	FOREIGN KEY (reference_year_set) REFERENCES sdesign.t_reference_year_set (id);
 
 -------------------------------------------------ADJUST FUNCTIONS AND VIEWS------------------------
 
