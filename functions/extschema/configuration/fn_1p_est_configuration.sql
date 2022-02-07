@@ -85,7 +85,7 @@ LOOP
 	FROM
 		sdesign.t_panel AS t1
 	INNER JOIN
-		sdesign.t_stratum_in_estimation_cell AS t2
+		@extschema@.t_stratum_in_estimation_cell AS t2
 	ON
 		t1.stratum = t2.stratum
 	INNER JOIN

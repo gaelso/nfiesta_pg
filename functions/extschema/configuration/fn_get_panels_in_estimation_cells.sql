@@ -74,7 +74,7 @@ LOOP
 	-- stratas in cell
 	WITH w_stratas AS (
 		SELECT t1.stratum, t1.area_m2
-		FROM sdesign.t_stratum_in_estimation_cell AS t1
+		FROM @extschema@.t_stratum_in_estimation_cell AS t1
 		WHERE estimation_cell = _estimation_cell
 	)
 	SELECT	array_agg(t1.stratum), sum(t1.area_m2)
