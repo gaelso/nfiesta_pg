@@ -99,6 +99,16 @@ installcheck-all:
 	make installcheck-rpa
 	make installcheck-fst-add
 
+#installcheck-update:
+#	sudo make uninstall
+#	git checkout master
+#	sudo make install
+#	make installcheck-all
+#	git checkout branch...
+#	sudo make install
+#	...install new requirements...
+#	psql -d contrib_regression_fst_add -c "ALTER EXTENSION ..."
+
 installcheck-data:
 	ln -sfn /builds/nfiesta/nfiesta_pg/deps/nfiesta_sdesign/ /builds/nfiesta/nfiesta_sdesign
 	psql -d contrib_regression -c "drop database if exists contrib_regression_data;" -c "create database contrib_regression_data template contrib_regression;"
