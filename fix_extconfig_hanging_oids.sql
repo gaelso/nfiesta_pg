@@ -35,22 +35,3 @@ update pg_extension set
 from w_deps_agg
 where pg_extension.extname = 'nfiesta'
 ;
-
-DROP ROLE IF EXISTS app_nfiesta;
-CREATE ROLE app_nfiesta;
-
-WITH w_objects AS (
-	SELECT unnest(extconfig)::regclass obj_names FROM pg_extension WHERE extname = 'nfiesta'
-)
-SELECT
-	format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE %s TO app_nfiesta;' , obj_names)
-FROM w_objects
-WHERE obj_names::text NOT LIKE '%_seq'
-UNION ALL
-SELECT
-	format('GRANT USAGE, SELECT, UPDATE ON SEQUENCE %s TO app_nfiesta;' , obj_names)
-FROM w_objects
-WHERE obj_names::text LIKE '%_seq'
-;
-
-\gexec
