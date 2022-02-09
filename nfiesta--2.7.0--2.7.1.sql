@@ -12,12 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-/*
-DROP ROLE IF EXISTS app_nfiesta;
-CREATE ROLE app_nfiesta;
-*/
+--"CREATE ROLE adm_nfiesta; CREATE ROLE app_nfiesta; CREATE ROLE app_nfiesta_manager;"
 
---:r !psql -d contrib_regression_data -f nfiesta--2.7.0--2.7.1.sql --no-psqlrc -qAt
 /*
 WITH w_objects AS (
 	SELECT unnest(extconfig)::regclass obj_names FROM pg_extension WHERE extname = 'nfiesta'
@@ -33,6 +29,7 @@ FROM w_objects
 WHERE obj_names::text LIKE '%_seq'
 ;
 */
+--:r !psql -d contrib_regression_data -f nfiesta--2.7.0--2.7.1.sql --no-psqlrc -qAt
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE nfiesta_test.c_area_domain TO app_nfiesta;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE nfiesta_test.c_area_domain_category TO app_nfiesta;
@@ -70,6 +67,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE nfiesta_test.t_estimation_cell_hie
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE nfiesta_test.t_available_datasets TO app_nfiesta;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE nfiesta_test.cm_tvariable2variable_type TO app_nfiesta;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE nfiesta_test.t_stratum_in_estimation_cell TO app_nfiesta;
+
 GRANT USAGE, SELECT, UPDATE ON SEQUENCE nfiesta_test.c_area_domain_category_id_seq TO app_nfiesta;
 GRANT USAGE, SELECT, UPDATE ON SEQUENCE nfiesta_test.c_area_domain_id_seq TO app_nfiesta;
 GRANT USAGE, SELECT, UPDATE ON SEQUENCE nfiesta_test.c_auxiliary_variable_category_id_seq TO app_nfiesta;
