@@ -36,9 +36,9 @@ select cmd from w_cmds ORDER BY obj_name
 */
 --:r !psql -d contrib_regression_fst -f nfiesta--2.7.0--2.8.1.sql --no-psqlrc -qAt
 
-SELECT pg_catalog.pg_extension_config_dump('@extschema@c_estimation_period_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('@extschema@c_panel_refyearset_group_id_seq', '');
-SELECT pg_catalog.pg_extension_config_dump('@extschema@t_panel_refyearset_group_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_estimation_period_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_panel_refyearset_group_id_seq', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_panel_refyearset_group_id_seq', '');
 
 ----------------------------------------SDESIGN--------------------------------
 
