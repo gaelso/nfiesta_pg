@@ -13,6 +13,7 @@ test1:
     - sudo service postgresql start
     # create DB user (preferably with same name as Linux user to bypass password provision)
     - sudo -u postgres psql -c "CREATE USER vagrant SUPERUSER;"
+    - sudo -u postgres psql -c "CREATE ROLE adm_nfiesta; CREATE ROLE app_nfiesta; CREATE ROLE app_nfiesta_mng; GRANT app_nfiesta TO app_nfiesta_mng;"
     # build install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
     - git clone https://gitlab.com/nfiesta/nfiesta_htc.git
     - cd nfiesta_htc
