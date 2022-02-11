@@ -44,7 +44,7 @@ LOOP
 	SELECT
 		array_agg(t3.panel ORDER BY t2.id), array_agg(t4.refyearset ORDER BY t2.id)
 	FROM
-		@extschema@.t_panel AS t1
+		sdesign.t_panel AS t1
 	INNER JOIN
 		@extschema@.t_stratum_in_estimation_cell AS t2
 	ON

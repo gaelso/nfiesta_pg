@@ -41,11 +41,11 @@ END IF;
 	THEN
 		IF _label IS NULL THEN
 			_label := concat('no_of_panels: ',
-					(SELECT count(id)::text FROM @extschema@.t_panel
+					(SELECT count(id)::text FROM sdesign.t_panel
 					WHERE array[id] <@ _panels),
 					';',
 					(SELECT concat(min(reference_date_begin)::text,'-',max(reference_date_end)::text) 
-					FROM @extschema@.t_reference_year_set
+					FROM sdesign.t_reference_year_set
 					WHERE array[id] <@ _refyearsets)
 					);
 		END IF;

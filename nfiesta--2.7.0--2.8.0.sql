@@ -645,7 +645,7 @@ w_ldsity_plot AS MATERIALIZED (
 		f_p_plot.geom
 	from @extschema@.t_total_estimate_conf
 	inner join @extschema@.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id
-	inner join sdesign.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join @extschema@.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
 	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
@@ -1469,11 +1469,11 @@ END IF;
 	THEN
 		IF _label IS NULL THEN
 			_label := concat('no_of_panels: ',
-					(SELECT count(id)::text FROM @extschema@.t_panel
+					(SELECT count(id)::text FROM sdesign.t_panel
 					WHERE array[id] <@ _panels),
 					';',
 					(SELECT concat(min(reference_date_begin)::text,'-',max(reference_date_end)::text) 
-					FROM @extschema@.t_reference_year_set
+					FROM sdesign.t_reference_year_set
 					WHERE array[id] <@ _refyearsets)
 					);
 		END IF;
@@ -1555,7 +1555,7 @@ LOOP
 	SELECT
 		array_agg(t3.panel ORDER BY t2.id), array_agg(t4.refyearset ORDER BY t2.id)
 	FROM
-		@extschema@.t_panel AS t1
+		sdesign.t_panel AS t1
 	INNER JOIN
 		@extschema@.t_stratum_in_estimation_cell AS t2
 	ON

@@ -674,9 +674,7 @@ ON t2.param_area_code = t1.param_area_code
 INNER JOIN w_ins_c AS t3
 ON t1.panels = t3.panels
 ORDER BY gid;
-
 ALTER TABLE nfiesta_test.c_panel_refyearset_group DROP COLUMN panels;
-
 --
 -- Name: c_param_area_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
