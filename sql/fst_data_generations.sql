@@ -48,9 +48,9 @@ WITH w_existing AS (
 w_new AS (
 	-- newly imported csv
 	select
-		(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_target_data.plot) AS plot,
+		(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot) AS plot,
 		value,
-		(select id from nfiesta_test.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set) AS reference_year_set,
+		(select id from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set) AS reference_year_set,
 		(select id from
 			(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
 			where (
@@ -181,7 +181,7 @@ WITH w_existing AS (
 w_new AS (
 	-- newly imported csv
 	select
-		(select gid from nfiesta_test.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot) AS plot,
+		(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot) AS plot,
 		value,
 		(select id from
 			(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is not null) as t_variable

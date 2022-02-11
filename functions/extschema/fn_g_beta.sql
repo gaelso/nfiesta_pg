@@ -58,10 +58,10 @@ w_configuration AS MATERIALIZED (
 		f_p_plot.geom
 	from w_param_area_selection 
 	inner join @extschema@.t_panel_refyearset_group on w_param_area_selection.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
-	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
-	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
-	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join sdesign.f_p_plot ON f_p_plot."cluster" = t_cluster.id
 	inner join @extschema@.cm_plot2param_area_mapping ON cm_plot2param_area_mapping.plot = f_p_plot.gid
 	inner join @extschema@.f_a_param_area ON (f_a_param_area.gid = cm_plot2param_area_mapping.param_area and w_param_area_selection.param_area_gid = f_a_param_area.gid)
 )
@@ -78,8 +78,8 @@ w_configuration AS MATERIALIZED (
 		w_plot.geom,
 		true as is_aux
 	FROM w_plot
-	inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-	inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+	inner join sdesign.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+	inner join sdesign.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 	inner join w_configuration on w_plot.conf_id = w_configuration.id
 	left join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
 	left join @extschema@.t_auxiliary_data on (
@@ -130,10 +130,10 @@ w_configuration AS MATERIALIZED (
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = w_configuration.id
 	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
-	inner join @extschema@.t_panel ON t_panel.id = t_panel_refyearset_group.panel
-	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
-	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
+	inner join sdesign.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
 )
 , w_pix AS MATERIALIZED (-------------------------INCLUSION DENSITY PIX
@@ -143,7 +143,7 @@ w_configuration AS MATERIALIZED (
 		w_clusters.cluster,
 		v_strata_sum.sweight_strata_sum / (v_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix
 	FROM w_clusters
-        INNER JOIN @extschema@.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster
+        INNER JOIN sdesign.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster
 								and w_clusters.panel = cm_cluster2panel_mapping.panel)
 	INNER JOIN w_strata_sum as v_strata_sum ON w_clusters.stratum = v_strata_sum.f_a_sampling_stratum_gid
 )

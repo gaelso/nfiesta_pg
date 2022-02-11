@@ -4,4 +4,4 @@ relocatable = false
 #schema = 'analytical'
 superuser = false
 default_version = '2.8.1'
-requires = 'postgis, plpython3u, htc'
+requires = 'postgis, plpython3u, htc, nfiesta_sdesign'

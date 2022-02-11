@@ -67,9 +67,6 @@ BEGIN
 	RETURNING id
 	INTO _total_estimate_conf;
 
-
-		-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
-
 	-- insert into table t_estimate_conf
 	INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 	SELECT 1, _total_estimate_conf, NULL;

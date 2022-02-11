@@ -34,6 +34,6 @@ select
 	nb_sampling_units, sweight_strata_sum, buffered_area_ha, cids_sum, ldsitys_sum, sweights_sum, pix_sum
 from w_agg
 inner join nfiesta_test.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
-inner join nfiesta_test.t_stratum on (w_agg.stratum = t_stratum.id)
+inner join sdesign.t_stratum on (w_agg.stratum = t_stratum.id)
 order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_domain_category_label, sub_population_category_label
 ;

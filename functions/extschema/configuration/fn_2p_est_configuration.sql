@@ -83,7 +83,7 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 		SELECT
 			array_agg(t1.id ORDER BY t1.id)
 		FROM
-			@extschema@.t_stratum AS t1
+			sdesign.t_stratum AS t1
 		INNER JOIN
 			@extschema@.f_a_param_area AS t2
 		ON
@@ -119,18 +119,18 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 			SELECT
 				t1.id AS stratum, t2.id AS panel, t9.id AS reference_year_set, t2.plot_count AS total
 			FROM
-				@extschema@.t_stratum AS t1
+				sdesign.t_stratum AS t1
 			INNER JOIN
-				@extschema@.t_panel AS t2
+				sdesign.t_panel AS t2
 			ON
 				t1.id = t2.stratum
 			INNER JOIN
-				@extschema@.cm_refyearset2panel_mapping AS t8
+				sdesign.cm_refyearset2panel_mapping AS t8
 			ON
 				t2.id = t8.panel --AND
 				--t8.id = t9.reference_year_set
 			INNER JOIN
-				@extschema@.t_reference_year_set AS t9
+				sdesign.t_reference_year_set AS t9
 			ON
 				t8.reference_year_set = t9.id
 			INNER JOIN

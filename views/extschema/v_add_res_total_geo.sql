@@ -31,7 +31,7 @@ with w_res_cell_var as not materialized (
 		select
 			panel_refyearset_group, stratum, array_agg(t_panel.id order by t_panel.id) as panels
 		from @extschema@.t_panel_refyearset_group
-		inner join @extschema@.t_panel on (t_panel_refyearset_group.panel = t_panel.id)
+		inner join sdesign.t_panel on (t_panel_refyearset_group.panel = t_panel.id)
 		group by panel_refyearset_group, stratum
 		) as est_conf_stratum
 		ON est_conf_stratum.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group

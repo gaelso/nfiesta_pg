@@ -112,7 +112,7 @@ FROM
 	(SELECT
 		t1.id AS stratum, t2.estimation_cell, ST_Intersection(t1.geom, t2.geom) AS geom
 	FROM
-		nfiesta_test.t_stratum AS t1
+		sdesign.t_stratum AS t1
 	INNER JOIN
 		(SELECT estimation_cell, ST_Multi(ST_Union(geom)) AS geom 
 		FROM nfiesta_test.f_a_cell
@@ -517,7 +517,7 @@ select
 from nfiesta_test.t_panel2aux_conf
 inner join nfiesta_test.t_aux_conf ON t_aux_conf.id = t_panel2aux_conf.aux_conf
 inner join nfiesta_test.f_a_param_area ON (t_aux_conf.param_area = f_a_param_area.gid)
-inner join nfiesta_test.t_panel ON t_panel.id = t_panel2aux_conf.panel;
+inner join sdesign.t_panel ON t_panel.id = t_panel2aux_conf.panel;
 */
 
 -- Data for Name: t_aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -622,7 +622,7 @@ w_panels AS (
 	SELECT
 		array_agg(t1.id ORDER BY t1.id) AS panels,
 		f_a_param_area__param_area_code AS param_area_code, t_aux_conf__model AS model, t_aux_conf__sigma AS sigma
-	FROM nfiesta_test.t_panel AS t1
+	FROM sdesign.t_panel AS t1
 	INNER JOIN w_data AS t2
 	ON t1.panel = t2.t_panel__panel
 	GROUP BY t2.f_a_param_area__param_area_code, t2.t_aux_conf__model, t2.t_aux_conf__sigma
@@ -658,7 +658,6 @@ ON t2.param_area_code = t1.param_area_code
 INNER JOIN w_ins_c AS t3
 ON t1.panels = t3.panels
 ORDER BY gid;
-
 
 ALTER TABLE nfiesta_test.c_panel_refyearset_group DROP COLUMN panels;
 
