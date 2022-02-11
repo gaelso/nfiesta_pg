@@ -125,11 +125,11 @@ REFERENCES @extschema@.c_panel_refyearset_group (id);
 
 ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
 fkey__t_panel_refyearset_group__t_panel FOREIGN KEY (panel)
-REFERENCES @extschema@.t_panel (id);
+REFERENCES sdesign.t_panel (id);
 
 ALTER TABLE @extschema@.t_panel_refyearset_group ADD CONSTRAINT
 fkey__t_panel_refyearset_group__t_reference_year_set FOREIGN KEY (reference_year_set)
-REFERENCES @extschema@.t_reference_year_set (id);
+REFERENCES sdesign.t_reference_year_set (id);
 
 GRANT SELECT ON TABLE @extschema@.t_panel_refyearset_group TO PUBLIC;
 GRANT SELECT ON SEQUENCE @extschema@.t_panel_refyearset_group_id_seq TO PUBLIC;
@@ -149,9 +149,9 @@ WITH w_array AS (
 		sum(plot_count) AS plot_sum,
 		count(distinct t3.id) AS panel_count
 	FROM @extschema@.t_panel2total_2ndph_estimate_conf AS t1
-	INNER JOIN @extschema@.t_reference_year_set AS t2
+	INNER JOIN sdesign.t_reference_year_set AS t2
 	ON t1.reference_year_set = t2.id
-	INNER JOIN @extschema@.t_panel AS t3
+	INNER JOIN sdesign.t_panel AS t3
 	ON t1.panel = t3.id
 	GROUP BY total_estimate_conf
 ),
@@ -211,7 +211,7 @@ WITH w_array AS (
 		sum(plot_count) AS plot_sum,
 		count(distinct t3.id) AS panel_count
 	FROM @extschema@.t_panel2aux_conf AS t1
-	INNER JOIN @extschema@.t_panel AS t3
+	INNER JOIN sdesign.t_panel AS t3
 	ON t1.panel = t3.id
 	GROUP BY aux_conf
 ),
