@@ -321,16 +321,6 @@ ADD COLUMN description_en text;
 
 COMMENT ON COLUMN @extschema@.c_auxiliary_variable_category.description_en IS 'Description of auxiliary variable category.';
 
-ALTER TABLE @extschema@.c_country
-ADD COLUMN label_en character varying(100);
-
-COMMENT ON COLUMN @extschema@.c_country.label_en IS 'Label (code) of the country.';
-
-ALTER TABLE @extschema@.c_country
-ADD COLUMN description_en text;
-
-COMMENT ON COLUMN @extschema@.c_country.description_en IS 'Description (name) of the country.';
-
 ALTER TABLE @extschema@.c_estimation_cell
 ADD COLUMN label_en character varying(20);
 
