@@ -40,48 +40,7 @@ SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_estimation_period_id_s
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.c_panel_refyearset_group_id_seq', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_panel_refyearset_group_id_seq', '');
 
-----------------------------------------SDESIGN--------------------------------
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.c_country TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.c_country_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.t_strata_set TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.t_strata_set_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.t_stratum TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.t_stratum_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.t_panel TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.t_panel_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.t_cluster_configuration TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.t_cluster_configuration_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.cm_refyearset2panel_mapping TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.cm_refyearset2panel_mapping_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.cm_cluster2panel_mapping TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.cm_cluster2panel_mapping_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.cm_plot2cluster_config_mapping TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.cm_plot2cluster_config_mapping_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.t_cluster TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.t_cluster_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.f_p_plot TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.f_p_plot_gid_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.t_plot_measurement_dates TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.t_plot_measurement_dates_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.t_reference_year_set TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.t_reference_year_set_id_seq TO app_nfiesta;
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.t_inventory_campaign TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.t_inventory_campaign_id_seq TO app_nfiesta;
-
-----------------------------------------NFIESTA_PG-----------------------------
+---------------------------------------NFIESTA_PG-----------------------------
 ----------------------------------------inventory data-------------------------
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE	 @extschema@.c_area_domain TO app_nfiesta;
 GRANT USAGE, SELECT, UPDATE ON SEQUENCE		 @extschema@.c_area_domain_id_seq TO app_nfiesta;
