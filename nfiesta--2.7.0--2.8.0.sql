@@ -67,8 +67,8 @@ WHERE 	t_total_estimate_conf.estimate_date_begin = t1.estimate_date_begin AND
 DROP VIEW @extschema@.v_conf_overview;
 
 DROP INDEX @extschema@.uidx__t_total_estimate_conf__all_columns;
-CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON @extschema@.t_total_estimate_conf
-USING btree (estimation_cell, estimation_period, target_variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0));
+--CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON @extschema@.t_total_estimate_conf
+--USING btree (estimation_cell, estimation_period, target_variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0));
 
 ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_begin;
 ALTER TABLE @extschema@.t_total_estimate_conf DROP COLUMN estimate_date_end;
