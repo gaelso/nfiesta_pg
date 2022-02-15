@@ -145,6 +145,9 @@ csv-export:
 	psql --quiet --no-psqlrc contrib_regression_fst -f sql/csv/create_csv.sql
 	git diff --quiet sql/csv/*.csv
 
+purge:
+	rm -rf /usr/share/postgresql/12/extension/nfiesta--* /usr/share/postgresql/12/extension/nfiesta.control
+
 # postgres build stuff
 PG_CONFIG = pg_config
 PGXS := $(shell $(PG_CONFIG) --pgxs)
