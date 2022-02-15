@@ -100,6 +100,10 @@ REFERENCES @extschema@.c_panel_refyearset_group (id);
 
 COMMENT ON COLUMN @extschema@.t_total_estimate_conf.panel_refyearset_group IS 'Group of panels and appropriate reference year sets used in the estimate of total. This group determines the dataset which enters the calculation. Foreign key to table c_panel_refyearset_group.';
 
+CREATE UNIQUE INDEX uidx__t_total_estimate_conf__all_columns ON @extschema@.t_total_estimate_conf
+USING btree (estimation_cell, estimation_period, target_variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0), panel_refyearset_group);
+
+
 -- addition of reference in t_aux_conf
 ALTER TABLE @extschema@.t_aux_conf ADD COLUMN panel_refyearset_group integer;
 
