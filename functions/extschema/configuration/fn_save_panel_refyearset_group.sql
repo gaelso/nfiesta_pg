@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_save_panel_refyearset_group(integer[], integer[], varchar, text)
---DROP FUNCTION @extschema@.fn_save_panel_refyearset_group(integer[], integer[], varchar, text);
+-- Function: @extschema@.fn_save_panel_refyearset_group(integer[], integer[], varchar, text, varchar, text)
+--DROP FUNCTION @extschema@.fn_save_panel_refyearset_group(integer[], integer[], varchar, text, varchar, text);
 CREATE OR REPLACE FUNCTION @extschema@.fn_save_panel_refyearset_group(
 		_panels integer[], _refyearsets integer[], 
-		_label varchar DEFAULT NULL, _description text DEFAULT NULL)
+		_label varchar DEFAULT NULL, _description text DEFAULT NULL, _label_en varchar DEFAULT NULL, _description_en text DEFAULT NULL)
 RETURNS integer
 AS
 $function$
@@ -54,8 +54,14 @@ END IF;
 			_description := _label;
 		END IF;
 
-		INSERT INTO @extschema@.c_panel_refyearset_group (label, description)
-		SELECT _label, _description
+		IF _label_en IS NULL THEN _label_en := _label;
+		END IF;
+
+		IF _description_en IS NULL THEN _description_en := _label_en;
+		END IF;
+
+		INSERT INTO @extschema@.c_panel_refyearset_group (label, description, label_en, description_en)
+		SELECT _label, _description, _label_en, _description_en
 		RETURNING id INTO _panel_refyearset_group;
 
 		INSERT INTO @extschema@.t_panel_refyearset_group (panel_refyearset_group, panel, reference_year_set)
@@ -76,4 +82,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_save_panel_refyearset_group(integer[],integer[],varchar,text) IS 'Returns panel_refyearset_group identificator for newly inserted group.';
+COMMENT ON FUNCTION @extschema@.fn_save_panel_refyearset_group(integer[],integer[],varchar,text,varchar,text) IS 'Returns panel_refyearset_group identificator for newly inserted group.';
