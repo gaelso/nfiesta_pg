@@ -71,12 +71,6 @@ END IF;
 			_description := _label;
 		END IF;
 
-		IF _label_en IS NULL THEN _label_en := _label;
-		END IF;
-
-		IF _description_en IS NULL THEN _description_en := _label_en;
-		END IF;
-
 		INSERT INTO @extschema@.c_panel_refyearset_group (label, description, label_en, description_en)
 		SELECT _label, _description, _label_en, _description_en
 		RETURNING id INTO _panel_refyearset_group;
