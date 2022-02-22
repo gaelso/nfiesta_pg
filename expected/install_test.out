@@ -14,5 +14,6 @@
 CREATE EXTENSION postgis;
 CREATE EXTENSION plpython3u;
 CREATE EXTENSION htc;
+CREATE EXTENSION nfiesta_sdesign;
 CREATE SCHEMA nfiesta_test;
 CREATE EXTENSION nfiesta WITH SCHEMA nfiesta_test;

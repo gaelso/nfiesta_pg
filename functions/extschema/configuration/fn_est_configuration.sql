@@ -13,13 +13,15 @@
 --
 
 -- Function: @extschema@.fn_est_configuration(integer, regclass)
---DROP FUNCTION @extschema@.fn_est_configuration(integer,date,date,character varying,integer,integer[]);
-CREATE OR REPLACE FUNCTION @extschema@.fn_est_configuration(_estimation_cell integer, _estimate_date_begin date, _estimate_date_end date, _note varchar, _target_variable integer, _panels integer[] DEFAULT NULL)
+--DROP FUNCTION @extschema@.fn_est_configuration(integer,integer,character varying,integer,integer[]);
+CREATE OR REPLACE FUNCTION @extschema@.fn_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _panels integer[] DEFAULT NULL)
 RETURNS setof integer
 AS
 $function$
 DECLARE
 _total_estimate_conf		integer;
+_estimate_date_begin		date;
+_estimate_date_end		date;
 _stratas			integer[];
 _panels_used			integer[];
 _refyearsets			integer[];
@@ -29,6 +31,16 @@ BEGIN
 _estimation_cells := array[_estimation_cell];
 -- panels order
 IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
+END IF;
+
+SELECT estimate_date_begin, estimate_date_end
+FROM @extschema@.c_estimation_period
+WHERE id = _estimation_period
+INTO _estimate_date_begin, _estimate_date_end;
+
+IF _estimate_date_begin IS NULL OR _estimate_date_end IS NULL
+THEN
+	RAISE EXCEPTION 'At leats one of the estimate period dates (%, %) is NULL!', _estimate_date_begin, _estimate_date_end;
 END IF;
 
 	-- panels with target variable in specified stratas (panels are the ones with the less granularity, hence 1 stratum can have e.g. 4 panels which together results in 1 big panel)
@@ -59,10 +71,13 @@ Only these panels from specified array can be used: (%). Or You can try to not s
 	END IF;
 
 RETURN QUERY
-	SELECT @extschema@.fn_1p_est_configuration(_panels_used, _refyearsets, _estimation_cells, _estimate_date_begin, _estimate_date_end, _note, _target_variable);
+	SELECT
+		@extschema@.fn_1p_est_configuration(panel_refyearset_group, estimation_cell, _estimation_period, _note, _target_variable)
+	FROM
+		@extschema@.fn_get_panel_refyearset_group4cells(_panels_used, _refyearsets, _estimation_cells);
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_est_configuration(integer, date, date, varchar, integer, integer[]) IS 'Wrapper function. Handles data between fn_get_panels_in_estimation_cells and fn_1p_est_configuration.';
+COMMENT ON FUNCTION @extschema@.fn_est_configuration(integer, integer, varchar, integer, integer[]) IS 'Wrapper function. Handles data between fn_get_panels_in_estimation_cells and fn_1p_est_configuration.';

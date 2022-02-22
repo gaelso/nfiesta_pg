@@ -1,0 +1,27 @@
+# turn off JIT
+sudo sed -i "s/#jit = on/jit = off/" /etc/postgresql/12/main/postgresql.conf
+sudo sed -i "s/#max_locks_per_transaction = 64/max_locks_per_transaction = 256/" /etc/postgresql/12/main/postgresql.conf
+start postgres
+sudo service postgresql start
+# create DB user (preferably with same name as Linux user to bypass password provision)
+sudo -u postgres psql -c "CREATE USER vagrant SUPERUSER;"
+sudo -u postgres psql -c "CREATE ROLE adm_nfiesta; CREATE ROLE app_nfiesta; CREATE ROLE app_nfiesta_mng; GRANT app_nfiesta TO app_nfiesta_mng;"
+# build install extensions
+git submodule sync
+git submodule update --init --progress
+cd deps/nfiesta_htc
+make
+sudo make install
+# run automated tests
+make installcheck
+cd ..
+cd nfiesta_sdesign/extension
+sudo make install
+# not possible to run test in this directory (absolute path to data CSV files)
+cd ../../..
+# install extension [nfiesta](https://gitlab.com/nfiesta/nfiesta_pg)
+# no need to clone, sources already clonned in current directory (/builds)
+sudo make install
+# run all automated tests
+make installcheck-all
+

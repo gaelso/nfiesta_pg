@@ -82,7 +82,11 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.6.16--2.6.17.sql \
 	nfiesta--2.6.17--2.6.18.sql \
 	nfiesta--2.6.18--2.6.19.sql \
-	nfiesta--2.6.19--2.6.20.sql
+	nfiesta--2.6.19--2.6.20.sql \
+	nfiesta--2.6.20--2.7.0.sql \
+	nfiesta--2.7.0--2.8.0.sql \
+	nfiesta--2.8.0--2.8.1.sql \
+	nfiesta--2.8.1--2.8.2.sql
 
 REGRESS = install_test so_version fn_inverse
 
@@ -98,8 +102,21 @@ installcheck-all:
 	make installcheck-rpa
 	make installcheck-fst-add
 
+#installcheck-update:
+#	sudo make uninstall
+#	git checkout master
+#	sudo make install
+#	make installcheck-all
+#	git checkout branch...
+#	sudo make install
+#	...install new requirements...
+#	psql -d contrib_regression_fst_add -c "ALTER EXTENSION ..."
+
 installcheck-data:
+	ln -sfn /builds/nfiesta/nfiesta_pg/deps/nfiesta_sdesign/ /builds/nfiesta/nfiesta_sdesign
 	psql -d contrib_regression -c "drop database if exists contrib_regression_data;" -c "create database contrib_regression_data template contrib_regression;"
+	psql -d contrib_regression_data -f /builds/nfiesta/nfiesta_sdesign/extension/sql/csv.sql
+	psql -d contrib_regression_data -f /builds/nfiesta/nfiesta_sdesign/extension/sql/fn_import_data.sql
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_data" REGRESS="fst_data fst_conf fst_update fst_analyze"
 
 installcheck-fst:
@@ -128,6 +145,9 @@ csv-export:
 	cp sql/csv/plot_target_data.csv sql/csv/plot_target_data_before.csv && \
 	psql --quiet --no-psqlrc contrib_regression_fst -f sql/csv/create_csv.sql
 	git diff --quiet sql/csv/*.csv
+
+purge:
+	rm -rf /usr/share/postgresql/12/extension/nfiesta--* /usr/share/postgresql/12/extension/nfiesta.control
 
 # postgres build stuff
 PG_CONFIG = pg_config

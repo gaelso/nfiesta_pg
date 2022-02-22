@@ -55,6 +55,7 @@ create temporary table w_configuration ON COMMIT DROP AS (
 			t_total_estimate_conf.estimation_cell, t_aux_conf.model, 
 			t_aux_conf.sigma, t_total_estimate_conf.force_synthetic, t_aux_conf.param_area,
 			array_agg(t_total_estimate_conf.id order by t_total_estimate_conf.target_variable) as t_total_estimate_conf__id,
+			array_agg(t_total_estimate_conf.panel_refyearset_group order by t_total_estimate_conf.target_variable) as t_total_estimate_conf__panel_refyearset_group,
 			array_agg(t_aux_conf.id order by t_total_estimate_conf.target_variable) as t_aux_conf__id,
 			array_agg(t_total_estimate_conf.target_variable order by t_total_estimate_conf.target_variable) as target_attributes,
 			t_total_estimate_conf.aux_conf
@@ -66,6 +67,8 @@ create temporary table w_configuration ON COMMIT DROP AS (
 	)
 	select
 		t_total_estimate_conf__id[1] as id,
+		t_total_estimate_conf__panel_refyearset_group[1] AS panel_refyearset_group,
+		t_total_estimate_conf__panel_refyearset_group,
 		w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id,
 		w_a.param_area, w_a.estimation_cell as cell, w_a.model, w_a.sigma, w_a.force_synthetic,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes, w_a.target_attributes
@@ -73,7 +76,8 @@ create temporary table w_configuration ON COMMIT DROP AS (
 	inner join @extschema@.t_aux_conf ON t_aux_conf.id = w_a.aux_conf
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
 	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
-	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, w_a.t_total_estimate_conf__id, w_a.t_aux_conf__id
+	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, 
+		w_a.t_total_estimate_conf__id, w_a.t_total_estimate_conf__panel_refyearset_group, w_a.t_aux_conf__id
 	order by id limit 1
 );' using fn_2p_data.conf_id;
 analyze w_configuration;
@@ -108,15 +112,15 @@ w_param_area_selection AS NOT MATERIALIZED (
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
 		case when w_configuration.force_synthetic = True then False else cm_plot2cell_mapping.id IS NOT NULL end AS plot_is_in_cell, 
 		-- t_panel2aux_conf.reference_year_set as reference_year_set, t_panel2aux_conf.panel as panel,
-		t_panel2total_2ndph_estimate_conf.reference_year_set as reference_year_set, t_panel2total_2ndph_estimate_conf.panel as panel,
+		t_panel_refyearset_group.reference_year_set as reference_year_set, t_panel_refyearset_group.panel as panel,
 		f_p_plot.geom
 	from w_configuration
-        inner join @extschema@.t_panel2total_2ndph_estimate_conf on w_configuration.t_total_estimate_conf__id[1] = t_panel2total_2ndph_estimate_conf.total_estimate_conf
+        inner join @extschema@.t_panel_refyearset_group on w_configuration.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
 	--inner join @extschema@.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
-	inner join @extschema@.t_panel ON (t_panel.id = t_panel2total_2ndph_estimate_conf.panel)
-	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
-	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	inner join sdesign.t_panel ON (t_panel.id = t_panel_refyearset_group.panel)
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join sdesign.f_p_plot ON f_p_plot."cluster" = t_cluster.id
 	left join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = w_configuration.cell and cm_plot2cell_mapping.plot = f_p_plot.gid)
 	inner join @extschema@.cm_plot2param_area_mapping ON (cm_plot2param_area_mapping.param_area = w_configuration.param_area and cm_plot2param_area_mapping.plot = f_p_plot.gid)
 )
@@ -140,8 +144,8 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			true as is_aux, false as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join sdesign.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join sdesign.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 		inner join w_configuration on w_plot.conf_id = w_configuration.id
 		inner join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
 		left join @extschema@.t_auxiliary_data on (
@@ -162,8 +166,8 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			false as is_aux, true as is_target,
 			w_plot.geom
 		from w_plot as w_plot
-		inner join @extschema@.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
-		inner join @extschema@.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
+		inner join sdesign.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
+		inner join sdesign.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 		inner join w_configuration on w_plot.conf_id = w_configuration.id
                 inner join @extschema@.t_variable on (t_variable.id = ANY (w_configuration.target_attributes))
 		left join @extschema@.t_target_data on (
@@ -216,11 +220,11 @@ create temporary table w_strata_sum ON COMMIT DROP as (
 		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
-	inner join @extschema@.t_panel2aux_conf ON t_panel2aux_conf.aux_conf = t_aux_conf.id
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2aux_conf.panel
-	inner join @extschema@.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
-	inner join @extschema@.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
+	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
+	inner join sdesign.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
 );';
 analyze w_strata_sum;
@@ -264,7 +268,7 @@ w_pix AS NOT MATERIALIZED (-------------------------INCLUSION DENSITY PIX
 		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix,
 		cm_cluster2panel_mapping.sampling_weight as sweight
 	FROM w_clusters
-	INNER JOIN @extschema@.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster 
+	INNER JOIN sdesign.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster 
 								and w_clusters.panel = cm_cluster2panel_mapping.panel)
 	INNER JOIN w_strata_sum as w_strata_sum ON w_clusters.stratum = w_strata_sum.f_a_sampling_stratum_gid
 )

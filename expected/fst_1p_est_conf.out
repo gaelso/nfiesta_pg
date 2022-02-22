@@ -11,16 +11,22 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
-with w_data (estimation_cell, estimate_date_begin, estimate_date_end, note, target_variable) as (
+WITH w_period AS (
+	INSERT INTO nfiesta_test.c_estimation_period(estimate_date_begin, estimate_date_end, label, description)
+	SELECT 
+		'2011-01-01'::date as estimate_date_begin, '2015-12-31'::date as estimate_date_end,
+		'NFI2', 'NFI2 cycle'
+	RETURNING id
+), w_data (estimation_cell, estimation_period, note, target_variable) as (
 	select
 		c_estimation_cell.id as estimation_cell,
-		'2011-01-01'::date as estimate_date_begin, '2015-12-31'::date as estimate_date_end,
+		w_period.id AS estimation_period,
 		''::varchar as note,
 		c_target_variable.id as target_variable
-	from nfiesta_test.c_estimation_cell, nfiesta_test.c_target_variable
+	from nfiesta_test.c_estimation_cell, nfiesta_test.c_target_variable, w_period
 	order by c_estimation_cell.id, c_target_variable.id
 )
-select nfiesta_test.fn_est_configuration(estimation_cell, estimate_date_begin, estimate_date_end, note, target_variable)
+select nfiesta_test.fn_est_configuration(estimation_cell, estimation_period, note, target_variable)
 from w_data;
 WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).
 WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).

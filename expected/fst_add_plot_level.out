@@ -41,13 +41,13 @@ insert into nfiesta_test.t_variable_hierarchy values (7,11,3),(8,12,3);
 with w_exist as(
 	select panel, reference_year_set, variable, count(*)
 	from nfiesta_test.t_target_data
-	inner join nfiesta_test.f_p_plot ON f_p_plot.gid = t_target_data.plot
-	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join sdesign.f_p_plot ON f_p_plot.gid = t_target_data.plot
+	inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
 	group by panel, reference_year_set, variable
 )
 select cm_refyearset2panel_mapping.*, variable, count
-from nfiesta_test.cm_refyearset2panel_mapping
+from sdesign.cm_refyearset2panel_mapping
 full join w_exist on (cm_refyearset2panel_mapping.panel = w_exist.panel
 	and cm_refyearset2panel_mapping.reference_year_set = w_exist.reference_year_set)
  order by panel, reference_year_set, variable;
@@ -55,11 +55,11 @@ full join w_exist on (cm_refyearset2panel_mapping.panel = w_exist.panel
 with w_new as (
 	select
 		gid, cm_refyearset2panel_mapping.reference_year_set, t_variable.variable, t_variable.variable_sup
-	from nfiesta_test.f_p_plot
-	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
-	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
-	inner join nfiesta_test.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
+	from sdesign.f_p_plot
+	inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join sdesign.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+	inner join sdesign.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
 	, (values (7, 1), (8, 1), (9, 2), (10, 2), (11, 3), (12, 3)) AS t_variable (variable, variable_sup)
 	where t_panel.id = 3 and cm_refyearset2panel_mapping.reference_year_set = 3
 )
@@ -33711,9 +33711,9 @@ insert into nfiesta_test.t_variable_hierarchy values (11, 13, 15),(12, 14, 15); 
 with w_exist as(
 	select panel, variable, count(*)
 	from nfiesta_test.t_auxiliary_data
-	inner join nfiesta_test.f_p_plot on f_p_plot.gid = t_auxiliary_data.plot
-	inner join nfiesta_test.t_cluster on t_cluster.id = f_p_plot.cluster
-	inner join nfiesta_test.cm_cluster2panel_mapping on cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join sdesign.f_p_plot on f_p_plot.gid = t_auxiliary_data.plot
+	inner join sdesign.t_cluster on t_cluster.id = f_p_plot.cluster
+	inner join sdesign.cm_cluster2panel_mapping on cm_cluster2panel_mapping.cluster = t_cluster.id
 	group by panel, variable
 )
 select * from w_exist order by panel, variable;
@@ -33721,10 +33721,10 @@ select * from w_exist order by panel, variable;
 with w_new as (
 	select
 		gid, t_variable.variable
-	from nfiesta_test.f_p_plot
-	inner join nfiesta_test.t_cluster ON t_cluster.id = f_p_plot.cluster
-	inner join nfiesta_test.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
-	inner join nfiesta_test.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+	from sdesign.f_p_plot
+	inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+	inner join sdesign.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
 	, (values (13), (14), (15)) AS t_variable (variable)
 	where t_panel.id = 3
 )

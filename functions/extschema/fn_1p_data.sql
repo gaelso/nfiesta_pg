@@ -56,8 +56,9 @@ w_ldsity_plot AS MATERIALIZED (
 		f_p_plot.gid,
 		t_total_estimate_conf.id as conf_id,
 		t_panel.stratum,
-		t_panel2total_2ndph_estimate_conf.panel,
 		t_cluster.id as cluster,
+		t_panel_refyearset_group.reference_year_set,
+		t_panel_refyearset_group.panel,
 		cm_cluster2panel_mapping.sampling_weight,
 		t_total_estimate_conf.target_variable as attribute,
 		plots_per_cluster,
@@ -65,20 +66,21 @@ w_ldsity_plot AS MATERIALIZED (
 		coalesce(t_target_data.value, 0) as ldsity,
 		f_p_plot.geom
 	from @extschema@.t_total_estimate_conf
-	inner join @extschema@.t_panel2total_2ndph_estimate_conf on t_total_estimate_conf.id = t_panel2total_2ndph_estimate_conf.total_estimate_conf
-	inner join @extschema@.t_panel ON t_panel.id = t_panel2total_2ndph_estimate_conf.panel
-	inner join @extschema@.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
-	inner join @extschema@.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
-	inner join @extschema@.f_p_plot ON f_p_plot."cluster" = t_cluster.id
-	inner join @extschema@.cm_plot2cluster_config_mapping on f_p_plot.gid = cm_plot2cluster_config_mapping.plot
-	inner join @extschema@.t_cluster_configuration ON (t_panel.cluster_configuration = t_cluster_configuration.id
+	inner join @extschema@.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join @extschema@.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
+	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
+	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
+	inner join sdesign.f_p_plot ON f_p_plot."cluster" = t_cluster.id
+	inner join sdesign.cm_plot2cluster_config_mapping on f_p_plot.gid = cm_plot2cluster_config_mapping.plot
+	inner join sdesign.t_cluster_configuration ON (t_panel.cluster_configuration = t_cluster_configuration.id
 											and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
-	inner join @extschema@.t_stratum ON t_panel.stratum = t_stratum.id
+	inner join sdesign.t_stratum ON t_panel.stratum = t_stratum.id
 	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell 
 											and cm_plot2cell_mapping.plot = f_p_plot.gid)
 	left join @extschema@.t_target_data on (
 		f_p_plot.gid = t_target_data.plot and
-		t_panel2total_2ndph_estimate_conf.reference_year_set = t_target_data.reference_year_set and
+		t_panel_refyearset_group.reference_year_set = t_target_data.reference_year_set and
 		t_total_estimate_conf.target_variable = t_target_data.variable and
 		t_target_data.is_latest)
 	where t_total_estimate_conf.id = ' || conf_id || '
@@ -113,9 +115,9 @@ w_ldsity_plot AS MATERIALIZED (
 		end as lambda_d_plus,
 		sum(t_panel.cluster_count) as nb_sampling_units,
 		sum(t_panel.sweight_panel_sum) as sweight_strata_sum
-	from @extschema@.t_stratum
-	inner join @extschema@.t_panel on (t_panel.stratum = t_stratum.id)
-	inner join @extschema@.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+	from sdesign.t_stratum
+	inner join sdesign.t_panel on (t_panel.stratum = t_stratum.id)
+	inner join sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
 	inner join (select distinct conf_id, panel from w_ldsity_plot) as t on (t_panel.id = t.panel)
 	group by conf_id, t_panel.stratum, lambda_d_plus
 )

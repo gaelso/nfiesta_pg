@@ -1,5 +1,0 @@
-country,inventory_campaign,reference_year_set,label,reference_date_begin,reference_date_end,comment
-1,NFI1,2001 - 2004,NFI1 (2001-2004),2001-01-01,2004-12-31,
-1,NFI2,2011 - 2014,NFI2 (2011-2014),2011-01-01,2014-12-31,
-1,NFI2,2011 - 2015,NFI2 (2011-2015),2011-01-01,2015-12-31,
-1,NFI3,2016 - 2020,NFI3 (2016-2020),2016-01-01,2020-12-31,

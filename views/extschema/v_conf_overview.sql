@@ -18,7 +18,9 @@ with w_confs AS MATERIALIZED (
 	select
 		t_estimate_conf.id as estimate_conf,
 		t_total_estimate_conf.id as total_estimate_conf,
+		t_total_estimate_conf.panel_refyearset_group,
 		t_aux_conf.id as aux_conf,
+		t_aux_conf.panel_refyearset_group AS aux_conf_prg,
 		t_total_estimate_conf_denom.id as total_estimate_conf__denom,
 		t_aux_conf_denom.id as aux_conf__denom,
 		case 	when 
@@ -67,13 +69,14 @@ with w_confs AS MATERIALIZED (
 		coalesce(t_aux_conf.model, t_aux_conf_denom.model) as model, 
 		coalesce(t_model.description, t_model_denom.description) as model_description,
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
-		t_variable.id as variable, t_variable.target_variable, c_target_variable.label as target_variable_label, 
+		t_variable.id as variable, t_variable.target_variable, c_target_variable.etl_join_id as target_variable_label, 
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
 		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
-		t_total_estimate_conf.estimate_date_begin, t_total_estimate_conf.estimate_date_end
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end
 ------------------------additional info end-------------------------------------
 	from @extschema@.t_estimate_conf
         inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
 	left join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
         left join @extschema@.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
 	left join @extschema@.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = t_total_estimate_conf_denom.aux_conf
@@ -92,11 +95,12 @@ with w_confs AS MATERIALIZED (
 )
 , w_confs_2nd_panels AS MATERIALIZED (
 	select w_confs.*,
-		array_agg(t_panel2total_2ndph_estimate_conf.panel order by t_panel2total_2ndph_estimate_conf.panel) as t_panel2total_2ndph_estimate_conf_panels,
-		array_agg(t_panel2total_2ndph_estimate_conf.reference_year_set order by t_panel2total_2ndph_estimate_conf.panel) as est_data_2ndph_ref_year_sets
+		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as panels,
+		array_agg(t_panel_refyearset_group.reference_year_set order by t_panel_refyearset_group.panel) as ref_year_sets
 	from w_confs
-	inner join @extschema@.t_panel2total_2ndph_estimate_conf on (t_panel2total_2ndph_estimate_conf.total_estimate_conf = w_confs.total_estimate_conf)
-	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.aux_conf, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
+	inner join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs.panel_refyearset_group)
+	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.panel_refyearset_group, 
+			w_confs.aux_conf, w_confs.aux_conf_prg, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
 			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
 			w_confs.param_area, w_confs.param_area_code,
 			w_confs.model, w_confs.model_description,
@@ -106,17 +110,18 @@ with w_confs AS MATERIALIZED (
 			w_confs.estimate_date_begin, w_confs.estimate_date_end
 )
 	select w_confs_2nd_panels.*,
-		array_agg(t_panel2aux_conf.panel order by t_panel2aux_conf.panel) as t_panel2aux_conf_panels
+		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as aux_conf_panels
 	from w_confs_2nd_panels
-	left join @extschema@.t_panel2aux_conf on (t_panel2aux_conf.aux_conf = w_confs_2nd_panels.aux_conf)
-	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
+	left join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs_2nd_panels.aux_conf_prg)
+	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.panel_refyearset_group, 
+			w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.aux_conf_prg, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
 			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
 			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_code,
 			w_confs_2nd_panels.model, w_confs_2nd_panels.model_description,
 			w_confs_2nd_panels.estimation_cell, w_confs_2nd_panels.estimation_cell_label, w_confs_2nd_panels.estimation_cell_collection, w_confs_2nd_panels.variable, w_confs_2nd_panels.target_variable, w_confs_2nd_panels.target_variable_label,
 			w_confs_2nd_panels.sub_population_category, w_confs_2nd_panels.sub_population_category_label, w_confs_2nd_panels.area_domain_category, w_confs_2nd_panels.area_domain_category_label,
 			w_confs_2nd_panels.estimate_date_begin, w_confs_2nd_panels.estimate_date_end,
-			w_confs_2nd_panels.t_panel2total_2ndph_estimate_conf_panels, w_confs_2nd_panels.est_data_2ndph_ref_year_sets
+			w_confs_2nd_panels.panels, w_confs_2nd_panels.ref_year_sets
 
 );
 --select * from @extschema@.v_conf_overview;
