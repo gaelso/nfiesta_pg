@@ -56,7 +56,7 @@ BEGIN
 			array_agg(sweight order by cluster) as sweights
 		FROM
 			w_data__nom
-			where ldsity_d > 0
+			where ldsity_d != 0.0
 			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
 			order by attribute
 	)
@@ -86,7 +86,7 @@ BEGIN
 			array_agg(sweight order by cluster) as sweights
 		FROM
 			w_data__denom
-			where ldsity_d > 0
+			where ldsity_d != 0.0
 			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
 			order by attribute
 	)
