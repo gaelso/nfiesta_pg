@@ -3,7 +3,7 @@ select plot, reference_year_set,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from (select (nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
-where diff > 0.01 or diff is null
+where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
 update nfiesta_test.t_target_data SET value = 1.13
@@ -14,7 +14,7 @@ select plot, reference_year_set,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from (select (nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
-where diff > 0.01 or diff is null
+where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
 insert into nfiesta_test.c_area_domain values (2, 'land owner', 'Land owner.');
@@ -90,7 +90,7 @@ select plot, reference_year_set,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from (select (nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
-where diff > 0.01 or diff is null
+where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
 ------------------------------------------
@@ -100,7 +100,7 @@ select plot,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from (select (nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
-where diff > 0.01 or diff is null
+where diff > 0.0001 or diff is null
 order by plot, variable;
 
 insert into nfiesta_test.c_auxiliary_variable values (2, 'f-a-z', 'forest altitude zone');
@@ -167,5 +167,5 @@ select plot,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
 from (select (nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
-where diff > 0.01 or diff is null
+where diff > 0.0001 or diff is null
 order by plot, variable;
