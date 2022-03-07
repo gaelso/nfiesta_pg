@@ -97,7 +97,7 @@ with w_auxtotal_cell_var as not materialized (
 		edges_def		as variables_def,
 		edges_found		as variables_found,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
 			else abs( (node_sum - edges_sum) / node_sum )
 		end as diff
@@ -224,7 +224,7 @@ with w_auxtotal_cell_var as not materialized (
 		edges_def	as estimation_cells_def,
 		edges_found	as estimation_cells_found,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
 			else abs( (node_sum - edges_sum) / node_sum )
 		end as diff
@@ -362,7 +362,7 @@ with w_plot_var as not materialized (
 		edges_def	as variables_def,
 		edges_found	as variables_found,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
 			else abs( (node_sum - edges_sum) / node_sum )
 		end as diff
@@ -501,7 +501,7 @@ with w_plot_var as not materialized (
 		edges_def	as variables_def,
 		edges_found	as variables_found,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
 			else abs( (node_sum - edges_sum) / node_sum )
 		end as diff
@@ -674,7 +674,7 @@ with w_res_cell_var as not materialized (
 		edges_found		as variables_found,
 		edges_estimate_confs	as estimate_confs_found,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
 			else abs( (node_sum - edges_sum) / node_sum )
 		end as diff
@@ -850,7 +850,7 @@ with w_res_cell_var as not materialized (
 		edges_found		as variables_found,
 		edges_estimate_confs	as estimate_confs_found,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
 			else abs( (node_sum - edges_sum) / node_sum )
 		end as diff
@@ -1037,7 +1037,7 @@ with w_res_cell_var as not materialized (
 		edges_found		as estimation_cells_found,
 		edges_estimate_confs	as estimate_confs_found,
 		case
-			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
 			else abs( (node_sum - edges_sum) / node_sum )
 		end as diff
