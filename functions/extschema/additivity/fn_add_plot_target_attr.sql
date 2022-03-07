@@ -96,7 +96,7 @@ with w_plot_var as not materialized (
 		case
 			when node_sum != 0.0 and edges_sum = 0.0 then 100.0
 			when node_sum = 0.0 and edges_sum = 0.0 then 0
-			else abs(1 - (node_sum / edges_sum )) * 100.0
+			else abs( (node_sum - edges_sum) / node_sum )
 		end as diff
 	from w_edge_sum
 )
