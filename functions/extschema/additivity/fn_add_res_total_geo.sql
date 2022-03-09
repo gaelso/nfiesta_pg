@@ -47,7 +47,7 @@ with w_res_cell_var as not materialized (
 		t_result.estimate_conf,
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
-		t_total_estimate_conf.target_variable as t_variable__id,
+		t_total_estimate_conf.variable as t_variable__id,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
 		json_agg(row_to_json((SELECT d FROM (SELECT est_conf_stratum.stratum, est_conf_stratum.panels) d))
 			order by est_conf_stratum.stratum)::jsonb as strata_panels,
@@ -71,7 +71,7 @@ with w_res_cell_var as not materialized (
 		t_result.estimate_conf,
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
-		t_total_estimate_conf.target_variable,
+		t_total_estimate_conf.variable,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end,
 		t_total_estimate_conf.aux_conf, force_synthetic
 )

@@ -61,7 +61,7 @@ BEGIN
 
 	-- insert into table t_total_estimate_conf
 	INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, 
-							target_variable, phase_estimate_type, aux_conf, panel_refyearset_group)
+							variable, phase_estimate_type, aux_conf, panel_refyearset_group)
 	VALUES
 		(_estimation_cell, _estimation_period, concat('1p;T=',_target_label,';Cell=',_cell,_note), _variable, 1, NULL, _panel_refyearset_group)
 	RETURNING id
