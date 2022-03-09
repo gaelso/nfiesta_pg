@@ -41,7 +41,7 @@ select
 		(select t_estimate_conf.id as conf_id
 		from nfiesta_test.t_total_estimate_conf
 		inner join nfiesta_test.t_estimate_conf on (t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf)
-		where target_variable >= 7) as new;
+		where variable >= 7) as new;
 
 select estimation_cell, aux_conf, force_synthetic,
 	estimate_conf, variable, round(point_est::numeric, 10) as point_est,
