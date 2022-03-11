@@ -54,10 +54,10 @@ create temporary table w_configuration ON COMMIT DROP AS (
 		select
 			t_total_estimate_conf.estimation_cell, t_aux_conf.model, 
 			t_aux_conf.sigma, t_total_estimate_conf.force_synthetic, t_aux_conf.param_area,
-			array_agg(t_total_estimate_conf.id order by t_total_estimate_conf.target_variable) as t_total_estimate_conf__id,
-			array_agg(t_total_estimate_conf.panel_refyearset_group order by t_total_estimate_conf.target_variable) as t_total_estimate_conf__panel_refyearset_group,
-			array_agg(t_aux_conf.id order by t_total_estimate_conf.target_variable) as t_aux_conf__id,
-			array_agg(t_total_estimate_conf.target_variable order by t_total_estimate_conf.target_variable) as target_attributes,
+			array_agg(t_total_estimate_conf.id order by t_total_estimate_conf.variable) as t_total_estimate_conf__id,
+			array_agg(t_total_estimate_conf.panel_refyearset_group order by t_total_estimate_conf.variable) as t_total_estimate_conf__panel_refyearset_group,
+			array_agg(t_aux_conf.id order by t_total_estimate_conf.variable) as t_aux_conf__id,
+			array_agg(t_total_estimate_conf.variable order by t_total_estimate_conf.variable) as target_attributes,
 			t_total_estimate_conf.aux_conf
 		from @extschema@.t_total_estimate_conf
 		inner join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf

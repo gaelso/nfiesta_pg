@@ -60,7 +60,7 @@ w_ldsity_plot AS MATERIALIZED (
 		t_panel_refyearset_group.reference_year_set,
 		t_panel_refyearset_group.panel,
 		cm_cluster2panel_mapping.sampling_weight,
-		t_total_estimate_conf.target_variable as attribute,
+		t_total_estimate_conf.variable as attribute,
 		plots_per_cluster,
 		true AS plot_is_in_cell,
 		coalesce(t_target_data.value, 0) as ldsity,
@@ -81,7 +81,7 @@ w_ldsity_plot AS MATERIALIZED (
 	left join @extschema@.t_target_data on (
 		f_p_plot.gid = t_target_data.plot and
 		t_panel_refyearset_group.reference_year_set = t_target_data.reference_year_set and
-		t_total_estimate_conf.target_variable = t_target_data.variable and
+		t_total_estimate_conf.variable = t_target_data.variable and
 		t_target_data.is_latest)
 	where t_total_estimate_conf.id = ' || conf_id || '
 )
