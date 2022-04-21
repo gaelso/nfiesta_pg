@@ -15,6 +15,7 @@
 --
 -- PostgreSQL database dump
 --
+\set srcdir `echo $SRC_DIR`
 
 -- Dumped from database version 12.1 (Debian 12.1-1.pgdg100+1)
 -- Dumped by pg_dump version 12.1 (Debian 12.1-1.pgdg100+1)
@@ -34,11 +35,12 @@ SET row_security = off;
 -- Data for Name: f_a_cell; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
+\set afile :srcdir '/sql/csv/estimation_cell.csv'
 CREATE FOREIGN TABLE csv.estimation_cell (
 	estimation_cell		integer				not null,
 	stratum_geometry	text				not null
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/estimation_cell.csv' );
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
 insert into nfiesta_test.f_a_cell(estimation_cell, geom)
 select
@@ -93,11 +95,12 @@ from nfiesta_test.t_estimation_cell_hierarchy
 order by cell, cell_superior;
 */
 
+\set afile :srcdir '/sql/csv/estimation_cell_hierarchy.csv'
 CREATE FOREIGN TABLE csv.estimation_cell_hierarchy (
 	cell		integer		not null,
 	cell_superior	integer		not null
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/estimation_cell_hierarchy.csv' );
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
 INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_superior)
 select

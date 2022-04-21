@@ -1,4 +1,5 @@
 EXTENSION = nfiesta # the extensions name
+MODULEDIR = nfiesta_pg_dir
 
 DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.0.4--2.0.5.sql \
@@ -94,6 +95,8 @@ DATA =	nfiesta--2.0.4.sql \
 
 REGRESS = install_test so_version fn_inverse
 
+export SRC_DIR := $(shell pwd)
+
 all:
 
 installcheck-all:
@@ -143,7 +146,7 @@ csv-export:
 	git diff --quiet sql/csv/*.csv
 
 purge:
-	rm -rf /usr/share/postgresql/12/extension/nfiesta--* /usr/share/postgresql/12/extension/nfiesta.control
+	rm -rf /usr/share/postgresql/12/extension/nfiesta.control /usr/share/postgresql/12/nfiesta_pg_dir 
 
 # postgres build stuff
 PG_CONFIG = pg_config

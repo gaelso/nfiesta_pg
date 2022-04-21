@@ -1,3 +1,5 @@
+\set srcdir `echo $SRC_DIR`
+
 -- test on unique constraint - should fail
 insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest)
 select plot, value, reference_year_set, variable, value_inserted, is_latest
@@ -20,6 +22,7 @@ and not is_latest;
 
 DROP FOREIGN TABLE csv.plot_target_data;
 
+\set afile :srcdir '/sql/csv/plot_target_data.csv'
 CREATE FOREIGN TABLE csv.plot_target_data (
 	country				integer				not null,
 	strata_set			character varying(20)		not null,
@@ -36,7 +39,7 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' );
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included
@@ -157,6 +160,7 @@ and not is_latest;
 */
 DROP FOREIGN TABLE csv.plot_auxiliary_data;
 
+\set afile :srcdir '/sql/csv/plot_auxiliary_data.csv'
 CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	country				integer				not null,
 	strata_set			character varying(20)		not null,
@@ -169,7 +173,7 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' );
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included

@@ -2,6 +2,7 @@
 -- this will export the data at the last state (after the second ETL - fst_data_generations)
 
 -- temporary views are alive for the current session (not transaction)
+\set srcdir `echo $SRC_DIR`
 
 /*tables:
 available_datasets.csv
@@ -38,7 +39,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 	inner join nfiesta_test.c_estimation_cell_collection ON c_estimation_cell_collection.id = c_estimation_cell.estimation_cell_collection
 	order by c_country.id, strata_set, stratum, panel, t_cluster.cluster, f_p_plot.plot, c_estimation_cell_collection.id, c_estimation_cell.id); 
 
-\COPY (SELECT * FROM v_plot_cell_associations) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_cell_associations.csv' DELIMITER ',' CSV HEADER;
+\set afile :srcdir '/sql/csv/plot_cell_associations.csv'
+COPY (SELECT * FROM v_plot_cell_associations) TO :'afile' DELIMITER ',' CSV HEADER;
 
 CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 	SELECT
@@ -74,7 +76,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 	INNER JOIN sdesign.c_country ON c_country.id = t_strata_set.country
 );
 
-\COPY (SELECT * FROM v_available_datasets) TO '/builds/nfiesta/nfiesta_pg/sql/csv/available_datasets.csv' DELIMITER ',' CSV HEADER;
+\set afile :srcdir '/sql/csv/available_datasets.csv'
+COPY (SELECT * FROM v_available_datasets) TO :'afile' DELIMITER ',' CSV HEADER;
 
 
 
@@ -115,7 +118,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data AS (
 	INNER JOIN  nfiesta_test.c_auxiliary_variable ON c_auxiliary_variable.id = c_auxiliary_variable_category.auxiliary_variable
 	order by c_country.id, strata_set, stratum, panel, t_cluster.cluster, f_p_plot.plot, c_auxiliary_variable.id, c_auxiliary_variable_category.id);
 
-\COPY (SELECT * FROM v_plot_auxiliary_data) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data.csv' DELIMITER ',' CSV HEADER;
+\set afile :srcdir '/sql/csv/plot_auxiliary_data.csv'
+COPY (SELECT * FROM v_plot_auxiliary_data) TO :'afile' DELIMITER ',' CSV HEADER;
 
 
 CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
@@ -170,7 +174,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 	ORDER BY country, strata_set, stratum, panel, 
 		cluster, plot, target_variable, reference_year_set, sub_population_category, area_domain_category);
 
-\COPY (SELECT * FROM  v_plot_target_data) TO '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data.csv' DELIMITER ',' CSV HEADER;
+\set afile :srcdir '/sql/csv/plot_target_data.csv'
+COPY (SELECT * FROM  v_plot_target_data) TO :'afile' DELIMITER ',' CSV HEADER;
 
 --------------------------------------------------------------------
 -- for the sake of completness two hierarchy tables based on lookups:
@@ -193,7 +198,8 @@ ORDER BY
 	target_variable, area_domain_category_sup, sub_population_category_sup, area_domain_category, sub_population_category
 );
 
-\COPY (SELECT * FROM  v_variable_hierarchy) TO '/builds/nfiesta/nfiesta_pg/sql/csv/variable_hierarchy.csv' DELIMITER ',' CSV HEADER;
+\set afile :srcdir '/sql/csv/variable_hierarchy.csv'
+COPY (SELECT * FROM  v_variable_hierarchy) TO :'afile' DELIMITER ',' CSV HEADER;
 
 CREATE OR REPLACE TEMPORARY VIEW v_estimation_cell_hierarchy AS (
 SELECT
@@ -205,5 +211,5 @@ ORDER BY
 	cell, cell_superior
 );
 
-\COPY (SELECT * FROM  v_estimation_cell_hierarchy) TO '/builds/nfiesta/nfiesta_pg/sql/csv/estimation_cell_hierarchy.csv' DELIMITER ',' CSV HEADER;
-
+\set afile :srcdir '/sql/csv/estimation_cell_hierarchy.csv'
+COPY (SELECT * FROM  v_estimation_cell_hierarchy) TO :'afile' DELIMITER ',' CSV HEADER;
