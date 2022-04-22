@@ -15,6 +15,18 @@ plot_target_data_before.csv
 plot_target_data.csv
 variable_hierarchy.csv*/
 
+CREATE OR REPLACE TEMPORARY VIEW v_estimation_cell AS (
+	select 
+		estimation_cell,
+		st_asewkt(geom) as estimation_cell_geometry
+	from nfiesta_test.f_a_cell 
+	order by gid
+); 
+
+\set afile :srcdir '/sql/csv/estimation_cell.csv'
+\set cmd '\\copy (SELECT * FROM v_estimation_cell) to ':afile ' DELIMITER '','' CSV HEADER'
+:cmd
+
 CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 	select
 		c_country.id as country,
