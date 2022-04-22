@@ -15,7 +15,6 @@ plot_target_data_before.csv
 plot_target_data.csv
 variable_hierarchy.csv*/
 
-
 CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 	select
 		c_country.id as country,
@@ -40,7 +39,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 	order by c_country.id, strata_set, stratum, panel, t_cluster.cluster, f_p_plot.plot, c_estimation_cell_collection.id, c_estimation_cell.id); 
 
 \set afile :srcdir '/sql/csv/plot_cell_associations.csv'
-COPY (SELECT * FROM v_plot_cell_associations) TO :'afile' DELIMITER ',' CSV HEADER;
+\set cmd '\\copy (SELECT * FROM v_plot_cell_associations) to ':afile ' DELIMITER '','' CSV HEADER'
+:cmd
 
 CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 	SELECT
@@ -77,9 +77,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 );
 
 \set afile :srcdir '/sql/csv/available_datasets.csv'
-COPY (SELECT * FROM v_available_datasets) TO :'afile' DELIMITER ',' CSV HEADER;
-
-
+\set cmd '\\copy (SELECT * FROM v_available_datasets) to ':afile ' DELIMITER '','' CSV HEADER'
+:cmd
 
 CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data AS (
 	WITH w_indb AS (
@@ -119,7 +118,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data AS (
 	order by c_country.id, strata_set, stratum, panel, t_cluster.cluster, f_p_plot.plot, c_auxiliary_variable.id, c_auxiliary_variable_category.id);
 
 \set afile :srcdir '/sql/csv/plot_auxiliary_data.csv'
-COPY (SELECT * FROM v_plot_auxiliary_data) TO :'afile' DELIMITER ',' CSV HEADER;
+\set cmd '\\copy (SELECT * FROM v_plot_auxiliary_data) to ':afile ' DELIMITER '','' CSV HEADER'
+:cmd
 
 
 CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
@@ -175,7 +175,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 		cluster, plot, target_variable, reference_year_set, sub_population_category, area_domain_category);
 
 \set afile :srcdir '/sql/csv/plot_target_data.csv'
-COPY (SELECT * FROM  v_plot_target_data) TO :'afile' DELIMITER ',' CSV HEADER;
+\set cmd '\\copy (SELECT * FROM v_plot_target_data) to ':afile ' DELIMITER '','' CSV HEADER'
+:cmd
 
 --------------------------------------------------------------------
 -- for the sake of completness two hierarchy tables based on lookups:
@@ -199,7 +200,8 @@ ORDER BY
 );
 
 \set afile :srcdir '/sql/csv/variable_hierarchy.csv'
-COPY (SELECT * FROM  v_variable_hierarchy) TO :'afile' DELIMITER ',' CSV HEADER;
+\set cmd '\\copy (SELECT * FROM v_variable_hierarchy) to ':afile ' DELIMITER '','' CSV HEADER'
+:cmd
 
 CREATE OR REPLACE TEMPORARY VIEW v_estimation_cell_hierarchy AS (
 SELECT
@@ -212,4 +214,5 @@ ORDER BY
 );
 
 \set afile :srcdir '/sql/csv/estimation_cell_hierarchy.csv'
-COPY (SELECT * FROM  v_estimation_cell_hierarchy) TO :'afile' DELIMITER ',' CSV HEADER;
+\set cmd '\\copy (SELECT * FROM v_estimation_cell_hierarchy) to ':afile ' DELIMITER '','' CSV HEADER'
+:cmd
