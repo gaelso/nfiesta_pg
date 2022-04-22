@@ -1,4 +1,5 @@
 EXTENSION = nfiesta # the extensions name
+MODULEDIR = nfiesta_pg_dir
 
 DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.0.4--2.0.5.sql \
@@ -94,10 +95,13 @@ DATA =	nfiesta--2.0.4.sql \
 
 REGRESS = install_test so_version fn_inverse
 
+export SRC_DIR := $(shell pwd)
+
 all:
 
 installcheck-all:
 	make installcheck
+	make installcheck-sdesign
 	make installcheck-data
 	make installcheck-fst
 	make csv-export
@@ -106,21 +110,12 @@ installcheck-all:
 	make installcheck-rpa
 	make installcheck-fst-add
 
-#installcheck-update:
-#	sudo make uninstall
-#	git checkout master
-#	sudo make install
-#	make installcheck-all
-#	git checkout branch...
-#	sudo make install
-#	...install new requirements...
-#	psql -d contrib_regression_fst_add -c "ALTER EXTENSION ..."
+installcheck-sdesign:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_sdesign;" -c "create database contrib_regression_sdesign template contrib_regression;"
+	cd deps/nfiesta_sdesign/extension && make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_sdesign" REGRESS="csv fn_import_data check_data check_triggers"
 
 installcheck-data:
-	ln -sfn /builds/nfiesta/nfiesta_pg/deps/nfiesta_sdesign/ /builds/nfiesta/nfiesta_sdesign
-	psql -d contrib_regression -c "drop database if exists contrib_regression_data;" -c "create database contrib_regression_data template contrib_regression;"
-	psql -d contrib_regression_data -f /builds/nfiesta/nfiesta_sdesign/extension/sql/csv.sql
-	psql -d contrib_regression_data -f /builds/nfiesta/nfiesta_sdesign/extension/sql/fn_import_data.sql
+	psql -d contrib_regression -c "drop database if exists contrib_regression_data;" -c "create database contrib_regression_data template contrib_regression_sdesign;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_data" REGRESS="fst_data fst_conf fst_update fst_analyze"
 
 installcheck-fst:
@@ -151,7 +146,7 @@ csv-export:
 	git diff --quiet sql/csv/*.csv
 
 purge:
-	rm -rf /usr/share/postgresql/12/extension/nfiesta--* /usr/share/postgresql/12/extension/nfiesta.control
+	rm -rf /usr/share/postgresql/12/extension/nfiesta.control /usr/share/postgresql/12/nfiesta_pg_dir 
 
 # postgres build stuff
 PG_CONFIG = pg_config

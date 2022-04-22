@@ -19,6 +19,8 @@
 -- be it a past or future CZNFI publication.
 --
 
+\set srcdir `echo $SRC_DIR`
+
 --
 -- Data for Name: c_state_or_change; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -257,6 +259,7 @@ COPY nfiesta_test.c_estimation_cell  FROM stdin;
 -- Data for Name: cm_plot2cell_mapping; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
+\set afile :srcdir '/sql/csv/plot_cell_associations.csv'
 CREATE FOREIGN TABLE csv.plot_cell_associations (
 	country				integer				not null,
 	strata_set			character varying(20)		not null,
@@ -268,7 +271,7 @@ CREATE FOREIGN TABLE csv.plot_cell_associations (
 	estimation_cell			character varying(20)		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_cell_associations.csv' );
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
 CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta_test.cm_plot2cell_mapping (plot, estimation_cell);
 ALTER TABLE nfiesta_test.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
@@ -303,6 +306,7 @@ COPY nfiesta_test.t_variable  FROM stdin;
 -- Data for Name: t_variable_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
+\set afile :srcdir '/sql/csv/variable_hierarchy.csv'
 CREATE FOREIGN TABLE csv.variable_hierarchy (
 	target_variable			integer		not null,
 	area_domain_category_sup	integer,
@@ -310,7 +314,7 @@ CREATE FOREIGN TABLE csv.variable_hierarchy (
 	area_domain_category		integer,
 	sub_population_category		integer
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/variable_hierarchy.csv' );
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
 with w_data as (
 	select
@@ -335,6 +339,7 @@ where variable is not null and variable_superior is not null
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
+\set afile :srcdir '/sql/csv/plot_auxiliary_data_before.csv'
 CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	country				integer				not null,
 	strata_set			character varying(20)		not null,
@@ -347,7 +352,7 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_auxiliary_data_before.csv' );
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
 insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
 select
@@ -365,6 +370,7 @@ where value != 0;
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
+\set afile :srcdir '/sql/csv/plot_target_data_before.csv'
 CREATE FOREIGN TABLE csv.plot_target_data (
 	country				integer				not null,
 	strata_set			character varying(20)		not null,
@@ -381,7 +387,7 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/plot_target_data_before.csv' );
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
 insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
 select
@@ -407,6 +413,7 @@ where value != 0;
 -- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
+\set afile :srcdir '/sql/csv/available_datasets.csv'
 CREATE FOREIGN TABLE csv.available_datasets (
 	country				integer				not null,
 	strata_set			character varying(20)		not null,
@@ -422,7 +429,7 @@ CREATE FOREIGN TABLE csv.available_datasets (
 	auxiliary_variable_category	integer,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename '/builds/nfiesta/nfiesta_pg/sql/csv/available_datasets.csv' );
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
 INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable)
 SELECT
