@@ -15,10 +15,10 @@ sudo make install
 # run automated tests
 make installcheck
 cd ..
-cd nfiesta_sdesign/extension
+cd nfiesta_sdesign
 sudo make install
 # not possible to run test in this directory (absolute path to data CSV files)
-cd ../../..
+cd ../..
 # install extension [nfiesta](https://gitlab.com/nfiesta/nfiesta_pg)
 # no need to clone, sources already clonned in current directory (/builds)
 sudo make install

@@ -112,7 +112,7 @@ installcheck-all:
 
 installcheck-sdesign:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_sdesign;" -c "create database contrib_regression_sdesign template contrib_regression;"
-	cd deps/nfiesta_sdesign/extension && make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_sdesign" REGRESS="csv fn_import_data check_data check_triggers"
+	cd deps/nfiesta_sdesign && make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_sdesign" REGRESS="csv fn_import_data check_data check_triggers"
 
 installcheck-data:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_data;" -c "create database contrib_regression_data template contrib_regression_sdesign;"
