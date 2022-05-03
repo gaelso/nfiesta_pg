@@ -1,19 +1,25 @@
+with w_fnres as (
+	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+)
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
-from (select (nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
+from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
 update nfiesta_test.t_target_data SET value = 1.13
 where plot = 8994 and reference_year_set= 3 and variable=1;
 
+with w_fnres as (
+	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+)
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
-from (select (nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
+from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
@@ -85,21 +91,27 @@ values
 (17,-1,2,7),
 (17,0.99,2,8);*/
 
+with w_fnres as (
+	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+)
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
-from (select (nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
+from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
 ------------------------------------------
 
+with w_fnres as (
+	select nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+)
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
-from (select (nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
+from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, variable;
 
@@ -162,10 +174,13 @@ update nfiesta_test.t_auxiliary_data set value = 0.7 where plot = 8994 and varia
 update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 8994 and variable=14;
 update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 8994 and variable=15;
 
+with w_fnres as (
+	select nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+)
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,
 	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
 	round(diff::numeric, 10) as diff
-from (select (nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable))).*) as fn
+from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, variable;
