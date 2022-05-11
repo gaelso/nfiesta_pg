@@ -31,10 +31,10 @@ COPY nfiesta_test.c_state_or_change  FROM stdin;
 \.
 
 --
--- Data for Name: c_variable_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: c_topic; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
-COPY nfiesta_test.c_variable_type  FROM stdin;
+COPY nfiesta_test.c_topic  FROM stdin;
 1	areal variable	Areal variable.	\N	\N
 2	productive indicators	Indicators of productivity.	\N	\N
 \.
@@ -51,7 +51,7 @@ COPY nfiesta_test.c_target_variable  FROM stdin;
 \.
 
 
-COPY nfiesta_test.cm_tvariable2variable_type  FROM stdin;
+COPY nfiesta_test.cm_tvariable2topic  FROM stdin;
 1	1	1
 2	2	1
 3	3	2
@@ -530,10 +530,17 @@ SELECT pg_catalog.setval('nfiesta_test.c_target_variable_id_seq', (select max(id
 
 
 --
--- Name: c_variable_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: c_topic_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.c_variable_type_id_seq', (select max(id) from nfiesta_test.c_variable_type), true);
+SELECT pg_catalog.setval('nfiesta_test.c_topic_id_seq', (select max(id) from nfiesta_test.c_topic), true);
+
+
+--
+-- Name: cm_tvariable2topic_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+--
+
+SELECT pg_catalog.setval('nfiesta_test.cm_tvariable2topic_id_seq', (select max(id) from nfiesta_test.cm_tvariable2topic_id_seq), true);
 
 
 --
