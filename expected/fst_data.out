@@ -348,10 +348,12 @@ SELECT pg_catalog.setval('nfiesta_test.c_topic_id_seq', (select max(id) from nfi
 --
 -- Name: cm_tvariable2topic_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.cm_tvariable2topic_id_seq', (select max(id) from nfiesta_test.cm_tvariable2topic_id_seq), true);
-ERROR:  column "id" does not exist
-LINE 1: ...esta_test.cm_tvariable2topic_id_seq', (select max(id) from n...
-                                                             ^
+SELECT pg_catalog.setval('nfiesta_test.cm_tvariable2topic_id_seq', (select max(id) from nfiesta_test.cm_tvariable2topic), true);
+ setval 
+--------
+      4
+(1 row)
+
 --
 -- Name: cm_plot2cell_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --

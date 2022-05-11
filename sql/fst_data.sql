@@ -540,7 +540,7 @@ SELECT pg_catalog.setval('nfiesta_test.c_topic_id_seq', (select max(id) from nfi
 -- Name: cm_tvariable2topic_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
 
-SELECT pg_catalog.setval('nfiesta_test.cm_tvariable2topic_id_seq', (select max(id) from nfiesta_test.cm_tvariable2topic_id_seq), true);
+SELECT pg_catalog.setval('nfiesta_test.cm_tvariable2topic_id_seq', (select max(id) from nfiesta_test.cm_tvariable2topic), true);
 
 
 --
