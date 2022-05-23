@@ -12,12 +12,13 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_add_plot_target_attr(integer)
+-- Function: nfiesta_test.fn_add_plot_target_attr(integer)
 
--- DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer);
+-- DROP FUNCTION nfiesta_test.fn_add_plot_target_attr(integer);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_target_attr(
+CREATE OR REPLACE FUNCTION nfiesta_test.fn_add_plot_target_attr(
 	IN variables integer[],
+	IN plots integer[],
 	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
@@ -33,10 +34,12 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_target_attr(
 $BODY$
 DECLARE
 	_complete_query text;
-	_array_text text;
+	_array_text_v text;
+	_array_text_p text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := concat(quote_literal(variables::text), '::integer[]');
+	_array_text_v := concat(quote_literal(variables::text), '::integer[]');
+	_array_text_p := concat(quote_literal(plots::text), '::integer[]');
 	--raise notice 'variables: %',  _array_text;
 	_complete_query := '
 with w_plot_var as not materialized (
@@ -47,14 +50,15 @@ with w_plot_var as not materialized (
 	inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
 	inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
 	inner join sdesign.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
-	inner join @extschema@.t_available_datasets on (t_panel.id = t_available_datasets.panel)
-	inner join @extschema@.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is null)
-	left join @extschema@.t_target_data on (
+	inner join nfiesta_test.t_available_datasets on (t_panel.id = t_available_datasets.panel)
+	inner join nfiesta_test.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is null)
+	left join nfiesta_test.t_target_data on (
 		f_p_plot.gid = t_target_data.plot
 		and t_available_datasets.variable = t_target_data.variable
 		and t_available_datasets.reference_year_set = t_target_data.reference_year_set
 		and t_target_data.is_latest)
-	WHERE t_available_datasets.variable = ANY (' || _array_text || ')
+	WHERE 	t_available_datasets.variable = ANY (' || _array_text_v || ') AND
+			f_p_plot.gid = ANY (' || _array_text_p || ')
 )
 , w_node_sum as (
 	select
@@ -65,7 +69,7 @@ with w_plot_var as not materialized (
 		v_variable_hierarchy.node,
 		v_variable_hierarchy.edges as edges_def
 	from w_plot_var
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable)
+	inner join nfiesta_test.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable)
 )
 , w_edge_sum as (
 	select
@@ -117,7 +121,7 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_target_attr(integer[], double precision, boolean) is
+comment on function nfiesta_test.fn_add_plot_target_attr(integer[], integer[], double precision, boolean) is
 'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
 Function input argument is:
  * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
@@ -133,4 +137,4 @@ Resulting table has following columns:
  * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
  * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
-GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_target_attr TO PUBLIC;
+GRANT EXECUTE ON FUNCTION nfiesta_test.fn_add_plot_target_attr TO PUBLIC;
