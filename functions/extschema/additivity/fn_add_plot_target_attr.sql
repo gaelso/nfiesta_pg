@@ -39,7 +39,7 @@ BEGIN
 	--------------------------------QUERY--------------------------------
 	_array_text_v := concat(quote_literal(variables::text), '::integer[]');
 	if plots is not null then
-		_array_text_p := concat(' AND f_p_plot.gid = ANY (', quote_literal(plots::text), '::integer[]');
+		_array_text_p := concat(' AND f_p_plot.gid = ANY (', quote_literal(plots::text), '::integer[])');
 	else
 		_array_text_p := '';
 	end if;

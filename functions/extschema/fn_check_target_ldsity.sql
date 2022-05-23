@@ -172,14 +172,4 @@ CREATE TRIGGER trg__target_data__del
     REFERENCING OLD TABLE AS old_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
 
-/*
-select * from @extschema@.t_target_data where plot = 5;
-select * from @extschema@.v_variable_hierarchy where node = 1 or 1 = any (edges);
-delete from @extschema@.t_target_data where id = 3;
 
-select * from @extschema@.t_target_data where id = 3 or id = 4;
-update @extschema@.t_target_data SET value = 13 where id = 3 or id = 4;
-
-insert into @extschema@.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest) 
-values (5, 0.5, 2, 7, now(), true), (5, 0.5, 2, 8, now(), true);
-*/
