@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE OR REPLACE FUNCTION nfiesta_test.fn_check_t_target_data() RETURNS TRIGGER AS $src$
+CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER AS $src$
     DECLARE
 		_vars int[];
 		_plots int[];
@@ -22,7 +22,7 @@ CREATE OR REPLACE FUNCTION nfiesta_test.fn_check_t_target_data() RETURNS TRIGGER
 			with w_vars as (
 					select array_prepend(node, edges) as vs 
 				from old_table 
-				inner join nfiesta_test.v_variable_hierarchy 
+				inner join @extschema@.v_variable_hierarchy 
 					on (old_table.variable = v_variable_hierarchy.node 
 						or old_table.variable = any (v_variable_hierarchy.edges))
 			)
@@ -34,7 +34,7 @@ CREATE OR REPLACE FUNCTION nfiesta_test.fn_check_t_target_data() RETURNS TRIGGER
 			select array_agg(distinct plot) into _plots from old_table;
 
 			with w_err as (
-				select nfiesta_test.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
+				select @extschema@.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
 			)
 			, w_err_t as (
 				select (fn_err).* from w_err
@@ -67,7 +67,7 @@ CREATE OR REPLACE FUNCTION nfiesta_test.fn_check_t_target_data() RETURNS TRIGGER
 			with w_vars as (
 					select array_prepend(node, edges) as vs 
 				from new_table 
-				inner join nfiesta_test.v_variable_hierarchy 
+				inner join @extschema@.v_variable_hierarchy 
 					on (new_table.variable = v_variable_hierarchy.node 
 						or new_table.variable = any (v_variable_hierarchy.edges))
 			)
@@ -79,7 +79,7 @@ CREATE OR REPLACE FUNCTION nfiesta_test.fn_check_t_target_data() RETURNS TRIGGER
 			select array_agg(distinct plot) into _plots from new_table;
 
 			with w_err as (
-				select nfiesta_test.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
+				select @extschema@.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
 			)
 			, w_err_t as (
 				select (fn_err).* from w_err
@@ -112,7 +112,7 @@ CREATE OR REPLACE FUNCTION nfiesta_test.fn_check_t_target_data() RETURNS TRIGGER
 			with w_vars as (
 					select array_prepend(node, edges) as vs 
 				from new_table 
-				inner join nfiesta_test.v_variable_hierarchy 
+				inner join @extschema@.v_variable_hierarchy 
 					on (new_table.variable = v_variable_hierarchy.node 
 						or new_table.variable = any (v_variable_hierarchy.edges))
 			)
@@ -124,7 +124,7 @@ CREATE OR REPLACE FUNCTION nfiesta_test.fn_check_t_target_data() RETURNS TRIGGER
 			select array_agg(distinct plot) into _plots from new_table;
 
 			with w_err as (
-				select nfiesta_test.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
+				select @extschema@.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
 			)
 			, w_err_t as (
 				select (fn_err).* from w_err
@@ -158,28 +158,28 @@ CREATE OR REPLACE FUNCTION nfiesta_test.fn_check_t_target_data() RETURNS TRIGGER
 $src$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg__target_data__ins
-    AFTER INSERT ON nfiesta_test.t_target_data
+    AFTER INSERT ON @extschema@.t_target_data
     REFERENCING NEW TABLE AS new_table
-    FOR EACH STATEMENT EXECUTE FUNCTION nfiesta_test.fn_check_t_target_data();
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
 
 CREATE TRIGGER trg__target_data__upd
-    AFTER UPDATE ON nfiesta_test.t_target_data
+    AFTER UPDATE ON @extschema@.t_target_data
     REFERENCING NEW TABLE AS new_table
-    FOR EACH STATEMENT EXECUTE FUNCTION nfiesta_test.fn_check_t_target_data();
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
 
 CREATE TRIGGER trg__target_data__del
-    AFTER DELETE ON nfiesta_test.t_target_data
+    AFTER DELETE ON @extschema@.t_target_data
     REFERENCING OLD TABLE AS old_table
-    FOR EACH STATEMENT EXECUTE FUNCTION nfiesta_test.fn_check_t_target_data();
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
 
 /*
-select * from nfiesta_test.t_target_data where plot = 5;
-select * from nfiesta_test.v_variable_hierarchy where node = 1 or 1 = any (edges);
-delete from nfiesta_test.t_target_data where id = 3;
+select * from @extschema@.t_target_data where plot = 5;
+select * from @extschema@.v_variable_hierarchy where node = 1 or 1 = any (edges);
+delete from @extschema@.t_target_data where id = 3;
 
-select * from nfiesta_test.t_target_data where id = 3 or id = 4;
-update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
+select * from @extschema@.t_target_data where id = 3 or id = 4;
+update @extschema@.t_target_data SET value = 13 where id = 3 or id = 4;
 
-insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest) 
+insert into @extschema@.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest) 
 values (5, 0.5, 2, 7, now(), true), (5, 0.5, 2, 8, now(), true);
 */
