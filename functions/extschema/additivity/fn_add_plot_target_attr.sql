@@ -17,7 +17,7 @@
 -- DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer[], integer[], double precision, boolean);
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_target_attr(
 	IN variables integer[],
-	IN plots integer[],
+	IN plots integer[] default NULL,
 	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
@@ -38,7 +38,12 @@ DECLARE
 BEGIN
 	--------------------------------QUERY--------------------------------
 	_array_text_v := concat(quote_literal(variables::text), '::integer[]');
-	_array_text_p := concat(quote_literal(plots::text), '::integer[]');
+	if plots is not null then
+		_array_text_p := concat(' AND f_p_plot.gid = ANY (', quote_literal(plots::text), '::integer[]');
+	else
+		_array_text_p := '';
+	end if;
+
 	--raise notice 'variables: %',  _array_text;
 	_complete_query := '
 with w_plot_var as not materialized (
@@ -56,8 +61,8 @@ with w_plot_var as not materialized (
 		and t_available_datasets.variable = t_target_data.variable
 		and t_available_datasets.reference_year_set = t_target_data.reference_year_set
 		and t_target_data.is_latest)
-	WHERE 	t_available_datasets.variable = ANY (' || _array_text_v || ') AND
-			f_p_plot.gid = ANY (' || _array_text_p || ')
+	WHERE 	t_available_datasets.variable = ANY (' || _array_text_v || ') 
+			' || _array_text_p || '
 )
 , w_node_sum as (
 	select

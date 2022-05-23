@@ -1,3 +1,6 @@
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__del;
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__ins;
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__upd;
 with w_fnres as (
 	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
 )
@@ -47612,3 +47615,6 @@ order by plot, variable;
  15285 |        5 | 0.0000000000 | {13,14}       | {NULL}          |              |             
 (13845 rows)
 
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
