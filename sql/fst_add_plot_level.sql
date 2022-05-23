@@ -1,3 +1,7 @@
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__del;
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__ins;
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__upd;
+
 with w_fnres as (
 	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
 )
@@ -184,3 +188,7 @@ select plot,
 from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, variable;
+
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
