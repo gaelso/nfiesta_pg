@@ -31,6 +31,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
     DECLARE
 		_vars int[];
 		_plots int[];
+		_refyearsets int[];
 		_errp json;
     BEGIN
 		IF (TG_OP = 'DELETE') THEN
@@ -48,8 +49,10 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 
 			select array_agg(distinct plot) into _plots from old_table;
 
+			select array_agg(distinct reference_year_set) into _refyearsets from old_table;
+
 			with w_err as (
-				select @extschema@.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
+				select @extschema@.fn_add_plot_target_attr(_vars, _plots, _refyearsets, 1e-6, true) as fn_err
 			)
 			, w_err_t as (
 				select (fn_err).* from w_err
@@ -93,8 +96,10 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 
 			select array_agg(distinct plot) into _plots from new_table;
 
+			select array_agg(distinct reference_year_set) into _refyearsets from new_table;
+
 			with w_err as (
-				select @extschema@.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
+				select @extschema@.fn_add_plot_target_attr(_vars, _plots, _refyearsets, 1e-6, true) as fn_err
 			)
 			, w_err_t as (
 				select (fn_err).* from w_err
@@ -138,8 +143,10 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 
 			select array_agg(distinct plot) into _plots from new_table;
 
+			select array_agg(distinct reference_year_set) into _refyearsets from new_table;
+
 			with w_err as (
-				select @extschema@.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
+				select @extschema@.fn_add_plot_target_attr(_vars, _plots, _refyearsets, 1e-6, true) as fn_err
 			)
 			, w_err_t as (
 				select (fn_err).* from w_err
@@ -210,6 +217,7 @@ DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer[], double precision, b
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_target_attr(
 	IN variables integer[],
 	IN plots integer[] default NULL,
+	IN refyearsets integer[] default NULL,
 	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
@@ -227,6 +235,8 @@ DECLARE
 	_complete_query text;
 	_array_text_v text;
 	_array_text_p text;
+	_array_text_r text;
+
 BEGIN
 	--------------------------------QUERY--------------------------------
 	_array_text_v := concat(quote_literal(variables::text), '::integer[]');
@@ -234,6 +244,12 @@ BEGIN
 		_array_text_p := concat(' AND f_p_plot.gid = ANY (', quote_literal(plots::text), '::integer[])');
 	else
 		_array_text_p := '';
+	end if;
+
+	if refyearsets is not null then
+		_array_text_r := concat(' AND t_available_datasets.reference_year_set = ANY (', quote_literal(refyearsets::text), '::integer[])');
+	else
+		_array_text_r := '';
 	end if;
 
 	--raise notice 'variables: %',  _array_text_v;
@@ -256,6 +272,7 @@ with w_plot_var as not materialized (
 		and t_target_data.is_latest)
 	WHERE 	t_available_datasets.variable = ANY (' || _array_text_v || ') 
 			' || _array_text_p || '
+			' || _array_text_r || '
 )
 , w_node_sum as (
 	select
@@ -319,10 +336,12 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_target_attr(integer[], integer[], double precision, boolean) is
+comment on function @extschema@.fn_add_plot_target_attr(integer[], integer[], integer[], double precision, boolean) is
 'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
 Function input argument is:
  * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
+ * Array of plots -- plots (FKEY to f_p_plot.gid). If NULL all available plots are checked.
+ * Array of reference year sets -- reference year sets (FKEY to t_reference_year_set.id). If NULL all available reference year sets are checked.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:

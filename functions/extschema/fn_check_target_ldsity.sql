@@ -16,6 +16,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
     DECLARE
 		_vars int[];
 		_plots int[];
+		_refyearsets int[];
 		_errp json;
     BEGIN
 		IF (TG_OP = 'DELETE') THEN
@@ -33,8 +34,10 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 
 			select array_agg(distinct plot) into _plots from old_table;
 
+			select array_agg(distinct reference_year_set) into _refyearsets from old_table;
+
 			with w_err as (
-				select @extschema@.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
+				select @extschema@.fn_add_plot_target_attr(_vars, _plots, _refyearsets, 1e-6, true) as fn_err
 			)
 			, w_err_t as (
 				select (fn_err).* from w_err
@@ -78,8 +81,10 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 
 			select array_agg(distinct plot) into _plots from new_table;
 
+			select array_agg(distinct reference_year_set) into _refyearsets from new_table;
+
 			with w_err as (
-				select @extschema@.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
+				select @extschema@.fn_add_plot_target_attr(_vars, _plots, _refyearsets, 1e-6, true) as fn_err
 			)
 			, w_err_t as (
 				select (fn_err).* from w_err
@@ -123,8 +128,10 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 
 			select array_agg(distinct plot) into _plots from new_table;
 
+			select array_agg(distinct reference_year_set) into _refyearsets from new_table;
+
 			with w_err as (
-				select @extschema@.fn_add_plot_target_attr(_vars, _plots, 1e-6, true) as fn_err
+				select @extschema@.fn_add_plot_target_attr(_vars, _plots, _refyearsets, 1e-6, true) as fn_err
 			)
 			, w_err_t as (
 				select (fn_err).* from w_err
