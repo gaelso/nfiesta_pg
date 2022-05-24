@@ -171,5 +171,3 @@ CREATE TRIGGER trg__target_data__del
     AFTER DELETE ON @extschema@.t_target_data
     REFERENCING OLD TABLE AS old_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
-
-

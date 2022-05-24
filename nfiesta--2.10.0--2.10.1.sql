@@ -186,9 +186,6 @@ CREATE TRIGGER trg__target_data__del
     AFTER DELETE ON @extschema@.t_target_data
     REFERENCING OLD TABLE AS old_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
-
-
-
 -- </function>
 
 DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer[], double precision, boolean);
@@ -239,7 +236,8 @@ BEGIN
 		_array_text_p := '';
 	end if;
 
-	--raise notice 'variables: %',  _array_text;
+	--raise notice 'variables: %',  _array_text_v;
+	--raise notice 'plots: %',  _array_text_p;
 	_complete_query := '
 with w_plot_var as not materialized (
 	select
@@ -269,6 +267,7 @@ with w_plot_var as not materialized (
 		v_variable_hierarchy.edges as edges_def
 	from w_plot_var
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable)
+	where v_variable_hierarchy.node = ANY (' || _array_text_v || ') and (v_variable_hierarchy.edges && ' || _array_text_v || ')
 )
 , w_edge_sum as (
 	select

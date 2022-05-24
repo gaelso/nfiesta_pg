@@ -47618,3 +47618,162 @@ order by plot, variable;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
+---------------------------------------------------------------------------------------
+/*
+select * from nfiesta_test.t_target_data where plot = 5;
+select * from nfiesta_test.v_variable_hierarchy where node = 1 or 1 = any (edges);
+*/
+delete from nfiesta_test.t_target_data where id = 3;
+ERROR:  fn_check_t_target_data -- delete -- plot level local densities are not additive:
+					checked vars: {1,2,3,7,8}, checked plots: {5}, 
+					found err plots: 
+					[
+    {
+        "diff": null,
+        "plot": 5,
+        "ldsity": 0,
+        "variable": 1,
+        "ldsity_sum": null,
+        "variables_def": [
+            7,
+            8
+        ],
+        "variables_found": [
+            null
+        ],
+        "reference_year_set": 2
+    },
+    {
+        "diff": 1,
+        "plot": 5,
+        "ldsity": 1,
+        "variable": 3,
+        "ldsity_sum": 0,
+        "variables_def": [
+            1,
+            2
+        ],
+        "variables_found": [
+            1,
+            2
+        ],
+        "reference_year_set": 2
+    }
+]
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 46 at RAISE
+/*
+select * from nfiesta_test.t_target_data where id = 3 or id = 4;
+select * from nfiesta_test.v_variable_hierarchy where node in (1,3) or ARRAY[1,3] && edges;
+*/
+update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
+ERROR:  fn_check_t_target_data -- update -- plot level local densities are not additive:
+					checked vars: {1,2,3,7,8,11,12}, checked plots: {5}, 
+					found err plots: 
+					[
+    {
+        "diff": null,
+        "plot": 5,
+        "ldsity": 13,
+        "variable": 1,
+        "ldsity_sum": null,
+        "variables_def": [
+            7,
+            8
+        ],
+        "variables_found": [
+            null
+        ],
+        "reference_year_set": 2
+    },
+    {
+        "diff": null,
+        "plot": 5,
+        "ldsity": 13,
+        "variable": 3,
+        "ldsity_sum": null,
+        "variables_def": [
+            11,
+            12
+        ],
+        "variables_found": [
+            null
+        ],
+        "reference_year_set": 2
+    }
+]
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 91 at RAISE
+update nfiesta_test.t_target_data set is_latest=false where id in (23133, 23131);
+ERROR:  fn_check_t_target_data -- update -- plot level local densities are not additive:
+					checked vars: {1,7,8}, checked plots: {8155}, 
+					found err plots: 
+					[
+    {
+        "diff": 0.5,
+        "plot": 8155,
+        "ldsity": 1,
+        "variable": 1,
+        "ldsity_sum": 0.5,
+        "variables_def": [
+            7,
+            8
+        ],
+        "variables_found": [
+            7,
+            8
+        ],
+        "reference_year_set": 3
+    }
+]
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 91 at RAISE
+/*
+select * from 
+sdesign.f_p_plot inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id) 
+inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster) 
+where panel = 3 order by f_p_plot.gid limit 5;
+*/
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__del;
+delete from nfiesta_test.t_target_data where id in (23133, 23134);
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
+insert into nfiesta_test.t_target_data (id, plot, value, reference_year_set, variable, value_inserted, is_latest) 
+values (23133, 8155, 0.5, 3, 8, now(), true), 
+(23134, 8155, 0.51, 3, 7, now(), true);
+ERROR:  fn_check_t_target_data -- insert -- plot level local densities are not additive:
+					checked vars: {1,7,8}, checked plots: {8155}, 
+					found err plots: 
+					[
+    {
+        "diff": 0.010000000000000009,
+        "plot": 8155,
+        "ldsity": 1,
+        "variable": 1,
+        "ldsity_sum": 1.01,
+        "variables_def": [
+            7,
+            8
+        ],
+        "variables_found": [
+            7,
+            8
+        ],
+        "reference_year_set": 3
+    }
+]
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 136 at RAISE
+insert into nfiesta_test.t_target_data (id, plot, value, reference_year_set, variable, value_inserted, is_latest) 
+values (23133, 8155, 0.5, 3, 8, now(), true), 
+(23134, 8155, 0.5, 3, 7, now(), true);
+----------------
+with w_plot_data as (
+        select *
+        from nfiesta_test.t_target_data
+        where plot = 8155 and reference_year_set = 3 and variable in (7,8)
+        order by variable
+)
+, w_plot_upd as (
+        update nfiesta_test.t_target_data set is_latest=false 
+	from w_plot_data 
+	where t_target_data.id = w_plot_data.id 
+	returning t_target_data.plot, t_target_data.reference_year_set, t_target_data.variable
+)
+insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest)
+select plot, 0.5, reference_year_set, variable, now(), true from w_plot_upd;

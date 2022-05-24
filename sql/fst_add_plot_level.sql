@@ -192,3 +192,55 @@ order by plot, variable;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
+
+---------------------------------------------------------------------------------------
+
+/*
+select * from nfiesta_test.t_target_data where plot = 5;
+select * from nfiesta_test.v_variable_hierarchy where node = 1 or 1 = any (edges);
+*/
+delete from nfiesta_test.t_target_data where id = 3;
+
+/*
+select * from nfiesta_test.t_target_data where id = 3 or id = 4;
+select * from nfiesta_test.v_variable_hierarchy where node in (1,3) or ARRAY[1,3] && edges;
+*/
+update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
+update nfiesta_test.t_target_data set is_latest=false where id in (23133, 23131);
+
+/*
+select * from 
+sdesign.f_p_plot inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id) 
+inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster) 
+where panel = 3 order by f_p_plot.gid limit 5;
+*/
+
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__del;
+delete from nfiesta_test.t_target_data where id in (23133, 23134);
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
+
+insert into nfiesta_test.t_target_data (id, plot, value, reference_year_set, variable, value_inserted, is_latest) 
+values (23133, 8155, 0.5, 3, 8, now(), true), 
+(23134, 8155, 0.51, 3, 7, now(), true);
+
+insert into nfiesta_test.t_target_data (id, plot, value, reference_year_set, variable, value_inserted, is_latest) 
+values (23133, 8155, 0.5, 3, 8, now(), true), 
+(23134, 8155, 0.5, 3, 7, now(), true);
+
+----------------
+
+with w_plot_data as (
+        select *
+        from nfiesta_test.t_target_data
+        where plot = 8155 and reference_year_set = 3 and variable in (7,8)
+        order by variable
+)
+, w_plot_upd as (
+        update nfiesta_test.t_target_data set is_latest=false 
+	from w_plot_data 
+	where t_target_data.id = w_plot_data.id 
+	returning t_target_data.plot, t_target_data.reference_year_set, t_target_data.variable
+)
+insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest)
+select plot, 0.5, reference_year_set, variable, now(), true from w_plot_upd;
+
