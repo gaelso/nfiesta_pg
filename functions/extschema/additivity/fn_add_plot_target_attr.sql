@@ -14,10 +14,11 @@
 
 -- Function: @extschema@.fn_add_plot_target_attr(integer)
 
--- DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer);
-
+-- DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer[], integer[], double precision, boolean);
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_target_attr(
 	IN variables integer[],
+	IN plots integer[] default NULL,
+	IN refyearsets integer[] default NULL,
 	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
 )
   RETURNS TABLE(
@@ -33,11 +34,27 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_target_attr(
 $BODY$
 DECLARE
 	_complete_query text;
-	_array_text text;
+	_array_text_v text;
+	_array_text_p text;
+	_array_text_r text;
+
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := concat(quote_literal(variables::text), '::integer[]');
-	--raise notice 'variables: %',  _array_text;
+	_array_text_v := concat(quote_literal(variables::text), '::integer[]');
+	if plots is not null then
+		_array_text_p := concat(' AND f_p_plot.gid = ANY (', quote_literal(plots::text), '::integer[])');
+	else
+		_array_text_p := '';
+	end if;
+
+	if refyearsets is not null then
+		_array_text_r := concat(' AND t_available_datasets.reference_year_set = ANY (', quote_literal(refyearsets::text), '::integer[])');
+	else
+		_array_text_r := '';
+	end if;
+
+	--raise notice 'variables: %',  _array_text_v;
+	--raise notice 'plots: %',  _array_text_p;
 	_complete_query := '
 with w_plot_var as not materialized (
 	select
@@ -54,7 +71,9 @@ with w_plot_var as not materialized (
 		and t_available_datasets.variable = t_target_data.variable
 		and t_available_datasets.reference_year_set = t_target_data.reference_year_set
 		and t_target_data.is_latest)
-	WHERE t_available_datasets.variable = ANY (' || _array_text || ')
+	WHERE 	t_available_datasets.variable = ANY (' || _array_text_v || ') 
+			' || _array_text_p || '
+			' || _array_text_r || '
 )
 , w_node_sum as (
 	select
@@ -66,6 +85,7 @@ with w_plot_var as not materialized (
 		v_variable_hierarchy.edges as edges_def
 	from w_plot_var
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable)
+	where v_variable_hierarchy.node = ANY (' || _array_text_v || ') and (v_variable_hierarchy.edges && ' || _array_text_v || ')
 )
 , w_edge_sum as (
 	select
@@ -117,10 +137,12 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_target_attr(integer[], double precision, boolean) is
+comment on function @extschema@.fn_add_plot_target_attr(integer[], integer[], integer[], double precision, boolean) is
 'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
 Function input argument is:
  * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
+ * Array of plots -- plots (FKEY to f_p_plot.gid). If NULL all available plots are checked.
+ * Array of reference year sets -- reference year sets (FKEY to t_reference_year_set.id). If NULL all available reference year sets are checked.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
