@@ -47660,7 +47660,7 @@ ERROR:  fn_check_t_target_data -- delete -- plot level local densities are not a
         "reference_year_set": 2
     }
 ]
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 46 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 49 at RAISE
 /*
 select * from nfiesta_test.t_target_data where id = 3 or id = 4;
 select * from nfiesta_test.v_variable_hierarchy where node in (1,3) or ARRAY[1,3] && edges;
@@ -47701,7 +47701,7 @@ ERROR:  fn_check_t_target_data -- update -- plot level local densities are not a
         "reference_year_set": 2
     }
 ]
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 91 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 96 at RAISE
 update nfiesta_test.t_target_data set is_latest=false where id in (23133, 23131);
 ERROR:  fn_check_t_target_data -- update -- plot level local densities are not additive:
 					checked vars: {1,7,8}, checked plots: {8155}, 
@@ -47724,7 +47724,7 @@ ERROR:  fn_check_t_target_data -- update -- plot level local densities are not a
         "reference_year_set": 3
     }
 ]
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 91 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 96 at RAISE
 /*
 select * from 
 sdesign.f_p_plot inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id) 
@@ -47758,7 +47758,7 @@ ERROR:  fn_check_t_target_data -- insert -- plot level local densities are not a
         "reference_year_set": 3
     }
 ]
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 136 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_check_t_target_data() line 143 at RAISE
 insert into nfiesta_test.t_target_data (id, plot, value, reference_year_set, variable, value_inserted, is_latest) 
 values (23133, 8155, 0.5, 3, 8, now(), true), 
 (23134, 8155, 0.5, 3, 7, now(), true);
