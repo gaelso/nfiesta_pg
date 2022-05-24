@@ -85,7 +85,7 @@ with w_plot_var as not materialized (
 		v_variable_hierarchy.edges as edges_def
 	from w_plot_var
 	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable)
-	where v_variable_hierarchy.node = ANY (' || _array_text_v || ') and (v_variable_hierarchy.edges && ' || _array_text_v || ')
+	where (v_variable_hierarchy.edges <@ ' || _array_text_v || ')
 )
 , w_edge_sum as (
 	select
