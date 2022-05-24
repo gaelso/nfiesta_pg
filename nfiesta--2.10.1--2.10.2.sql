@@ -12,8 +12,6 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-
-DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer[], integer[], double precision, boolean);
 -- <function name="fn_add_plot_target_attr" schema="sdesign" src="functions/extschema/additivity/fn_add_plot_target_attr.sql">
 --
 -- Copyright 2017, 2022 ÚHÚL
