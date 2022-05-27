@@ -12,9 +12,9 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-drop function @extschema@.fn_check_t_target_ldsity() cascade;
+drop function @extschema@.fn_check_t_target_data() cascade;
 
--- <function name="fn_check_t_target_ldsity" schema="extschema" src="functions/extschema/fn_check_target_ldsity.sql">
+-- <function name="fn_check_t_target_data" schema="extschema" src="functions/extschema/fn_check_t_target_data.sql">
 --
 -- Copyright 2021, 2022 ÚHÚL
 --
