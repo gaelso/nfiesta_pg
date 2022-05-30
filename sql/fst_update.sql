@@ -12,7 +12,44 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- update extension
---ALTER EXTENSION nfiesta UPDATE TO '2.6.19';
+-- update column metadata => add etl_join_id into JSON
+with
+w1 as	(
+		select
+				id,
+				((metadata->'cs')->'indikátor') as cs_indicator,
+				((metadata->'cs')->'stav nebo změna') as cs_state,
+                ((metadata->'cs')->'jednotka výstupu') as cs_unit,
+				((metadata->'en')->'indicator') as en_indicator,
+				((metadata->'en')->'state or change') as en_state,
+                ((metadata->'en')->'unit of result') as en_unit
+		from
+				nfiesta_test.c_target_variable
+		),
+w2 as	(
+		select
+				id,
+				json_build_object
+					(
+					'cs',json_build_object
+							(
+							'indikátor',cs_indicator,
+							'stav nebo změna',cs_state,
+							'jednotka výstupu',cs_unit,
+							'etl_join_id',id
+							),
+					'en',json_build_object
+							(
+							'indicator',en_indicator,
+                            'state or change',en_state,
+							'unit of result',en_unit,
+							'etl_join_id',id
+							)
+					) as metadata4update
+		from w1
+		)
+update nfiesta_test.c_target_variable set metadata = w2.metadata4update
+from w2 where w2.id = c_target_variable.id;
 
--- insert data to new tables (in changescript)
+-- check column metadata
+select jsonb_pretty(metadata::jsonb) from nfiesta_test.c_target_variable order by id;

@@ -31,7 +31,7 @@ with w_data as (
 )
 select
 	estimation_cell_label, t_stratum.stratum,
-	(((c_target_variable.metadata->'cs')->'indicator')->>'label'::varchar) as target_variable_label,
+	(((c_target_variable.metadata->'cs')->'indikátor')->>'label'::varchar) as target_variable_label,
 	c_area_domain_category.label as area_domain_category_label, c_sub_population_category.label as sub_population_category_label,
 	c_auxiliary_variable_category.label as auxiliary_variable_category_label,
 	param_area_code, model_description, force_synthetic,

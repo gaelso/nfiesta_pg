@@ -13,6 +13,78 @@
 --
 
 
+-------------------------------------------------------------------------------
+-- update column metadata => add information state or change and etl_join_id
+-------------------------------------------------------------------------------
+with
+w1 as	(
+		select
+				id,
+				state_or_change,
+				etl_join_id,
+				metadata,
+				((metadata->'cs')->'indikátor') as cs_indicator,
+				((metadata->'cs')->'jednotka výstupu') as cs_unit,
+				((metadata->'cs')->'definiční varianta') as cs_definition_variant,
+				((metadata->'cs')->'plošná doména') as cs_area_domain,
+				((metadata->'cs')->'populace') as cs_population,
+				((metadata->'cs')->'stav opravy dat') as cs_state,
+				((metadata->'en')->'indicator') as en_indicator,
+				((metadata->'en')->'unit of result') as en_unit,
+				((metadata->'en')->'definition variant') as en_definition_variant,
+				((metadata->'en')->'area domain') as en_area_domain,
+				((metadata->'en')->'population') as en_population,
+				((metadata->'en')->'state of data correction') as en_state
+		from
+				@extschema@.c_target_variable
+		),
+w2 as	(
+		select
+				id,
+				state_or_change,
+				etl_join_id,
+				metadata,
+				json_build_object
+					(
+					'cs',json_build_object
+							(
+							'indikátor',cs_indicator,
+							'jednotka výstupu',cs_unit,
+							'definiční varianta',cs_definition_variant,
+							'plošná doména',cs_area_domain,
+							'populace',cs_population,
+							'stav opravy dat',cs_state,
+							'stav nebo změna',
+									case when state_or_change = 1
+										then json_build_object('id',1,'label','stav','description','Stavová proměnná.')
+										else json_build_object('id',2,'label','změna','description','Změna proměnné - rozdíl dvou stavů.')
+									end,
+							'etl_join_id',etl_join_id
+							),
+					'en',json_build_object
+							(
+							'indicator',en_indicator,
+							'unit of result',en_unit,
+							'definition variant',en_definition_variant,
+							'area domain',en_area_domain,
+							'population',en_population,
+							'state of data correction',en_state,
+							'state or change',
+									case when state_or_change = 1
+										then json_build_object('id',1,'label','state','description','State variable.')
+										else json_build_object('id',2,'label','change','description','Change variable - difference of two states.')
+									end,
+							'etl_join_id',etl_join_id
+							)
+					) as metadata4update
+		from w1
+		)
+update @extschema@.c_target_variable set metadata = w2.metadata4update
+from w2 where w2.id = c_target_variable.id;
+-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------
+
+
 DROP VIEW @extschema@.v_conf_overview;
 
 
@@ -93,7 +165,7 @@ with w_confs AS MATERIALIZED (
 		coalesce(t_model.description, t_model_denom.description) as model_description,
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
 		t_variable.id as variable, t_variable.target_variable,
-		(((c_target_variable.metadata->'cs')->'indicator')->>'label'::varchar) as target_variable_label,
+		(((c_target_variable.metadata->'cs')->'indikátor')->>'label'::varchar) as target_variable_label,
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
 		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end
@@ -419,7 +491,7 @@ BEGIN
 	_target_label := (
 			SELECT		replace(
 						replace(
-							concat(coalesce(((t2.metadata->'cs')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+							concat(coalesce(((t2.metadata->'cs')->'indikátor')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 						'x,',''),
 					',x','') AS label
 			FROM		@extschema@.t_variable AS t1
@@ -534,7 +606,7 @@ END IF;
 _target_label := (
 		SELECT		replace(
 					replace(
-						concat(coalesce(((t2.metadata->'cs')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+						concat(coalesce(((t2.metadata->'cs')->'indikátor')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 					'x,',''),
 			       	',x','') AS label
 		FROM		@extschema@.t_variable AS t1
