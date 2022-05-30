@@ -13,7 +13,9 @@
 --
 
 -- Function: @extschema@.fn_1p_est_configuration(integer, integer, integer, varchar, integer)
+
 --DROP FUNCTION @extschema@.fn_1p_est_configuration(integer, integer, integer, character varying, integer);
+
 CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(
 		_panel_refyearset_group integer, 
 		_estimation_cell integer, _estimation_period integer, 
@@ -32,7 +34,7 @@ BEGIN
 	_target_label := (
 			SELECT		replace(
 						replace(
-							concat(coalesce(t2.etl_join_id,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+							concat(coalesce(((t2.metadata->'cs')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 						'x,',''),
 					',x','') AS label
 			FROM		@extschema@.t_variable AS t1
@@ -44,7 +46,7 @@ BEGIN
 				t1.id = _variable
 			);
 
-
+	/*
 	_change_variable := (
 			SELECT		CASE WHEN t3.id = 2 THEN true ELSE false END
 			FROM 		@extschema@.t_variable AS t1
@@ -52,6 +54,7 @@ BEGIN
 			LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
 			WHERE t1.id = _variable
 			);
+	*/
 		
 
 	_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = _estimation_cell);
