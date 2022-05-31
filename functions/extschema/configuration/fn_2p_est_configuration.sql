@@ -61,7 +61,7 @@ END IF;
 _target_label := (
 		SELECT		replace(
 					replace(
-						concat(coalesce(((t2.metadata->'cs')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+						concat(coalesce(((t2.metadata->'cs')->'indikátor')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 					'x,',''),
 			       	',x','') AS label
 		FROM		@extschema@.t_variable AS t1
