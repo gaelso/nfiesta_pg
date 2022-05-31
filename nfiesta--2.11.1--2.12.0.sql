@@ -92,6 +92,9 @@ ALTER TABLE  @extschema@.c_target_variable DROP COLUMN state_or_change;
 ALTER TABLE  @extschema@.c_target_variable DROP COLUMN etl_join_id;
 
 
+DROP TABLE @extschema@.c_state_or_change;
+
+
 -- <view name="v_conf_overview" schema="extschema" src="views/extschema/v_conf_overview.sql">
 --
 -- Copyright 2017, 2022 ÚHÚL

@@ -20,10 +20,6 @@
 --
 \set srcdir `echo $SRC_DIR`
 --
--- Data for Name: c_state_or_change; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-COPY nfiesta_test.c_state_or_change  FROM stdin;
---
 -- Data for Name: c_topic; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 COPY nfiesta_test.c_topic  FROM stdin;
@@ -373,15 +369,6 @@ SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_id_seq', (select max(id
  setval 
 --------
     127
-(1 row)
-
---
--- Name: c_state_or_change_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-SELECT pg_catalog.setval('nfiesta_test.c_state_or_change_id_seq', (select max(id) from nfiesta_test.c_state_or_change), true);
- setval 
---------
-      2
 (1 row)
 
 --

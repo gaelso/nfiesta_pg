@@ -22,15 +22,6 @@
 \set srcdir `echo $SRC_DIR`
 
 --
--- Data for Name: c_state_or_change; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-COPY nfiesta_test.c_state_or_change  FROM stdin;
-1	state	State variable.	\N	\N
-2	change	Change variable - difference of two states.	\N	\N
-\.
-
---
 -- Data for Name: c_topic; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -568,13 +559,6 @@ SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_collection_id_seq', (se
 --
 
 SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_id_seq', (select max(id) from nfiesta_test.c_estimation_cell), true);
-
-
---
--- Name: c_state_or_change_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-
-SELECT pg_catalog.setval('nfiesta_test.c_state_or_change_id_seq', (select max(id) from nfiesta_test.c_state_or_change), true);
 
 
 --
