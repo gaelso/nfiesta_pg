@@ -1,0 +1,685 @@
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+-- DATA DISCLAIMER
+-- Any results produced on the basis of openly published Czech National Forest Inventory (CZNFI) sample data
+-- do not reflect the true status or changes within any geographical area of the Czech Republic,
+-- at, during or between any time occasion(s).
+-- In particular, any such results must not be presented or interpreted as an alternative to any information published by CZNFI,
+-- be it a past or future CZNFI publication.
+--
+-- check_TARGET_VARIABLE
+select * from nfiesta_test.fn_etl_check_target_variable
+(
+json_build_object
+	(
+	'cs',json_build_object
+			(
+			'indikator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',4
+			),
+	'en',json_build_object
+			(
+			'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',4
+			)
+	)
+);
+ fn_etl_check_target_variable 
+------------------------------
+                             
+(1 row)
+
+-- import_TARGET_VARIABLE
+select * from nfiesta_test.fn_etl_import_target_variable
+(
+json_build_object
+	(
+	'cs',json_build_object
+			(
+			'indikator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			),
+	'en',json_build_object
+			(
+			'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			)
+	)
+);
+ fn_etl_import_target_variable 
+-------------------------------
+                             5
+(1 row)
+
+-- check_c_target_variable
+select id, metadata from nfiesta_test.c_target_variable order by id;
+ id |                                                                                                                                                                                                                                                                        metadata                                                                                                                                                                                                                                                                        
+----+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  1 | {"cs" : {"indikátor" : {"label" : "forest area", "description" : "Forest area."}, "stav nebo změna" : {"label" : "state", "description" : "State."}, "jednotka výstupu" : {"label" : "ha", "description" : "Hectare."}, "etl_join_id" : 1}, "en" : {"indicator" : {"label" : "forest area", "description" : "Forest area."}, "state or change" : {"label" : "state", "description" : "State."}, "unit of result" : {"label" : "ha", "description" : "Hectare."}, "etl_join_id" : 1}}
+  2 | {"cs" : {"indikátor" : {"label" : "area of geographical domain", "description" : "Area of geographical domain."}, "stav nebo změna" : {"label" : "state", "description" : "State."}, "jednotka výstupu" : {"label" : "ha", "description" : "Hectare."}, "etl_join_id" : 2}, "en" : {"indicator" : {"label" : "area of geographical domain", "description" : "Area of geographical domain."}, "state or change" : {"label" : "state", "description" : "State."}, "unit of result" : {"label" : "ha", "description" : "Hectare."}, "etl_join_id" : 2}}
+  3 | {"cs" : {"indikátor" : {"label" : "forest biomass", "description" : "Forest biomass."}, "stav nebo změna" : {"label" : "state", "description" : "State."}, "jednotka výstupu" : {"label" : "t", "description" : "Tonne."}, "etl_join_id" : 3}, "en" : {"indicator" : {"label" : "forest biomass", "description" : "Forest biomass."}, "state or change" : {"label" : "state", "description" : "State."}, "unit of result" : {"label" : "t", "description" : "Tonne."}, "etl_join_id" : 3}}
+  4 | {"cs" : {"indikátor" : {"label" : "growing stock", "description" : "Growing stock."}, "stav nebo změna" : {"label" : "state", "description" : "State."}, "jednotka výstupu" : {"label" : "m3", "description" : "Cubic metre."}, "etl_join_id" : 4}, "en" : {"indicator" : {"label" : "growing stock", "description" : "Growing stock."}, "state or change" : {"label" : "state", "description" : "State."}, "unit of result" : {"label" : "m3", "description" : "Cubic metre."}, "etl_join_id" : 4}}
+  5 | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}}
+(5 rows)
+
+-- check_TARGET_VARIABLE
+select * from nfiesta_test.fn_etl_check_target_variable
+(
+json_build_object
+	(
+	'cs',json_build_object
+			(
+			'indikator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			),
+	'en',json_build_object
+			(
+			'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			)
+	)
+);
+ fn_etl_check_target_variable 
+------------------------------
+                            5
+(1 row)
+
+-- check_VARIABLES
+with
+w1 as	(
+		select 'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc								union all
+		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'les podle SLHP'::varchar as vadc, 'null'::varchar as vspc		union all
+		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'neles podle SLHP'::varchar as vadc, 'null'::varchar as vspc	
+		),
+w2 as	(
+		select json_build_object
+			(
+			'target_variable',1,
+			'reference_year_sets',array['2011 - 2015'],
+			'panels',array['NFRD11- 1plot, s2a','NFRD13- 1plot, s2a','NFRD14- 1plot, s2a'],
+			'country','CZ',
+			'variables',json_agg(json_build_object(
+								'area_domain',  w1.vad,
+								'sub_population',  w1.vsp,
+								'area_domain_category', w1.vadc,
+								'sub_population_category', w1.vspc))
+			) as res from w1
+		)
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w2.res))::jsonb) from w2;
+                 jsonb_pretty                  
+-----------------------------------------------
+ [                                            +
+     {                                        +
+         "area_domain": "land registry",      +
+         "sub_population": "null",            +
+         "area_domain_category": "forest",    +
+         "sub_population_category": "null"    +
+     },                                       +
+     {                                        +
+         "area_domain": "land registry",      +
+         "sub_population": "null",            +
+         "area_domain_category": "non-forest",+
+         "sub_population_category": "null"    +
+     }                                        +
+ ]
+(1 row)
+
+	
+	
+-- check_AREA_DOMAIN
+select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
+ id | etl_id 
+----+--------
+ 10 |      1
+(1 row)
+
+select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
+ id | etl_id 
+----+--------
+ 10 |       
+(1 row)
+
+	
+	
+-- import_AREA_DOMAIN
+select * from nfiesta_test.fn_etl_import_area_domain
+	(
+	11,
+	'land tenure (4 categories)'::varchar,
+	'The land tenure (according to the Land Use Registry) aggregated into 4 categories.'::text,
+	'land tenure (4 categories)'::varchar,
+	'The land tenure (according to the Land Use Registry) aggregated into 4 categories.'::text
+	);
+ id | etl_id 
+----+--------
+ 11 |      2
+(1 row)
+
+-- check_c_area_domain
+select id, label, description, label_en, description_en from nfiesta_test.c_area_domain order by id;
+ id |           label            |                                    description                                     |          label_en          |                                   description_en                                   
+----+----------------------------+------------------------------------------------------------------------------------+----------------------------+------------------------------------------------------------------------------------
+  1 | land registry              | Land use indicated by land registry.                                               |                            | 
+  2 | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories.
+(2 rows)
+
+-- check_AREA_DOMAIN_CATEGORY
+select id, etl_id from nfiesta_test.fn_etl_check_area_domain_category(11,1,'non-forest');
+ id | etl_id 
+----+--------
+ 11 |      2
+(1 row)
+
+select id, etl_id from nfiesta_test.fn_etl_check_area_domain_category(11,1,'non_forest');
+ id | etl_id 
+----+--------
+ 11 |       
+(1 row)
+
+-- import_AREA_DOMAIN_CATEGORY => I. category
+select * from nfiesta_test.fn_etl_import_area_domain_category(21,2,'state'::varchar,'State.'::text,'state'::varchar,'State.'::text);
+ id | etl_id 
+----+--------
+ 21 |      3
+(1 row)
+
+-- import_AREA_DOMAIN_CATEGORY => II. category
+select * from nfiesta_test.fn_etl_import_area_domain_category(22,2,'municipal'::varchar,'Municipal.'::text,'municipal'::varchar,'Municipal.'::text);
+ id | etl_id 
+----+--------
+ 22 |      4
+(1 row)
+
+-- import_AREA_DOMAIN_CATEGORY => III. category
+select * from nfiesta_test.fn_etl_import_area_domain_category(23,2,'private and ecclesiastical'::varchar,'Private and ecclesiastical.'::text,'private and ecclesiastical'::varchar,'Private and ecclesiastical.'::text);
+ id | etl_id 
+----+--------
+ 23 |      5
+(1 row)
+
+-- import_AREA_DOMAIN_CATEGORY => IV. category
+select * from nfiesta_test.fn_etl_import_area_domain_category(24,2,'not identified'::varchar,'Not identified.'::text,'not identified'::varchar,'Not identified.'::text);
+ id | etl_id 
+----+--------
+ 24 |      6
+(1 row)
+
+-- check_c_area_domain_category
+select id, area_domain, label, description, label_en, description_en from nfiesta_test.c_area_domain_category order by id;
+ id | area_domain |           label            |                         description                         |          label_en          |       description_en        
+----+-------------+----------------------------+-------------------------------------------------------------+----------------------------+-----------------------------
+  1 |           1 | forest                     | Forest area indicated by land registry. (CZ. PUPFL)         |                            | 
+  2 |           1 | non-forest                 | Non-forest area indicated by land registry (CZ. non-PUPFL). |                            | 
+  3 |           2 | state                      | State.                                                      | state                      | State.
+  4 |           2 | municipal                  | Municipal.                                                  | municipal                  | Municipal.
+  5 |           2 | private and ecclesiastical | Private and ecclesiastical.                                 | private and ecclesiastical | Private and ecclesiastical.
+  6 |           2 | not identified             | Not identified.                                             | not identified             | Not identified.
+(6 rows)
+
+-- check_SUB_POPULATION
+select id, etl_id from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
+ id | etl_id 
+----+--------
+ 20 |      1
+(1 row)
+
+select id, etl_id from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
+ id | etl_id 
+----+--------
+ 20 |       
+(1 row)
+
+-- import_SUB_POPULATION
+select * from nfiesta_test.fn_etl_import_sub_population
+	(
+	11,
+	'group of 14 woody species (according to Annex to Decree 84/1996 Coll.)'::varchar,
+	'The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).'::text,
+	'group of 14 woody species (according to Annex to Decree 84/1996 Coll.)'::varchar,
+	'The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).'::text
+	);
+ id | etl_id 
+----+--------
+ 11 |      2
+(1 row)
+
+-- check_c_sub_population
+select id, label, description, label_en, description_en from nfiesta_test.c_sub_population order by id;
+ id |                                 label                                  |                                 description                                 |                                label_en                                |                               description_en                                
+----+------------------------------------------------------------------------+-----------------------------------------------------------------------------+------------------------------------------------------------------------+-----------------------------------------------------------------------------
+  1 | coniferous or deciduous                                                | Coniferous or deciduous.                                                    |                                                                        | 
+  2 | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).
+(2 rows)
+
+-- check_SUB_POPULATION_CATEGORY
+select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'deciduous');
+ id | etl_id 
+----+--------
+ 11 |      2
+(1 row)
+
+select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'Deciduous');
+ id | etl_id 
+----+--------
+ 11 |       
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => I. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(1,2,'norway spruce'::varchar,'Norway spruce.'::text,'norway spruce'::varchar,'Norway spruce.'::text);
+ id | etl_id 
+----+--------
+  1 |      3
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => II. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(2,2,'european silver fir'::varchar,'European silver fir.'::text,'european silver fir'::varchar,'European silver fir.'::text);
+ id | etl_id 
+----+--------
+  2 |      4
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => III. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(3,2,'scots pine'::varchar,'Scots pine.'::text,'scots pine'::varchar,'Scots pine.'::text);
+ id | etl_id 
+----+--------
+  3 |      5
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => IV. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(4,2,'european larch'::varchar,'European larch.'::text,'european larch'::varchar,'European larch.'::text);
+ id | etl_id 
+----+--------
+  4 |      6
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => V. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(5,2,'other coniferous'::varchar,'Other coniferous.'::text,'other coniferous'::varchar,'Other coniferous.'::text);
+ id | etl_id 
+----+--------
+  5 |      7
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => VI. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(6,2,'european beech'::varchar,'European beech.'::text,'european beech'::varchar,'European beech.'::text);
+ id | etl_id 
+----+--------
+  6 |      8
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => VII. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(7,2,'oak species'::varchar,'Oak species.'::text,'oak species'::varchar,'Oak species.'::text);
+ id | etl_id 
+----+--------
+  7 |      9
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => VIII. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(8,2,'uropean hornbeam'::varchar,'European hornbeam.'::text,'european hornbeam'::varchar,'European hornbeam.'::text);
+ id | etl_id 
+----+--------
+  8 |     10
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => IX. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(9,2,'maple species'::varchar,'Maple species.'::text,'maple species'::varchar,'Maple species.'::text);
+ id | etl_id 
+----+--------
+  9 |     11
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => X. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(10,2,'ash species'::varchar,'Ash species.'::text,'ash species'::varchar,'Ash species.'::text);
+ id | etl_id 
+----+--------
+ 10 |     12
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => XI. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(11,2,'alder species'::varchar,'Alder species.'::text,'alder species'::varchar,'Alder species.'::text);
+ id | etl_id 
+----+--------
+ 11 |     13
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => XII. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(12,2,'birch species'::varchar,'Birch species.'::text,'birch species'::varchar,'Birch species.'::text);
+ id | etl_id 
+----+--------
+ 12 |     14
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => XIII. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(13,2,'other hardwood broad'::varchar,'Other hardwood broad.'::text,'other hardwood broad'::varchar,'Other hardwood broad.'::text);
+ id | etl_id 
+----+--------
+ 13 |     15
+(1 row)
+
+-- import_SUB_POPULATION_CATEGORY => XIV. category
+select * from nfiesta_test.fn_etl_import_sub_population_category(14,2,'other softwood broad'::varchar,'Other softwood broad.'::text,'other softwood broad'::varchar,'Other softwood broad.'::text);
+ id | etl_id 
+----+--------
+ 14 |     16
+(1 row)
+
+-- check_c_sub_population_category
+select id, sub_population, label, description, label_en, description_en from nfiesta_test.c_sub_population_category order by id;
+ id | sub_population |        label         |      description      |       label_en       |    description_en     
+----+----------------+----------------------+-----------------------+----------------------+-----------------------
+  1 |              1 | coniferous           | Coniferous.           |                      | 
+  2 |              1 | deciduous            | Deciduous.            |                      | 
+  3 |              2 | norway spruce        | Norway spruce.        | norway spruce        | Norway spruce.
+  4 |              2 | european silver fir  | European silver fir.  | european silver fir  | European silver fir.
+  5 |              2 | scots pine           | Scots pine.           | scots pine           | Scots pine.
+  6 |              2 | european larch       | European larch.       | european larch       | European larch.
+  7 |              2 | other coniferous     | Other coniferous.     | other coniferous     | Other coniferous.
+  8 |              2 | european beech       | European beech.       | european beech       | European beech.
+  9 |              2 | oak species          | Oak species.          | oak species          | Oak species.
+ 10 |              2 | uropean hornbeam     | European hornbeam.    | european hornbeam    | European hornbeam.
+ 11 |              2 | maple species        | Maple species.        | maple species        | Maple species.
+ 12 |              2 | ash species          | Ash species.          | ash species          | Ash species.
+ 13 |              2 | alder species        | Alder species.        | alder species        | Alder species.
+ 14 |              2 | birch species        | Birch species.        | birch species        | Birch species.
+ 15 |              2 | other hardwood broad | Other hardwood broad. | other hardwood broad | Other hardwood broad.
+ 16 |              2 | other softwood broad | Other softwood broad. | other softwood broad | Other softwood broad.
+(16 rows)
+
+-- get_TOPICS
+select * from nfiesta_test.fn_etl_get_topics();
+ id |         label         |         description         | label_en | description_en 
+----+-----------------------+-----------------------------+----------+----------------
+  1 | areal variable        | Areal variable.             |          | 
+  2 | productive indicators | Indicators of productivity. |          | 
+(2 rows)
+
+-- save_TOPIC
+select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1)','Forest resources (FE/C1).','forest resources (FE/C1)','Forest resources (FE/C1).');
+ fn_etl_save_topic 
+-------------------
+                 3
+(1 row)
+
+-- get_TOPICS
+select * from nfiesta_test.fn_etl_get_topics();
+ id |          label           |         description         |         label_en         |      description_en       
+----+--------------------------+-----------------------------+--------------------------+---------------------------
+  1 | areal variable           | Areal variable.             |                          | 
+  2 | productive indicators    | Indicators of productivity. |                          | 
+  3 | forest resources (FE/C1) | Forest resources (FE/C1).   | forest resources (FE/C1) | Forest resources (FE/C1).
+(3 rows)
+
+-- get_TARGET_VARIABLE2TOPIC
+select * from nfiesta_test.fn_etl_get_target_varible2topic(1);
+ id |     label      |   description   | label_en | description_en 
+----+----------------+-----------------+----------+----------------
+  1 | areal variable | Areal variable. |          | 
+(1 row)
+
+-- save_TARGET_VARIABLE2TOPIC
+select * from nfiesta_test.fn_etl_save_target_varible2topic(1,3);
+ fn_etl_save_target_varible2topic 
+----------------------------------
+                                5
+(1 row)
+
+-- get_TARGET_VARIABLE2TOPIC
+select * from nfiesta_test.fn_etl_get_target_varible2topic(1);
+ id |          label           |        description        |         label_en         |      description_en       
+----+--------------------------+---------------------------+--------------------------+---------------------------
+  1 | areal variable           | Areal variable.           |                          | 
+  3 | forest resources (FE/C1) | Forest resources (FE/C1). | forest resources (FE/C1) | Forest resources (FE/C1).
+(2 rows)
+
+-- check_t_variable
+select id, target_variable, sub_population_category, area_domain_category, auxiliary_variable_category from nfiesta_test.t_variable order by id;
+ id | target_variable | sub_population_category | area_domain_category | auxiliary_variable_category 
+----+-----------------+-------------------------+----------------------+-----------------------------
+  1 |               1 |                         |                    1 |                            
+  2 |               1 |                         |                    2 |                            
+  3 |               1 |                         |                      |                            
+  4 |               2 |                         |                      |                            
+  5 |                 |                         |                      |                           1
+  6 |                 |                         |                      |                           2
+(6 rows)
+
+-- import_VARIABLE
+with
+w1 as	(
+		select 5 as target_variable, 0 as area_domain_category, 0 as sub_population_category	union all
+		select 5 as target_variable, 0 as area_domain_category, 1 as sub_population_category	union all
+		select 5 as target_variable, 0 as area_domain_category, 2 as sub_population_category
+		),
+w2 as	(
+		select json_agg
+				(json_build_object
+							(
+								'target_variable', w1.target_variable,
+								'area_domain_category', w1.area_domain_category,
+								'sub_population_category', w1.sub_population_category
+							)
+				) as res from w1
+		)
+select (nfiesta_test.fn_etl_import_variable(w2.res)) from w2;
+            fn_etl_import_variable             
+-----------------------------------------------
+ The 3 new rows were inserted into t_variable.
+(1 row)
+
+-- check_t_variable
+select id, target_variable, sub_population_category, area_domain_category, auxiliary_variable_category from nfiesta_test.t_variable order by id;
+ id | target_variable | sub_population_category | area_domain_category | auxiliary_variable_category 
+----+-----------------+-------------------------+----------------------+-----------------------------
+  1 |               1 |                         |                    1 |                            
+  2 |               1 |                         |                    2 |                            
+  3 |               1 |                         |                      |                            
+  4 |               2 |                         |                      |                            
+  5 |                 |                         |                      |                           1
+  6 |                 |                         |                      |                           2
+  7 |               5 |                       1 |                      |                            
+  8 |               5 |                       2 |                      |                            
+  9 |               5 |                         |                      |                            
+(9 rows)
+
+-- check_t_variable_hierarchy
+select id, variable, variable_superior from nfiesta_test.t_variable_hierarchy order by id;
+ id | variable | variable_superior 
+----+----------+-------------------
+  1 |        1 |                 3
+  2 |        2 |                 3
+(2 rows)
+
+-- import_VARIABLE_HIERARCHY
+with
+w1 as	(
+		select 5 as target_variable, 1 as sub_population_category, 0 as area_domain_category, 0 as sub_population_category_superior, 0 as area_domain_category_superior	union all
+		select 5 as target_variable, 2 as sub_population_category, 0 as area_domain_category, 0 as sub_population_category_superior, 0 as area_domain_category_superior
+		),
+w2 as	(
+		select json_agg
+				(json_build_object
+							(
+								'target_variable', w1.target_variable,
+								'sub_population_category', w1.sub_population_category,
+								'area_domain_category', w1.area_domain_category,
+								'sub_population_category_superior', w1.sub_population_category_superior,
+								'area_domain_category_superior', w1.area_domain_category_superior							
+							)
+				) as res from w1
+		)
+select (nfiesta_test.fn_etl_import_variable_hierarchy(w2.res)) from w2;
+            fn_etl_import_variable_hierarchy             
+---------------------------------------------------------
+ The 2 new rows were inserted into t_variable_hierarchy.
+(1 row)
+
+-- check_t_variable_hierarchy
+select id, variable, variable_superior from nfiesta_test.t_variable_hierarchy order by id;
+ id | variable | variable_superior 
+----+----------+-------------------
+  1 |        1 |                 3
+  2 |        2 |                 3
+  3 |        7 |                 9
+  4 |        8 |                 9
+(4 rows)
+
+-- check_t_available_datasets
+select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by id;
+ id | panel | reference_year_set | variable 
+----+-------+--------------------+----------
+  1 |     2 |                  2 |        1
+  2 |     2 |                  2 |        2
+  3 |     2 |                  2 |        3
+  4 |     2 |                  2 |        4
+  5 |     1 |                  2 |        1
+  6 |     1 |                  2 |        2
+  7 |     1 |                  2 |        3
+  8 |     1 |                  2 |        4
+  9 |     7 |                  3 |        1
+ 10 |     7 |                  3 |        2
+ 11 |     7 |                  3 |        3
+ 12 |     7 |                  3 |        4
+ 13 |     3 |                  3 |        1
+ 14 |     3 |                  3 |        2
+ 15 |     3 |                  3 |        3
+ 16 |     3 |                  3 |        4
+ 17 |     5 |                  3 |        1
+ 18 |     5 |                  3 |        2
+ 19 |     5 |                  3 |        3
+ 20 |     5 |                  3 |        4
+ 21 |     2 |                    |        5
+ 22 |     2 |                    |        6
+ 23 |     1 |                    |        5
+ 24 |     1 |                    |        6
+ 25 |     7 |                    |        5
+ 26 |     7 |                    |        6
+ 27 |     3 |                    |        5
+ 28 |     3 |                    |        6
+ 29 |     4 |                    |        5
+ 30 |     4 |                    |        6
+ 31 |     5 |                    |        5
+ 32 |     5 |                    |        6
+ 33 |     6 |                    |        5
+ 34 |     6 |                    |        6
+(34 rows)
+
+-- check_t_target_data 
+select id, plot, value, reference_year_set, variable, is_latest from nfiesta_test.t_target_data where plot = 8155 order by id;
+  id   | plot | value | reference_year_set | variable | is_latest 
+-------+------+-------+--------------------+----------+-----------
+ 13580 | 8155 |     1 |                  3 |        1 | t
+ 13581 | 8155 |     1 |                  3 |        3 | t
+ 13582 | 8155 |     1 |                  3 |        4 | t
+(3 rows)
+
+-- import_LDSITY_VALUES
+with
+w1 as	(
+		select 8155 as plot, 'NFRD11- 1plot, s2a' as panel, 2936.547670750836 as value, 'CZ' as country, 5 as target_variable, '2011 - 2015' as reference_year_set, 0 as area_domain_category, 0 as sub_population_category		union all
+		select 8155 as plot, 'NFRD11- 1plot, s2a' as panel, 2936.547670750836 as value, 'CZ' as country, 5 as target_variable, '2011 - 2015' as reference_year_set, 0 as area_domain_category, 1 as sub_population_category		union all
+		select 8155 as plot, 'NFRD11- 1plot, s2a' as panel,    0.0 			  as value, 'CZ' as country, 5 as target_variable, '2011 - 2015' as reference_year_set, 0 as area_domain_category, 2 as sub_population_category	
+		),
+w2 as	(
+		select json_agg
+				(json_build_object
+							(
+								'plot', w1.plot,
+								'panel', w1.panel,
+								'value', w1.value,
+								'country', w1.country,
+								'target_variable', w1.target_variable,
+								'reference_year_set', w1.reference_year_set,
+								'area_domain_category', w1.area_domain_category,
+								'sub_population_category', w1.sub_population_category
+							)
+				) as res from w1
+		)		
+select (nfiesta_test.fn_etl_import_ldsity_values(w2.res)) from w2;
+NOTICE:  fn_check_t_target_data -- update -- additivity check was skiped: 
+						* 0 rows edited (next line displays NULL)
+						* corresponding variable hierarchy not found (next line displays array)
+						new_table variables: <NULL>
+                                         fn_etl_import_ldsity_values                                          
+--------------------------------------------------------------------------------------------------------------
+ The 3 new local densities were inserted for 1 plots. The 3 new rows were inserted into t_available_datasets.
+(1 row)
+
+	
+	
+-- check_t_available_datasets
+select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by id;
+ id | panel | reference_year_set | variable 
+----+-------+--------------------+----------
+  1 |     2 |                  2 |        1
+  2 |     2 |                  2 |        2
+  3 |     2 |                  2 |        3
+  4 |     2 |                  2 |        4
+  5 |     1 |                  2 |        1
+  6 |     1 |                  2 |        2
+  7 |     1 |                  2 |        3
+  8 |     1 |                  2 |        4
+  9 |     7 |                  3 |        1
+ 10 |     7 |                  3 |        2
+ 11 |     7 |                  3 |        3
+ 12 |     7 |                  3 |        4
+ 13 |     3 |                  3 |        1
+ 14 |     3 |                  3 |        2
+ 15 |     3 |                  3 |        3
+ 16 |     3 |                  3 |        4
+ 17 |     5 |                  3 |        1
+ 18 |     5 |                  3 |        2
+ 19 |     5 |                  3 |        3
+ 20 |     5 |                  3 |        4
+ 21 |     2 |                    |        5
+ 22 |     2 |                    |        6
+ 23 |     1 |                    |        5
+ 24 |     1 |                    |        6
+ 25 |     7 |                    |        5
+ 26 |     7 |                    |        6
+ 27 |     3 |                    |        5
+ 28 |     3 |                    |        6
+ 29 |     4 |                    |        5
+ 30 |     4 |                    |        6
+ 31 |     5 |                    |        5
+ 32 |     5 |                    |        6
+ 33 |     6 |                    |        5
+ 34 |     6 |                    |        6
+ 35 |     3 |                  3 |        7
+ 36 |     3 |                  3 |        8
+ 37 |     3 |                  3 |        9
+(37 rows)
+
+-- check_t_target_data 
+select id, plot, value, reference_year_set, variable, is_latest from nfiesta_test.t_target_data where plot = 8155 order by id;
+  id   | plot |       value       | reference_year_set | variable | is_latest 
+-------+------+-------------------+--------------------+----------+-----------
+ 13580 | 8155 |                 1 |                  3 |        1 | t
+ 13581 | 8155 |                 1 |                  3 |        3 | t
+ 13582 | 8155 |                 1 |                  3 |        4 | t
+ 23133 | 8155 | 2936.547670750836 |                  3 |        7 | t
+ 23134 | 8155 |                 0 |                  3 |        8 | t
+ 23135 | 8155 | 2936.547670750836 |                  3 |        9 | t
+(6 rows)
+

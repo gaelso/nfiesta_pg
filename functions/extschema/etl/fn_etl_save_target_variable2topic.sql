@@ -25,7 +25,7 @@ returns integer
 as
 $$
 declare
-		_id	integer
+		_id	integer;
 begin
 		if _target_variable is null
 		then

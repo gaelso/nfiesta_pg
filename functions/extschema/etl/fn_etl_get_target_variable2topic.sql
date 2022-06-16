@@ -37,8 +37,8 @@ begin
 		end if;
 	
 		return query
-		select id, label, description, label_en, description_en
-		from @extschema@.c_topic where id in
+		select t.id, t.label, t.description, t.label_en, t.description_en
+		from @extschema@.c_topic as t where t.id in
 		(select topic from @extschema@.cm_tvariable2topic
 		where target_variable = _target_variable)
 		order by label;

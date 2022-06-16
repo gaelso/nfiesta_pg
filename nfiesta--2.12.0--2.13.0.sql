@@ -340,10 +340,10 @@ begin
 				)
 		,w8 as	(
 				select
-						string_to_array((s->>'vsp')::varchar,';')	as vsp,
-						string_to_array((s->>'vspc')::varchar,';')	as vspc,
-						string_to_array((s->>'vad')::varchar,';')	as vad,
-						string_to_array((s->>'vadc')::varchar,';')	as vadc
+						string_to_array((s->>'sub_population')::varchar,';')	as vsp,
+						string_to_array((s->>'sub_population_category')::varchar,';')	as vspc,
+						string_to_array((s->>'area_domain')::varchar,';')	as vad,
+						string_to_array((s->>'area_domain_category')::varchar,';')	as vadc
 				from w7
 				)
 		,w9 as	(
@@ -365,10 +365,10 @@ begin
 				)
 		select
 				json_agg(json_build_object(
-					'vsp',	w9.spt_label,
-					'vspc',	w9.spc_label,
-					'vad',	w9.adt_label,
-					'vadc',	w9.adc_label))
+					'sub_population',	w9.spt_label,
+					'sub_population_category',	w9.spc_label,
+					'area_domain',	w9.adt_label,
+					'area_domain_category',	w9.adc_label))
 		from
 				w9 where is_missing = true
 		into
@@ -1011,9 +1011,9 @@ begin
 				)
 		,w2 as	(
 				select
-						(s->>'target_variable')::integer	as target_variable,
-						(s->>'spc')::integer				as sub_population_category,
-						(s->>'adc')::integer				as area_domain_category
+						(s->>'target_variable')::integer			as target_variable,
+						(s->>'sub_population_category')::integer	as sub_population_category,
+						(s->>'area_domain_category')::integer		as area_domain_category
 				from w1
 				)
 		,w3 as	(
@@ -1093,11 +1093,11 @@ begin
 				)
 		,w2 as	(
 				select
-						(s->>'target_variable')::integer	as target_variable,
-						(s->>'spc')::integer				as sub_population_category,
-						(s->>'adc')::integer				as area_domain_category,
-						(s->>'spcs')::integer				as sub_population_category_superior,
-						(s->>'adcs')::integer				as area_domain_category_superior
+						(s->>'target_variable')::integer					as target_variable,
+						(s->>'sub_population_category')::integer			as sub_population_category,
+						(s->>'area_domain_category')::integer				as area_domain_category,
+						(s->>'sub_population_category_superior')::integer	as sub_population_category_superior,
+						(s->>'area_domain_category_superior')::integer		as area_domain_category_superior
 				from w1
 				)
 		,w3 as	(
@@ -1120,7 +1120,7 @@ begin
 						w2
 						
 				inner join w3			on ((w2.sub_population_category = w3.sub_population_category) and (w2.area_domain_category = w3.area_domain_category))
-				inner join w3 as w3_sup	on ((w2.sub_population_category_superior = w3_sup.sub_population_category) and (w2.area_domain_category_superior = w3.area_domain_category))
+				inner join w3 as w3_sup	on ((w2.sub_population_category_superior = w3_sup.sub_population_category) and (w2.area_domain_category_superior = w3_sup.area_domain_category))
 				)
 		,w5 as	(
 				select w4.variable, w4.variable_superior from w4 except
@@ -1506,8 +1506,8 @@ begin
 		end if;
 	
 		return query
-		select id, label, description, label_en, description_en
-		from @extschema@.c_topic where id in
+		select t.id, t.label, t.description, t.label_en, t.description_en
+		from @extschema@.c_topic as t where t.id in
 		(select topic from @extschema@.cm_tvariable2topic
 		where target_variable = _target_variable)
 		order by label;
@@ -1554,7 +1554,7 @@ returns integer
 as
 $$
 declare
-		_id	integer
+		_id	integer;
 begin
 		if _target_variable is null
 		then

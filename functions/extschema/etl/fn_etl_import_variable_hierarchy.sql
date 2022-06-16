@@ -40,11 +40,11 @@ begin
 				)
 		,w2 as	(
 				select
-						(s->>'target_variable')::integer	as target_variable,
-						(s->>'spc')::integer				as sub_population_category,
-						(s->>'adc')::integer				as area_domain_category,
-						(s->>'spcs')::integer				as sub_population_category_superior,
-						(s->>'adcs')::integer				as area_domain_category_superior
+						(s->>'target_variable')::integer					as target_variable,
+						(s->>'sub_population_category')::integer			as sub_population_category,
+						(s->>'area_domain_category')::integer				as area_domain_category,
+						(s->>'sub_population_category_superior')::integer	as sub_population_category_superior,
+						(s->>'area_domain_category_superior')::integer		as area_domain_category_superior
 				from w1
 				)
 		,w3 as	(
@@ -67,7 +67,7 @@ begin
 						w2
 						
 				inner join w3			on ((w2.sub_population_category = w3.sub_population_category) and (w2.area_domain_category = w3.area_domain_category))
-				inner join w3 as w3_sup	on ((w2.sub_population_category_superior = w3_sup.sub_population_category) and (w2.area_domain_category_superior = w3.area_domain_category))
+				inner join w3 as w3_sup	on ((w2.sub_population_category_superior = w3_sup.sub_population_category) and (w2.area_domain_category_superior = w3_sup.area_domain_category))
 				)
 		,w5 as	(
 				select w4.variable, w4.variable_superior from w4 except

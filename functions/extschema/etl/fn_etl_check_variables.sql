@@ -156,10 +156,10 @@ begin
 				)
 		,w8 as	(
 				select
-						string_to_array((s->>'vsp')::varchar,';')	as vsp,
-						string_to_array((s->>'vspc')::varchar,';')	as vspc,
-						string_to_array((s->>'vad')::varchar,';')	as vad,
-						string_to_array((s->>'vadc')::varchar,';')	as vadc
+						string_to_array((s->>'sub_population')::varchar,';')	as vsp,
+						string_to_array((s->>'sub_population_category')::varchar,';')	as vspc,
+						string_to_array((s->>'area_domain')::varchar,';')	as vad,
+						string_to_array((s->>'area_domain_category')::varchar,';')	as vadc
 				from w7
 				)
 		,w9 as	(
@@ -181,10 +181,10 @@ begin
 				)
 		select
 				json_agg(json_build_object(
-					'vsp',	w9.spt_label,
-					'vspc',	w9.spc_label,
-					'vad',	w9.adt_label,
-					'vadc',	w9.adc_label))
+					'sub_population',	w9.spt_label,
+					'sub_population_category',	w9.spc_label,
+					'area_domain',	w9.adt_label,
+					'area_domain_category',	w9.adc_label))
 		from
 				w9 where is_missing = true
 		into

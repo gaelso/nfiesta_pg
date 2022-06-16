@@ -40,9 +40,9 @@ begin
 				)
 		,w2 as	(
 				select
-						(s->>'target_variable')::integer	as target_variable,
-						(s->>'spc')::integer				as sub_population_category,
-						(s->>'adc')::integer				as area_domain_category
+						(s->>'target_variable')::integer			as target_variable,
+						(s->>'sub_population_category')::integer	as sub_population_category,
+						(s->>'area_domain_category')::integer		as area_domain_category
 				from w1
 				)
 		,w3 as	(
