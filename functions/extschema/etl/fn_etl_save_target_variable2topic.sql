@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_save_target_varible2topic(integer, integer)
+-- Function: @extschema@.fn_etl_save_target_variable2topic(integer, integer)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_target_varible2topic(integer, integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_target_variable2topic(integer, integer) CASCADE;
 
-create or replace function @extschema@.fn_etl_save_target_varible2topic
+create or replace function @extschema@.fn_etl_save_target_variable2topic
 (
 	_target_variable	integer,
 	_topic				integer
@@ -29,12 +29,12 @@ declare
 begin
 		if _target_variable is null
 		then
-			raise exception 'Error 01: fn_etl_save_target_varible2topic: Input argument _target_variable must not be null!';
+			raise exception 'Error 01: fn_etl_save_target_variable2topic: Input argument _target_variable must not be null!';
 		end if;
 
 		if _topic is null
 		then
-			raise exception 'Error 02: fn_etl_save_target_varible2topic: Input argument _topic must not be null!';
+			raise exception 'Error 02: fn_etl_save_target_variable2topic: Input argument _topic must not be null!';
 		end if;
 	
 		insert into @extschema@.cm_tvariable2topic(target_variable,topic)
@@ -50,7 +50,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_save_target_varible2topic(integer, integer) is
+comment on function @extschema@.fn_etl_save_target_variable2topic(integer, integer) is
 'Function saves new mapping between target variable and topic.';
 
-grant execute on function @extschema@.fn_etl_save_target_varible2topic(integer, integer) to public;
+grant execute on function @extschema@.fn_etl_save_target_variable2topic(integer, integer) to public;

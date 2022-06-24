@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_target_varible2topic(integer)
+-- Function: @extschema@.fn_etl_get_target_variable2topic(integer)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_varible2topic(integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable2topic(integer) CASCADE;
 
-create or replace function @extschema@.fn_etl_get_target_varible2topic
+create or replace function @extschema@.fn_etl_get_target_variable2topic
 (
 	_target_variable	integer
 )
@@ -33,7 +33,7 @@ $$
 begin
 		if _target_variable is null
 		then
-			raise exception 'Error 01: fn_etl_get_target_varible2topic: Input argument _target_variable must not be null!';
+			raise exception 'Error 01: fn_etl_get_target_variable2topic: Input argument _target_variable must not be null!';
 		end if;
 	
 		return query
@@ -49,7 +49,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_target_varible2topic(integer) is
+comment on function @extschema@.fn_etl_get_target_variable2topic(integer) is
 'Function returns list of topics for input target variable.';
 
-grant execute on function @extschema@.fn_etl_get_target_varible2topic(integer) to public;
+grant execute on function @extschema@.fn_etl_get_target_variable2topic(integer) to public;

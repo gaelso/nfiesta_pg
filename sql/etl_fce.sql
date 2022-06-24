@@ -259,15 +259,15 @@ select * from nfiesta_test.fn_etl_get_topics();
 
 
 -- get_TARGET_VARIABLE2TOPIC
-select * from nfiesta_test.fn_etl_get_target_varible2topic(1);
+select * from nfiesta_test.fn_etl_get_target_variable2topic(1);
 
 
 -- save_TARGET_VARIABLE2TOPIC
-select * from nfiesta_test.fn_etl_save_target_varible2topic(1,3);
+select * from nfiesta_test.fn_etl_save_target_variable2topic(1,3);
 
 
 -- get_TARGET_VARIABLE2TOPIC
-select * from nfiesta_test.fn_etl_get_target_varible2topic(1);
+select * from nfiesta_test.fn_etl_get_target_variable2topic(1);
 
 
 -- check_t_variable

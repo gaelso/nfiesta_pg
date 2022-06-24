@@ -1017,20 +1017,35 @@ begin
 				from w1
 				)
 		,w3 as	(
-				select target_variable, sub_population_category, area_domain_category
-				from @extschema@.t_variable where target_variable = (select distinct target_variable from w2)
+				select
+						w2.target_variable,
+						case when w2.sub_population_category = 0 then null::integer else w2.sub_population_category end as sub_population_category,
+						case when w2.area_domain_category = 0 then null::integer else w2.area_domain_category end as area_domain_category,
+						null::integer as auxiliary_variable_category
+				from
+						w2
 				)
 		,w4 as	(
-				select w2.target_variable, w2.sub_population_category, w2.area_domain_category from w2 except
-				select w3.target_variable, w3.sub_population_category, w3.area_domain_category from w3
+				select
+						target_variable,
+						sub_population_category,
+						area_domain_category ,
+						null::integer as auxiliary_variable_category
+				from
+						@extschema@.t_variable where target_variable = (select distinct target_variable from w2)
 				)
-		insert into @extschema@.t_variable(target_variable, sub_population_category, area_domain_category)
+		,w5 as	(
+				select w3.target_variable, w3.sub_population_category, w3.area_domain_category, w3.auxiliary_variable_category from w3 except
+				select w4.target_variable, w4.sub_population_category, w4.area_domain_category, w4.auxiliary_variable_category from w4
+				)
+		insert into @extschema@.t_variable(target_variable, sub_population_category, area_domain_category, auxiliary_variable_category)
 		select
 				target_variable,
-				case when sub_population_category = 0 then null::integer else sub_population_category end as sub_population_category,
-				case when area_domain_category = 0 then null::integer else area_domain_category end as area_domain_category
-		from w4
-		order by target_variable, sub_population_category, area_domain_category;
+				sub_population_category,
+				area_domain_category,
+				auxiliary_variable_category
+		from w5
+		order by target_variable, sub_population_category, area_domain_category, auxiliary_variable_category;
 
 		_res := concat('The ',(select count(*) from @extschema@.t_variable where id > _max_id_tv),' new rows were inserted into t_variable.');
 	
@@ -1466,7 +1481,7 @@ grant execute on function @extschema@.fn_etl_save_topic(varchar, text, varchar, 
 
 
 
--- <function name="fn_etl_get_target_varible2topic" schema="extschema" src="functions/extschema/etl/fn_etl_get_target_varible2topic.sql">
+-- <function name="fn_etl_get_target_variable2topic" schema="extschema" src="functions/extschema/etl/fn_etl_get_target_variable2topic.sql">
 --
 -- Copyright 2017, 2022 ÚHÚL
 --
@@ -1481,11 +1496,11 @@ grant execute on function @extschema@.fn_etl_save_topic(varchar, text, varchar, 
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_target_varible2topic(integer)
+-- Function: @extschema@.fn_etl_get_target_variable2topic(integer)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_varible2topic(integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable2topic(integer) CASCADE;
 
-create or replace function @extschema@.fn_etl_get_target_varible2topic
+create or replace function @extschema@.fn_etl_get_target_variable2topic
 (
 	_target_variable	integer
 )
@@ -1502,7 +1517,7 @@ $$
 begin
 		if _target_variable is null
 		then
-			raise exception 'Error 01: fn_etl_get_target_varible2topic: Input argument _target_variable must not be null!';
+			raise exception 'Error 01: fn_etl_get_target_variable2topic: Input argument _target_variable must not be null!';
 		end if;
 	
 		return query
@@ -1518,15 +1533,15 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_target_varible2topic(integer) is
+comment on function @extschema@.fn_etl_get_target_variable2topic(integer) is
 'Function returns list of topics for input target variable.';
 
-grant execute on function @extschema@.fn_etl_get_target_varible2topic(integer) to public;
+grant execute on function @extschema@.fn_etl_get_target_variable2topic(integer) to public;
 -- </function>
 
 
 
--- <function name="fn_etl_save_target_varible2topic" schema="extschema" src="functions/extschema/etl/fn_etl_save_target_varible2topic.sql">
+-- <function name="fn_etl_save_target_variable2topic" schema="extschema" src="functions/extschema/etl/fn_etl_save_target_variable2topic.sql">
 --
 -- Copyright 2017, 2022 ÚHÚL
 --
@@ -1541,11 +1556,11 @@ grant execute on function @extschema@.fn_etl_get_target_varible2topic(integer) t
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_save_target_varible2topic(integer, integer)
+-- Function: @extschema@.fn_etl_save_target_variable2topic(integer, integer)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_target_varible2topic(integer, integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_target_variable2topic(integer, integer) CASCADE;
 
-create or replace function @extschema@.fn_etl_save_target_varible2topic
+create or replace function @extschema@.fn_etl_save_target_variable2topic
 (
 	_target_variable	integer,
 	_topic				integer
@@ -1558,12 +1573,12 @@ declare
 begin
 		if _target_variable is null
 		then
-			raise exception 'Error 01: fn_etl_save_target_varible2topic: Input argument _target_variable must not be null!';
+			raise exception 'Error 01: fn_etl_save_target_variable2topic: Input argument _target_variable must not be null!';
 		end if;
 
 		if _topic is null
 		then
-			raise exception 'Error 02: fn_etl_save_target_varible2topic: Input argument _topic must not be null!';
+			raise exception 'Error 02: fn_etl_save_target_variable2topic: Input argument _topic must not be null!';
 		end if;
 	
 		insert into @extschema@.cm_tvariable2topic(target_variable,topic)
@@ -1579,8 +1594,8 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_save_target_varible2topic(integer, integer) is
+comment on function @extschema@.fn_etl_save_target_variable2topic(integer, integer) is
 'Function saves new mapping between target variable and topic.';
 
-grant execute on function @extschema@.fn_etl_save_target_varible2topic(integer, integer) to public;
+grant execute on function @extschema@.fn_etl_save_target_variable2topic(integer, integer) to public;
 -- </function>

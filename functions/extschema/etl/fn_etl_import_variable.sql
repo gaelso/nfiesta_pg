@@ -46,20 +46,35 @@ begin
 				from w1
 				)
 		,w3 as	(
-				select target_variable, sub_population_category, area_domain_category
-				from @extschema@.t_variable where target_variable = (select distinct target_variable from w2)
+				select
+						w2.target_variable,
+						case when w2.sub_population_category = 0 then null::integer else w2.sub_population_category end as sub_population_category,
+						case when w2.area_domain_category = 0 then null::integer else w2.area_domain_category end as area_domain_category,
+						null::integer as auxiliary_variable_category
+				from
+						w2
 				)
 		,w4 as	(
-				select w2.target_variable, w2.sub_population_category, w2.area_domain_category from w2 except
-				select w3.target_variable, w3.sub_population_category, w3.area_domain_category from w3
+				select
+						target_variable,
+						sub_population_category,
+						area_domain_category ,
+						null::integer as auxiliary_variable_category
+				from
+						@extschema@.t_variable where target_variable = (select distinct target_variable from w2)
 				)
-		insert into @extschema@.t_variable(target_variable, sub_population_category, area_domain_category)
+		,w5 as	(
+				select w3.target_variable, w3.sub_population_category, w3.area_domain_category, w3.auxiliary_variable_category from w3 except
+				select w4.target_variable, w4.sub_population_category, w4.area_domain_category, w4.auxiliary_variable_category from w4
+				)
+		insert into @extschema@.t_variable(target_variable, sub_population_category, area_domain_category, auxiliary_variable_category)
 		select
 				target_variable,
-				case when sub_population_category = 0 then null::integer else sub_population_category end as sub_population_category,
-				case when area_domain_category = 0 then null::integer else area_domain_category end as area_domain_category
-		from w4
-		order by target_variable, sub_population_category, area_domain_category;
+				sub_population_category,
+				area_domain_category,
+				auxiliary_variable_category
+		from w5
+		order by target_variable, sub_population_category, area_domain_category, auxiliary_variable_category;
 
 		_res := concat('The ',(select count(*) from @extschema@.t_variable where id > _max_id_tv),' new rows were inserted into t_variable.');
 	
