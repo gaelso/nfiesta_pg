@@ -20,7 +20,7 @@ create or replace function @extschema@.fn_etl_check_sub_population_category
 (
 	_id					integer,
 	_sub_population		integer,
-	_label				varchar
+	_label_en			varchar
 )
 returns table
 (
@@ -42,15 +42,19 @@ begin
 			raise exception 'Error 02: fn_etl_check_sub_population_category: Input argument _sub_population must not by NULL!';
 		end if;
 	
-		if _label is null
+		if _label_en is null
 		then
-			raise exception 'Error 03: fn_etl_check_sub_population_category: Input argument _label must not by NULL!';
+			raise exception 'Error 03: fn_etl_check_sub_population_category: Input argument _label_en must not by NULL!';
 		end if;	
 	
 		select cspc.id
 		from @extschema@.c_sub_population_category as cspc
 		where sub_population = _sub_population
-		and @extschema@.fn_etl_array_compare(string_to_array(cspc.label,';'),string_to_array(_label,';'))
+		and @extschema@.fn_etl_array_compare
+				(
+					string_to_array(replace(lower(cspc.label_en,';')),' ',''),
+					string_to_array(replace(lower(_label_en,';')),' ','')
+				)
 		into _etl_id;	
 	
 		return query select _id, _etl_id;

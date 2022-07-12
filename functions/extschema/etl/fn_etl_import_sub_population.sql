@@ -21,8 +21,8 @@ create or replace function @extschema@.fn_etl_import_sub_population
 	_id					integer,
 	_label				varchar,
 	_description		text,
-	_label_en			varchar default null::varchar,
-	_description_en		text default null::text
+	_label_en			varchar,
+	_description_en		text
 )
 returns table
 (
@@ -47,7 +47,17 @@ begin
 	if _description is null
 	then
 		raise exception 'Error 03: fn_etl_import_sub_population: Input argument _description must not by NULL!';
-	end if; 
+	end if;
+
+	if _label_en is null
+	then
+		raise exception 'Error 04: fn_etl_import_sub_population: Input argument _label_en must not by NULL!';
+	end if;
+
+	if _description_en is null
+	then
+		raise exception 'Error 05: fn_etl_import_sub_population: Input argument _description_en must not by NULL!';
+	end if;  
 
 	insert into @extschema@.c_sub_population(label, description, label_en, description_en)
 	select _label, _description, _label_en, _description_en

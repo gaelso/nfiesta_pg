@@ -20,7 +20,7 @@ create or replace function @extschema@.fn_etl_check_area_domain_category
 (
 	_id					integer,
 	_area_domain		integer,
-	_label				varchar
+	_label_en			varchar
 )
 returns table
 (
@@ -42,15 +42,19 @@ begin
 			raise exception 'Error 02: fn_etl_check_area_domain_category: Input argument _area_domain must not by NULL!';
 		end if;
 	
-		if _label is null
+		if _label_en is null
 		then
-			raise exception 'Error 03: fn_etl_check_area_domain_category: Input argument _label must not by NULL!';
+			raise exception 'Error 03: fn_etl_check_area_domain_category: Input argument _label_en must not by NULL!';
 		end if;	
 	
 		select cadc.id
-		from @extschema@.c_area_domain_category as cadc
+		from @extschema@.c_area_domain_category as cspc
 		where area_domain = _area_domain
-		and @extschema@.fn_etl_array_compare(string_to_array(cadc.label,';'),string_to_array(_label,';'))
+		and @extschema@.fn_etl_array_compare
+				(
+					string_to_array(replace(lower(cadc.label_en,';')),' ',''),
+					string_to_array(replace(lower(_label_en,';')),' ','')
+				)
 		into _etl_id;	
 	
 		return query select _id, _etl_id;
@@ -62,6 +66,6 @@ cost 100
 security invoker;
 
 comment on function @extschema@.fn_etl_check_area_domain_category(integer, integer, varchar) is
-'Function returns record ID from table c_area_domain_category based on given parameters.';
+'Function returns record ID from table fn_etl_check_area_domain_category based on given parameters.';
 
 grant execute on function @extschema@.fn_etl_check_area_domain_category(integer, integer, varchar) to public;

@@ -32,7 +32,11 @@ begin
 		end if; 
 	
 		select id from @extschema@.c_target_variable
-		where (metadata::jsonb @> _metadata::jsonb and _metadata::jsonb @> metadata::jsonb)
+		where	(
+				(metadata->'en')::jsonb @> (_metadata->'en')::jsonb
+				and
+				(_metadata->'en')::jsonb @> (metadata->'en')::jsonb
+				)
 		into _id;
 
 		return _id;

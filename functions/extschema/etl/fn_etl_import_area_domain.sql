@@ -21,8 +21,8 @@ create or replace function @extschema@.fn_etl_import_area_domain
 	_id					integer,
 	_label				varchar,
 	_description		text,
-	_label_en			varchar default null::varchar,
-	_description_en		text default null::text
+	_label_en			varchar,
+	_description_en		text
 )
 returns table
 (

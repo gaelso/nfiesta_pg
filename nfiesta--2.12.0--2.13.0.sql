@@ -51,7 +51,11 @@ begin
 		end if; 
 	
 		select id from @extschema@.c_target_variable
-		where (metadata::jsonb @> _metadata::jsonb and _metadata::jsonb @> metadata::jsonb)
+		where	(
+				(metadata->'en')::jsonb @> (_metadata->'en')::jsonb
+				and
+				(_metadata->'en')::jsonb @> (metadata->'en')::jsonb
+				)
 		into _id;
 
 		return _id;
@@ -66,6 +70,53 @@ comment on function @extschema@.fn_etl_check_target_variable(json) is
 'Function returns record ID from table c_target_variable based on given parameter.';
 
 grant execute on function @extschema@.fn_etl_check_target_variable(json) to public;
+-- </function>
+
+
+
+-- <function name="fn_etl_get_target_variable_metadata" schema="extschema" src="functions/extschema/etl/fn_etl_get_target_variable_metadata.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_get_target_variable_metadata()
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable_metadata() CASCADE;
+
+create or replace function @extschema@.fn_etl_get_target_variable_metadata()
+returns table
+(
+	id			integer,
+	metadata	json
+)
+as
+$$
+declare
+begin
+		return query	
+		select id, metadata from @extschema@.c_target_variable
+		order by id;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_get_target_variable_metadata() is
+'Function returns records from table c_target_variable.';
+
+grant execute on function @extschema@.fn_etl_get_target_variable_metadata() to public;
 -- </function>
 
 
@@ -121,7 +172,6 @@ comment on function @extschema@.fn_etl_import_target_variable(json) is
 'Function inserts a record into table c_target_variable based on given parameters.';
 
 grant execute on function @extschema@.fn_etl_import_target_variable(json) to public;
-
 -- </function>
 
 
@@ -218,92 +268,113 @@ begin
 		then
 			raise exception 'Error 01: fn_etl_check_variables: Input argument _variables must not by NULL!';
 		end if;
-	
-		_panels := (select array_agg(t.res) from (select json_array_elements_text((_variables->'panels')) as res) as t);
-		_reference_year_sets := (select array_agg(t.res) from (select json_array_elements_text((_variables->'reference_year_sets')) as res) as t);
+
 		_country := (_variables->>'country')::varchar;
 		_target_variable := (_variables->>'target_variable')::integer;
-	
-		if _panels is null
-		then
-			raise exception 'Error 02: fn_etl_check_variables: Internal argument _panels must not by NULL!';
-		end if;
-	
-		if _reference_year_sets is null
-		then
-			raise exception 'Error 03: fn_etl_check_variables: Internal argument _reference_year_sets must not by NULL!';
-		end if;
-	
+
 		if _country is null
 		then
-			raise exception 'Error 04: fn_etl_check_variables: Internal argument _country must not by NULL!';
+			raise exception 'Error 02: fn_etl_check_variables: Internal argument _country must not by NULL!';
 		end if;
+
+		if	(select count(id) = 0 from sdesign.c_country where label = _country)
+		then
+			raise exception 'Error 03: fn_etl_check_variables: Input argument _country = % (LABEL) is not present in sampling design!',_country;
+		end if;			
 	
 		if _target_variable is null
 		then
-			raise exception 'Error 05: fn_etl_check_variables: Internal argument _target_variable must not by NULL!';
+			raise exception 'Error 04: fn_etl_check_variables: Internal argument _target_variable must not by NULL!';
 		end if;
-	
-		if	(select count(id) = 0 from sdesign.c_country where label = _country)
-		then
-			raise exception 'Error 06: fn_etl_check_variables: Input argument _country = %  (LABEL) is not present in sampling design!',_country;
-		end if;	
-	
-		if	array_length(_panels,1)
-			is distinct from
-				(
-				select count(id) from sdesign.t_panel where stratum in
-				(select id from sdesign.t_stratum where strata_set in
-				(select id from sdesign.t_strata_set where country = (select id from sdesign.c_country where label = _country)))
-				and panel in (select unnest(_panels))
-				)
-		then
-			raise exception 'Error 07: fn_etl_check_variables: Some input panel is not present in sampling design!';
-		end if;
-	
-		if	array_length(_reference_year_sets,1)
-			is distinct from
-			(
-			select count(id) from sdesign.t_reference_year_set where id in
-			(select reference_year_set from sdesign.cm_refyearset2panel_mapping where panel in
-			(select id from sdesign.t_panel where stratum in
-			(select id from sdesign.t_stratum where strata_set in
-			(select id from sdesign.t_strata_set where country = (select id from sdesign.c_country where label = _country)))
-			and panel in (select unnest(_panels))))
-			and reference_year_set in (select unnest(_reference_year_sets))
-			)
-		then
-			raise exception 'Error 08: fn_etl_check_variables: Some input reference_year_set is not present in sampling design!';
-		end if;
-	
+
 		if	(select count(id) = 0 from @extschema@.c_target_variable where id = _target_variable)
 		then
-			raise exception 'Error 09: fn_etl_check_variables: Input argument _target_variable = %  (ID) is not present in c_target_variable!',_target_variable;
-		end if;
-	
+			raise exception 'Error 05: fn_etl_check_variables: Input argument _target_variable = %  (ID) is not present in c_target_variable!',_target_variable;
+		end if;			
+
+		-- check 1
 		with
 		w1 as	(
-				select a.*, b.* from
-				@extschema@.t_target_data as a inner join
-				(
-				select * from sdesign.t_plot_measurement_dates where reference_year_set in
-				(select id from sdesign.t_reference_year_set where id in
-				(select reference_year_set from sdesign.cm_refyearset2panel_mapping where panel in
-				(select id from sdesign.t_panel where stratum in
-				(select id from sdesign.t_stratum where strata_set in
-				(select id from sdesign.t_strata_set where country = (select id from sdesign.c_country where label = _country)))
-				and panel in (select unnest(_panels))))
-				and reference_year_set in (select unnest(_reference_year_sets)))
-				) as b
-				on a.plot = b.plot and a.reference_year_set = b.reference_year_set
+				select json_array_elements(_variables->'panels_and_reference_year_sets') as s
 				)
 		,w2 as	(
-				select distinct variable from w1 order by variable
+				select
+						string_to_array((s->>'panel')::varchar,';')	as panel,
+						string_to_array((s->>'reference_year_set')::varchar,';') as reference_year_set
+				from w7
+				)
+		select count(*) from w2
+		into _count_comb_panels_and_reference_year_sets;
+
+		if _count_comb_panels_and_reference_year_sets is null -- count of input combinations !!!
+		then
+			raise exception 'Error 06: fn_etl_check_variables: Internal argument _count_comb_panels_and_reference_year_sets must not by NULL!';
+		end if;		
+
+		-- check 2
+		with
+		w1 as	(
+				select json_array_elements(_variables->'panels_and_reference_year_sets') as s
+				)
+		,w2 as	(
+				select
+						string_to_array((s->>'panel')::varchar,';')	as panel,
+						string_to_array((s->>'reference_year_set')::varchar,';') as reference_year_set
+				from w7
 				)
 		,w3 as	(
-				select variable from w2 where variable in (select id from @extschema@.t_variable where target_variable = _target_variable) -- 1
+				select
+					t1.id as panel_id,
+					t1.panel,
+					t3.id as reference_year_set_id,
+					t3.reference_year_set,
+					t2.id as refyearset2panel_mapping
+				from
+					(
+					select id, panel from sdesign.t_panel where stratum in
+					(select id from sdesign.t_stratum where strata_set in
+					(select id from sdesign.t_strata_set where country = 
+					(select id from sdesign.c_country where label = _country)))
+					) as t1
+				inner join sdesign.cm_refyearset2panel_mapping as t2 on t1.id = t2.panel
+				inner join sdesign.t_reference_year_set as t3 on t2.reference_year_set = t3.id
 				)
 		,w4 as	(
+				select w3.refyearset2panel_mapping from w2 inner join w3
+				on w2.panel = w3.panel and w2.reference_year_set = w3.reference_year_set
+				)
+		select array_agg(w4.refyearset2panel_mapping order by w4.refyearset2panel_mapping)
+		from w4
+		into _refyearset2panel_mapping; -- count of target combinations !!!
+
+		if _refyearset2panel_mapping is null
+		then
+			raise exception 'Error 07: fn_etl_check_variables: Internal argument _refyearset2panel_mapping must not by NULL!';
+		end if;	
+
+		if _count_comb_panels_and_reference_year_sets != array_length(_refyearset2panel_mapping,1)
+		then
+			raise exception 'Error 08: fn_etl_check_variables: Some input combination of panel and reference year set is not present in sampling design!';
+		end if;			
+
+		with
+		w1 as	(
+				select
+						a.*
+				from
+							(select * from @extschema@.t_available_datasets) as a
+				inner join	(		
+							select * from sdesign.cm_refyearset2panel_mapping
+							where id in (select unnest(_refyearset2panel_mapping))
+							) as b
+									on a.panel = b.panel and a.reference_year_set = b.reference_year_set
+				)
+		,w2 as	(
+				select distinct variable from w1 where variable in
+					(select id from @extschema@.t_variable where target_variable = _target_variable)
+				order by variable
+				)
+		,w3 as	(
 				select
 					t1.target_variable,
 					t1.sub_population_category,
@@ -313,17 +384,17 @@ begin
 					coalesce(t4.label,'null'::varchar) as spt_label,
 					coalesce(t5.label,'null'::varchar) as adt_label
 		 		from
-					(select * from @extschema@.t_variable where id in (select variable from w3)) as t1
+					(select * from @extschema@.t_variable where id in (select variable from w2)) as t1
 					left join @extschema@.c_sub_population_category as t2 on t1.sub_population_category = t2.id
 					left join @extschema@.c_area_domain_category as t3 on t1.area_domain_category = t3.id
 					left join @extschema@.c_sub_population as t4 on t2.sub_population = t4.id
 					left join @extschema@.c_area_domain as t5 on t3.area_domain = t5.id
 				order by t1.id 
 				)
-		,w5 as	(
-				select distinct spt_label, spc_label, adt_label, adc_label from w4
+		,w4 as	(
+				select distinct spt_label, spc_label, adt_label, adc_label from w3
 				)
-		,w6 as	(
+		,w5 as	(
 				select
 						spt_label,
 						spc_label,
@@ -333,44 +404,44 @@ begin
 						string_to_array(spc_label,';') as spc_label_array,
 						string_to_array(adt_label,';') as adt_label_array,
 						string_to_array(adc_label,';') as adc_label_array
-				from w5
+				from w4
 				)
-		,w7 as	(
+		,w6 as	(
 				select json_array_elements(_variables->'variables') as s
 				)
-		,w8 as	(
+		,w7 as	(
 				select
 						string_to_array((s->>'sub_population')::varchar,';')	as vsp,
 						string_to_array((s->>'sub_population_category')::varchar,';')	as vspc,
 						string_to_array((s->>'area_domain')::varchar,';')	as vad,
 						string_to_array((s->>'area_domain_category')::varchar,';')	as vadc
-				from w7
+				from w6
 				)
-		,w9 as	(
+		,w8 as	(
 				select
-						w6.*,
-						w8.*,
-						case when (w8.vsp is null or w8.vspc is null or w8.vad is null or w8.vadc is null) then true
+						w5.*,
+						w7.*,
+						case when (w7.vsp is null or w7.vspc is null or w7.vad is null or w7.vadc is null) then true
 						else false
 						end as is_missing
 				from
-						w6 left join w8
+						w5 left join w7
 				on
 					(
-					@extschema@.fn_etl_array_compare(w6.spt_label_array,w8.vsp)  and
-					@extschema@.fn_etl_array_compare(w6.spc_label_array,w8.vspc) and
-					@extschema@.fn_etl_array_compare(w6.adt_label_array,w8.vad)  and
-					@extschema@.fn_etl_array_compare(w6.adc_label_array,w8.vadc)
+					@extschema@.fn_etl_array_compare(w5.spt_label_array,w7.vsp)  and
+					@extschema@.fn_etl_array_compare(w5.spc_label_array,w7.vspc) and
+					@extschema@.fn_etl_array_compare(w5.adt_label_array,w7.vad)  and
+					@extschema@.fn_etl_array_compare(w5.adc_label_array,w7.vadc)
 					)
 				)
 		select
 				json_agg(json_build_object(
-					'sub_population',	w9.spt_label,
-					'sub_population_category',	w9.spc_label,
-					'area_domain',	w9.adt_label,
-					'area_domain_category',	w9.adc_label))
+					'sub_population', w8.spt_label,
+					'sub_population_category', w8.spc_label,
+					'area_domain', w8.adt_label,
+					'area_domain_category',	w8.adc_label))
 		from
-				w9 where is_missing = true
+				w8 where is_missing = true
 		into
 				_res;
 	
@@ -411,8 +482,8 @@ grant execute on function @extschema@.fn_etl_check_variables(json) to public;
 
 create or replace function @extschema@.fn_etl_check_sub_population
 (
-	_id		integer,
-	_label	varchar
+	_id			integer,
+	_labe_en	varchar
 )
 returns table
 (
@@ -429,16 +500,19 @@ begin
 			raise exception 'Error 01: fn_etl_check_sub_population: Input argument _id must not by NULL!';
 		end if; 
 	
-		if _label is null
+		if _label_en is null
 		then
-			raise exception 'Error 02: fn_etl_check_sub_population: Input argument _label must not by NULL!';
+			raise exception 'Error 02: fn_etl_check_sub_population: Input argument _label_en must not by NULL!';
 		end if;
 	
 		select csp.id
 		from @extschema@.c_sub_population as csp
-		where @extschema@.fn_etl_array_compare(string_to_array(csp.label,';'),string_to_array(_label,';'))
-		into _etl_id;	
-	
+		where @extschema@.fn_etl_array_compare(
+					string_to_array(replace(lower(csp.label_en,';')),' ',''),
+					string_to_array(replace(lower(_label_en,';')),' ','')
+					)
+		into _etl_id;
+
 		return query select _id, _etl_id;
 end;
 $$
@@ -451,6 +525,74 @@ comment on function @extschema@.fn_etl_check_sub_population(integer, varchar) is
 'Function returns record ID from table c_sup_population based on given parameters.';
 
 grant execute on function @extschema@.fn_etl_check_sub_population(integer, varchar) to public;
+-- </function>
+
+
+
+-- <function name="fn_etl_get_sub_populations" schema="extschema" src="functions/extschema/etl/fn_etl_get_sub_populations.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_get_sub_populations(integer)
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_populations(integer) CASCADE;
+
+create or replace function @extschema@.fn_etl_get_sub_populations
+(
+	_id	integer
+)
+returns table
+(
+	id				integer,
+	etl_id			integer,
+	label			varchar,
+	description		text,
+	label_en		varchar,
+	description_en	text
+)
+as
+$$
+declare
+begin
+		if _id is null
+		then
+			raise exception 'Error 01: fn_etl_get_sub_populations: Input argument _id must not be null!';
+		end if;
+
+		return query
+		select
+				_id as id,
+				sp.id as etl_id,
+				sp.label,
+				sp.description,
+				sp.label_en,
+				sp.description_en
+		from
+				@extschema@.c_sub_population as sp
+		order
+				by sp.id;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_get_sub_populations(integer) is
+'Function returns all record from table c_sup_population.';
+
+grant execute on function @extschema@.fn_etl_get_sub_populations(integer) to public;
 -- </function>
 
 
@@ -479,8 +621,8 @@ create or replace function @extschema@.fn_etl_import_sub_population
 	_id					integer,
 	_label				varchar,
 	_description		text,
-	_label_en			varchar default null::varchar,
-	_description_en		text default null::text
+	_label_en			varchar,
+	_description_en		text
 )
 returns table
 (
@@ -505,7 +647,17 @@ begin
 	if _description is null
 	then
 		raise exception 'Error 03: fn_etl_import_sub_population: Input argument _description must not by NULL!';
-	end if; 
+	end if;
+
+	if _label_en is null
+	then
+		raise exception 'Error 04: fn_etl_import_sub_population: Input argument _label_en must not by NULL!';
+	end if;
+
+	if _description_en is null
+	then
+		raise exception 'Error 05: fn_etl_import_sub_population: Input argument _description_en must not by NULL!';
+	end if;  
 
 	insert into @extschema@.c_sub_population(label, description, label_en, description_en)
 	select _label, _description, _label_en, _description_en
@@ -551,7 +703,7 @@ create or replace function @extschema@.fn_etl_check_sub_population_category
 (
 	_id					integer,
 	_sub_population		integer,
-	_label				varchar
+	_label_en			varchar
 )
 returns table
 (
@@ -573,15 +725,19 @@ begin
 			raise exception 'Error 02: fn_etl_check_sub_population_category: Input argument _sub_population must not by NULL!';
 		end if;
 	
-		if _label is null
+		if _label_en is null
 		then
-			raise exception 'Error 03: fn_etl_check_sub_population_category: Input argument _label must not by NULL!';
+			raise exception 'Error 03: fn_etl_check_sub_population_category: Input argument _label_en must not by NULL!';
 		end if;	
 	
 		select cspc.id
 		from @extschema@.c_sub_population_category as cspc
 		where sub_population = _sub_population
-		and @extschema@.fn_etl_array_compare(string_to_array(cspc.label,';'),string_to_array(_label,';'))
+		and @extschema@.fn_etl_array_compare
+				(
+					string_to_array(replace(lower(cspc.label_en,';')),' ',''),
+					string_to_array(replace(lower(_label_en,';')),' ','')
+				)
 		into _etl_id;	
 	
 		return query select _id, _etl_id;
@@ -596,6 +752,74 @@ comment on function @extschema@.fn_etl_check_sub_population_category(integer, in
 'Function returns record ID from table c_sup_population_category based on given parameters.';
 
 grant execute on function @extschema@.fn_etl_check_sub_population_category(integer, integer, varchar) to public;
+-- </function>
+
+
+
+-- <function name="fn_etl_get_sub_population_categories" schema="extschema" src="functions/extschema/etl/fn_etl_get_sub_population_categories.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_get_sub_population_categories(integer)
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_population_categories(integer) CASCADE;
+
+create or replace function @extschema@.fn_etl_get_sub_population_categories
+(
+	_id	integer
+)
+returns table
+(
+	id				integer,
+	etl_id			integer,
+	label			varchar,
+	description		text,
+	label_en		varchar,
+	description_en	text
+)
+as
+$$
+declare
+begin
+		if _id is null
+		then
+			raise exception 'Error 01: fn_etl_get_sub_population_categories: Input argument _id must not be null!';
+		end if;
+
+		return query
+		select
+				_id as id,
+				spc.id as etl_id,
+				spc.label,
+				spc.description,
+				spc.label_en,
+				spc.description_en
+		from
+				@extschema@.c_sub_population_category as spc
+		order
+				by spc.id;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_get_sub_population_categories(integer) is
+'Function returns all record from table c_sup_population.';
+
+grant execute on function @extschema@.fn_etl_get_sub_population_categories(integer) to public;
 -- </function>
 
 
@@ -625,8 +849,8 @@ create or replace function @extschema@.fn_etl_import_sub_population_category
 	_sub_population		integer,
 	_label				varchar,
 	_description		text,
-	_label_en			varchar default null::varchar,
-	_description_en		text default null::text
+	_label_en			varchar,
+	_description_en		text
 )
 returns table
 (
@@ -700,8 +924,8 @@ grant execute on function @extschema@.fn_etl_import_sub_population_category(inte
 
 create or replace function @extschema@.fn_etl_check_area_domain
 (
-	_id		integer,
-	_label	varchar
+	_id			integer,
+	_labe_en	varchar
 )
 returns table
 (
@@ -718,15 +942,18 @@ begin
 			raise exception 'Error 01: fn_etl_check_area_domain: Input argument _id must not by NULL!';
 		end if; 
 	
-		if _label is null
+		if _label_en is null
 		then
-			raise exception 'Error 02: fn_etl_check_area_domain: Input argument _label must not by NULL!';
+			raise exception 'Error 02: fn_etl_check_area_domain: Input argument _label_en must not by NULL!';
 		end if;
 	
 		select cad.id
 		from @extschema@.c_area_domain as cad
-		where @extschema@.fn_etl_array_compare(string_to_array(cad.label,';'),string_to_array(_label,';'))
-		into _etl_id;	
+		where @extschema@.fn_etl_array_compare(
+					string_to_array(replace(lower(cad.label_en,';')),' ',''),
+					string_to_array(replace(lower(_label_en,';')),' ','')
+					)
+		into _etl_id;
 
 		return query select _id, _etl_id;
 end;
@@ -740,6 +967,74 @@ comment on function @extschema@.fn_etl_check_area_domain(integer, varchar) is
 'Function returns record ID from table c_area_domain based on given parameters.';
 
 grant execute on function @extschema@.fn_etl_check_area_domain(integer, varchar) to public;
+-- </function>
+
+
+
+-- <function name="fn_etl_get_area_domains" schema="extschema" src="functions/extschema/etl/fn_etl_get_area_domains.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_get_area_domains(integer)
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_area_domains(integer) CASCADE;
+
+create or replace function @extschema@.fn_etl_get_area_domains
+(
+	_id	integer
+)
+returns table
+(
+	id				integer,
+	etl_id			integer,
+	label			varchar,
+	description		text,
+	label_en		varchar,
+	description_en	text
+)
+as
+$$
+declare
+begin
+		if _id is null
+		then
+			raise exception 'Error 01: fn_etl_get_area_domains: Input argument _id must not be null!';
+		end if;
+
+		return query
+		select
+				_id as id,
+				ad.id as etl_id,
+				ad.label,
+				ad.description,
+				ad.label_en,
+				ad.description_en
+		from
+				@extschema@.c_area_domain as ad
+		order
+				by ad.id;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_get_area_domains(integer) is
+'Function returns all record from table c_area_domain.';
+
+grant execute on function @extschema@.fn_etl_get_area_domains(integer) to public;
 -- </function>
 
 
@@ -768,8 +1063,8 @@ create or replace function @extschema@.fn_etl_import_area_domain
 	_id					integer,
 	_label				varchar,
 	_description		text,
-	_label_en			varchar default null::varchar,
-	_description_en		text default null::text
+	_label_en			varchar,
+	_description_en		text
 )
 returns table
 (
@@ -840,7 +1135,7 @@ create or replace function @extschema@.fn_etl_check_area_domain_category
 (
 	_id					integer,
 	_area_domain		integer,
-	_label				varchar
+	_label_en			varchar
 )
 returns table
 (
@@ -862,15 +1157,19 @@ begin
 			raise exception 'Error 02: fn_etl_check_area_domain_category: Input argument _area_domain must not by NULL!';
 		end if;
 	
-		if _label is null
+		if _label_en is null
 		then
-			raise exception 'Error 03: fn_etl_check_area_domain_category: Input argument _label must not by NULL!';
+			raise exception 'Error 03: fn_etl_check_area_domain_category: Input argument _label_en must not by NULL!';
 		end if;	
 	
 		select cadc.id
-		from @extschema@.c_area_domain_category as cadc
+		from @extschema@.c_area_domain_category as cspc
 		where area_domain = _area_domain
-		and @extschema@.fn_etl_array_compare(string_to_array(cadc.label,';'),string_to_array(_label,';'))
+		and @extschema@.fn_etl_array_compare
+				(
+					string_to_array(replace(lower(cadc.label_en,';')),' ',''),
+					string_to_array(replace(lower(_label_en,';')),' ','')
+				)
 		into _etl_id;	
 	
 		return query select _id, _etl_id;
@@ -882,9 +1181,77 @@ cost 100
 security invoker;
 
 comment on function @extschema@.fn_etl_check_area_domain_category(integer, integer, varchar) is
-'Function returns record ID from table c_area_domain_category based on given parameters.';
+'Function returns record ID from table fn_etl_check_area_domain_category based on given parameters.';
 
 grant execute on function @extschema@.fn_etl_check_area_domain_category(integer, integer, varchar) to public;
+-- </function>
+
+
+
+-- <function name="fn_etl_get_area_domain_categories" schema="extschema" src="functions/extschema/etl/fn_etl_get_area_domain_categories.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_get_area_domain_categories(integer)
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_area_domain_categories(integer) CASCADE;
+
+create or replace function @extschema@.fn_etl_get_area_domain_categories
+(
+	_id	integer
+)
+returns table
+(
+	id				integer,
+	etl_id			integer,
+	label			varchar,
+	description		text,
+	label_en		varchar,
+	description_en	text
+)
+as
+$$
+declare
+begin
+		if _id is null
+		then
+			raise exception 'Error 01: fn_etl_get_area_domain_categories: Input argument _id must not be null!';
+		end if;
+
+		return query
+		select
+				_id as id,
+				adc.id as etl_id,
+				adc.label,
+				adc.description,
+				adc.label_en,
+				adc.description_en
+		from
+				@extschema@.c_area_domain_category as adc
+		order
+				by adc.id;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_get_area_domain_categories(integer) is
+'Function returns all record from table c_area_domain_category.';
+
+grant execute on function @extschema@.fn_etl_get_area_domain_categories(integer) to public;
 -- </function>
 
 
@@ -914,8 +1281,8 @@ create or replace function @extschema@.fn_etl_import_area_domain_category
 	_area_domain		integer,
 	_label				varchar,
 	_description		text,
-	_label_en			varchar default null::varchar,
-	_description_en		text default null::text
+	_label_en			varchar,
+	_description_en		text
 )
 returns table
 (
@@ -964,6 +1331,245 @@ comment on function @extschema@.fn_etl_import_area_domain_category(integer, inte
 'Function inserts a record into table c_area_domain_category based on given parameters.';
 
 grant execute on function @extschema@.fn_etl_import_area_domain_category(integer, integer, varchar, text, varchar, text) to public;
+-- </function>
+
+
+
+-- <function name="fn_etl_get_topics" schema="extschema" src="functions/extschema/etl/fn_etl_get_topics.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_get_topics()
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_topics() CASCADE;
+
+create or replace function @extschema@.fn_etl_get_topics()
+returns table
+(
+	id				integer,
+	label			character varying(200),
+	description		text,
+	label_en		character varying(200),
+	description_en	text
+)
+as
+$$
+begin
+	return query
+	select t.id, t.label, t.description, t.label_en, t.description_en
+	from @extschema@.c_topic as t;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_get_topics() is
+'Function returns records from c_topic table.';
+
+grant execute on function @extschema@.fn_etl_get_topics() to public;
+-- </function>
+
+
+
+-- <function name="fn_etl_save_topic" schema="extschema" src="functions/extschema/etl/fn_etl_save_topic.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer)
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) CASCADE;
+
+create or replace function @extschema@.fn_etl_save_topic
+(
+	_label				varchar(200),
+	_description		text,
+	_label_en			varchar(200),
+	_description_en		text,
+	_id					integer default null::integer
+)
+returns integer
+as
+$$
+begin
+	if _label is null or _description is null
+	then
+		raise exception 'Error 01: fn_etl_save_topic: Mandatory input of label or description is null (%, %, %, %).', _label, _description, _label_en, _description_en;
+	end if; 
+
+	if _id is null
+	then
+		insert into @extschema@.c_topic(label, description, label_en, description_en)
+		select _label, _description, _label_en, _description_en
+		returning id
+		into _id;
+	else
+		update @extschema@.c_topic
+		set
+			label = _label,
+			description = _description,
+			label_en = _label_en,
+			description_en = _description_en
+		where
+			@extschema@.id = _id;
+	end if;
+
+	return _id;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) is
+'Function inserts a record into table c_topic based on given parameters.';
+
+grant execute on function @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) to public;
+-- </function>
+
+
+
+-- <function name="fn_etl_get_target_variable2topic" schema="extschema" src="functions/extschema/etl/fn_etl_get_target_variable2topic.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_get_target_variable2topic(integer)
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable2topic(integer) CASCADE;
+
+create or replace function @extschema@.fn_etl_get_target_variable2topic
+(
+	_target_variable	integer
+)
+returns table
+(
+	id				integer,
+	label			varchar,
+	description		text,
+	label_en		varchar,
+	description_en	text
+)
+as
+$$
+begin
+		if _target_variable is null
+		then
+			raise exception 'Error 01: fn_etl_get_target_variable2topic: Input argument _target_variable must not be null!';
+		end if;
+	
+		return query
+		select t.id, t.label, t.description, t.label_en, t.description_en
+		from @extschema@.c_topic as t where t.id in
+		(select topic from @extschema@.cm_tvariable2topic
+		where target_variable = _target_variable)
+		order by label;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_get_target_variable2topic(integer) is
+'Function returns list of topics for input target variable.';
+
+grant execute on function @extschema@.fn_etl_get_target_variable2topic(integer) to public;
+-- </function>
+
+
+
+-- <function name="fn_etl_save_target_variable2topic" schema="extschema" src="functions/extschema/etl/fn_etl_save_target_variable2topic.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_save_target_variable2topic(integer, integer)
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_target_variable2topic(integer, integer) CASCADE;
+
+create or replace function @extschema@.fn_etl_save_target_variable2topic
+(
+	_target_variable	integer,
+	_topic				integer
+)
+returns integer
+as
+$$
+declare
+		_id	integer;
+begin
+		if _target_variable is null
+		then
+			raise exception 'Error 01: fn_etl_save_target_variable2topic: Input argument _target_variable must not be null!';
+		end if;
+
+		if _topic is null
+		then
+			raise exception 'Error 02: fn_etl_save_target_variable2topic: Input argument _topic must not be null!';
+		end if;
+	
+		insert into @extschema@.cm_tvariable2topic(target_variable,topic)
+		select _target_variable, _topic
+		returning id
+		into _id;
+	
+		return _id;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_save_target_variable2topic(integer, integer) is
+'Function saves new mapping between target variable and topic.';
+
+grant execute on function @extschema@.fn_etl_save_target_variable2topic(integer, integer) to public;
 -- </function>
 
 
@@ -1190,11 +1796,22 @@ returns text
 as
 $$
 declare
-		_max_id_ttd		integer;
-		_max_id_tad		integer;
-		_res_ttd		text;
-		_res_tad		text;
-		_res			text;
+		_max_id_ttd						integer;
+		_max_id_tad						integer;
+		_target_variable				integer;
+		_country						varchar;
+		_panels							varchar[];
+		_reference_year_sets			varchar[];
+		_array_target_variable			integer[];
+		_array_sub_population_category	integer[];
+		_array_area_domain_category		integer[];
+		_array_panel					varchar[];
+		_array_reference_year_set		varchar[];
+		_check_cmrys2pm					integer;
+		_array_cmrys2pm					integer[];
+		_res_ttd						text;
+		_res_tad						text;
+		_res							text;
 begin
 		if _ldsity_values is null
 		then
@@ -1204,6 +1821,178 @@ begin
 		_max_id_ttd := (select coalesce(max(id),0) from @extschema@.t_target_data);
 		_max_id_tad := (select coalesce(max(id),0) from @extschema@.t_available_datasets);
 
+		-- check target variable --
+		with
+		w1 as	(select json_array_elements(_ldsity_values) as s)
+		,w2 as	(select	(s->>'target_variable')::integer as target_variable	from w1)
+		select distinct w2.target_variable from w2
+		into _target_variable;
+
+		if (select count(ctv.*) is distinct from 1 from @extschema@.c_target_variable as ctv where ctv.id = _target_variable)
+		then
+			raise exception 'Error 02: fn_etl_import_ldsity_values: Input JSON element "target_variable = %" is not present in table c_target_variable!',_target_variable;
+		end if;
+
+		-- check country --
+		with
+		w1 as	(select json_array_elements(_ldsity_values) as s)
+		,w2 as	(select	(s->>'country')::varchar as country	from w1)
+		select distinct w2.country from w2
+		into _country;
+
+		if (select count(cc.*) is distinct from 1 from sdesign.c_country as cc where cc.label = _country)
+		then
+			raise exception 'Error 03: fn_etl_import_ldsity_values: Input JSON element "country = %" is not present in table sdesign.c_country!',_country;
+		end if;
+
+		-- check panels --
+		with
+		w1 as	(select json_array_elements(_ldsity_values) as s)
+		,w2 as	(select	(s->>'panel')::varchar as panel	from w1)
+		,w3 as	(select distinct w2.panel from w2)
+		select array_agg(w3.panel order by w3.panel) from w3
+		into _panels;
+
+		for i in 1..array_length(_panels,1)
+		loop
+			if	(
+				select count(tp.*) is distinct from 1 from sdesign.t_panel as tp where tp.stratum in
+				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+				(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+				(select cc.id from sdesign.c_country as cc where cc.label = _country)))
+				and tp.panel = _panels[i]
+				)
+			then
+				raise exception 'Error 04: fn_etl_import_ldsity_values: Some of input JSON element "panel = %" is not present in table sdesign.t_panel for input JSON element "country = %"!',_panel[i], _country;
+			end if;		
+		end loop;
+
+		-- check reference year sets --
+		with
+		w1 as	(select json_array_elements(_ldsity_values) as s)
+		,w2 as	(select	(s->>'reference_year_set')::varchar as reference_year_set from w1)
+		,w3 as	(select distinct w2.reference_year_set from w2)
+		select array_agg(w3.reference_year_set order by w3.reference_year_set) from w3
+		into _reference_year_sets;
+
+		for i in 1..array_length(_reference_year_sets,1)
+		loop
+			if	(
+				select count(trys.*) is distinct from 1 from sdesign.t_reference_year_set where id in
+				(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
+				(select tp.id from sdesign.t_panel as tp where tp.stratum in
+				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+				(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+				(select cc.id from sdesign.c_country as cc where cc.label = _country)))))
+				and trys.reference_year_set = _reference_year_sets[i]
+				)
+			then
+				raise exception 'Error 05: fn_etl_import_ldsity_values: Some of input JSON element "reference_year_set = %" is not present in table sdesign.t_reference_year_set for input JSON element "country = %"!',_reference_year_sets[i], _country;
+			end if;		
+		end loop;
+
+		-- check combinations of target_variable, sub_population_category and area_domain_category
+		with
+		w1 as	(
+				select json_array_elements(_ldsity_values) as s
+				)
+		,w2 as	(
+				select
+						(s->>'target_variable')::integer			as target_variable,
+						(s->>'sub_population_category')::integer	as sub_population_category,
+						(s->>'area_domain_category')::integer		as area_domain_category	
+				from w1
+				)
+		,w3 as	(select distinct target_variable, sub_population_category, area_domain_category from w2)
+		select
+				array_agg(w3.target_variable order by w3.sub_population_category, w3.area_domain_category) as target_variable,
+				array_agg(w3.sub_population_category order by w3.sub_population_category, w3.area_domain_category) as sub_population_category,
+				array_agg(w3.area_domain_category order by w3.sub_population_category, w3.area_domain_category) as area_domain_category
+		from
+				w3
+		into
+				_array_target_variable,
+				_array_sub_population_category,
+				_array_area_domain_category;
+
+		for i in 1..array_length(_array_sub_population_category,1)
+		loop
+			if	(
+				with
+				w1 as	(
+						select
+								id,
+								target_variable,
+								case when sub_population_category is null then 0 else sub_population_category end as sub_population_category,
+								case when area_domain_category is null then 0 else area_domain_category end as area_domain_category
+						from
+								@extschema@.t_variable where target_variable = _array_target_variable[i]
+						)
+				select count(w1.*) is distinct from 1 from w1
+				where w1.sub_population_category = _array_sub_population_category[i]
+				and w1.area_domain_category = _array_area_domain_category[i]
+				)
+			then
+				raise exception 'Error 06: fn_etl_import_ldsity_values: Some of input combination JSON elements "target_variable = %", "sub_population_category" and "area_domain_category" is not present in table t_variable!',_array_target_variable[i], _array_sub_population_category[i], _array_area_domain_category[i];
+			end if;
+		end loop;
+
+		-- check combinations of panel and reference year set
+		with
+		w1 as	(
+				select json_array_elements(_ldsity_values) as s
+				)
+		,w2 as	(
+				select
+						(s->>'panel')::varchar				as panel,
+						(s->>'reference_year_set')::varchar	as reference_year_set
+				from w1
+				)
+		,w3 as	(select distinct panel, reference_year_set from w2)
+		select
+				array_agg(w3.panel order by w3.panel, w3.reference_year_set) as panel,
+				array_agg(w3.reference_year_set order by w3.panel, w3.reference_year_set) as reference_year_set
+		from
+				w3
+		into
+				_array_panel,
+				_array_reference_year_set;
+
+		for i in 1..array_length(_array_panel,1)
+		loop
+			select cmrys.id from sdesign.cm_refyearset2panel_mapping as cmrys
+			where panel =	(
+							select tp.id from sdesign.t_panel as tp where tp.stratum in
+							(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+							(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+							(select cc.id from sdesign.c_country as cc where cc.label = _country)))
+							and tp.panel = _array_panel[i]
+							)
+			and reference_year_set =	(
+										select trys.id from sdesign.t_reference_year_set where trys.id in
+										(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
+										(select tp.id from sdesign.t_panel as tp where tp.stratum in
+										(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+										(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+										(select cc.id from sdesign.c_country as cc where cc.label = _country)))))
+										and trys.reference_year_set = _array_reference_year_set[i]
+										)
+			into _check_cmrys2pm;
+
+			if _check_cmrys2pm is null
+			then
+				raise exception 'Error 07: fn_etl_import_ldsity_values: Some of input combination JSON elements "panel = %" and "reference_year_set" is not present in table sdesign.cm_refyearset2panel_mapping!',_array_panel[i], _array_reference_year_set[i];
+			end if;
+
+			if i = 1
+			then
+				_array_cmrys2pm := array[_check_cmrys2pm];
+			else
+				_array_cmrys2pm := _array_cmrys2pm || array[_check_cmrys2pm];
+			end if;
+		end loop;
+
+		-- RES QUERY --
 		with
 		w1 as	(
 				select json_array_elements(_ldsity_values) as s
@@ -1221,49 +2010,48 @@ begin
 				from w1
 				)
 		,w3 as	(
-				select * from sdesign.t_panel where stratum in
-				(select id from sdesign.t_stratum where strata_set in
-				(select id from sdesign.t_strata_set where country = 
-				(select id from sdesign.c_country where label = (select distinct w2.country from w2))))
-				and panel in (select distinct w2.panel from w2)
+				select
+						a.id,
+						b.id as id_panel,
+						b.panel as panel_label,
+						c.id as id_reference_year_set,
+						c.reference_year_set as reference_year_set_label
+				from
+							(select cmr.* from sdesign.cm_refyearset2panel_mapping where id in (select unnest(_array_cmrys2pm))) as a
+				inner join	sdesign.t_panel as b on a.panel = b.id
+				inner join	sdesign.t_reference_year_set as c on a.reference_year_set = c.id
 				)
 		,w4 as	(
-				select * from sdesign.t_reference_year_set where id in
-				(select reference_year_set from sdesign.cm_refyearset2panel_mapping where panel in
-				(select id from w3)) and reference_year_set in (select distinct w2.reference_year_set from w2)
-				)
-		,w5 as	(
 				select
 						id,
 						target_variable,
 						case when sub_population_category is null then 0 else sub_population_category end as sub_population_category,
 						case when area_domain_category is null then 0 else area_domain_category end as area_domain_category
 				from
-						@extschema@.t_variable	where target_variable = (select distinct w2.target_variable from w2)
-				)			
-		,w6 as	(
+						@extschema@.t_variable where target_variable = (select distinct w2.target_variable from w2)
+				)	
+		,w5 as	(
 				select
 						w2.*,
-						w3.id as id_panel,
-						w4.id as id_reference_year_set,
-						w5.id as id_variable
+						w3.id_panel,
+						w3.id_reference_year_set,
+						w4.id as id_variable
 				from
 							w2
-				inner join	w3 on w2.panel = w3.panel
-				inner join	w4 on w2.reference_year_set = w4.reference_year_set
-				inner join 	w5 on (w2.sub_population_category = w5.sub_population_category and w2.area_domain_category = w5.area_domain_category)
+				inner join	w3 on (w2.panel = w3.panel_label and w2.reference_year_set = w3.reference_year_set_label)
+				inner join 	w4 on (w2.sub_population_category = w4.sub_population_category and w2.area_domain_category = w4.area_domain_category)
 				)
-		,w7 as	(		
-				select distinct target_variable, plot, value, id_reference_year_set, id_variable from w6
-				)
-		,w8 as	(
-				select distinct id_panel as panel, id_reference_year_set as reference_year_set, id_variable as variable from w6
+		,w6 as	(		
+				select distinct target_variable, plot, value, id_reference_year_set, id_variable from w5
+				)				
+		,w7 as	(
+				select distinct id_panel as panel, id_reference_year_set as reference_year_set, id_variable as variable from w5
 				except
 				select panel, reference_year_set, variable from @extschema@.t_available_datasets
 				)
-		,w9 as	(
+		,w8 as	(
 				insert into @extschema@.t_available_datasets(panel,reference_year_set,variable)
-				select panel, reference_year_set, variable from w8
+				select panel, reference_year_set, variable from w7
 				order by panel, reference_year_set, variable
 				)
 		,w_ttd as	(
@@ -1273,38 +2061,38 @@ begin
 							ttd.value,
 							ttd.reference_year_set,
 							ttd.variable,
-							coalesce(w7.plot,ttd.plot) as plot_upr,
-							coalesce(w7.id_reference_year_set,ttd.reference_year_set) as reference_year_set_upr,
-							coalesce(w7.id_variable,ttd.variable) as variable_upr,
+							coalesce(w6.plot,ttd.plot) as plot_upr,
+							coalesce(w6.id_reference_year_set,ttd.reference_year_set) as reference_year_set_upr,
+							coalesce(w6.id_variable,ttd.variable) as variable_upr,
 							case
-								when ttd.value is     null and w7.value is not null then w7.value
-								when ttd.value is not null and ttd.value is distinct from 0.0 and w7.value is null then 0.0
-								when ttd.value is not null and ttd.value = 0.0 and w7.value is null then null::double precision
-								else w7.value
+								when ttd.value is     null and w6.value is not null then w6.value
+								when ttd.value is not null and ttd.value is distinct from 0.0 and w6.value is null then 0.0
+								when ttd.value is not null and ttd.value = 0.0 and w6.value is null then null::double precision
+								else w6.value
 							end
 								as value_upr,
 							case
-								when ttd.value is     null and w7.value is not null then false
-								when ttd.value is not null and ttd.value is distinct from 0.0 and w7.value is null then false
-								when ttd.value is not null and ttd.value = 0.0 and w7.value is null then null::boolean									
+								when ttd.value is     null and w6.value is not null then false
+								when ttd.value is not null and ttd.value is distinct from 0.0 and w6.value is null then false
+								when ttd.value is not null and ttd.value = 0.0 and w6.value is null then null::boolean									
 								else
 									case
-										when ttd.value = 0.0 and w7.value = 0.0 then true
-										when ttd.value = 0.0 and w7.value is distinct from 0.0
+										when ttd.value = 0.0 and w6.value = 0.0 then true
+										when ttd.value = 0.0 and w6.value is distinct from 0.0
 												then
 													case
-														when (abs(1 - (ttd.value / w7.value)) * 100.0) <= _threshold then true
+														when (abs(1 - (ttd.value / w6.value)) * 100.0) <= _threshold then true
 														else false
 													end
 										when ttd.value is distinct from 0.0 and w7.value = 0.0
 												then
 													case
-														when (abs(1 - (w7.value / ttd.value)) * 100.0) <= _threshold then true
+														when (abs(1 - (w6.value / ttd.value)) * 100.0) <= _threshold then true
 														else false
 													end
 										else
 											case
-												when (abs(1 - (ttd.value / w7.value)) * 100.0) <= _threshold then true
+												when (abs(1 - (ttd.value / w6.value)) * 100.0) <= _threshold then true
 												else false
 											end
 									end									
@@ -1312,15 +2100,16 @@ begin
 								as value_identic				
 					from
 						(
-						select * from @extschema@.t_target_data where variable in
-						(select id from @extschema@.t_variable where target_variable =
-						(select distinct w2.target_variable from w2))
-						and reference_year_set in (select w4.id from w4)
-						and plot in (select distinct w7.plot from w7)
+						select * from @extschema@.t_target_data
+						where variable in	(
+											select id from @extschema@.t_variable where target_variable = (select distinct w2.target_variable from w2)
+											)
+						and reference_year_set in (select w3.id_reference_year_set from w3)
+						and plot in (select distinct w6.plot from w6)
 						and is_latest = true
 						) as ttd
-					full outer join w7
-							on (ttd.plot = w7.plot and ttd.reference_year_set = w7.id_reference_year_set and ttd.variable = w7.id_variable)
+					full outer join w6
+							on (ttd.plot = w6.plot and ttd.reference_year_set = w6.id_reference_year_set and ttd.variable = w6.id_variable)
 					)
 		,w_update as	(
 						update @extschema@.t_target_data set is_latest = false where id in
@@ -1359,243 +2148,4 @@ comment on function @extschema@.fn_etl_import_ldsity_values(json, double precisi
 'The function for the specified list of input arguments inserts data into the t_available_datasets table and inserts data into the t_target_data table (aggregated local density at the plot level).';
 
 grant execute on function @extschema@.fn_etl_import_ldsity_values(json, double precision) to public;
--- </function>
-
-
-
--- <function name="fn_etl_get_topics" schema="extschema" src="functions/extschema/etl/fn_etl_get_topics.sql">
---
--- Copyright 2017, 2022 ÚHÚL
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
---
-
--- Function: @extschema@.fn_etl_get_topics()
-
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_topics() CASCADE;
-
-create or replace function @extschema@.fn_etl_get_topics()
-returns table
-(
-	id				integer,
-	label			character varying(200),
-	description		text,
-	label_en		character varying(200),
-	description_en	text
-)
-as
-$$
-begin
-	return query
-	select t.id, t.label, t.description, t.label_en, t.description_en
-	from @extschema@.c_topic as t;
-end;
-$$
-language plpgsql
-volatile
-cost 100
-security invoker;
-
-comment on function @extschema@.fn_etl_get_topics() is
-'Function returns records from c_topic table.';
-
-grant execute on function @extschema@.fn_etl_get_topics() to public;
--- </function>
-
-
-
--- <function name="fn_etl_save_topic" schema="extschema" src="functions/extschema/etl/fn_etl_save_topic.sql">
---
--- Copyright 2017, 2022 ÚHÚL
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
---
-
--- Function: @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer)
-
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) CASCADE;
-
-create or replace function @extschema@.fn_etl_save_topic
-(
-	_label				varchar(200),
-	_description		text,
-	_label_en			varchar(200) default null::varchar,
-	_description_en		text default null::text,
-	_id					integer default null::integer
-)
-returns integer
-as
-$$
-begin
-	if _label is null or _description is null
-	then
-		raise exception 'Error 01: fn_etl_save_topic: Mandatory input of label or description is null (%, %).', _label, _description;
-	end if; 
-
-	if _id is null
-	then
-		insert into @extschema@.c_topic(label, description, label_en, description_en)
-		select _label, _description, _label_en, _description_en
-		returning id
-		into _id;
-	else
-		update @extschema@.c_topic
-		set
-			label = _label,
-			description = _description,
-			label_en = _label_en,
-			description_en = _description_en
-		where
-			@extschema@.id = _id;
-	end if;
-
-	return _id;
-end;
-$$
-language plpgsql
-volatile
-cost 100
-security invoker;
-
-comment on function @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) is
-'Function inserts a record into table c_topic based on given parameters.';
-
-grant execute on function @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) to public;
--- </function>
-
-
-
--- <function name="fn_etl_get_target_variable2topic" schema="extschema" src="functions/extschema/etl/fn_etl_get_target_variable2topic.sql">
---
--- Copyright 2017, 2022 ÚHÚL
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
---
-
--- Function: @extschema@.fn_etl_get_target_variable2topic(integer)
-
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable2topic(integer) CASCADE;
-
-create or replace function @extschema@.fn_etl_get_target_variable2topic
-(
-	_target_variable	integer
-)
-returns table
-(
-	id				integer,
-	label			varchar,
-	description		text,
-	label_en		varchar,
-	description_en	text
-)
-as
-$$
-begin
-		if _target_variable is null
-		then
-			raise exception 'Error 01: fn_etl_get_target_variable2topic: Input argument _target_variable must not be null!';
-		end if;
-	
-		return query
-		select t.id, t.label, t.description, t.label_en, t.description_en
-		from @extschema@.c_topic as t where t.id in
-		(select topic from @extschema@.cm_tvariable2topic
-		where target_variable = _target_variable)
-		order by label;
-end;
-$$
-language plpgsql
-volatile
-cost 100
-security invoker;
-
-comment on function @extschema@.fn_etl_get_target_variable2topic(integer) is
-'Function returns list of topics for input target variable.';
-
-grant execute on function @extschema@.fn_etl_get_target_variable2topic(integer) to public;
--- </function>
-
-
-
--- <function name="fn_etl_save_target_variable2topic" schema="extschema" src="functions/extschema/etl/fn_etl_save_target_variable2topic.sql">
---
--- Copyright 2017, 2022 ÚHÚL
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
---
-
--- Function: @extschema@.fn_etl_save_target_variable2topic(integer, integer)
-
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_target_variable2topic(integer, integer) CASCADE;
-
-create or replace function @extschema@.fn_etl_save_target_variable2topic
-(
-	_target_variable	integer,
-	_topic				integer
-)
-returns integer
-as
-$$
-declare
-		_id	integer;
-begin
-		if _target_variable is null
-		then
-			raise exception 'Error 01: fn_etl_save_target_variable2topic: Input argument _target_variable must not be null!';
-		end if;
-
-		if _topic is null
-		then
-			raise exception 'Error 02: fn_etl_save_target_variable2topic: Input argument _topic must not be null!';
-		end if;
-	
-		insert into @extschema@.cm_tvariable2topic(target_variable,topic)
-		select _target_variable, _topic
-		returning id
-		into _id;
-	
-		return _id;
-end;
-$$
-language plpgsql
-volatile
-cost 100
-security invoker;
-
-comment on function @extschema@.fn_etl_save_target_variable2topic(integer, integer) is
-'Function saves new mapping between target variable and topic.';
-
-grant execute on function @extschema@.fn_etl_save_target_variable2topic(integer, integer) to public;
 -- </function>

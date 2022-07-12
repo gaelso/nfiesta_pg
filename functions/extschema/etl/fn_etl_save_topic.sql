@@ -20,8 +20,8 @@ create or replace function @extschema@.fn_etl_save_topic
 (
 	_label				varchar(200),
 	_description		text,
-	_label_en			varchar(200) default null::varchar,
-	_description_en		text default null::text,
+	_label_en			varchar(200),
+	_description_en		text,
 	_id					integer default null::integer
 )
 returns integer
@@ -30,7 +30,7 @@ $$
 begin
 	if _label is null or _description is null
 	then
-		raise exception 'Error 01: fn_etl_save_topic: Mandatory input of label or description is null (%, %).', _label, _description;
+		raise exception 'Error 01: fn_etl_save_topic: Mandatory input of label or description is null (%, %, %, %).', _label, _description, _label_en, _description_en;
 	end if; 
 
 	if _id is null

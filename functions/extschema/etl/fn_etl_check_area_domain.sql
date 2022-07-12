@@ -18,8 +18,8 @@
 
 create or replace function @extschema@.fn_etl_check_area_domain
 (
-	_id		integer,
-	_label	varchar
+	_id			integer,
+	_labe_en	varchar
 )
 returns table
 (
@@ -36,15 +36,18 @@ begin
 			raise exception 'Error 01: fn_etl_check_area_domain: Input argument _id must not by NULL!';
 		end if; 
 	
-		if _label is null
+		if _label_en is null
 		then
-			raise exception 'Error 02: fn_etl_check_area_domain: Input argument _label must not by NULL!';
+			raise exception 'Error 02: fn_etl_check_area_domain: Input argument _label_en must not by NULL!';
 		end if;
 	
 		select cad.id
 		from @extschema@.c_area_domain as cad
-		where @extschema@.fn_etl_array_compare(string_to_array(cad.label,';'),string_to_array(_label,';'))
-		into _etl_id;	
+		where @extschema@.fn_etl_array_compare(
+					string_to_array(replace(lower(cad.label_en,';')),' ',''),
+					string_to_array(replace(lower(_label_en,';')),' ','')
+					)
+		into _etl_id;
 
 		return query select _id, _etl_id;
 end;
