@@ -48,12 +48,12 @@ begin
 		end if;	
 	
 		select cadc.id
-		from @extschema@.c_area_domain_category as cspc
+		from @extschema@.c_area_domain_category as cadc
 		where area_domain = _area_domain
 		and @extschema@.fn_etl_array_compare
 				(
-					string_to_array(replace(lower(cadc.label_en,';')),' ',''),
-					string_to_array(replace(lower(_label_en,';')),' ','')
+					string_to_array(replace(lower(cadc.label_en),' ',''),';'),
+					string_to_array(replace(lower(_label_en),' ',''),';')					
 				)
 		into _etl_id;	
 	

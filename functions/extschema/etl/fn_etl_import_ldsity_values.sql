@@ -107,7 +107,7 @@ begin
 		for i in 1..array_length(_reference_year_sets,1)
 		loop
 			if	(
-				select count(trys.*) is distinct from 1 from sdesign.t_reference_year_set where id in
+				select count(trys.*) is distinct from 1 from sdesign.t_reference_year_set as trys where trys.id in
 				(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
 				(select tp.id from sdesign.t_panel as tp where tp.stratum in
 				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
@@ -162,7 +162,7 @@ begin
 				and w1.area_domain_category = _array_area_domain_category[i]
 				)
 			then
-				raise exception 'Error 06: fn_etl_import_ldsity_values: Some of input combination JSON elements "target_variable = %", "sub_population_category" and "area_domain_category" is not present in table t_variable!',_array_target_variable[i], _array_sub_population_category[i], _array_area_domain_category[i];
+				raise exception 'Error 06: fn_etl_import_ldsity_values: Some of input combination JSON elements "target_variable = %", "sub_population_category = %" and "area_domain_category = %" is not present in table t_variable!',_array_target_variable[i], _array_sub_population_category[i], _array_area_domain_category[i];
 			end if;
 		end loop;
 
@@ -190,27 +190,27 @@ begin
 		for i in 1..array_length(_array_panel,1)
 		loop
 			select cmrys.id from sdesign.cm_refyearset2panel_mapping as cmrys
-			where panel =	(
+			where cmrys.panel =	(
 							select tp.id from sdesign.t_panel as tp where tp.stratum in
 							(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
 							(select tss.id from sdesign.t_strata_set as tss where tss.country = 
 							(select cc.id from sdesign.c_country as cc where cc.label = _country)))
 							and tp.panel = _array_panel[i]
 							)
-			and reference_year_set =	(
-										select trys.id from sdesign.t_reference_year_set where trys.id in
-										(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
-										(select tp.id from sdesign.t_panel as tp where tp.stratum in
-										(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
-										(select tss.id from sdesign.t_strata_set as tss where tss.country = 
-										(select cc.id from sdesign.c_country as cc where cc.label = _country)))))
-										and trys.reference_year_set = _array_reference_year_set[i]
-										)
+			and cmrys.reference_year_set =	(
+											select trys.id from sdesign.t_reference_year_set as trys where trys.id in
+											(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
+											(select tp.id from sdesign.t_panel as tp where tp.stratum in
+											(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+											(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+											(select cc.id from sdesign.c_country as cc where cc.label = _country)))))
+											and trys.reference_year_set = _array_reference_year_set[i]
+											)
 			into _check_cmrys2pm;
 
 			if _check_cmrys2pm is null
 			then
-				raise exception 'Error 07: fn_etl_import_ldsity_values: Some of input combination JSON elements "panel = %" and "reference_year_set" is not present in table sdesign.cm_refyearset2panel_mapping!',_array_panel[i], _array_reference_year_set[i];
+				raise exception 'Error 07: fn_etl_import_ldsity_values: Some of input combination JSON elements "panel = %" and "reference_year_set = %" is not present in table sdesign.cm_refyearset2panel_mapping!',_array_panel[i], _array_reference_year_set[i];
 			end if;
 
 			if i = 1
@@ -246,7 +246,7 @@ begin
 						c.id as id_reference_year_set,
 						c.reference_year_set as reference_year_set_label
 				from
-							(select cmr.* from sdesign.cm_refyearset2panel_mapping where id in (select unnest(_array_cmrys2pm))) as a
+							(select cmr2pm.* from sdesign.cm_refyearset2panel_mapping as cmr2pm where cmr2pm.id in (select unnest(_array_cmrys2pm))) as a
 				inner join	sdesign.t_panel as b on a.panel = b.id
 				inner join	sdesign.t_reference_year_set as c on a.reference_year_set = c.id
 				)
@@ -313,7 +313,7 @@ begin
 														when (abs(1 - (ttd.value / w6.value)) * 100.0) <= _threshold then true
 														else false
 													end
-										when ttd.value is distinct from 0.0 and w7.value = 0.0
+										when ttd.value is distinct from 0.0 and w6.value = 0.0
 												then
 													case
 														when (abs(1 - (w6.value / ttd.value)) * 100.0) <= _threshold then true

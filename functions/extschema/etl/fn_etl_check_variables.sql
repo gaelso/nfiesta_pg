@@ -24,11 +24,11 @@ returns json
 as
 $$
 declare
-		_panels					varchar[];
-		_reference_year_sets	varchar[];
-		_country				varchar;
-		_target_variable		integer;
-		_res					json;
+		_country									varchar;
+		_target_variable							integer;
+		_count_comb_panels_and_reference_year_sets	integer;
+		_refyearset2panel_mapping					integer[];
+		_res										json;
 begin
 		if _variables is null
 		then
@@ -38,25 +38,35 @@ begin
 		_country := (_variables->>'country')::varchar;
 		_target_variable := (_variables->>'target_variable')::integer;
 
+		-- check country --
 		if _country is null
 		then
 			raise exception 'Error 02: fn_etl_check_variables: Internal argument _country must not by NULL!';
 		end if;
 
-		if	(select count(id) = 0 from sdesign.c_country where label = _country)
+		if	(select count(id) is distinct from 1 from sdesign.c_country where label = _country)
 		then
-			raise exception 'Error 03: fn_etl_check_variables: Input argument _country = % (LABEL) is not present in sampling design!',_country;
-		end if;			
-	
+			raise exception 'Error 03: fn_etl_check_variables: Input JSON element "country = %" is not present in table sdesign.c_country!',_country;
+		end if;
+
+		------------
+		-- raise notice '_country: %',_country;
+		------------
+
+		-- check target_variable
 		if _target_variable is null
 		then
 			raise exception 'Error 04: fn_etl_check_variables: Internal argument _target_variable must not by NULL!';
 		end if;
 
-		if	(select count(id) = 0 from @extschema@.c_target_variable where id = _target_variable)
+		if	(select count(id) is distinct from 1 from @extschema@.c_target_variable where id = _target_variable)
 		then
-			raise exception 'Error 05: fn_etl_check_variables: Input argument _target_variable = %  (ID) is not present in c_target_variable!',_target_variable;
-		end if;			
+			raise exception 'Error 05: fn_etl_check_variables: Input JSON element "target_variable = %" is not present in table c_target_variable!',_target_variable;
+		end if;
+
+		------------
+		-- raise notice '_target_variable: %',_target_variable;
+		------------			
 
 		-- check 1
 		with
@@ -65,17 +75,21 @@ begin
 				)
 		,w2 as	(
 				select
-						string_to_array((s->>'panel')::varchar,';')	as panel,
-						string_to_array((s->>'reference_year_set')::varchar,';') as reference_year_set
-				from w7
+						(s->>'panel')::varchar				as panel,
+						(s->>'reference_year_set')::varchar as reference_year_set
+				from w1
 				)
 		select count(*) from w2
 		into _count_comb_panels_and_reference_year_sets;
 
-		if _count_comb_panels_and_reference_year_sets is null -- count of input combinations !!!
+		if _count_comb_panels_and_reference_year_sets is null
 		then
 			raise exception 'Error 06: fn_etl_check_variables: Internal argument _count_comb_panels_and_reference_year_sets must not by NULL!';
-		end if;		
+		end if;
+
+		------------
+		-- raise notice '_count_comb_panels_and_reference_year_sets: %',_count_comb_panels_and_reference_year_sets;
+		------------	
 
 		-- check 2
 		with
@@ -84,9 +98,9 @@ begin
 				)
 		,w2 as	(
 				select
-						string_to_array((s->>'panel')::varchar,';')	as panel,
-						string_to_array((s->>'reference_year_set')::varchar,';') as reference_year_set
-				from w7
+						(s->>'panel')::varchar				as panel,
+						(s->>'reference_year_set')::varchar	as reference_year_set
+				from w1
 				)
 		,w3 as	(
 				select
@@ -111,7 +125,11 @@ begin
 				)
 		select array_agg(w4.refyearset2panel_mapping order by w4.refyearset2panel_mapping)
 		from w4
-		into _refyearset2panel_mapping; -- count of target combinations !!!
+		into _refyearset2panel_mapping;
+
+		------------
+		-- raise notice '_refyearset2panel_mapping: %',_refyearset2panel_mapping;
+		------------			
 
 		if _refyearset2panel_mapping is null
 		then
@@ -145,10 +163,10 @@ begin
 					t1.target_variable,
 					t1.sub_population_category,
 					t1.area_domain_category,
-					coalesce(t2.label,'null'::varchar) as spc_label,
-					coalesce(t3.label,'null'::varchar) as adc_label,
-					coalesce(t4.label,'null'::varchar) as spt_label,
-					coalesce(t5.label,'null'::varchar) as adt_label
+					coalesce(t2.label_en,'null'::varchar) as spc_label,
+					coalesce(t3.label_en,'null'::varchar) as adc_label,
+					coalesce(t4.label_en,'null'::varchar) as spt_label,
+					coalesce(t5.label_en,'null'::varchar) as adt_label
 		 		from
 					(select * from @extschema@.t_variable where id in (select variable from w2)) as t1
 					left join @extschema@.c_sub_population_category as t2 on t1.sub_population_category = t2.id

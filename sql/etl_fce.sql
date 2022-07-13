@@ -42,6 +42,10 @@ json_build_object
 );
 
 
+-- get_TARGET_VARIABLE
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable();
+
+
 -- import_TARGET_VARIABLE
 select * from nfiesta_test.fn_etl_import_target_variable
 (
@@ -92,34 +96,122 @@ json_build_object
 );
 
 
--- check_VARIABLES
+-- check_VARIABLES => etl process is stopped
 with
 w1 as	(
+		select 'NFRD11- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD13- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD14- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set
+		)
+,w2 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'panel',  w1.panel,
+					'reference_year_set',  w1.reference_year_set
+					)
+				) as res from w1
+		)
+,w3 as	(
 		select 'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc								union all
 		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'les podle SLHP'::varchar as vadc, 'null'::varchar as vspc		union all
 		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'neles podle SLHP'::varchar as vadc, 'null'::varchar as vspc	
-		),
-w2 as	(
+		)
+,w4 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'area_domain',  w3.vad,
+					'sub_population',  w3.vsp,
+					'area_domain_category', w3.vadc,
+					'sub_population_category', w3.vspc
+					)
+				) as res from w3
+		)
+,w5 as	(
+		select
+				'CZ' as country,
+				1 as target_variable,
+				w2.res as panels_and_reference_year_sets,
+				w4.res as variables
+		from
+				w2 inner join w4 on w2.id = w4.id
+		)
+,w6 as	(
 		select json_build_object
 			(
-			'target_variable',1,
-			'reference_year_sets',array['2011 - 2015'],
-			'panels',array['NFRD11- 1plot, s2a','NFRD13- 1plot, s2a','NFRD14- 1plot, s2a'],
-			'country','CZ',
-			'variables',json_agg(json_build_object(
-								'area_domain',  w1.vad,
-								'sub_population',  w1.vsp,
-								'area_domain_category', w1.vadc,
-								'sub_population_category', w1.vspc))
-			) as res from w1
+			'panels_and_reference_year_sets', w5.panels_and_reference_year_sets,								
+			'country',w5.country,
+			'target_variable',w5.target_variable,								
+			'variables',w5.variables
+			) as res from w5
 		)
-select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w2.res))::jsonb) from w2;
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w6;
 	
+
+-- check_VARIABLES => ETL process continues
+with
+w1 as	(
+		select 'NFRD11- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD13- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD14- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set
+		)
+,w2 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'panel',  w1.panel,
+					'reference_year_set',  w1.reference_year_set
+					)
+				) as res from w1
+		)
+,w3 as	(
+		select 'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc								union all
+		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'les podle SLHP'::varchar as vadc, 'null'::varchar as vspc		union all
+		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'neles podle SLHP'::varchar as vadc, 'null'::varchar as vspc	union all
+		select 'land registry' as vad, 'null'::varchar as vsp, 'forest' as vadc, 'null'::varchar as vspc									union all
+		select 'land registry' as vad, 'null'::varchar as vsp, 'non-forest' as vadc, 'null'::varchar as vspc
+		)
+,w4 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'area_domain',  w3.vad,
+					'sub_population',  w3.vsp,
+					'area_domain_category', w3.vadc,
+					'sub_population_category', w3.vspc
+					)
+				) as res from w3
+		)
+,w5 as	(
+		select
+				'CZ' as country,
+				1 as target_variable,
+				w2.res as panels_and_reference_year_sets,
+				w4.res as variables
+		from
+				w2 inner join w4 on w2.id = w4.id
+		)
+,w6 as	(
+		select json_build_object
+			(
+			'panels_and_reference_year_sets', w5.panels_and_reference_year_sets,								
+			'country',w5.country,
+			'target_variable',w5.target_variable,								
+			'variables',w5.variables
+			) as res from w5
+		)
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w6;
+
 	
 -- check_AREA_DOMAIN
 select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
 select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
 	
+
+-- get_AREA_DOMAINS
+select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_area_domains(1);
+
 	
 -- import_AREA_DOMAIN
 select * from nfiesta_test.fn_etl_import_area_domain
@@ -139,6 +231,10 @@ select id, label, description, label_en, description_en from nfiesta_test.c_area
 -- check_AREA_DOMAIN_CATEGORY
 select id, etl_id from nfiesta_test.fn_etl_check_area_domain_category(11,1,'non-forest');
 select id, etl_id from nfiesta_test.fn_etl_check_area_domain_category(11,1,'non_forest');
+
+
+-- get_AREA_DOMAIN_CATEGORIES
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_area_domain_categories(1);
 
 
 -- import_AREA_DOMAIN_CATEGORY => I. category
@@ -166,6 +262,10 @@ select id, etl_id from nfiesta_test.fn_etl_check_sub_population(20,'coniferous o
 select id, etl_id from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
 
 
+-- get_SUB_POPULATIONS
+select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_sub_populations(1);
+
+
 -- import_SUB_POPULATION
 select * from nfiesta_test.fn_etl_import_sub_population
 	(
@@ -184,6 +284,10 @@ select id, label, description, label_en, description_en from nfiesta_test.c_sub_
 -- check_SUB_POPULATION_CATEGORY
 select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'deciduous');
 select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'Deciduous');
+
+
+-- get_SUB_POPULATION_CATEGORIES
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_population_categories(1);
 
 
 -- import_SUB_POPULATION_CATEGORY => I. category

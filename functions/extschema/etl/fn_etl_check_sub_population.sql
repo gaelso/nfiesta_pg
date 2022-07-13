@@ -19,7 +19,7 @@
 create or replace function @extschema@.fn_etl_check_sub_population
 (
 	_id			integer,
-	_labe_en	varchar
+	_label_en	varchar
 )
 returns table
 (
@@ -44,8 +44,8 @@ begin
 		select csp.id
 		from @extschema@.c_sub_population as csp
 		where @extschema@.fn_etl_array_compare(
-					string_to_array(replace(lower(csp.label_en,';')),' ',''),
-					string_to_array(replace(lower(_label_en,';')),' ','')
+					string_to_array(replace(lower(csp.label_en),' ',''),';'),
+					string_to_array(replace(lower(_label_en),' ',''),';')
 					)
 		into _etl_id;
 

@@ -19,7 +19,7 @@
 create or replace function @extschema@.fn_etl_check_area_domain
 (
 	_id			integer,
-	_labe_en	varchar
+	_label_en	varchar
 )
 returns table
 (
@@ -44,8 +44,8 @@ begin
 		select cad.id
 		from @extschema@.c_area_domain as cad
 		where @extschema@.fn_etl_array_compare(
-					string_to_array(replace(lower(cad.label_en,';')),' ',''),
-					string_to_array(replace(lower(_label_en,';')),' ','')
+					string_to_array(replace(lower(cad.label_en),' ',''),';'),
+					string_to_array(replace(lower(_label_en),' ',''),';')					
 					)
 		into _etl_id;
 

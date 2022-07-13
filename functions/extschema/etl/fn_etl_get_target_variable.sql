@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_target_variable_metadata()
+-- Function: @extschema@.fn_etl_get_target_variable()
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable_metadata() CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable() CASCADE;
 
-create or replace function @extschema@.fn_etl_get_target_variable_metadata()
+create or replace function @extschema@.fn_etl_get_target_variable()
 returns table
 (
 	id			integer,
@@ -27,8 +27,8 @@ $$
 declare
 begin
 		return query	
-		select id, metadata from @extschema@.c_target_variable
-		order by id;
+		select ctv.id, ctv.metadata from @extschema@.c_target_variable as ctv
+		order by ctv.id;
 end;
 $$
 language plpgsql
@@ -36,7 +36,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_target_variable_metadata() is
+comment on function @extschema@.fn_etl_get_target_variable() is
 'Function returns records from table c_target_variable.';
 
-grant execute on function @extschema@.fn_etl_get_target_variable_metadata() to public;
+grant execute on function @extschema@.fn_etl_get_target_variable() to public;

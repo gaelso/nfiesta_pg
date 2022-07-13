@@ -52,8 +52,8 @@ begin
 		where sub_population = _sub_population
 		and @extschema@.fn_etl_array_compare
 				(
-					string_to_array(replace(lower(cspc.label_en,';')),' ',''),
-					string_to_array(replace(lower(_label_en,';')),' ','')
+					string_to_array(replace(lower(cspc.label_en),' ',''),';'),
+					string_to_array(replace(lower(_label_en),' ',''),';')					
 				)
 		into _etl_id;	
 	

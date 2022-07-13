@@ -44,6 +44,140 @@ json_build_object
                              
 (1 row)
 
+-- get_TARGET_VARIABLE
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable();
+ id |                         metadata                          
+----+-----------------------------------------------------------
+  1 | {                                                        +
+    |     "cs": {                                              +
+    |         "indikátor": {                                   +
+    |             "label": "forest area",                      +
+    |             "description": "Forest area."                +
+    |         },                                               +
+    |         "etl_join_id": 1,                                +
+    |         "stav nebo změna": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         },                                               +
+    |         "jednotka výstupu": {                            +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         }                                                +
+    |     },                                                   +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "forest area",                      +
+    |             "description": "Forest area."                +
+    |         },                                               +
+    |         "etl_join_id": 1,                                +
+    |         "unit of result": {                              +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+  2 | {                                                        +
+    |     "cs": {                                              +
+    |         "indikátor": {                                   +
+    |             "label": "area of geographical domain",      +
+    |             "description": "Area of geographical domain."+
+    |         },                                               +
+    |         "etl_join_id": 2,                                +
+    |         "stav nebo změna": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         },                                               +
+    |         "jednotka výstupu": {                            +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         }                                                +
+    |     },                                                   +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "area of geographical domain",      +
+    |             "description": "Area of geographical domain."+
+    |         },                                               +
+    |         "etl_join_id": 2,                                +
+    |         "unit of result": {                              +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+  3 | {                                                        +
+    |     "cs": {                                              +
+    |         "indikátor": {                                   +
+    |             "label": "forest biomass",                   +
+    |             "description": "Forest biomass."             +
+    |         },                                               +
+    |         "etl_join_id": 3,                                +
+    |         "stav nebo změna": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         },                                               +
+    |         "jednotka výstupu": {                            +
+    |             "label": "t",                                +
+    |             "description": "Tonne."                      +
+    |         }                                                +
+    |     },                                                   +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "forest biomass",                   +
+    |             "description": "Forest biomass."             +
+    |         },                                               +
+    |         "etl_join_id": 3,                                +
+    |         "unit of result": {                              +
+    |             "label": "t",                                +
+    |             "description": "Tonne."                      +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+  4 | {                                                        +
+    |     "cs": {                                              +
+    |         "indikátor": {                                   +
+    |             "label": "growing stock",                    +
+    |             "description": "Growing stock."              +
+    |         },                                               +
+    |         "etl_join_id": 4,                                +
+    |         "stav nebo změna": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         },                                               +
+    |         "jednotka výstupu": {                            +
+    |             "label": "m3",                               +
+    |             "description": "Cubic metre."                +
+    |         }                                                +
+    |     },                                                   +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "growing stock",                    +
+    |             "description": "Growing stock."              +
+    |         },                                               +
+    |         "etl_join_id": 4,                                +
+    |         "unit of result": {                              +
+    |             "label": "m3",                               +
+    |             "description": "Cubic metre."                +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+(4 rows)
+
 -- import_TARGET_VARIABLE
 select * from nfiesta_test.fn_etl_import_target_variable
 (
@@ -107,28 +241,57 @@ json_build_object
                             5
 (1 row)
 
--- check_VARIABLES
+-- check_VARIABLES => etl process is stopped
 with
 w1 as	(
+		select 'NFRD11- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD13- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD14- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set
+		)
+,w2 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'panel',  w1.panel,
+					'reference_year_set',  w1.reference_year_set
+					)
+				) as res from w1
+		)
+,w3 as	(
 		select 'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc								union all
 		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'les podle SLHP'::varchar as vadc, 'null'::varchar as vspc		union all
 		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'neles podle SLHP'::varchar as vadc, 'null'::varchar as vspc	
-		),
-w2 as	(
+		)
+,w4 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'area_domain',  w3.vad,
+					'sub_population',  w3.vsp,
+					'area_domain_category', w3.vadc,
+					'sub_population_category', w3.vspc
+					)
+				) as res from w3
+		)
+,w5 as	(
+		select
+				'CZ' as country,
+				1 as target_variable,
+				w2.res as panels_and_reference_year_sets,
+				w4.res as variables
+		from
+				w2 inner join w4 on w2.id = w4.id
+		)
+,w6 as	(
 		select json_build_object
 			(
-			'target_variable',1,
-			'reference_year_sets',array['2011 - 2015'],
-			'panels',array['NFRD11- 1plot, s2a','NFRD13- 1plot, s2a','NFRD14- 1plot, s2a'],
-			'country','CZ',
-			'variables',json_agg(json_build_object(
-								'area_domain',  w1.vad,
-								'sub_population',  w1.vsp,
-								'area_domain_category', w1.vadc,
-								'sub_population_category', w1.vspc))
-			) as res from w1
+			'panels_and_reference_year_sets', w5.panels_and_reference_year_sets,								
+			'country',w5.country,
+			'target_variable',w5.target_variable,								
+			'variables',w5.variables
+			) as res from w5
 		)
-select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w2.res))::jsonb) from w2;
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w6;
                  jsonb_pretty                  
 -----------------------------------------------
  [                                            +
@@ -148,6 +311,64 @@ select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w2.res))::jsonb) from w
 (1 row)
 
 	
+-- check_VARIABLES => ETL process continues
+with
+w1 as	(
+		select 'NFRD11- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD13- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD14- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set
+		)
+,w2 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'panel',  w1.panel,
+					'reference_year_set',  w1.reference_year_set
+					)
+				) as res from w1
+		)
+,w3 as	(
+		select 'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc								union all
+		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'les podle SLHP'::varchar as vadc, 'null'::varchar as vspc		union all
+		select 'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'neles podle SLHP'::varchar as vadc, 'null'::varchar as vspc	union all
+		select 'land registry' as vad, 'null'::varchar as vsp, 'forest' as vadc, 'null'::varchar as vspc									union all
+		select 'land registry' as vad, 'null'::varchar as vsp, 'non-forest' as vadc, 'null'::varchar as vspc
+		)
+,w4 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'area_domain',  w3.vad,
+					'sub_population',  w3.vsp,
+					'area_domain_category', w3.vadc,
+					'sub_population_category', w3.vspc
+					)
+				) as res from w3
+		)
+,w5 as	(
+		select
+				'CZ' as country,
+				1 as target_variable,
+				w2.res as panels_and_reference_year_sets,
+				w4.res as variables
+		from
+				w2 inner join w4 on w2.id = w4.id
+		)
+,w6 as	(
+		select json_build_object
+			(
+			'panels_and_reference_year_sets', w5.panels_and_reference_year_sets,								
+			'country',w5.country,
+			'target_variable',w5.target_variable,								
+			'variables',w5.variables
+			) as res from w5
+		)
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w6;
+ jsonb_pretty 
+--------------
+ 
+(1 row)
+
 	
 -- check_AREA_DOMAIN
 select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
@@ -163,6 +384,13 @@ select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land_registry')
 (1 row)
 
 	
+-- get_AREA_DOMAINS
+select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_area_domains(1);
+ id | etl_id |     label     |             description              |   label_en    |             description              
+----+--------+---------------+--------------------------------------+---------------+--------------------------------------
+  1 |      1 | land registry | Land use indicated by land registry. | land registry | Land use indicated by land registry.
+(1 row)
+
 	
 -- import_AREA_DOMAIN
 select * from nfiesta_test.fn_etl_import_area_domain
@@ -182,7 +410,7 @@ select * from nfiesta_test.fn_etl_import_area_domain
 select id, label, description, label_en, description_en from nfiesta_test.c_area_domain order by id;
  id |           label            |                                    description                                     |          label_en          |                                   description_en                                   
 ----+----------------------------+------------------------------------------------------------------------------------+----------------------------+------------------------------------------------------------------------------------
-  1 | land registry              | Land use indicated by land registry.                                               |                            | 
+  1 | land registry              | Land use indicated by land registry.                                               | land registry              | Land use indicated by land registry.
   2 | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories.
 (2 rows)
 
@@ -198,6 +426,14 @@ select id, etl_id from nfiesta_test.fn_etl_check_area_domain_category(11,1,'non_
 ----+--------
  11 |       
 (1 row)
+
+-- get_AREA_DOMAIN_CATEGORIES
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_area_domain_categories(1);
+ id | etl_id |   label    |                         description                         |  label_en  |                       description_en                        
+----+--------+------------+-------------------------------------------------------------+------------+-------------------------------------------------------------
+  1 |      1 | forest     | Forest area indicated by land registry. (CZ. PUPFL)         | forest     | Forest area indicated by land registry.
+  1 |      2 | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL). | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL).
+(2 rows)
 
 -- import_AREA_DOMAIN_CATEGORY => I. category
 select * from nfiesta_test.fn_etl_import_area_domain_category(21,2,'state'::varchar,'State.'::text,'state'::varchar,'State.'::text);
@@ -229,10 +465,10 @@ select * from nfiesta_test.fn_etl_import_area_domain_category(24,2,'not identifi
 
 -- check_c_area_domain_category
 select id, area_domain, label, description, label_en, description_en from nfiesta_test.c_area_domain_category order by id;
- id | area_domain |           label            |                         description                         |          label_en          |       description_en        
-----+-------------+----------------------------+-------------------------------------------------------------+----------------------------+-----------------------------
-  1 |           1 | forest                     | Forest area indicated by land registry. (CZ. PUPFL)         |                            | 
-  2 |           1 | non-forest                 | Non-forest area indicated by land registry (CZ. non-PUPFL). |                            | 
+ id | area_domain |           label            |                         description                         |          label_en          |                       description_en                        
+----+-------------+----------------------------+-------------------------------------------------------------+----------------------------+-------------------------------------------------------------
+  1 |           1 | forest                     | Forest area indicated by land registry. (CZ. PUPFL)         | forest                     | Forest area indicated by land registry.
+  2 |           1 | non-forest                 | Non-forest area indicated by land registry (CZ. non-PUPFL). | non-forest                 | Non-forest area indicated by land registry (CZ. non-PUPFL).
   3 |           2 | state                      | State.                                                      | state                      | State.
   4 |           2 | municipal                  | Municipal.                                                  | municipal                  | Municipal.
   5 |           2 | private and ecclesiastical | Private and ecclesiastical.                                 | private and ecclesiastical | Private and ecclesiastical.
@@ -250,6 +486,13 @@ select id, etl_id from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_o
  id | etl_id 
 ----+--------
  20 |       
+(1 row)
+
+-- get_SUB_POPULATIONS
+select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_sub_populations(1);
+ id | etl_id |          label          |       description        |        label_en         |       description        
+----+--------+-------------------------+--------------------------+-------------------------+--------------------------
+  1 |      1 | coniferous or deciduous | Coniferous or deciduous. | coniferous or deciduous | Coniferous or deciduous.
 (1 row)
 
 -- import_SUB_POPULATION
@@ -270,7 +513,7 @@ select * from nfiesta_test.fn_etl_import_sub_population
 select id, label, description, label_en, description_en from nfiesta_test.c_sub_population order by id;
  id |                                 label                                  |                                 description                                 |                                label_en                                |                               description_en                                
 ----+------------------------------------------------------------------------+-----------------------------------------------------------------------------+------------------------------------------------------------------------+-----------------------------------------------------------------------------
-  1 | coniferous or deciduous                                                | Coniferous or deciduous.                                                    |                                                                        | 
+  1 | coniferous or deciduous                                                | Coniferous or deciduous.                                                    | coniferous or deciduous                                                | Coniferous or deciduous.
   2 | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).
 (2 rows)
 
@@ -284,8 +527,16 @@ select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'d
 select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'Deciduous');
  id | etl_id 
 ----+--------
- 11 |       
+ 11 |      2
 (1 row)
+
+-- get_SUB_POPULATION_CATEGORIES
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_population_categories(1);
+ id | etl_id |   label    | description |  label_en  | description_en 
+----+--------+------------+-------------+------------+----------------
+  1 |      1 | coniferous | Coniferous. | coniferous | Coniferous.
+  1 |      2 | deciduous  | Deciduous.  | deciduous  | Deciduous.
+(2 rows)
 
 -- import_SUB_POPULATION_CATEGORY => I. category
 select * from nfiesta_test.fn_etl_import_sub_population_category(1,2,'norway spruce'::varchar,'Norway spruce.'::text,'norway spruce'::varchar,'Norway spruce.'::text);
@@ -389,8 +640,8 @@ select * from nfiesta_test.fn_etl_import_sub_population_category(14,2,'other sof
 select id, sub_population, label, description, label_en, description_en from nfiesta_test.c_sub_population_category order by id;
  id | sub_population |        label         |      description      |       label_en       |    description_en     
 ----+----------------+----------------------+-----------------------+----------------------+-----------------------
-  1 |              1 | coniferous           | Coniferous.           |                      | 
-  2 |              1 | deciduous            | Deciduous.            |                      | 
+  1 |              1 | coniferous           | Coniferous.           | coniferous           | Coniferous.
+  2 |              1 | deciduous            | Deciduous.            | deciduous            | Deciduous.
   3 |              2 | norway spruce        | Norway spruce.        | norway spruce        | Norway spruce.
   4 |              2 | european silver fir  | European silver fir.  | european silver fir  | European silver fir.
   5 |              2 | scots pine           | Scots pine.           | scots pine           | Scots pine.

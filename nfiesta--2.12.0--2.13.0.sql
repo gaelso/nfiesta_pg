@@ -74,7 +74,7 @@ grant execute on function @extschema@.fn_etl_check_target_variable(json) to publ
 
 
 
--- <function name="fn_etl_get_target_variable_metadata" schema="extschema" src="functions/extschema/etl/fn_etl_get_target_variable_metadata.sql">
+-- <function name="fn_etl_get_target_variable" schema="extschema" src="functions/extschema/etl/fn_etl_get_target_variable.sql">
 --
 -- Copyright 2017, 2022 ÚHÚL
 --
@@ -89,11 +89,11 @@ grant execute on function @extschema@.fn_etl_check_target_variable(json) to publ
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_target_variable_metadata()
+-- Function: @extschema@.fn_etl_get_target_variable()
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable_metadata() CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable() CASCADE;
 
-create or replace function @extschema@.fn_etl_get_target_variable_metadata()
+create or replace function @extschema@.fn_etl_get_target_variable()
 returns table
 (
 	id			integer,
@@ -104,8 +104,8 @@ $$
 declare
 begin
 		return query	
-		select id, metadata from @extschema@.c_target_variable
-		order by id;
+		select ctv.id, ctv.metadata from @extschema@.c_target_variable as ctv
+		order by ctv.id;
 end;
 $$
 language plpgsql
@@ -113,10 +113,10 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_target_variable_metadata() is
+comment on function @extschema@.fn_etl_get_target_variable() is
 'Function returns records from table c_target_variable.';
 
-grant execute on function @extschema@.fn_etl_get_target_variable_metadata() to public;
+grant execute on function @extschema@.fn_etl_get_target_variable() to public;
 -- </function>
 
 
@@ -258,11 +258,11 @@ returns json
 as
 $$
 declare
-		_panels					varchar[];
-		_reference_year_sets	varchar[];
-		_country				varchar;
-		_target_variable		integer;
-		_res					json;
+		_country									varchar;
+		_target_variable							integer;
+		_count_comb_panels_and_reference_year_sets	integer;
+		_refyearset2panel_mapping					integer[];
+		_res										json;
 begin
 		if _variables is null
 		then
@@ -272,25 +272,35 @@ begin
 		_country := (_variables->>'country')::varchar;
 		_target_variable := (_variables->>'target_variable')::integer;
 
+		-- check country --
 		if _country is null
 		then
 			raise exception 'Error 02: fn_etl_check_variables: Internal argument _country must not by NULL!';
 		end if;
 
-		if	(select count(id) = 0 from sdesign.c_country where label = _country)
+		if	(select count(id) is distinct from 1 from sdesign.c_country where label = _country)
 		then
-			raise exception 'Error 03: fn_etl_check_variables: Input argument _country = % (LABEL) is not present in sampling design!',_country;
-		end if;			
-	
+			raise exception 'Error 03: fn_etl_check_variables: Input JSON element "country = %" is not present in table sdesign.c_country!',_country;
+		end if;
+
+		------------
+		-- raise notice '_country: %',_country;
+		------------
+
+		-- check target_variable
 		if _target_variable is null
 		then
 			raise exception 'Error 04: fn_etl_check_variables: Internal argument _target_variable must not by NULL!';
 		end if;
 
-		if	(select count(id) = 0 from @extschema@.c_target_variable where id = _target_variable)
+		if	(select count(id) is distinct from 1 from @extschema@.c_target_variable where id = _target_variable)
 		then
-			raise exception 'Error 05: fn_etl_check_variables: Input argument _target_variable = %  (ID) is not present in c_target_variable!',_target_variable;
-		end if;			
+			raise exception 'Error 05: fn_etl_check_variables: Input JSON element "target_variable = %" is not present in table c_target_variable!',_target_variable;
+		end if;
+
+		------------
+		-- raise notice '_target_variable: %',_target_variable;
+		------------			
 
 		-- check 1
 		with
@@ -299,17 +309,21 @@ begin
 				)
 		,w2 as	(
 				select
-						string_to_array((s->>'panel')::varchar,';')	as panel,
-						string_to_array((s->>'reference_year_set')::varchar,';') as reference_year_set
-				from w7
+						(s->>'panel')::varchar				as panel,
+						(s->>'reference_year_set')::varchar as reference_year_set
+				from w1
 				)
 		select count(*) from w2
 		into _count_comb_panels_and_reference_year_sets;
 
-		if _count_comb_panels_and_reference_year_sets is null -- count of input combinations !!!
+		if _count_comb_panels_and_reference_year_sets is null
 		then
 			raise exception 'Error 06: fn_etl_check_variables: Internal argument _count_comb_panels_and_reference_year_sets must not by NULL!';
-		end if;		
+		end if;
+
+		------------
+		-- raise notice '_count_comb_panels_and_reference_year_sets: %',_count_comb_panels_and_reference_year_sets;
+		------------	
 
 		-- check 2
 		with
@@ -318,9 +332,9 @@ begin
 				)
 		,w2 as	(
 				select
-						string_to_array((s->>'panel')::varchar,';')	as panel,
-						string_to_array((s->>'reference_year_set')::varchar,';') as reference_year_set
-				from w7
+						(s->>'panel')::varchar				as panel,
+						(s->>'reference_year_set')::varchar	as reference_year_set
+				from w1
 				)
 		,w3 as	(
 				select
@@ -345,7 +359,11 @@ begin
 				)
 		select array_agg(w4.refyearset2panel_mapping order by w4.refyearset2panel_mapping)
 		from w4
-		into _refyearset2panel_mapping; -- count of target combinations !!!
+		into _refyearset2panel_mapping;
+
+		------------
+		-- raise notice '_refyearset2panel_mapping: %',_refyearset2panel_mapping;
+		------------			
 
 		if _refyearset2panel_mapping is null
 		then
@@ -379,10 +397,10 @@ begin
 					t1.target_variable,
 					t1.sub_population_category,
 					t1.area_domain_category,
-					coalesce(t2.label,'null'::varchar) as spc_label,
-					coalesce(t3.label,'null'::varchar) as adc_label,
-					coalesce(t4.label,'null'::varchar) as spt_label,
-					coalesce(t5.label,'null'::varchar) as adt_label
+					coalesce(t2.label_en,'null'::varchar) as spc_label,
+					coalesce(t3.label_en,'null'::varchar) as adc_label,
+					coalesce(t4.label_en,'null'::varchar) as spt_label,
+					coalesce(t5.label_en,'null'::varchar) as adt_label
 		 		from
 					(select * from @extschema@.t_variable where id in (select variable from w2)) as t1
 					left join @extschema@.c_sub_population_category as t2 on t1.sub_population_category = t2.id
@@ -483,7 +501,7 @@ grant execute on function @extschema@.fn_etl_check_variables(json) to public;
 create or replace function @extschema@.fn_etl_check_sub_population
 (
 	_id			integer,
-	_labe_en	varchar
+	_label_en	varchar
 )
 returns table
 (
@@ -508,8 +526,8 @@ begin
 		select csp.id
 		from @extschema@.c_sub_population as csp
 		where @extschema@.fn_etl_array_compare(
-					string_to_array(replace(lower(csp.label_en,';')),' ',''),
-					string_to_array(replace(lower(_label_en,';')),' ','')
+					string_to_array(replace(lower(csp.label_en),' ',''),';'),
+					string_to_array(replace(lower(_label_en),' ',''),';')
 					)
 		into _etl_id;
 
@@ -735,8 +753,8 @@ begin
 		where sub_population = _sub_population
 		and @extschema@.fn_etl_array_compare
 				(
-					string_to_array(replace(lower(cspc.label_en,';')),' ',''),
-					string_to_array(replace(lower(_label_en,';')),' ','')
+					string_to_array(replace(lower(cspc.label_en),' ',''),';'),
+					string_to_array(replace(lower(_label_en),' ',''),';')					
 				)
 		into _etl_id;	
 	
@@ -925,7 +943,7 @@ grant execute on function @extschema@.fn_etl_import_sub_population_category(inte
 create or replace function @extschema@.fn_etl_check_area_domain
 (
 	_id			integer,
-	_labe_en	varchar
+	_label_en	varchar
 )
 returns table
 (
@@ -950,8 +968,8 @@ begin
 		select cad.id
 		from @extschema@.c_area_domain as cad
 		where @extschema@.fn_etl_array_compare(
-					string_to_array(replace(lower(cad.label_en,';')),' ',''),
-					string_to_array(replace(lower(_label_en,';')),' ','')
+					string_to_array(replace(lower(cad.label_en),' ',''),';'),
+					string_to_array(replace(lower(_label_en),' ',''),';')					
 					)
 		into _etl_id;
 
@@ -1163,12 +1181,12 @@ begin
 		end if;	
 	
 		select cadc.id
-		from @extschema@.c_area_domain_category as cspc
+		from @extschema@.c_area_domain_category as cadc
 		where area_domain = _area_domain
 		and @extschema@.fn_etl_array_compare
 				(
-					string_to_array(replace(lower(cadc.label_en,';')),' ',''),
-					string_to_array(replace(lower(_label_en,';')),' ','')
+					string_to_array(replace(lower(cadc.label_en),' ',''),';'),
+					string_to_array(replace(lower(_label_en),' ',''),';')					
 				)
 		into _etl_id;	
 	
@@ -1878,7 +1896,7 @@ begin
 		for i in 1..array_length(_reference_year_sets,1)
 		loop
 			if	(
-				select count(trys.*) is distinct from 1 from sdesign.t_reference_year_set where id in
+				select count(trys.*) is distinct from 1 from sdesign.t_reference_year_set as trys where trys.id in
 				(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
 				(select tp.id from sdesign.t_panel as tp where tp.stratum in
 				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
@@ -1933,7 +1951,7 @@ begin
 				and w1.area_domain_category = _array_area_domain_category[i]
 				)
 			then
-				raise exception 'Error 06: fn_etl_import_ldsity_values: Some of input combination JSON elements "target_variable = %", "sub_population_category" and "area_domain_category" is not present in table t_variable!',_array_target_variable[i], _array_sub_population_category[i], _array_area_domain_category[i];
+				raise exception 'Error 06: fn_etl_import_ldsity_values: Some of input combination JSON elements "target_variable = %", "sub_population_category = %" and "area_domain_category = %" is not present in table t_variable!',_array_target_variable[i], _array_sub_population_category[i], _array_area_domain_category[i];
 			end if;
 		end loop;
 
@@ -1961,27 +1979,27 @@ begin
 		for i in 1..array_length(_array_panel,1)
 		loop
 			select cmrys.id from sdesign.cm_refyearset2panel_mapping as cmrys
-			where panel =	(
+			where cmrys.panel =	(
 							select tp.id from sdesign.t_panel as tp where tp.stratum in
 							(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
 							(select tss.id from sdesign.t_strata_set as tss where tss.country = 
 							(select cc.id from sdesign.c_country as cc where cc.label = _country)))
 							and tp.panel = _array_panel[i]
 							)
-			and reference_year_set =	(
-										select trys.id from sdesign.t_reference_year_set where trys.id in
-										(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
-										(select tp.id from sdesign.t_panel as tp where tp.stratum in
-										(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
-										(select tss.id from sdesign.t_strata_set as tss where tss.country = 
-										(select cc.id from sdesign.c_country as cc where cc.label = _country)))))
-										and trys.reference_year_set = _array_reference_year_set[i]
-										)
+			and cmrys.reference_year_set =	(
+											select trys.id from sdesign.t_reference_year_set as trys where trys.id in
+											(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
+											(select tp.id from sdesign.t_panel as tp where tp.stratum in
+											(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+											(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+											(select cc.id from sdesign.c_country as cc where cc.label = _country)))))
+											and trys.reference_year_set = _array_reference_year_set[i]
+											)
 			into _check_cmrys2pm;
 
 			if _check_cmrys2pm is null
 			then
-				raise exception 'Error 07: fn_etl_import_ldsity_values: Some of input combination JSON elements "panel = %" and "reference_year_set" is not present in table sdesign.cm_refyearset2panel_mapping!',_array_panel[i], _array_reference_year_set[i];
+				raise exception 'Error 07: fn_etl_import_ldsity_values: Some of input combination JSON elements "panel = %" and "reference_year_set = %" is not present in table sdesign.cm_refyearset2panel_mapping!',_array_panel[i], _array_reference_year_set[i];
 			end if;
 
 			if i = 1
@@ -2017,7 +2035,7 @@ begin
 						c.id as id_reference_year_set,
 						c.reference_year_set as reference_year_set_label
 				from
-							(select cmr.* from sdesign.cm_refyearset2panel_mapping where id in (select unnest(_array_cmrys2pm))) as a
+							(select cmr2pm.* from sdesign.cm_refyearset2panel_mapping as cmr2pm where cmr2pm.id in (select unnest(_array_cmrys2pm))) as a
 				inner join	sdesign.t_panel as b on a.panel = b.id
 				inner join	sdesign.t_reference_year_set as c on a.reference_year_set = c.id
 				)
@@ -2084,7 +2102,7 @@ begin
 														when (abs(1 - (ttd.value / w6.value)) * 100.0) <= _threshold then true
 														else false
 													end
-										when ttd.value is distinct from 0.0 and w7.value = 0.0
+										when ttd.value is distinct from 0.0 and w6.value = 0.0
 												then
 													case
 														when (abs(1 - (w6.value / ttd.value)) * 100.0) <= _threshold then true
