@@ -369,26 +369,25 @@ select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w
  
 (1 row)
 
-	
--- check_AREA_DOMAIN
-select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
- id | etl_id 
-----+--------
- 10 |      1
-(1 row)
-
-select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
- id | etl_id 
-----+--------
- 10 |       
-(1 row)
-
-	
 -- get_AREA_DOMAINS
 select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_area_domains(1);
  id | etl_id |     label     |             description              |   label_en    |             description              
 ----+--------+---------------+--------------------------------------+---------------+--------------------------------------
   1 |      1 | land registry | Land use indicated by land registry. | land registry | Land use indicated by land registry.
+(1 row)
+
+	
+-- check_AREA_DOMAIN
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
+ id | etl_id |     label     |             description              |   label_en    |            description_en            
+----+--------+---------------+--------------------------------------+---------------+--------------------------------------
+ 10 |      1 | land registry | Land use indicated by land registry. | land registry | Land use indicated by land registry.
+(1 row)
+
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
+ id | etl_id | label | description | label_en | description_en 
+----+--------+-------+-------------+----------+----------------
+ 10 |        |       |             |          | 
 (1 row)
 
 	

@@ -203,14 +203,14 @@ w1 as	(
 		)
 select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w6;
 
-	
--- check_AREA_DOMAIN
-select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
-select id, etl_id from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
-	
 
 -- get_AREA_DOMAINS
 select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_area_domains(1);
+	
+
+-- check_AREA_DOMAIN
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
 
 	
 -- import_AREA_DOMAIN

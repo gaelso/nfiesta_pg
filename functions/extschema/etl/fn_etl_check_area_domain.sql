@@ -23,33 +23,54 @@ create or replace function @extschema@.fn_etl_check_area_domain
 )
 returns table
 (
-	id		integer,
-	etl_id	integer
+	id				integer,
+	etl_id			integer,
+	label			character varying,
+	description		text,
+	label_en		character varying,
+	description_en	text
 )
 as
 $$
 declare
-		_etl_id integer;
+		_res_etl_id				integer;
+		_res_label				character varying;
+		_res_description		text;
+		_res_label_en			character varying;
+		_res_description_en		text;
 begin
 		if _id is null
 		then
-			raise exception 'Error 01: fn_etl_check_area_domain: Input argument _id must not by NULL!';
+			raise exception 'Error 01: fn_etl_check_area_domain: Input argument _id must not be NULL!';
 		end if; 
 	
 		if _label_en is null
 		then
-			raise exception 'Error 02: fn_etl_check_area_domain: Input argument _label_en must not by NULL!';
+			raise exception 'Error 02: fn_etl_check_area_domain: Input argument _label_en must not be NULL!';
 		end if;
 	
-		select cad.id
-		from @extschema@.c_area_domain as cad
-		where @extschema@.fn_etl_array_compare(
+		select
+				cad.id,
+				cad.label,
+				cad.description,
+				cad.label_en,
+				cad.description_en
+		from
+				@extschema@.c_area_domain as cad
+		where
+				@extschema@.fn_etl_array_compare
+					(
 					string_to_array(replace(lower(cad.label_en),' ',''),';'),
 					string_to_array(replace(lower(_label_en),' ',''),';')					
 					)
-		into _etl_id;
+		into
+				_res_etl_id,
+				_res_label,
+				_res_description,
+				_res_label_en,
+				_res_description_en;
 
-		return query select _id, _etl_id;
+		return query select _id, _res_etl_id, _res_label, _res_description, _res_label_en, _res_description_en;
 end;
 $$
 language plpgsql
