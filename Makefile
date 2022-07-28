@@ -111,10 +111,10 @@ installcheck-all:
 	make installcheck-data
 	make installcheck-fst
 	make csv-export
-#	make installcheck-fst-1p
-#	make installcheck-fst-2p
-#	make installcheck-rpa
-#	make installcheck-fst-add
+	make installcheck-fst-1p
+	make installcheck-fst-2p
+	make installcheck-rpa
+	make installcheck-fst-add
 	make installcheck-etl
 
 installcheck-sdesign:
@@ -129,21 +129,21 @@ installcheck-fst:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst;" -c "create database contrib_regression_fst template contrib_regression_data;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst" REGRESS="fst_data_generations"
 
-#installcheck-fst-1p:
-#	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_1p;" -c "create database contrib_regression_fst_1p template contrib_regression_fst;"
-#	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_1p" REGRESS="fst_1p_est_conf fst_1p_v_conf_overview fst_1p_data fst_1p_total fst_1p_ratio"
+installcheck-fst-1p:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_1p;" -c "create database contrib_regression_fst_1p template contrib_regression_fst;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_1p" REGRESS="fst_1p_est_conf fst_1p_v_conf_overview fst_1p_data fst_1p_total fst_1p_ratio"
 
-#installcheck-fst-2p:
-#	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_2p;" -c "create database contrib_regression_fst_2p template contrib_regression_fst_1p;"
-#	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_2p" REGRESS="fst_2p_gbeta fst_2p_est_conf fst_2p_v_conf_overview fst_2p_data fst_2p_total fst_2p_ratio"
+installcheck-fst-2p:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_2p;" -c "create database contrib_regression_fst_2p template contrib_regression_fst_1p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_2p" REGRESS="fst_2p_gbeta fst_2p_est_conf fst_2p_v_conf_overview fst_2p_data fst_2p_total fst_2p_ratio"
 
-#installcheck-rpa:
-#	psql -d contrib_regression -c "drop database if exists contrib_regression_rpa;" -c "create database contrib_regression_rpa template contrib_regression_fst_2p;"
-#	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_rpa" REGRESS="fst_remove_param_area"
+installcheck-rpa:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_rpa;" -c "create database contrib_regression_rpa template contrib_regression_fst_2p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_rpa" REGRESS="fst_remove_param_area"
 
-#installcheck-fst-add:
-#	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_add;" -c "create database contrib_regression_fst_add template contrib_regression_fst_2p;"
-#	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_result_generations fst_add_plot_level fst_add_aux_total fst_add_result"
+installcheck-fst-add:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_add;" -c "create database contrib_regression_fst_add template contrib_regression_fst_2p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_result_generations fst_add_plot_level fst_add_aux_total fst_add_result"
 
 installcheck-etl:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_etl;" -c "create database contrib_regression_etl template contrib_regression_fst;"
