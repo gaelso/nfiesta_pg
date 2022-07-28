@@ -12,13 +12,14 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_area_domain_categories(integer)
+-- Function: @extschema@.fn_etl_get_area_domain_categories(integer, integer[])
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_area_domain_categories(integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_area_domain_categories(integer, integer[] CASCADE;
 
 create or replace function @extschema@.fn_etl_get_area_domain_categories
 (
-	_id	integer
+	_id			integer,
+	_etl_id		integer[] default null::integer[]
 )
 returns table
 (
@@ -38,18 +39,36 @@ begin
 			raise exception 'Error 01: fn_etl_get_area_domain_categories: Input argument _id must not be null!';
 		end if;
 
-		return query
-		select
-				_id as id,
-				adc.id as etl_id,
-				adc.label,
-				adc.description,
-				adc.label_en,
-				adc.description_en
-		from
-				@extschema@.c_area_domain_category as adc
-		order
-				by adc.id;
+		if _etl_id is null
+		then
+			return query
+			select
+					_id as id,
+					adc.id as etl_id,
+					adc.label,
+					adc.description,
+					adc.label_en,
+					adc.description_en
+			from
+					@extschema@.c_area_domain_category as adc
+			order
+					by adc.id;
+		else
+			return query
+			select
+					_id as id,
+					adc.id as etl_id,
+					adc.label,
+					adc.description,
+					adc.label_en,
+					adc.description_en
+			from
+					@extschema@.c_area_domain_category as adc
+			where
+					adc.id not in (select unnest(_etl_id))
+			order
+					by adc.id;		
+		end if;
 end;
 $$
 language plpgsql
@@ -57,7 +76,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_area_domain_categories(integer) is
+comment on function @extschema@.fn_etl_get_area_domain_categories(integer, integer[]) is
 'Function returns all record from table c_area_domain_category.';
 
-grant execute on function @extschema@.fn_etl_get_area_domain_categories(integer) to public;
+grant execute on function @extschema@.fn_etl_get_area_domain_categories(integer, integer[]) to public;

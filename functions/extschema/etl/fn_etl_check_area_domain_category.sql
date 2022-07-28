@@ -24,13 +24,21 @@ create or replace function @extschema@.fn_etl_check_area_domain_category
 )
 returns table
 (
-	id		integer,
-	etl_id	integer
+	id				integer,
+	etl_id			integer,
+	label			character varying,
+	description		text,
+	label_en		character varying,
+	description_en	text
 )
 as
 $$
 declare
-		_etl_id integer;
+		_res_etl_id				integer;
+		_res_label				character varying;
+		_res_description		text;
+		_res_label_en			character varying;
+		_res_description_en		text;		
 begin
 		if _id is null
 		then
@@ -47,17 +55,30 @@ begin
 			raise exception 'Error 03: fn_etl_check_area_domain_category: Input argument _label_en must not by NULL!';
 		end if;	
 	
-		select cadc.id
-		from @extschema@.c_area_domain_category as cadc
-		where area_domain = _area_domain
-		and @extschema@.fn_etl_array_compare
-				(
-					string_to_array(replace(lower(cadc.label_en),' ',''),';'),
-					string_to_array(replace(lower(_label_en),' ',''),';')					
-				)
-		into _etl_id;	
+		select
+				cadc.id,
+				cadc.label,
+				cadc.description,
+				cadc.label_en,
+				cadc.description_en
+		from
+				@extschema@.c_area_domain_category as cadc
+		where
+				cadc.area_domain = _area_domain
+		and
+				@extschema@.fn_etl_array_compare
+					(
+						string_to_array(replace(lower(cadc.label_en),' ',''),';'),
+						string_to_array(replace(lower(_label_en),' ',''),';')					
+					)
+		into
+				_res_etl_id,
+				_res_label,
+				_res_description,
+				_res_label_en,
+				_res_description_en;
 	
-		return query select _id, _etl_id;
+		return query select _id, _res_etl_id, _res_label, _res_description, _res_label_en, _res_description_en;
 end;
 $$
 language plpgsql

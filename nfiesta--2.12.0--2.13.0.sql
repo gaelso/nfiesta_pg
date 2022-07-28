@@ -505,13 +505,21 @@ create or replace function @extschema@.fn_etl_check_sub_population
 )
 returns table
 (
-	id		integer,
-	etl_id	integer
+	id				integer,
+	etl_id			integer,
+	label			character varying,
+	description		text,
+	label_en		character varying,
+	description_en	text	
 )
 as
 $$
 declare
-		_etl_id integer;
+		_res_etl_id				integer;
+		_res_label				character varying;
+		_res_description		text;
+		_res_label_en			character varying;
+		_res_description_en		text;
 begin
 		if _id is null
 		then
@@ -523,15 +531,28 @@ begin
 			raise exception 'Error 02: fn_etl_check_sub_population: Input argument _label_en must not by NULL!';
 		end if;
 	
-		select csp.id
-		from @extschema@.c_sub_population as csp
-		where @extschema@.fn_etl_array_compare(
+		select
+				csp.id,
+				csp.label,
+				csp.description,
+				csp.label_en,
+				csp.description_en
+		from
+				@extschema@.c_sub_population as csp
+		where
+				@extschema@.fn_etl_array_compare
+					(
 					string_to_array(replace(lower(csp.label_en),' ',''),';'),
 					string_to_array(replace(lower(_label_en),' ',''),';')
 					)
-		into _etl_id;
+		into
+				_res_etl_id,
+				_res_label,
+				_res_description,
+				_res_label_en,
+				_res_description_en;
 
-		return query select _id, _etl_id;
+		return query select _id, _res_etl_id, _res_label, _res_description, _res_label_en, _res_description_en;
 end;
 $$
 language plpgsql
@@ -562,13 +583,14 @@ grant execute on function @extschema@.fn_etl_check_sub_population(integer, varch
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_sub_populations(integer)
+-- Function: @extschema@.fn_etl_get_sub_populations(integer, integer[])
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_populations(integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_populations(integer, integer[]) CASCADE;
 
 create or replace function @extschema@.fn_etl_get_sub_populations
 (
-	_id	integer
+	_id			integer,
+	_etl_id		integer[] default null::integer[]
 )
 returns table
 (
@@ -588,18 +610,36 @@ begin
 			raise exception 'Error 01: fn_etl_get_sub_populations: Input argument _id must not be null!';
 		end if;
 
-		return query
-		select
-				_id as id,
-				sp.id as etl_id,
-				sp.label,
-				sp.description,
-				sp.label_en,
-				sp.description_en
-		from
-				@extschema@.c_sub_population as sp
-		order
-				by sp.id;
+		if _etl_id is null
+		then
+			return query
+			select
+					_id as id,
+					sp.id as etl_id,
+					sp.label,
+					sp.description,
+					sp.label_en,
+					sp.description_en
+			from
+					@extschema@.c_sub_population as sp
+			order
+					by sp.id;
+		else
+			return query
+			select
+					_id as id,
+					sp.id as etl_id,
+					sp.label,
+					sp.description,
+					sp.label_en,
+					sp.description_en
+			from
+					@extschema@.c_sub_population as sp
+			where
+					sp.id not in (select unnest(_etl_id))					
+			order
+					by sp.id;		
+		end if;
 end;
 $$
 language plpgsql
@@ -607,10 +647,10 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_sub_populations(integer) is
+comment on function @extschema@.fn_etl_get_sub_populations(integer, integer[]) is
 'Function returns all record from table c_sup_population.';
 
-grant execute on function @extschema@.fn_etl_get_sub_populations(integer) to public;
+grant execute on function @extschema@.fn_etl_get_sub_populations(integer, integer[]) to public;
 -- </function>
 
 
@@ -725,13 +765,21 @@ create or replace function @extschema@.fn_etl_check_sub_population_category
 )
 returns table
 (
-	id		integer,
-	etl_id	integer
+	id				integer,
+	etl_id			integer,
+	label			character varying,
+	description		text,
+	label_en		character varying,
+	description_en	text	
 )
 as
 $$
 declare
-		_etl_id integer;
+		_res_etl_id				integer;
+		_res_label				character varying;
+		_res_description		text;
+		_res_label_en			character varying;
+		_res_description_en		text;
 begin
 		if _id is null
 		then
@@ -748,17 +796,31 @@ begin
 			raise exception 'Error 03: fn_etl_check_sub_population_category: Input argument _label_en must not by NULL!';
 		end if;	
 	
-		select cspc.id
-		from @extschema@.c_sub_population_category as cspc
-		where sub_population = _sub_population
-		and @extschema@.fn_etl_array_compare
-				(
-					string_to_array(replace(lower(cspc.label_en),' ',''),';'),
-					string_to_array(replace(lower(_label_en),' ',''),';')					
-				)
-		into _etl_id;	
+		select
+				cspc.id,
+				cspc.label,
+				cspc.description,
+				cspc.label_en,
+				cspc.description_en
+		from
+				@extschema@.c_sub_population_category as cspc
+		where
+				cspc.sub_population = _sub_population
+		and
+				@extschema@.fn_etl_array_compare
+					(
+						string_to_array(replace(lower(cspc.label_en),' ',''),';'),
+						string_to_array(replace(lower(_label_en),' ',''),';')					
+					)
+		into
+		into
+				_res_etl_id,
+				_res_label,
+				_res_description,
+				_res_label_en,
+				_res_description_en;
 	
-		return query select _id, _etl_id;
+		return query select _id, _res_etl_id, _res_label, _res_description, _res_label_en, _res_description_en;
 end;
 $$
 language plpgsql
@@ -789,13 +851,14 @@ grant execute on function @extschema@.fn_etl_check_sub_population_category(integ
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_sub_population_categories(integer)
+-- Function: @extschema@.fn_etl_get_sub_population_categories(integer, integer[])
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_population_categories(integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_population_categories(integer, integer[]) CASCADE;
 
 create or replace function @extschema@.fn_etl_get_sub_population_categories
 (
-	_id	integer
+	_id			integer,
+	_etl_id		integer[] default null::integer[]
 )
 returns table
 (
@@ -815,18 +878,36 @@ begin
 			raise exception 'Error 01: fn_etl_get_sub_population_categories: Input argument _id must not be null!';
 		end if;
 
-		return query
-		select
-				_id as id,
-				spc.id as etl_id,
-				spc.label,
-				spc.description,
-				spc.label_en,
-				spc.description_en
-		from
-				@extschema@.c_sub_population_category as spc
-		order
-				by spc.id;
+		if _etl_id is null
+		then
+			return query
+			select
+					_id as id,
+					spc.id as etl_id,
+					spc.label,
+					spc.description,
+					spc.label_en,
+					spc.description_en
+			from
+					@extschema@.c_sub_population_category as spc
+			order
+					by spc.id;
+		else
+			return query
+			select
+					_id as id,
+					spc.id as etl_id,
+					spc.label,
+					spc.description,
+					spc.label_en,
+					spc.description_en
+			from
+					@extschema@.c_sub_population_category as spc
+			where
+					spc.id not in (select unnest(_etl_id))
+			order
+					by spc.id;		
+		end if;
 end;
 $$
 language plpgsql
@@ -834,10 +915,10 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_sub_population_categories(integer) is
+comment on function @extschema@.fn_etl_get_sub_population_categories(integer, integer[]) is
 'Function returns all record from table c_sup_population.';
 
-grant execute on function @extschema@.fn_etl_get_sub_population_categories(integer) to public;
+grant execute on function @extschema@.fn_etl_get_sub_population_categories(integer, integer[]) to public;
 -- </function>
 
 
@@ -1197,13 +1278,21 @@ create or replace function @extschema@.fn_etl_check_area_domain_category
 )
 returns table
 (
-	id		integer,
-	etl_id	integer
+	id				integer,
+	etl_id			integer,
+	label			character varying,
+	description		text,
+	label_en		character varying,
+	description_en	text
 )
 as
 $$
 declare
-		_etl_id integer;
+		_res_etl_id				integer;
+		_res_label				character varying;
+		_res_description		text;
+		_res_label_en			character varying;
+		_res_description_en		text;		
 begin
 		if _id is null
 		then
@@ -1220,17 +1309,30 @@ begin
 			raise exception 'Error 03: fn_etl_check_area_domain_category: Input argument _label_en must not by NULL!';
 		end if;	
 	
-		select cadc.id
-		from @extschema@.c_area_domain_category as cadc
-		where area_domain = _area_domain
-		and @extschema@.fn_etl_array_compare
-				(
-					string_to_array(replace(lower(cadc.label_en),' ',''),';'),
-					string_to_array(replace(lower(_label_en),' ',''),';')					
-				)
-		into _etl_id;	
+		select
+				cadc.id,
+				cadc.label,
+				cadc.description,
+				cadc.label_en,
+				cadc.description_en
+		from
+				@extschema@.c_area_domain_category as cadc
+		where
+				cadc.area_domain = _area_domain
+		and
+				@extschema@.fn_etl_array_compare
+					(
+						string_to_array(replace(lower(cadc.label_en),' ',''),';'),
+						string_to_array(replace(lower(_label_en),' ',''),';')					
+					)
+		into
+				_res_etl_id,
+				_res_label,
+				_res_description,
+				_res_label_en,
+				_res_description_en;
 	
-		return query select _id, _etl_id;
+		return query select _id, _res_etl_id, _res_label, _res_description, _res_label_en, _res_description_en;
 end;
 $$
 language plpgsql
@@ -1261,13 +1363,14 @@ grant execute on function @extschema@.fn_etl_check_area_domain_category(integer,
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_area_domain_categories(integer)
+-- Function: @extschema@.fn_etl_get_area_domain_categories(integer, integer[])
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_area_domain_categories(integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_area_domain_categories(integer, integer[] CASCADE;
 
 create or replace function @extschema@.fn_etl_get_area_domain_categories
 (
-	_id	integer
+	_id			integer,
+	_etl_id		integer[] default null::integer[]
 )
 returns table
 (
@@ -1287,18 +1390,36 @@ begin
 			raise exception 'Error 01: fn_etl_get_area_domain_categories: Input argument _id must not be null!';
 		end if;
 
-		return query
-		select
-				_id as id,
-				adc.id as etl_id,
-				adc.label,
-				adc.description,
-				adc.label_en,
-				adc.description_en
-		from
-				@extschema@.c_area_domain_category as adc
-		order
-				by adc.id;
+		if _etl_id is null
+		then
+			return query
+			select
+					_id as id,
+					adc.id as etl_id,
+					adc.label,
+					adc.description,
+					adc.label_en,
+					adc.description_en
+			from
+					@extschema@.c_area_domain_category as adc
+			order
+					by adc.id;
+		else
+			return query
+			select
+					_id as id,
+					adc.id as etl_id,
+					adc.label,
+					adc.description,
+					adc.label_en,
+					adc.description_en
+			from
+					@extschema@.c_area_domain_category as adc
+			where
+					adc.id not in (select unnest(_etl_id))
+			order
+					by adc.id;		
+		end if;
 end;
 $$
 language plpgsql
@@ -1306,10 +1427,10 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_area_domain_categories(integer) is
+comment on function @extschema@.fn_etl_get_area_domain_categories(integer, integer[]) is
 'Function returns all record from table c_area_domain_category.';
 
-grant execute on function @extschema@.fn_etl_get_area_domain_categories(integer) to public;
+grant execute on function @extschema@.fn_etl_get_area_domain_categories(integer, integer[]) to public;
 -- </function>
 
 
