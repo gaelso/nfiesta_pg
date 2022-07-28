@@ -474,24 +474,24 @@ select id, area_domain, label, description, label_en, description_en from nfiest
   6 |           2 | not identified             | Not identified.                                             | not identified             | Not identified.
 (6 rows)
 
--- check_SUB_POPULATION
-select id, etl_id from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
- id | etl_id 
-----+--------
- 20 |      1
-(1 row)
-
-select id, etl_id from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
- id | etl_id 
-----+--------
- 20 |       
-(1 row)
-
 -- get_SUB_POPULATIONS
-select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_sub_populations(1);
- id | etl_id |          label          |       description        |        label_en         |       description        
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_populations(1);
+ id | etl_id |          label          |       description        |        label_en         |      description_en      
 ----+--------+-------------------------+--------------------------+-------------------------+--------------------------
   1 |      1 | coniferous or deciduous | Coniferous or deciduous. | coniferous or deciduous | Coniferous or deciduous.
+(1 row)
+
+-- check_SUB_POPULATION
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
+ id | etl_id |          label          |       description        |        label_en         |      description_en      
+----+--------+-------------------------+--------------------------+-------------------------+--------------------------
+ 20 |      1 | coniferous or deciduous | Coniferous or deciduous. | coniferous or deciduous | Coniferous or deciduous.
+(1 row)
+
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
+ id | etl_id | label | description | label_en | description_en 
+----+--------+-------+-------------+----------+----------------
+ 20 |        |       |             |          | 
 (1 row)
 
 -- import_SUB_POPULATION
@@ -516,19 +516,6 @@ select id, label, description, label_en, description_en from nfiesta_test.c_sub_
   2 | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).
 (2 rows)
 
--- check_SUB_POPULATION_CATEGORY
-select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'deciduous');
- id | etl_id 
-----+--------
- 11 |      2
-(1 row)
-
-select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'Deciduous');
- id | etl_id 
-----+--------
- 11 |      2
-(1 row)
-
 -- get_SUB_POPULATION_CATEGORIES
 select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_population_categories(1);
  id | etl_id |   label    | description |  label_en  | description_en 
@@ -536,6 +523,19 @@ select id, etl_id, label, description, label_en, description_en from nfiesta_tes
   1 |      1 | coniferous | Coniferous. | coniferous | Coniferous.
   1 |      2 | deciduous  | Deciduous.  | deciduous  | Deciduous.
 (2 rows)
+
+-- check_SUB_POPULATION_CATEGORY
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population_category(11,1,'deciduous');
+ id | etl_id |   label   | description | label_en  | description_en 
+----+--------+-----------+-------------+-----------+----------------
+ 11 |      2 | deciduous | Deciduous.  | deciduous | Deciduous.
+(1 row)
+
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population_category(11,1,'Deciduous');
+ id | etl_id |   label   | description | label_en  | description_en 
+----+--------+-----------+-------------+-----------+----------------
+ 11 |      2 | deciduous | Deciduous.  | deciduous | Deciduous.
+(1 row)
 
 -- import_SUB_POPULATION_CATEGORY => I. category
 select * from nfiesta_test.fn_etl_import_sub_population_category(1,2,'norway spruce'::varchar,'Norway spruce.'::text,'norway spruce'::varchar,'Norway spruce.'::text);

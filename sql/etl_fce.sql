@@ -257,13 +257,13 @@ select * from nfiesta_test.fn_etl_import_area_domain_category(24,2,'not identifi
 select id, area_domain, label, description, label_en, description_en from nfiesta_test.c_area_domain_category order by id;
 
 
--- check_SUB_POPULATION
-select id, etl_id from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
-select id, etl_id from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
-
-
 -- get_SUB_POPULATIONS
-select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_sub_populations(1);
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_populations(1);
+
+
+-- check_SUB_POPULATION
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
 
 
 -- import_SUB_POPULATION
@@ -281,13 +281,13 @@ select * from nfiesta_test.fn_etl_import_sub_population
 select id, label, description, label_en, description_en from nfiesta_test.c_sub_population order by id;
 
 
--- check_SUB_POPULATION_CATEGORY
-select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'deciduous');
-select id, etl_id from nfiesta_test.fn_etl_check_sub_population_category(11,1,'Deciduous');
-
-
 -- get_SUB_POPULATION_CATEGORIES
 select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_population_categories(1);
+
+
+-- check_SUB_POPULATION_CATEGORY
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population_category(11,1,'deciduous');
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population_category(11,1,'Deciduous');
 
 
 -- import_SUB_POPULATION_CATEGORY => I. category

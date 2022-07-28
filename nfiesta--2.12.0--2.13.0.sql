@@ -813,7 +813,6 @@ begin
 						string_to_array(replace(lower(_label_en),' ',''),';')					
 					)
 		into
-		into
 				_res_etl_id,
 				_res_label,
 				_res_description,
