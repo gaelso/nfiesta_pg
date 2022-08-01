@@ -12,14 +12,15 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_sub_population_categories(integer, integer[])
+-- Function: @extschema@.fn_etl_get_sub_population_categories(integer, integer, integer[])
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_population_categories(integer, integer[]) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_population_categories(integer, integer, integer[]) CASCADE;
 
 create or replace function @extschema@.fn_etl_get_sub_population_categories
 (
-	_id			integer,
-	_etl_id		integer[] default null::integer[]
+	_id					integer,
+	_sub_population		integer,
+	_etl_id				integer[] default null::integer[]
 )
 returns table
 (
@@ -51,6 +52,8 @@ begin
 					spc.description_en
 			from
 					@extschema@.c_sub_population_category as spc
+			where
+					spc.sub_population = _sub_population
 			order
 					by spc.id;
 		else
@@ -65,6 +68,8 @@ begin
 			from
 					@extschema@.c_sub_population_category as spc
 			where
+					spc.sub_population = _sub_population
+			and
 					spc.id not in (select unnest(_etl_id))
 			order
 					by spc.id;		
@@ -76,7 +81,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_sub_population_categories(integer, integer[]) is
+comment on function @extschema@.fn_etl_get_sub_population_categories(integer, integer, integer[]) is
 'Function returns all record from table c_sup_population.';
 
-grant execute on function @extschema@.fn_etl_get_sub_population_categories(integer, integer[]) to public;
+grant execute on function @extschema@.fn_etl_get_sub_population_categories(integer, integer, integer[]) to public;

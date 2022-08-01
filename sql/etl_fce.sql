@@ -234,7 +234,7 @@ select id, etl_id from nfiesta_test.fn_etl_check_area_domain_category(11,1,'non_
 
 
 -- get_AREA_DOMAIN_CATEGORIES
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_area_domain_categories(1);
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_area_domain_categories(1,1);
 
 
 -- import_AREA_DOMAIN_CATEGORY => I. category
@@ -282,7 +282,7 @@ select id, label, description, label_en, description_en from nfiesta_test.c_sub_
 
 
 -- get_SUB_POPULATION_CATEGORIES
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_population_categories(1);
+select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_population_categories(1,1);
 
 
 -- check_SUB_POPULATION_CATEGORY
