@@ -12,11 +12,14 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_target_variable()
+-- Function: @extschema@.fn_etl_get_target_variable(character varying)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable() CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable(character varying) CASCADE;
 
-create or replace function @extschema@.fn_etl_get_target_variable()
+create or replace function @extschema@.fn_etl_get_target_variable
+(
+	_national_language	character varying(2) default 'en'::character varying
+)
 returns table
 (
 	id			integer,
@@ -26,9 +29,58 @@ as
 $$
 declare
 begin
-		return query	
-		select ctv.id, ctv.metadata from @extschema@.c_target_variable as ctv
-		order by ctv.id;
+		if _national_language = 'en'
+		then
+			return query
+			with
+			w1 as	(
+					select
+							ctv.id,
+							ctv.metadata->'en' as metadata
+					from
+							 @extschema@.c_target_variable as ctv
+					)
+			select
+					w1.id,
+					json_build_object('en',w1.metadata) as metadata
+			from
+					w1 order by w1.id;
+		else
+			return query
+			with
+			w1 as	(
+					select
+							ctv.id,
+							ctv.metadata->'en' as metadata
+					from
+							 @extschema@.c_target_variable as ctv
+					)
+			,w2 as	(
+					select
+							ctv.id,
+							ctv.metadata->_national_language as metadata
+					from
+							 @extschema@.c_target_variable as ctv
+					)
+			,w3 as	(
+					select
+							w1.id,
+							w1.metadata as metadata_en,
+							w2.metadata as metadata_nl
+					from
+								w1
+					inner join	w2 on w1.id = w2.id
+					)
+			select
+					w3.id,
+					json_build_object
+						(
+						_national_language,w3.metadata_nl,
+						'en',w3.metadata_en
+						) as metadata
+			from
+					w3 order by w3.id;
+		end if;
 end;
 $$
 language plpgsql
@@ -36,7 +88,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_target_variable() is
+comment on function @extschema@.fn_etl_get_target_variable(character varying) is
 'Function returns records from table c_target_variable.';
 
-grant execute on function @extschema@.fn_etl_get_target_variable() to public;
+grant execute on function @extschema@.fn_etl_get_target_variable(character varying) to public;
