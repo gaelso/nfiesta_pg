@@ -166,7 +166,11 @@ begin
 					coalesce(t2.label_en,'null'::varchar) as spc_label,
 					coalesce(t3.label_en,'null'::varchar) as adc_label,
 					coalesce(t4.label_en,'null'::varchar) as spt_label,
-					coalesce(t5.label_en,'null'::varchar) as adt_label
+					coalesce(t5.label_en,'null'::varchar) as adt_label,
+					t2.id as spc_id,
+					t3.id as adc_id,
+					t4.id as spt_id,
+					t5.id as adt_id
 		 		from
 					(select * from @extschema@.t_variable where id in (select variable from w2)) as t1
 					left join @extschema@.c_sub_population_category as t2 on t1.sub_population_category = t2.id
@@ -176,10 +180,11 @@ begin
 				order by t1.id 
 				)
 		,w4 as	(
-				select distinct spt_label, spc_label, adt_label, adc_label from w3
+				select distinct spt_label, spc_label, adt_label, adc_label, spc_id, adc_id, spt_id, adt_id from w3
 				)
 		,w5 as	(
 				select
+						row_number() over() as new_id,
 						spt_label,
 						spc_label,
 						adt_label,
@@ -187,45 +192,81 @@ begin
 						string_to_array(spt_label,';') as spt_label_array,
 						string_to_array(spc_label,';') as spc_label_array,
 						string_to_array(adt_label,';') as adt_label_array,
-						string_to_array(adc_label,';') as adc_label_array
+						string_to_array(adc_label,';') as adc_label_array,
+						case when spt_id is null then 0 else spt_id end as spt_id,
+						case when spc_id is null then 0 else spc_id end as spc_id,
+						case when adt_id is null then 0 else adt_id end as adt_id,
+						case when adc_id is null then 0 else adc_id end as adc_id
 				from w4
 				)
-		,w6 as	(
+				-- select * from w5; => seznam atributovych cleneni pro danou cilovou velicinu na strane PG
+		,w5a as	(
+				select w5.* from w5 where w5.spt_id = 0 and w5.spc_id = 0 and w5.adt_id = 0 and w5.adc_id = 0	-- radek bez rozliseni
+				)
+		,w5b as	(
+				select w5.* from w5 where w5.new_id != (select w5a.new_id from w5a) -- atributova cleneni bez radku bez rozliseni
+				)
+		------------------------------------------------------------------
+		,w6 as	(-- prichozi seznam atributovych cleneni ze strany TD + pripojeny etl_id-cka
 				select json_array_elements(_variables->'variables') as s
 				)
 		,w7 as	(
 				select
-						string_to_array((s->>'sub_population')::varchar,';')	as vsp,
+						string_to_array((s->>'sub_population')::varchar,';')			as vsp,
 						string_to_array((s->>'sub_population_category')::varchar,';')	as vspc,
-						string_to_array((s->>'area_domain')::varchar,';')	as vad,
-						string_to_array((s->>'area_domain_category')::varchar,';')	as vadc
+						string_to_array((s->>'area_domain')::varchar,';')				as vad,
+						string_to_array((s->>'area_domain_category')::varchar,';')		as vadc,
+						(s->>'sub_population_etl_id')::integer							as vsp_id,
+						(s->>'sub_population_category_etl_id')::integer					as vspc_id,
+						(s->>'area_domain_etl_id')::integer								as vad_id,
+						(s->>'area_domain_category_etl_id')::integer					as vadc_id
 				from w6
 				)
-		,w8 as	(
+		,w8 as	(-- inner join withu w5b a w7 pres ELT_ID klice = zde pujde o seznam atributovych
+				 -- cleneni, ktery uz byl jednou na-etl-kovan
 				select
-						w5.*,
+						w5b.*,
+						w7.*
+
+				from
+						w5b inner join w7
+				on
+						(
+						w5b.spt_id = w7.vsp_id	and
+						w5b.spc_id = w7.vspc_id and
+						w5b.adt_id = w7.vad_id	and
+						w5b.adc_id = w7.vadc_id
+						)
+				)
+		,w9 as	(-- zkraceni seznamu => odstraneni atributovych cleneni, ktera uz byla jednou na-etl-kovana
+				select w5b.* from w5b where w5b.new_id not in (select w8.new_id from w8)
+				)
+				-- nasleduje left join pres label_en !!! => po dovolene by melo jit o rozsireni => manualni dohledani				
+		,w10 as	(
+				select
+						w9.*,
 						w7.*,
 						case when (w7.vsp is null or w7.vspc is null or w7.vad is null or w7.vadc is null) then true
 						else false
 						end as is_missing
 				from
-						w5 left join w7
+						w9 left join w7
 				on
 					(
-					@extschema@.fn_etl_array_compare(w5.spt_label_array,w7.vsp)  and
-					@extschema@.fn_etl_array_compare(w5.spc_label_array,w7.vspc) and
-					@extschema@.fn_etl_array_compare(w5.adt_label_array,w7.vad)  and
-					@extschema@.fn_etl_array_compare(w5.adc_label_array,w7.vadc)
+					@extschema@.fn_etl_array_compare(w9.spt_label_array,w7.vsp)  and
+					@extschema@.fn_etl_array_compare(w9.spc_label_array,w7.vspc) and
+					@extschema@.fn_etl_array_compare(w9.adt_label_array,w7.vad)  and
+					@extschema@.fn_etl_array_compare(w9.adc_label_array,w7.vadc)
 					)
 				)
 		select
 				json_agg(json_build_object(
-					'sub_population', w8.spt_label,
-					'sub_population_category', w8.spc_label,
-					'area_domain', w8.adt_label,
-					'area_domain_category',	w8.adc_label))
+					'sub_population', w10.spt_label,
+					'sub_population_category', w10.spc_label,
+					'area_domain', w10.adt_label,
+					'area_domain_category',	w10.adc_label))
 		from
-				w8 where is_missing = true
+				w10 where is_missing = true
 		into
 				_res;
 	
@@ -240,4 +281,4 @@ security invoker;
 comment on function @extschema@.fn_etl_check_variables(json) is
 'Function checks that input variables are contained in target database.';
 
-grant execute on function @extschema@.fn_etl_check_variables(json) to public;	
+grant execute on function @extschema@.fn_etl_check_variables(json) to public;
