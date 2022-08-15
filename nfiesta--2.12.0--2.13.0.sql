@@ -642,7 +642,7 @@ begin
 		,w4 as	(
 				select distinct spt_label, spc_label, adt_label, adc_label, spc_id, adc_id, spt_id, adt_id from w3
 				)
-		,w5 as	(
+		,w5 as	(-- list of attribute variables for target variable [target DB]
 				select
 						row_number() over() as new_id,
 						spt_label,
@@ -659,15 +659,14 @@ begin
 						case when adc_id is null then 0 else adc_id end as adc_id
 				from w4
 				)
-				-- select * from w5; => seznam atributovych cleneni pro danou cilovou velicinu na strane PG
 		,w5a as	(
-				select w5.* from w5 where w5.spt_id = 0 and w5.spc_id = 0 and w5.adt_id = 0 and w5.adc_id = 0	-- radek bez rozliseni
+				select w5.* from w5 where w5.spt_id = 0 and w5.spc_id = 0 and w5.adt_id = 0 and w5.adc_id = 0	-- row without distinction
 				)
 		,w5b as	(
-				select w5.* from w5 where w5.new_id != (select w5a.new_id from w5a) -- atributova cleneni bez radku bez rozliseni
+				select w5.* from w5 where w5.new_id != (select w5a.new_id from w5a) -- attribute variables without row without distinction
 				)
 		------------------------------------------------------------------
-		,w6 as	(-- prichozi seznam atributovych cleneni ze strany TD + pripojeny etl_id-cka
+		,w6 as	(-- list of attribute variables [source DB]
 				select json_array_elements(_variables->'variables') as s
 				)
 		,w7 as	(
@@ -682,8 +681,7 @@ begin
 						(s->>'area_domain_category_etl_id')::integer					as vadc_id
 				from w6
 				)
-		,w8 as	(-- inner join withu w5b a w7 pres ELT_ID klice = zde pujde o seznam atributovych
-				 -- cleneni, ktery uz byl jednou na-etl-kovan
+		,w8 as	(-- list of attribute variables that were ETLed
 				select
 						w5b.*,
 						w7.*
@@ -698,10 +696,9 @@ begin
 						w5b.adc_id = w7.vadc_id
 						)
 				)
-		,w9 as	(-- zkraceni seznamu => odstraneni atributovych cleneni, ktera uz byla jednou na-etl-kovana
+		,w9 as	(
 				select w5b.* from w5b where w5b.new_id not in (select w8.new_id from w8)
-				)
-				-- nasleduje left join pres label_en !!! => po dovolene by melo jit o rozsireni => manualni dohledani				
+				)				
 		,w10 as	(
 				select
 						w9.*,
