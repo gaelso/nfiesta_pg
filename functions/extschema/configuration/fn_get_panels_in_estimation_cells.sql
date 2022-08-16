@@ -13,7 +13,9 @@
 --
 
 -- Function: @extschema@.fn_get_panels_in_estimation_cells(integer, regclass)
+
 --DROP FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer,date,date,character varying,integer,integer);
+
 CREATE OR REPLACE FUNCTION @extschema@.fn_get_panels_in_estimation_cells(_estimation_cells integer[], _estimate_date_begin date, _estimate_date_end date, _target_variable integer)
 RETURNS TABLE (
 stratum 			integer,
@@ -43,7 +45,7 @@ _sum_stratas_m2		double precision;
 _result_test		boolean;
 
 BEGIN
-
+/*
 _change_variable := (
 		SELECT		CASE WHEN t3.id = 2 THEN true ELSE false END
 		FROM 		@extschema@.t_variable AS t1
@@ -51,6 +53,7 @@ _change_variable := (
 		LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
 		WHERE t1.id = $5
 		);
+*/
 	
 -- panels order
 --IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));

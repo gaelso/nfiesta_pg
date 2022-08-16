@@ -13,7 +13,9 @@
 --
 
 -- Function: @extschema@.fn_2p_est_configuration(integer, regclass)
+
 --DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean);
+
 CREATE OR REPLACE FUNCTION @extschema@.fn_2p_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
 RETURNS integer
 AS
@@ -59,7 +61,7 @@ END IF;
 _target_label := (
 		SELECT		replace(
 					replace(
-						concat(coalesce(t2.etl_join_id,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+						concat(coalesce(((t2.metadata->'en')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 					'x,',''),
 			       	',x','') AS label
 		FROM		@extschema@.t_variable AS t1

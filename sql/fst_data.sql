@@ -22,15 +22,6 @@
 \set srcdir `echo $SRC_DIR`
 
 --
--- Data for Name: c_state_or_change; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-COPY nfiesta_test.c_state_or_change  FROM stdin;
-1	state	State variable.	\N	\N
-2	change	Change variable - difference of two states.	\N	\N
-\.
-
---
 -- Data for Name: c_topic; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -43,13 +34,82 @@ COPY nfiesta_test.c_topic  FROM stdin;
 -- Data for Name: c_target_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
-COPY nfiesta_test.c_target_variable  FROM stdin;
-1	1	forest area	\N
-2	1	area of geographical domain	\N
-3	1	forest biomass	\N
-4	1	growing stock	\N
-\.
-
+INSERT INTO nfiesta_test.c_target_variable(metadata)
+select json_build_object
+	(
+	'cs',
+		json_build_object
+			(
+			'indikátor', json_build_object('label','forest area','description','Forest area.'),				
+			'stav nebo změna', json_build_object('label','state','description','State.'),
+			'jednotka výstupu', json_build_object('label','ha','description','Hectare.')
+			)
+	,
+	'en',
+		json_build_object
+			(
+			'indicator', json_build_object('label','forest area','description','Forest area.'),
+			'state or change', json_build_object('label','state','description','State.'),
+			'unit of result', json_build_object('label','ha','description','Hectare.')
+			)
+	)
+union all
+select json_build_object
+	(
+	'cs',
+		json_build_object
+			(
+			'indikátor', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
+			'stav nebo změna', json_build_object('label','state','description','State.'),
+			'jednotka výstupu', json_build_object('label','ha','description','Hectare.')
+			)
+	,
+	'en',
+		json_build_object
+			(
+			'indicator', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
+			'state or change', json_build_object('label','state','description','State.'),
+			'unit of result', json_build_object('label','ha','description','Hectare.')
+			)
+	)
+union all
+select json_build_object
+	(
+	'cs',
+		json_build_object
+			(
+			'indikátor', json_build_object('label','forest biomass','description','Forest biomass.'),
+			'stav nebo změna', json_build_object('label','state','description','State.'),
+			'jednotka výstupu', json_build_object('label','t','description','Tonne.')
+			)
+	,
+	'en',
+		json_build_object
+			(
+			'indicator', json_build_object('label','forest biomass','description','Forest biomass.'),
+			'state or change', json_build_object('label','state','description','State.'),
+			'unit of result', json_build_object('label','t','description','Tonne.')
+			)
+	)
+union all
+select json_build_object
+	(
+	'cs',
+		json_build_object
+			(
+			'indikátor', json_build_object('label','growing stock','description','Growing stock.'),
+			'stav nebo změna', json_build_object('label','state','description','State.'),
+			'jednotka výstupu', json_build_object('label','m3','description','Cubic metre.')
+			)
+	,
+	'en',
+		json_build_object
+			(
+			'indicator', json_build_object('label','forest area','description','Forest area.'),
+			'state or change', json_build_object('label','state','description','State.'),
+			'unit of result', json_build_object('label','m3','description','Cubic metre.')
+			)
+	);
 
 COPY nfiesta_test.cm_tvariable2topic  FROM stdin;
 1	1	1
@@ -499,13 +559,6 @@ SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_collection_id_seq', (se
 --
 
 SELECT pg_catalog.setval('nfiesta_test.c_estimation_cell_id_seq', (select max(id) from nfiesta_test.c_estimation_cell), true);
-
-
---
--- Name: c_state_or_change_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
---
-
-SELECT pg_catalog.setval('nfiesta_test.c_state_or_change_id_seq', (select max(id) from nfiesta_test.c_state_or_change), true);
 
 
 --
