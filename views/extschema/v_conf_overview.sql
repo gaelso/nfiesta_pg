@@ -70,7 +70,7 @@ with w_confs AS MATERIALIZED (
 		coalesce(t_model.description, t_model_denom.description) as model_description,
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
 		t_variable.id as variable, t_variable.target_variable,
-		(((c_target_variable.metadata->'cs')->'indikátor')->>'label'::varchar) as target_variable_label,
+		(((c_target_variable.metadata->'en')->'indicator')->>'label'::varchar) as target_variable_label,
 		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
 		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end
