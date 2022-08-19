@@ -78,7 +78,7 @@ CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 	LEFT JOIN
 		nfiesta_test.c_sub_population_category AS t5 ON t3.sub_population_category = t5.id
 	LEFT JOIN
-		nfiesta_test.c_area_domain_category AS t6 ON t3.area_domain_category = t5.id
+		nfiesta_test.c_area_domain_category AS t6 ON t3.area_domain_category = t6.id
 	LEFT JOIN
 		nfiesta_test.c_auxiliary_variable_category AS t7 ON t3.auxiliary_variable_category = t7.id
 	INNER JOIN sdesign.t_stratum ON t_stratum.id = t2.stratum
