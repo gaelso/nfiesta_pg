@@ -105,7 +105,7 @@ select json_build_object
 	'en',
 		json_build_object
 			(
-			'indicator', json_build_object('label','forest area','description','Forest area.'),
+			'indicator', json_build_object('label','growing stock','description','Growing stock.'),
 			'state or change', json_build_object('label','state','description','State.'),
 			'unit of result', json_build_object('label','m3','description','Cubic metre.')
 			)
@@ -123,7 +123,7 @@ COPY nfiesta_test.cm_tvariable2topic  FROM stdin;
 --
 
 COPY nfiesta_test.c_sub_population  FROM stdin;
-1	coniferous or deciduous	Coniferous or deciduous.	\N	\N
+1	coniferous or deciduous	Coniferous or deciduous.	coniferous or deciduous	Coniferous or deciduous.
 \.
 
 --
@@ -131,8 +131,8 @@ COPY nfiesta_test.c_sub_population  FROM stdin;
 --
 
 COPY nfiesta_test.c_sub_population_category  FROM stdin;
-1	1	coniferous	Coniferous.	\N	\N
-2	1	deciduous	Deciduous.	\N	\N
+1	1	coniferous	Coniferous.	coniferous	Coniferous.
+2	1	deciduous	Deciduous.	deciduous	Deciduous.
 \.
 
 --
@@ -140,7 +140,7 @@ COPY nfiesta_test.c_sub_population_category  FROM stdin;
 --
 
 COPY nfiesta_test.c_area_domain  FROM stdin;
-1	land registry	Land use indicated by land registry.	\N	\N
+1	land registry	Land use indicated by land registry.	land registry	Land use indicated by land registry.
 \.
 
 --
@@ -148,8 +148,8 @@ COPY nfiesta_test.c_area_domain  FROM stdin;
 --
 
 COPY nfiesta_test.c_area_domain_category  FROM stdin;
-1	1	forest	Forest area indicated by land registry. (CZ. PUPFL)	\N	\N
-2	1	non-forest	Non-forest area indicated by land registry (CZ. non-PUPFL).	\N	\N
+1	1	forest	Forest area indicated by land registry. (CZ. PUPFL)	forest	Forest area indicated by land registry.
+2	1	non-forest	Non-forest area indicated by land registry (CZ. non-PUPFL).	non-forest	Non-forest area indicated by land registry (CZ. non-PUPFL).
 \.
 
 --
@@ -157,7 +157,7 @@ COPY nfiesta_test.c_area_domain_category  FROM stdin;
 --
 
 COPY nfiesta_test.c_auxiliary_variable  FROM stdin;
-1	OLIL 2013	Land use indicated by OLIL 2013.	\N	\N
+1	OLIL 2013	Land use indicated by OLIL 2013.	OLIL 2013	Land use indicated by OLIL 2013.
 \.
 
 --
@@ -165,8 +165,8 @@ COPY nfiesta_test.c_auxiliary_variable  FROM stdin;
 --
 
 COPY nfiesta_test.c_auxiliary_variable_category  FROM stdin;
-1	1	forest	Forest area indicated by OLIL 2013.	\N	\N
-2	1	non-forest	Non-forest area indicated by OLIL 2013.	\N	\N
+1	1	forest	Forest area indicated by OLIL 2013.	forest	Forest area indicated by OLIL 2013.
+2	1	non-forest	Non-forest area indicated by OLIL 2013.	non-forest	Non-forest area indicated by OLIL 2013.
 \.
 
 --
@@ -174,10 +174,10 @@ COPY nfiesta_test.c_auxiliary_variable_category  FROM stdin;
 --
 
 COPY nfiesta_test.c_estimation_cell_collection  FROM stdin;
-1	NFR	Natural Forest Regions	\N	\N
-2	NFRD	Natural Forest Region Districts	\N	\N
-3	INSPIRE 50x50km	INSPIRE grid 50x50km	\N	\N
-4	INSPIRE 25x25km	INSPIRE grid 25x25km	\N	\N
+1	NFR	Natural Forest Regions	NFR	Natural Forest Regions
+2	NFRD	Natural Forest Region Districts	NFRD	Natural Forest Region Districts
+3	INSPIRE 50x50km	INSPIRE grid 50x50km	INSPIRE 50x50km	INSPIRE grid 50x50km
+4	INSPIRE 25x25km	INSPIRE grid 25x25km	INSPIRE 25x25km	INSPIRE grid 25x25km
 \.
 
 

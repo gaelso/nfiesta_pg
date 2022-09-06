@@ -167,8 +167,8 @@ select jsonb_pretty(metadata::jsonb) from nfiesta_test.c_target_variable order b
      },                                                   +
      "en": {                                              +
          "indicator": {                                   +
-             "label": "forest area",                      +
-             "description": "Forest area."                +
+             "label": "growing stock",                    +
+             "description": "Growing stock."              +
          },                                               +
          "etl_join_id": 4,                                +
          "unit of result": {                              +

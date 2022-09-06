@@ -96,7 +96,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--2.10.1--2.10.2.sql \
 	nfiesta--2.10.2--2.11.0.sql \
 	nfiesta--2.11.0--2.11.1.sql \
-	nfiesta--2.11.1--2.12.0.sql 
+	nfiesta--2.11.1--2.12.0.sql \
+	nfiesta--2.12.0--3.0.0.sql 
 
 REGRESS = install_test so_version fn_inverse
 
@@ -114,6 +115,7 @@ installcheck-all:
 	make installcheck-fst-2p
 	make installcheck-rpa
 	make installcheck-fst-add
+	make installcheck-etl
 
 installcheck-sdesign:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_sdesign;" -c "create database contrib_regression_sdesign template contrib_regression;"
@@ -142,6 +144,10 @@ installcheck-rpa:
 installcheck-fst-add:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_add;" -c "create database contrib_regression_fst_add template contrib_regression_fst_2p;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_result_generations fst_add_plot_level fst_add_aux_total fst_add_result"
+
+installcheck-etl:
+	psql -d contrib_regression -c "drop database if exists contrib_regression_etl;" -c "create database contrib_regression_etl template contrib_regression_fst;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_etl" REGRESS="etl_fce"
 
 csv-export:
 	psql --quiet --no-psqlrc contrib_regression_data -f sql/csv/create_csv.sql && \
