@@ -521,22 +521,68 @@ select id, plot, value, reference_year_set, variable, is_latest from nfiesta_tes
 -- import_LDSITY_VALUES
 with
 w1 as	(
-		select 8155 as plot, 'NFRD11- 1plot, s2a' as panel, 2936.547670750836 as value, 'CZ' as country, 5 as target_variable, '2011 - 2015' as reference_year_set, 0 as area_domain_category, 0 as sub_population_category		union all
-		select 8155 as plot, 'NFRD11- 1plot, s2a' as panel, 2936.547670750836 as value, 'CZ' as country, 5 as target_variable, '2011 - 2015' as reference_year_set, 0 as area_domain_category, 1 as sub_population_category		union all
-		select 8155 as plot, 'NFRD11- 1plot, s2a' as panel,    0.0 			  as value, 'CZ' as country, 5 as target_variable, '2011 - 2015' as reference_year_set, 0 as area_domain_category, 2 as sub_population_category	
+		select
+				5 as target_variable,
+				'CZ' as country,
+				'MS' as strata_set,
+				'NFRD11' as stratum,
+				'2011 - 2015' as reference_year_set,
+				'NFRD11- 1plot, s2a' as panel,
+				'100722' as cluster,
+				'1p' as cluster_configuration,
+				'NFI2' as inventory_campaign,
+				'100722' as plot,
+				0 as sub_population_category,
+				0 as area_domain_category,
+				2936.547670750836 as value
+		union all
+		select
+				5 as target_variable,
+				'CZ' as country,
+				'MS' as strata_set,
+				'NFRD11' as stratum,
+				'2011 - 2015' as reference_year_set,
+				'NFRD11- 1plot, s2a' as panel,
+				'100722' as cluster,
+				'1p' as cluster_configuration,
+				'NFI2' as inventory_campaign,
+				'100722' as plot,
+				1 as sub_population_category,
+				0 as area_domain_category,
+				2936.547670750836 as value
+		union all
+		select
+				5 as target_variable,
+				'CZ' as country,
+				'MS' as strata_set,
+				'NFRD11' as stratum,
+				'2011 - 2015' as reference_year_set,
+				'NFRD11- 1plot, s2a' as panel,
+				'100722' as cluster,
+				'1p' as cluster_configuration,
+				'NFI2' as inventory_campaign,
+				'100722' as plot,
+				2 as sub_population_category,
+				0 as area_domain_category,
+				0.0 as value
 		),
 w2 as	(
 		select json_agg
 				(json_build_object
 							(
-								'plot', w1.plot,
-								'panel', w1.panel,
-								'value', w1.value,
-								'country', w1.country,
 								'target_variable', w1.target_variable,
+								'country', w1.country,
+								'strata_set', w1.strata_set,
+								'stratum', w1.stratum,
 								'reference_year_set', w1.reference_year_set,
+								'panel', w1.panel,
+								'cluster', w1.cluster,
+								'cluster_configuration', w1.cluster_configuration,
+								'inventory_campaign', w1.inventory_campaign,
+								'plot', w1.plot,
+								'sub_population_category', w1.sub_population_category,
 								'area_domain_category', w1.area_domain_category,
-								'sub_population_category', w1.sub_population_category
+								'value', w1.value
 							)
 				) as res from w1
 		)		
@@ -548,4 +594,4 @@ select id, panel, reference_year_set, variable from nfiesta_test.t_available_dat
 
 
 -- check_t_target_data 
-select id, plot, value, reference_year_set, variable, is_latest from nfiesta_test.t_target_data where plot = 8155 order by id;
+select id, plot, value, reference_year_set, variable, is_latest from nfiesta_test.t_target_data order by id;
