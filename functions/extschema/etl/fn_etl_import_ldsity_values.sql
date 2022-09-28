@@ -425,12 +425,12 @@ begin
 				from
 						w2 inner join w3
 						on w2.plot = w3.f_p_plot__plot
+						and w2.cluster = w3.t_cluster__cluster
 						and w2.panel = w3.t_panel__panel
+						and w2.stratum = w3.t_stratum__stratum
 						and w2.reference_year_set = w3.t_reference_year_set__reference_year_set
 						and w2.inventory_campaign = w3.t_inventory_campaign__inventory
-						and w2.cluster = w3.t_cluster__cluster
 						and w2.cluster_configuration = w3.t_cluster_configuration__cluster_configuration
-						and w2.stratum = w3.t_stratum__stratum
 						and w2.strata_set = w3.t_strata_set__strata_set
 						and w2.country = w3.c_country__label
 				)
@@ -511,12 +511,12 @@ begin
 				from
 						w2 inner join w3
 						on w2.plot = w3.f_p_plot__plot
+						and w2.cluster = w3.t_cluster__cluster
 						and w2.panel = w3.t_panel__panel
+						and w2.stratum = w3.t_stratum__stratum
 						and w2.reference_year_set = w3.t_reference_year_set__reference_year_set
 						and w2.inventory_campaign = w3.t_inventory_campaign__inventory
-						and w2.cluster = w3.t_cluster__cluster
 						and w2.cluster_configuration = w3.t_cluster_configuration__cluster_configuration
-						and w2.stratum = w3.t_stratum__stratum
 						and w2.strata_set = w3.t_strata_set__strata_set
 						and w2.country = w3.c_country__label
 				)
@@ -625,6 +625,7 @@ begin
 				true as is_latest
 		from
 				w_ttd
+				left join w_update on w_ttd.plot_upr = w_update.plot and w_ttd.reference_year_set_upr = w_update.reference_year_set and w_ttd.variable_upr = w_update.variable
 		where
 				w_ttd.value_identic = false
 		order
