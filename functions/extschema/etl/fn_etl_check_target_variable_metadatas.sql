@@ -1,0 +1,193 @@
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_check_target_variable_metadatas(json, character varying, boolean)
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_check_target_variable_metadatas(json, character varying, boolean) CASCADE;
+
+create or replace function @extschema@.fn_etl_check_target_variable_metadatas
+(
+	_metadatas			json,
+	_national_language	character varying(2) default 'en'::character varying,
+	_metadata_diff		boolean default null::boolean
+)
+returns table
+(
+	target_variable_source		integer,
+	target_variable_target		integer,
+	metadata_source				json,
+	metadata_target				json,
+	metadata_diff				boolean
+)
+as
+$$
+declare
+		_cond	text;
+begin
+		if _metadatas is null
+		then
+			raise exception 'Error 01: fn_etl_check_target_variable_metadatas: Input argument _metadatas must not by NULL!';
+		end if;
+
+		if _metadata_diff is null
+		then
+			_cond := 'TRUE';
+		else
+			if _metadata_diff = true
+			then 
+				_cond := 'w4.metadata_diff = true';
+			else
+				_cond := 'w4.metadata_diff = false';
+			end if;
+		end if;
+
+		if _national_language = 'en'
+		then
+			return query execute
+			'
+			with
+			w1 as	(
+					select json_array_elements($1) as s
+					)
+			,w2 as	(
+					select
+							(s->>''target_variable'')::integer		as target_variable_source,
+							(s->>''etl_id'')::integer				as target_variable_target,
+							(s->>''metadata'')::json				as metadata_source
+					from w1
+					)
+			,w3 as	(
+					select
+							ctv.id,
+							ctv.metadata as metadata_target
+					from
+							@extschema@.c_target_variable as ctv
+					where
+							ctv.id in (select w2.target_variable_target from w2)
+					)
+			,w4 as	(
+					select
+							w2.target_variable_source,
+							w2.target_variable_target,
+							w2.metadata_source,
+							w3.metadata_target,
+							case
+								when	(
+										(w2.metadata_source->''en'')::jsonb @> (w3.metadata_target->''en'')::jsonb
+										and
+										(w3.metadata_target->''en'')::jsonb @> (w2.metadata_source->''en'')::jsonb
+										)
+								then
+										true
+								else
+										false
+							end
+								as metadata_diff
+					from
+							w2 inner join w3 on w2.target_variable_target = w3.id
+					)
+			select
+					w4.target_variable_source,
+					w4.target_variable_target,
+					w4.metadata_source,
+					w4.metadata_target,
+					w4.metadata_diff
+			from
+					w4
+			where
+					'|| _cond ||'
+			order
+					by w4.target_variable_source;
+			'
+			using _metadatas;
+		else -- check national and english metadatas
+			return query execute
+			'
+			with
+			w1 as	(
+					select json_array_elements($2) as s
+					)
+			,w2 as	(
+					select
+							(s->>''target_variable'')::integer		as target_variable_source,
+							(s->>''etl_id'')::integer				as target_variable_target,
+							(s->>''metadata'')::json				as metadata_source
+					from w1
+					)
+			,w3 as	(
+					select
+							ctv.id,
+							ctv.metadata as metadata_target
+					from
+							@extschema@.c_target_variable as ctv
+					where
+							ctv.id in (select w2.target_variable_target from w2)
+					)
+			,w4 as	(
+					select
+							w2.target_variable_source,
+							w2.target_variable_target,
+							w2.metadata_source,
+							w3.metadata_target,
+							case
+								when	(
+										(w2.metadata_source->''en'')::jsonb @> (w3.metadata_target->''en'')::jsonb
+										and
+										(w3.metadata_target->''en'')::jsonb @> (w2.metadata_source->''en'')::jsonb
+										)
+										and
+										(
+										(w2.metadata_source->$1)::jsonb @> (w3.metadata_target->$1)::jsonb
+										and
+										(w3.metadata_target->$1)::jsonb @> (w2.metadata_source->$1)::jsonb
+										)
+								then
+										true
+								else
+										false
+							end
+								as metadata_diff
+					from
+							w2 inner join w3 on w2.target_variable_target = w3.id
+					)
+			select
+					w4.target_variable_source,
+					w4.target_variable_target,
+					w4.metadata_source,
+					w4.metadata_target,
+					w4.metadata_diff
+			from
+					w4
+			where
+					'|| _cond ||'
+			order
+					by w4.target_variable_source;
+			'
+			using _national_language, _metadatas;
+		end if;
+
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_check_target_variable_metadatas(json, character varying, boolean) is
+'Function returns records of target variables for given input arguments. If input argument _metadata_diff = true
+then function returns records of target variables that their metadatas are not different. If input argument
+_metadata_diff = false then function returns records of target variables that their metadatas are different.
+If input argument _metadata_diff is null (_metadata is true or false) then function returns both cases.';
+
+grant execute on function @extschema@.fn_etl_check_target_variable_metadatas(json, character varying, boolean) to public;
