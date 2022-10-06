@@ -782,4 +782,4 @@ select json_build_object
 					)
 			) as res
 )
-select nfiesta_test.fn_etl_update_target_variable_metadata(5,w0.res,array['en','fi']) from w0;
+select nfiesta_test.fn_etl_update_target_variable_metadata(5,w0.res,true,'fi'::character varying) from w0;

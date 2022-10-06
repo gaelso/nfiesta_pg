@@ -12,21 +12,23 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_update_target_variable_metadata(integer, json, character varying)
+-- Function: @extschema@.fn_etl_update_target_variable_metadata(integer, json, boolean, character varying)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_update_target_variable_metadata(integer, json, character varying) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_update_target_variable_metadata(integer, json, boolean, character varying) CASCADE;
 
 create or replace function @extschema@.fn_etl_update_target_variable_metadata
 (
-	_target_variable			integer, 				-- ETL_ID of target variable
-	_metadata					json,					-- metadatas from source DB
-	_national_languages			character varying[]		-- foreign elements for update
+	_target_variable			integer, 											-- ETL_ID of target variable
+	_metadata					json,												-- metadatas from source DB
+	_english_language			boolean,											-- english element for update
+	_national_language			character varying default null::character varying	-- national element for update, this input argument can be NULL
 )
 returns text
 as
 $$
 declare
-		_json_keys_target_db	text[]; -- list of languages in target metadata which are not contains in argument _national_languages
+		_national_languages		character varying[];
+		_json_keys_target_db	text[];
 		_json_objs_target_db	text[];
 		_json_keys_source_db	text[];
 		_json_objs_source_db	text[];
@@ -54,30 +56,29 @@ begin
 		raise exception 'Error 02: fn_etl_update_target_variable_metadata: Input argument _metadata must not be NULL!';
 	end if;
 
-	if _national_languages is null
+	if _english_language is null
 	then
-		raise exception 'Error 03: fn_etl_update_target_variable_metadata: Input argument _national_languages must not be NULL!';
+		raise exception 'Error 03: fn_etl_update_target_variable_metadata: Input argument _english_language must not be NULL!';
 	end if;
+
+	case
+		when _national_language is     null and _english_language = true then  _national_languages := array['en'::character varying];
+		when _national_language is not null and _english_language = true then  _national_languages := array['en'::character varying] || array[_national_language];
+		when _national_language is not null and _english_language = false then _national_languages := array[_national_language];
+		else
+			raise exception 'Error 04: fn_etl_update_target_variable_metadata: If input argument _national_language is null then input argument _english_language must be TRUE!';
+	end case;
+
+	-- distinct of values in _national_languages, becouse national language can be the same as english language
+	select array_agg(t2.res) from (select distinct t1.res from (select unnest(_national_languages) as res) as t1) as t2
+	into _national_languages;
 
 	if (array_length(_national_languages,1) > 2 or array_length(_national_languages,1) < 1)
 	then
-		raise exception 'Error 03: fn_etl_update_target_variable_metadata: Number of elements in input argument _national_language must be one or two!';
+		raise exception 'Error 05: fn_etl_update_target_variable_metadata: Number of elements in internal argument _national_languages must be one or two!';
 	end if;
 
-	-- check that elements in input argument _national_languages are different
-	if	(
-		(
-		select count(a.*) = 1 from
-		(select distinct t.res from ((select unnest(_national_languages) as res)) as t) as a
-		)
-		and
-		(array_length(_national_languages,1) = 2)
-		)
-	then
-		raise exception 'Error 04: fn_etl_update_target_variable_metadata: Input argument _national_languages contains two elements that are the same!';
-	end if;
-
-	-- check that elements in input argument _national_languages are contained in input argument _metadata and in target DB
+	-- check that elements in internal argument _national_languages are contained in input argument _metadata and in target DB
 	for i in 1..array_length(_national_languages,1)
 	loop
 		-- input argument _metadata
@@ -90,7 +91,7 @@ begin
 			where w1.json_key = _national_languages[i]
 			)
 		then
-			raise exception 'Error 05: fn_etl_update_target_variable_metadata: The language = "%" for update in input argument _national_languages is not present in argument _metadata!',_national_languages[i];
+			raise exception 'Error 06: fn_etl_update_target_variable_metadata: The language = "%" for update in input argument _national_languages is not present in argument _metadata!',_national_languages[i];
 		end if;
 
 		-- metadata in target DB
@@ -105,7 +106,7 @@ begin
 			where w1.json_key = _national_languages[i]
 			)
 		then
-			raise exception 'Error 06: fn_etl_update_target_variable_metadata: The language = % for update in input argument _national_languages is not present in metadatas for given target_variable in target DB!',_national_languages[i];
+			raise exception 'Error 07: fn_etl_update_target_variable_metadata: The language = % for update in input argument _national_languages is not present in metadatas for given target_variable in target DB!',_national_languages[i];
 		end if;
 
 	end loop;
@@ -262,7 +263,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_update_target_variable_metadata(integer, json, character varying[]) is
+comment on function @extschema@.fn_etl_update_target_variable_metadata(integer, json, boolean, character varying) is
 'Function update metadatas of target variable in table c_target_variable for given language elements.';
 
-grant execute on function @extschema@.fn_etl_update_target_variable_metadata(integer, json, character varying[]) to public;
+grant execute on function @extschema@.fn_etl_update_target_variable_metadata(integer, json, boolean, character varying) to public;
