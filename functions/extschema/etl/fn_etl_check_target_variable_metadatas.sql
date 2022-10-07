@@ -24,11 +24,13 @@ create or replace function @extschema@.fn_etl_check_target_variable_metadatas
 )
 returns table
 (
-	target_variable_source		integer,
-	target_variable_target		integer,
-	metadata_source				json,
-	metadata_target				json,
-	metadata_diff				boolean
+	target_variable_source				integer,
+	target_variable_target				integer,
+	metadata_source						json,
+	metadata_target						json,
+	metadata_diff						boolean,
+	metadata_diff_national_language		boolean,
+	metadata_diff_english_language		boolean
 )
 as
 $$
@@ -39,19 +41,19 @@ begin
 		then
 			raise exception 'Error 01: fn_etl_check_target_variable_metadatas: Input argument _metadatas must not by NULL!';
 		end if;
-
+		-------------------------------
 		if _metadata_diff is null
 		then
 			_cond := 'TRUE';
 		else
 			if _metadata_diff = true
 			then 
-				_cond := 'w4.metadata_diff = true';
+				_cond := 'w5.metadata_diff = true';	-- metadata_diff_national_language = true and metadata_diff_english_language = true
 			else
-				_cond := 'w4.metadata_diff = false';
+				_cond := 'w5.metadata_diff = false';
 			end if;
 		end if;
-
+		-------------------------------
 		if _national_language = 'en'
 		then
 			return query execute
@@ -93,22 +95,53 @@ begin
 								else
 										false
 							end
-								as metadata_diff
+								as metadata_diff_national_language,
+							case
+								when	(
+										(w2.metadata_source->''en'')::jsonb @> (w3.metadata_target->''en'')::jsonb
+										and
+										(w3.metadata_target->''en'')::jsonb @> (w2.metadata_source->''en'')::jsonb
+										)
+								then
+										true
+								else
+										false
+							end
+								as metadata_diff_english_language
+
 					from
 							w2 inner join w3 on w2.target_variable_target = w3.id
 					)
+			,w5 as	(
+					select
+							w4.target_variable_source,
+							w4.target_variable_target,
+							w4.metadata_source,
+							w4.metadata_target,
+							case
+								when w4.metadata_diff_national_language = true and w4.metadata_diff_english_language = true
+								then true
+								else false
+							end as metadata_diff,
+							w4.metadata_diff_national_language,
+							w4.metadata_diff_english_language
+					from
+							w4
+					)
 			select
-					w4.target_variable_source,
-					w4.target_variable_target,
-					w4.metadata_source,
-					w4.metadata_target,
-					w4.metadata_diff
+					w5.target_variable_source,
+					w5.target_variable_target,
+					w5.metadata_source,
+					w5.metadata_target,
+					w5.metadata_diff,
+					w5.metadata_diff_national_language,
+					w5.metadata_diff_english_language
 			from
-					w4
+					w5
 			where
 					'|| _cond ||'
 			order
-					by w4.target_variable_source;
+					by w5.target_variable_source;
 			'
 			using _metadatas;
 		else -- check national and english metadatas
@@ -142,12 +175,6 @@ begin
 							w3.metadata_target,
 							case
 								when	(
-										(w2.metadata_source->''en'')::jsonb @> (w3.metadata_target->''en'')::jsonb
-										and
-										(w3.metadata_target->''en'')::jsonb @> (w2.metadata_source->''en'')::jsonb
-										)
-										and
-										(
 										(w2.metadata_source->$1)::jsonb @> (w3.metadata_target->$1)::jsonb
 										and
 										(w3.metadata_target->$1)::jsonb @> (w2.metadata_source->$1)::jsonb
@@ -157,26 +184,55 @@ begin
 								else
 										false
 							end
-								as metadata_diff
+								as metadata_diff_national_language,
+							case
+								when	(
+										(w2.metadata_source->''en'')::jsonb @> (w3.metadata_target->''en'')::jsonb
+										and
+										(w3.metadata_target->''en'')::jsonb @> (w2.metadata_source->''en'')::jsonb
+										)
+								then
+										true
+								else
+										false
+							end
+								as metadata_diff_english_language
 					from
 							w2 inner join w3 on w2.target_variable_target = w3.id
 					)
+			,w5 as	(
+					select
+							w4.target_variable_source,
+							w4.target_variable_target,
+							w4.metadata_source,
+							w4.metadata_target,
+							case
+								when w4.metadata_diff_national_language = true and w4.metadata_diff_english_language = true
+								then true
+								else false
+							end as metadata_diff,
+							w4.metadata_diff_national_language,
+							w4.metadata_diff_english_language
+					from
+							w4
+					)
 			select
-					w4.target_variable_source,
-					w4.target_variable_target,
-					w4.metadata_source,
-					w4.metadata_target,
-					w4.metadata_diff
+					w5.target_variable_source,
+					w5.target_variable_target,
+					w5.metadata_source,
+					w5.metadata_target,
+					w5.metadata_diff,
+					w5.metadata_diff_national_language,
+					w5.metadata_diff_english_language
 			from
-					w4
+					w5
 			where
 					'|| _cond ||'
 			order
-					by w4.target_variable_source;
+					by w5.target_variable_source;
 			'
 			using _national_language, _metadatas;
 		end if;
-
 end;
 $$
 language plpgsql

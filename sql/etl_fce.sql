@@ -748,7 +748,9 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language
 from
 		w1;
 
