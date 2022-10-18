@@ -12,6 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+alter table nfiesta_test.t_available_datasets add CONSTRAINT t_available_datasets__panel_reference_year_set_variable_unique UNIQUE (panel,reference_year_set,variable);
+
 DROP TRIGGER trg__target_data__ins ON @extschema@.t_target_data;
 DROP TRIGGER trg__target_data__upd ON @extschema@.t_target_data;
 DROP TRIGGER trg__target_data__del ON @extschema@.t_target_data;
