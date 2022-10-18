@@ -244,3 +244,26 @@ with w_plot_data as (
 insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest)
 select plot, 0.5, reference_year_set, variable, now(), true from w_plot_upd;
 
+----------------additivity broken by introduction of all-zero local density (no insert in t_target_data) in t_available_dataset
+
+--select * from nfiesta_test.c_area_domain_category;
+insert into nfiesta_test.c_area_domain_category (id, area_domain, label, description) 
+values (9, 3,'non-forest & non-LČR & TEST A','non-forest & non-LČR & TEST A'),
+(10, 3,'non-forest & non-LČR & TEST B','non-forest & non-LČR & TEST B');
+
+--select * from nfiesta_test.t_variable;
+insert into nfiesta_test.t_variable (id, target_variable, area_domain_category) 
+values 
+(16, 1,9),
+(17, 1,10);
+
+
+--select * from nfiesta_test.t_variable_hierarchy;
+insert into nfiesta_test.t_variable_hierarchy (id,variable,variable_superior) 
+values
+(13, 16, 10),
+(14, 17, 10);
+
+--select * from nfiesta_test.t_available_datasets order by variable;
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) 
+values (3,3,16);
