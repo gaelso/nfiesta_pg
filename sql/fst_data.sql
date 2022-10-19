@@ -491,6 +491,9 @@ CREATE FOREIGN TABLE csv.available_datasets (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
+alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
+alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__upd;
+
 INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable)
 SELECT
 	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
@@ -512,6 +515,9 @@ SELECT
 			)
 	)
 FROM csv.available_datasets;
+
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
 
 --
 -- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
