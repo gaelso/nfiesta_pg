@@ -25,9 +25,19 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 				with w_vars_add_set as (
 						select array_prepend(node, edges) as vs
 					from trans_table
+					inner join sdesign.f_p_plot on (trans_table.plot = f_p_plot.gid)
+					inner join sdesign.t_cluster on (t_cluster.id = f_p_plot.cluster)
+					inner join sdesign.cm_cluster2panel_mapping  on (cm_cluster2panel_mapping.cluster = t_cluster.id)
+					inner join sdesign.t_panel on (t_panel.id = cm_cluster2panel_mapping.panel)
+					inner join sdesign.cm_plot2cluster_config_mapping on (f_p_plot.gid = cm_plot2cluster_config_mapping.plot)
+					inner join sdesign.t_cluster_configuration on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
 					inner join @extschema@.v_variable_hierarchy
-						on (trans_table.variable = v_variable_hierarchy.node
+						on ((trans_table.variable = v_variable_hierarchy.node
 							or trans_table.variable = any (v_variable_hierarchy.edges))
+						and t_panel.id = v_variable_hierarchy.panel
+						and trans_table.reference_year_set = v_variable_hierarchy.reference_year_set
+						)
+					where t_panel.cluster_configuration = t_cluster_configuration.id
 				)
 				, w_vars_add_set_un as (
 						select unnest(vs) as v from w_vars_add_set
@@ -41,8 +51,11 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 						select array_prepend(node, edges) as vs
 					from trans_table
 					inner join @extschema@.v_variable_hierarchy
-						on (trans_table.variable = v_variable_hierarchy.node
+						on ((trans_table.variable = v_variable_hierarchy.node
 							or trans_table.variable = any (v_variable_hierarchy.edges))
+						and trans_table.panel = v_variable_hierarchy.panel
+						and trans_table.reference_year_set = v_variable_hierarchy.reference_year_set
+						)
 				)
 				, w_vars_add_set_un as (
 						select unnest(vs) as v from w_vars_add_set
@@ -53,7 +66,11 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 					inner join sdesign.t_panel on (trans_table.panel = t_panel.id)
 					inner join sdesign.cm_cluster2panel_mapping on (t_panel.id = cm_cluster2panel_mapping.panel)
 					inner join sdesign.t_cluster on (cm_cluster2panel_mapping.cluster = t_cluster.id)
-					inner join sdesign.f_p_plot on (t_cluster.id = f_p_plot.cluster);
+					inner join sdesign.f_p_plot on (t_cluster.id = f_p_plot.cluster)
+					inner join sdesign.cm_plot2cluster_config_mapping on (f_p_plot.gid = cm_plot2cluster_config_mapping.plot)
+					inner join sdesign.t_cluster_configuration on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
+					where t_panel.cluster_configuration = t_cluster_configuration.id
+					;
 				select array_agg(distinct reference_year_set) 	into _refyearsets 		from trans_table;
 			ELSE
 				RAISE EXCEPTION 'fn_check_t_target_data -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
@@ -102,7 +119,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 				RAISE WARNING 'fn_check_t_target_data -- % -- % -- additivity check was skiped:
 						* 0 rows edited (next line displays NULL)
 						* corresponding variable hierarchy not found (next line displays array)
-						trans_table available_datasets: %', TG_TABLE_NAME, TG_OP, _vars;
+						trans_table variables: %', TG_TABLE_NAME, TG_OP, _vars;
 			end if;
 	ELSE
 		RAISE EXCEPTION 'fn_check_t_target_data -- trigger operation not known: %', TG_OP;
