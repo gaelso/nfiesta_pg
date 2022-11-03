@@ -1070,10 +1070,10 @@ w2 as	(
 				) as res from w1
 		)		
 select (nfiesta_test.fn_etl_import_ldsity_values(w2.res)) from w2;
-NOTICE:  fn_check_t_target_data -- update -- additivity check was skiped:
+WARNING:  fn_check_t_target_data -- t_target_data -- UPDATE -- additivity check was skiped:
 						* 0 rows edited (next line displays NULL)
 						* corresponding variable hierarchy not found (next line displays array)
-						new_table variables: <NULL>
+						trans_table available_datasets: <NULL>
                                          fn_etl_import_ldsity_values                                          
 --------------------------------------------------------------------------------------------------------------
  The 3 new local densities were inserted for 1 plots. The 3 new rows were inserted into t_available_datasets.
