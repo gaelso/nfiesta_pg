@@ -14,19 +14,26 @@
 
 CREATE OR REPLACE VIEW @extschema@.v_variable_hierarchy AS
 SELECT
-	variable_superior as node,
-	array_agg(variable order by variable) AS edges
+	node_ads.panel, node_ads.reference_year_set,
+	t_variable_hierarchy.variable_superior as node,
+	array_agg(t_variable_hierarchy.variable order by t_variable_hierarchy.variable) AS edges
 FROM @extschema@.t_variable_hierarchy
+INNER JOIN @extschema@.t_variable 			AS node_var	ON (t_variable_hierarchy.variable_superior	=	node_var.id)
+INNER JOIN @extschema@.t_available_datasets		AS node_ads	ON (node_var.id 				=	node_ads.variable)
 INNER JOIN @extschema@.t_variable 			AS edge_var	ON (t_variable_hierarchy.variable		=	edge_var.id)
-LEFT JOIN @extschema@.c_sub_population_category 	AS edge_spc	ON (edge_var.sub_population_category		=	edge_spc.id)
+INNER JOIN @extschema@.t_available_datasets		AS edge_ads	ON (edge_var.id 				=	edge_ads.variable)
+LEFT JOIN @extschema@.c_sub_population_category 		AS edge_spc	ON (edge_var.sub_population_category		=	edge_spc.id)
 LEFT JOIN @extschema@.c_area_domain_category 		AS edge_adc	ON (edge_var.area_domain_category		=	edge_adc.id)
 LEFT JOIN @extschema@.c_auxiliary_variable_category	AS edge_avc	ON (edge_var.auxiliary_variable_category	=	edge_avc.id)
+WHERE ((node_ads.panel = edge_ads.panel) AND (node_ads.reference_year_set = edge_ads.reference_year_set))
 GROUP BY
+	node_ads.panel, node_ads.reference_year_set,
 	t_variable_hierarchy.variable_superior,
 	edge_spc.sub_population,
 	edge_adc.area_domain,
 	edge_avc.auxiliary_variable
 ORDER BY
+	node_ads.panel, node_ads.reference_year_set,
 	t_variable_hierarchy.variable_superior,
 	edge_spc.sub_population,
 	edge_adc.area_domain,
