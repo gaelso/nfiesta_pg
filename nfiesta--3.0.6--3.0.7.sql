@@ -109,7 +109,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 				IF
 					(json_array_length(_errp) > 0)
 					THEN RAISE EXCEPTION 'fn_check_t_target_data -- % -- % -- plot level local densities are not additive:
-						checked categorization setups: %, variables in additivity set: %, checked plots: %,
+						checked variables: %, variables in additivity set: %, checked plots: %,
 						found err plots: 
 						%', TG_TABLE_NAME, TG_OP, _vars, _vars_add_set, _plots, jsonb_pretty(_errp::jsonb);
 				END IF;
