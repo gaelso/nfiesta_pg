@@ -58,7 +58,7 @@ BEGIN
 	_complete_query := '
 with w_plot_var as not materialized (
 	select
-		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.reference_year_set,
+		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.panel, t_available_datasets.reference_year_set,
 		coalesce(t_target_data.value, 0) as value
 	from sdesign.f_p_plot
 	inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
@@ -84,7 +84,10 @@ with w_plot_var as not materialized (
 		v_variable_hierarchy.node,
 		v_variable_hierarchy.edges as edges_def
 	from w_plot_var
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable)
+	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable and
+							v_variable_hierarchy.panel = w_plot_var.panel and
+							v_variable_hierarchy.reference_year_set = w_plot_var.reference_year_set
+	)
 	where (v_variable_hierarchy.edges <@ ' || _array_text_v || ')
 )
 , w_edge_sum as (
