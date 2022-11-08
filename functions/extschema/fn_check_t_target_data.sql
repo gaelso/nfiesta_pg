@@ -78,10 +78,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 
 
 			if _vars_add_set is not null then
-				raise notice '%		fn_check_t_target_data -- % -- % -- CHECK START -- select target_data.fn_add_plot_target_attr(%, %, %, %, %);'
-					, clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague'
-					, TG_TABLE_NAME, TG_OP
-					, _vars_add_set, _plots, _refyearsets, 1e-6, true;
+				--raise notice '%		fn_check_t_target_data -- % -- % -- CHECK START -- select target_data.fn_add_plot_target_attr(%, %, %, %, %);', clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP, _vars_add_set, _plots, _refyearsets, 1e-6, true;
 				
 				with w_err as (
 					select @extschema@.fn_add_plot_target_attr(_vars_add_set, _plots, _refyearsets, 1e-6, true) as fn_err
@@ -104,9 +101,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 					from w_err_t
 				)
 				select json_agg(errj) into _errp from w_err_json;
-				raise notice '%		fn_check_t_target_data -- % -- % -- CHECK STOP'
-					, clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague'
-					, TG_TABLE_NAME, TG_OP;
+				--raise notice '%		fn_check_t_target_data -- % -- % -- CHECK STOP', clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP;
 
 				IF
 					(json_array_length(_errp) > 0)
