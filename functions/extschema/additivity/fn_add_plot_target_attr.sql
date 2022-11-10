@@ -80,7 +80,7 @@ with w_plot_var as not materialized (
 , w_node_sum as (
 	select
 		plot,
-		w_plot_var.panel
+		w_plot_var.panel,
 		w_plot_var.reference_year_set,
 		w_plot_var.variable,
 		value as node_sum,
