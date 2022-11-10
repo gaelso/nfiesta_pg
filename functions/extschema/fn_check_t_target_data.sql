@@ -31,11 +31,11 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 					inner join sdesign.t_panel on (t_panel.id = cm_cluster2panel_mapping.panel)
 					inner join sdesign.cm_plot2cluster_config_mapping on (f_p_plot.gid = cm_plot2cluster_config_mapping.plot)
 					inner join sdesign.t_cluster_configuration on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
-					inner join @extschema@.v_variable_hierarchy
-						on ((trans_table.variable = v_variable_hierarchy.node
-							or trans_table.variable = any (v_variable_hierarchy.edges))
-						and t_panel.id = v_variable_hierarchy.panel
-						and trans_table.reference_year_set = v_variable_hierarchy.reference_year_set
+					inner join @extschema@.v_variable_hierarchy_plot
+						on ((trans_table.variable = v_variable_hierarchy_plot.node
+							or trans_table.variable = any (v_variable_hierarchy_plot.edges))
+						and t_panel.id = v_variable_hierarchy_plot.panel
+						and trans_table.reference_year_set = v_variable_hierarchy_plot.reference_year_set
 						)
 					where t_panel.cluster_configuration = t_cluster_configuration.id
 				)
@@ -50,11 +50,11 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 				with w_vars_add_set as (
 						select array_prepend(node, edges) as vs
 					from trans_table
-					inner join @extschema@.v_variable_hierarchy
-						on ((trans_table.variable = v_variable_hierarchy.node
-							or trans_table.variable = any (v_variable_hierarchy.edges))
-						and trans_table.panel = v_variable_hierarchy.panel
-						and trans_table.reference_year_set = v_variable_hierarchy.reference_year_set
+					inner join @extschema@.v_variable_hierarchy_plot
+						on ((trans_table.variable = v_variable_hierarchy_plot.node
+							or trans_table.variable = any (v_variable_hierarchy_plot.edges))
+						and trans_table.panel = v_variable_hierarchy_plot.panel
+						and trans_table.reference_year_set = v_variable_hierarchy_plot.reference_year_set
 						)
 				)
 				, w_vars_add_set_un as (
