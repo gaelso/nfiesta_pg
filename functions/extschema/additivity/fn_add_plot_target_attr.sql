@@ -96,7 +96,6 @@ with w_plot_var as not materialized (
 , w_edge_sum as (
 	select
 		w_node_sum.plot,
-		w_node_sum.panel,
 		w_node_sum.reference_year_set,
 		w_node_sum.node,
 		w_node_sum.node_sum,

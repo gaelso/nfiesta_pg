@@ -60,6 +60,7 @@ with w_plot_var as not materialized (
 , w_node_sum as (
 	select
 		plot,
+		w_plot_var.panel,
 
 		w_plot_var.variable,
 		value as node_sum,
@@ -82,6 +83,7 @@ with w_plot_var as not materialized (
 	left join w_plot_var on (
 		w_plot_var.plot = w_node_sum.plot
 		and w_plot_var.panel = w_node_sum.panel
+		
 		and w_plot_var.variable = any(w_node_sum.edges_def))
 	group by w_node_sum.plot,
 		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
