@@ -29,7 +29,22 @@ drop view @extschema@.v_variable_hierarchy;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE OR REPLACE VIEW @extschema@.v_variable_hierarchy AS
+CREATE OR REPLACE VIEW @extschema@.v_variable_hierarchy_aux_total AS
+SELECT
+	t_variable_hierarchy.variable_superior as node,
+	array_agg(t_variable_hierarchy.variable order by t_variable_hierarchy.variable) AS edges
+FROM @extschema@.t_variable_hierarchy
+GROUP BY
+	t_variable_hierarchy.variable_superior
+ORDER BY
+	t_variable_hierarchy.variable_superior
+;
+
+GRANT SELECT ON TABLE @extschema@.v_variable_hierarchy_aux_total TO PUBLIC;
+
+----------------------------------------------------------------------------------------------------------
+
+CREATE OR REPLACE VIEW @extschema@.v_variable_hierarchy_plot AS
 SELECT
 	node_ads.panel, node_ads.reference_year_set,
 	t_variable_hierarchy.variable_superior as node,
@@ -39,25 +54,40 @@ INNER JOIN @extschema@.t_variable 			AS node_var	ON (t_variable_hierarchy.variab
 INNER JOIN @extschema@.t_available_datasets		AS node_ads	ON (node_var.id 				=	node_ads.variable)
 INNER JOIN @extschema@.t_variable 			AS edge_var	ON (t_variable_hierarchy.variable		=	edge_var.id)
 INNER JOIN @extschema@.t_available_datasets		AS edge_ads	ON (edge_var.id 				=	edge_ads.variable)
-LEFT JOIN @extschema@.c_sub_population_category 		AS edge_spc	ON (edge_var.sub_population_category		=	edge_spc.id)
-LEFT JOIN @extschema@.c_area_domain_category 		AS edge_adc	ON (edge_var.area_domain_category		=	edge_adc.id)
-LEFT JOIN @extschema@.c_auxiliary_variable_category	AS edge_avc	ON (edge_var.auxiliary_variable_category	=	edge_avc.id)
 WHERE ((node_ads.panel = edge_ads.panel) AND (node_ads.reference_year_set = edge_ads.reference_year_set))
 GROUP BY
 	node_ads.panel, node_ads.reference_year_set,
-	t_variable_hierarchy.variable_superior,
-	edge_spc.sub_population,
-	edge_adc.area_domain,
-	edge_avc.auxiliary_variable
+	t_variable_hierarchy.variable_superior
 ORDER BY
 	node_ads.panel, node_ads.reference_year_set,
-	t_variable_hierarchy.variable_superior,
-	edge_spc.sub_population,
-	edge_adc.area_domain,
-	edge_avc.auxiliary_variable
+	t_variable_hierarchy.variable_superior
 ;
 
-GRANT SELECT ON TABLE @extschema@.v_variable_hierarchy TO PUBLIC;
+GRANT SELECT ON TABLE @extschema@.v_variable_hierarchy_plot TO PUBLIC;
+
+----------------------------------------------------------------------------------------------------------
+
+CREATE OR REPLACE VIEW @extschema@.v_variable_hierarchy_res AS
+SELECT
+	node_tec.panel_refyearset_group,
+	t_variable_hierarchy.variable_superior as node,
+	array_agg(t_variable_hierarchy.variable order by t_variable_hierarchy.variable) AS edges
+FROM @extschema@.t_variable_hierarchy
+INNER JOIN @extschema@.t_variable 			AS node_var	ON (t_variable_hierarchy.variable_superior	=	node_var.id)
+INNER JOIN @extschema@.t_total_estimate_conf		AS node_tec	ON (node_var.id 				= 	node_tec.variable)
+INNER JOIN @extschema@.t_variable 			AS edge_var	ON (t_variable_hierarchy.variable		=	edge_var.id)
+INNER JOIN @extschema@.t_total_estimate_conf		AS edge_tec	ON (edge_var.id 				= 	edge_tec.variable)
+WHERE (node_tec.panel_refyearset_group = edge_tec.panel_refyearset_group)
+GROUP BY
+	node_tec.panel_refyearset_group,
+	t_variable_hierarchy.variable_superior
+ORDER BY
+	node_tec.panel_refyearset_group,
+	t_variable_hierarchy.variable_superior
+;
+
+GRANT SELECT ON TABLE @extschema@.v_variable_hierarchy_res TO PUBLIC;
+
 
 -- </view>
 
@@ -226,6 +256,147 @@ CREATE TRIGGER trg__available_datasets__del
 
 -- </function>
 
+-- <function name="fn_add_plot_aux_attr" schema="extschema" src="functions/extschema/additivity/fn_add_plot_aux_attr.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_add_plot_aux_attr(integer)
+
+-- DROP FUNCTION @extschema@.fn_add_plot_aux_attr(integer);
+
+CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_aux_attr(
+	IN variables integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
+)
+  RETURNS TABLE(
+	plot			integer,
+	variable		integer,
+	ldsity			double precision,
+	ldsity_sum		double precision,
+	variables_def		integer[],
+	variables_found		integer[],
+	diff			double precision
+) AS
+$BODY$
+DECLARE
+	_complete_query text;
+	_array_text text;
+BEGIN
+	--------------------------------QUERY--------------------------------
+	_array_text := concat(quote_literal(variables::text), '::integer[]');
+	--raise notice 'variables: %',  _array_text;
+	_complete_query := '
+with w_plot_var as not materialized (
+	select
+		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.panel,
+		coalesce(t_auxiliary_data.value, 0) as value
+	from sdesign.f_p_plot
+	inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
+	inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
+	inner join sdesign.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
+	inner join sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+	inner join sdesign.cm_plot2cluster_config_mapping on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+	inner join @extschema@.t_available_datasets on (t_panel.id = t_available_datasets.panel)
+	inner join @extschema@.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is not null)
+	left join @extschema@.t_auxiliary_data on (
+		f_p_plot.gid = t_auxiliary_data.plot
+		and t_available_datasets.variable = t_auxiliary_data.variable
+		and t_auxiliary_data.is_latest)
+	WHERE t_available_datasets.variable = ANY (' || _array_text || ')
+
+)
+, w_node_sum as (
+	select
+		plot,
+
+		w_plot_var.variable,
+		value as node_sum,
+		v_variable_hierarchy_plot.node,
+		v_variable_hierarchy_plot.edges as edges_def
+	from w_plot_var
+	inner join @extschema@.v_variable_hierarchy_plot on (v_variable_hierarchy_plot.node = w_plot_var.variable and
+							v_variable_hierarchy_plot.panel = w_plot_var.panel)
+)
+, w_edge_sum as (
+	select
+		w_node_sum.plot,
+
+		w_node_sum.node,
+		w_node_sum.node_sum,
+		w_node_sum.edges_def,
+		array_agg(w_plot_var.variable order by w_plot_var.variable) as edges_found,
+		sum(w_plot_var.value) as edges_sum
+	from w_node_sum
+	left join w_plot_var on (
+		w_plot_var.plot = w_node_sum.plot
+		and w_plot_var.panel = w_node_sum.panel
+		and w_plot_var.variable = any(w_node_sum.edges_def))
+	group by w_node_sum.plot,
+		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
+)
+, w_diff as (
+	select
+		plot,
+
+		node		as variable,
+		node_sum	as ldsity,
+		edges_sum	as ldsity_sum,
+		edges_def	as variables_def,
+		edges_found	as variables_found,
+		case
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs( (node_sum - edges_sum) / node_sum )
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
+order by diff desc
+;
+';
+
+	--RAISE NOTICE '%', _complete_query;
+	RETURN QUERY EXECUTE _complete_query;
+END;
+$BODY$
+  LANGUAGE plpgsql STABLE
+  COST 100
+  ROWS 100000;
+
+comment on function @extschema@.fn_add_plot_aux_attr(integer[], double precision, boolean) is
+'Function showing plot level auxiliary local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of auxiliary local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_plot.
+Function input argument is:
+ * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
+Resulting table has following columns:
+ * Plot. FKEY to f_p_plot.gid.
+ * Auxiliary total attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class local density.
+ * Sum of sub-classes local densities (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy_plot). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
+ * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
+
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_aux_attr TO PUBLIC;
+
+-- </function>
+
 -- <function name="fn_add_plot_target_attr" schema="extschema" src="functions/extschema/additivity/fn_add_plot_target_attr.sql">
 --
 -- Copyright 2017, 2022 ÚHÚL
@@ -293,6 +464,8 @@ with w_plot_var as not materialized (
 	inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
 	inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
 	inner join sdesign.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
+	inner join sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+	inner join sdesign.cm_plot2cluster_config_mapping on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
 	inner join @extschema@.t_available_datasets on (t_panel.id = t_available_datasets.panel)
 	inner join @extschema@.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is null)
 	left join @extschema@.t_target_data on (
@@ -307,21 +480,23 @@ with w_plot_var as not materialized (
 , w_node_sum as (
 	select
 		plot,
+		w_plot_var.panel
 		w_plot_var.reference_year_set,
 		w_plot_var.variable,
 		value as node_sum,
-		v_variable_hierarchy.node,
-		v_variable_hierarchy.edges as edges_def
+		v_variable_hierarchy_plot.node,
+		v_variable_hierarchy_plot.edges as edges_def
 	from w_plot_var
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable and
-							v_variable_hierarchy.panel = w_plot_var.panel and
-							v_variable_hierarchy.reference_year_set = w_plot_var.reference_year_set
+	inner join @extschema@.v_variable_hierarchy_plot on (v_variable_hierarchy_plot.node = w_plot_var.variable and
+							v_variable_hierarchy_plot.panel = w_plot_var.panel and
+							v_variable_hierarchy_plot.reference_year_set = w_plot_var.reference_year_set
 	)
-	where (v_variable_hierarchy.edges <@ ' || _array_text_v || ')
+	where (v_variable_hierarchy_plot.edges <@ ' || _array_text_v || ')
 )
 , w_edge_sum as (
 	select
 		w_node_sum.plot,
+		w_node_sum.panel,
 		w_node_sum.reference_year_set,
 		w_node_sum.node,
 		w_node_sum.node_sum,
@@ -331,6 +506,7 @@ with w_plot_var as not materialized (
 	from w_node_sum
 	left join w_plot_var on (
 		w_plot_var.plot = w_node_sum.plot
+		and w_plot_var.panel = w_node_sum.panel
 		and w_plot_var.reference_year_set = w_node_sum.reference_year_set
 		and w_plot_var.variable = any(w_node_sum.edges_def))
 	group by w_node_sum.plot, w_node_sum.reference_year_set,
@@ -370,7 +546,7 @@ $BODY$
   ROWS 100000;
 
 comment on function @extschema@.fn_add_plot_target_attr(integer[], integer[], integer[], double precision, boolean) is
-'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_plot.
 Function input argument is:
  * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
  * Array of plots -- plots (FKEY to f_p_plot.gid). If NULL all available plots are checked.
@@ -383,10 +559,493 @@ Resulting table has following columns:
  * Target total attribute -- variable. FKEY to t_variable.id.
  * Aggregated class local density.
  * Sum of sub-classes local densities (belonging to aggregated class).
- * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy_plot). Array of FKEYs to t_variable.id.
  * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
  * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
 GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_target_attr TO PUBLIC;
+
+-- </function>
+
+-- <function name="fn_add_aux_total_attr" schema="extschema" src="functions/extschema/additivity/fn_add_aux_total_attr.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_add_aux_total_attr(integer)
+
+-- DROP FUNCTION @extschema@.fn_add_aux_total_attr(integer);
+
+CREATE OR REPLACE FUNCTION @extschema@.fn_add_aux_total_attr(
+	IN variables integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
+)
+  RETURNS TABLE(
+	estimation_cell		integer,
+	variable		integer,
+	aux_total		double precision,
+	aux_total_sum		double precision,
+	variables_def		integer[],
+	variables_found		integer[],
+	diff			double precision
+) AS
+$BODY$
+DECLARE
+	_complete_query text;
+	_array_text text;
+BEGIN
+	--------------------------------QUERY--------------------------------
+	_array_text := concat(quote_literal(variables::text), '::integer[]');
+	--raise notice 'variables: %',  _array_text;
+	_complete_query := '
+with w_auxtotal_cell_var as not materialized (
+	select
+		t_aux_total.estimation_cell,
+		t_aux_total.aux_total,
+		t_aux_total.variable
+	from @extschema@.t_aux_total
+	where t_aux_total.is_latest
+	and t_aux_total.variable = ANY (' || _array_text || ')
+)
+, w_node_sum as (
+	select
+		estimation_cell,
+		variable,
+		sum(aux_total) as node_sum,
+		hierarchy.node,
+		hierarchy.edges as edges_def
+	from w_auxtotal_cell_var
+	inner join @extschema@.v_variable_hierarchy_aux_total		as hierarchy on (hierarchy.node = w_auxtotal_cell_var.variable)
+	group by estimation_cell, variable, node, edges
+	order by estimation_cell, variable, node, edges
+)
+, w_edge_sum as (
+	select
+		w_node_sum.estimation_cell,
+		w_node_sum.node,
+		w_node_sum.node_sum,
+		w_node_sum.edges_def,
+		array_agg(w_auxtotal_cell_var.variable order by w_auxtotal_cell_var.variable) as edges_found,
+		sum(w_auxtotal_cell_var.aux_total) as edges_sum
+	from w_node_sum
+	left join w_auxtotal_cell_var on (
+		w_auxtotal_cell_var.estimation_cell = w_node_sum.estimation_cell
+		and w_auxtotal_cell_var.variable = any(w_node_sum.edges_def))
+	group by w_node_sum.estimation_cell, w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
+)
+, w_diff as (
+	select
+		estimation_cell,
+		node			as variable,
+		node_sum		as aux_total,
+		edges_sum		as aux_total_sum,
+		edges_def		as variables_def,
+		edges_found		as variables_found,
+		case
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs( (node_sum - edges_sum) / node_sum )
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
+order by diff desc
+;
+';
+
+	--RAISE NOTICE '%', _complete_query;
+	RETURN QUERY EXECUTE _complete_query;
+END;
+$BODY$
+  LANGUAGE plpgsql STABLE
+  COST 100
+  ROWS 100000;
+
+comment on function @extschema@.fn_add_aux_total_attr(integer[], double precision, boolean) is
+'Function showing auxiliary total attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_aux_total.
+Function input argument is:
+ * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
+Resulting table has following columns:
+ * Auxiliary total estimation cell. FKEY to c_estimation_cell.id.
+ * Auxiliary total attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class auxiliary total.
+ * Sum of sub-classes auxiliary totals (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy_aux_total). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
+ * Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.';
+
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_aux_total_attr TO PUBLIC;
+
+-- </function>
+
+-- <function name="fn_add_res_ratio_attr" schema="extschema" src="functions/extschema/additivity/fn_add_res_ratio_attr.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_add_res_ratio_attr(integer)
+
+-- DROP FUNCTION @extschema@.fn_add_res_ratio_attr(integer);
+
+CREATE OR REPLACE FUNCTION @extschema@.fn_add_res_ratio_attr(
+	IN est_confs integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
+)
+  RETURNS TABLE(
+	estimation_cell		integer,
+	aux_conf		integer,
+	force_synthetic		boolean,
+	estimate_conf		integer,
+	denominator		integer,
+	variable		integer,
+	point_est		double precision,
+	point_est_sum		double precision,
+	variables_def		integer[],
+	variables_found		integer[],
+	estimate_confs_found	integer[],
+	diff			double precision
+) AS
+$BODY$
+DECLARE
+	_complete_query text;
+	_array_text text;
+BEGIN
+	--------------------------------QUERY--------------------------------
+	_array_text := concat(quote_literal(est_confs::text), '::integer[]');
+	--raise notice 'est_confs: %',  _array_text;
+	_complete_query := '
+with w_res_cell_var as not materialized (
+	select
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.variable as t_variable__id,
+		t_total_estimate_conf.panel_refyearset_group,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		array_agg(t_panel_refyearset_group.panel order by panel) as panels,
+		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
+	from @extschema@.t_result
+	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
+	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	inner join @extschema@.c_panel_refyearset_group ON c_panel_refyearset_group.id = t_total_estimate_conf.panel_refyearset_group
+	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	where (t_estimate_conf.estimate_type = 2)
+	and (t_result.is_latest)
+	and (t_result.estimate_conf = ANY (' || _array_text || '))
+	group by 
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.variable,
+		t_total_estimate_conf.panel_refyearset_group,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end,
+		t_total_estimate_conf.aux_conf, force_synthetic, t_estimate_conf.denominator
+)
+, w_node_sum as (
+	select
+		estimation_cell,
+		w_res_cell_var.t_variable__id, aux_conf, force_synthetic, denominator,
+		estimate_date_begin, estimate_date_end, panels,
+		estimate_conf as node_estimate_confs,
+		sum(point) as node_sum,
+		hierarchy.node,
+		hierarchy.edges as edges_def
+	from w_res_cell_var
+	inner join @extschema@.v_variable_hierarchy_res		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id and hierarchy.panel_refyearset_group = w_res_cell_var.panel_refyearset_group)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def, denominator
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def, denominator
+)
+, w_edge_sum as (
+	select
+		w_node_sum.estimation_cell,
+		w_node_sum.aux_conf,
+		w_node_sum.force_synthetic,
+		w_node_sum.node_estimate_confs, w_node_sum.denominator,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.panels,
+		w_node_sum.node,
+		w_node_sum.node_sum,
+		w_node_sum.edges_def,
+		array_agg(w_res_cell_var.t_variable__id order by w_res_cell_var.t_variable__id) as edges_found,
+		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
+		sum(w_res_cell_var.point) as edges_sum
+	from w_node_sum
+	left join w_res_cell_var on (
+		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
+		and w_res_cell_var.estimate_date_begin = w_node_sum.estimate_date_begin
+		and w_res_cell_var.estimate_date_end = w_node_sum.estimate_date_end
+		and w_res_cell_var.panels = w_node_sum.panels
+		and case when
+			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
+		and w_res_cell_var.t_variable__id = any(w_node_sum.edges_def)) and w_res_cell_var.denominator = w_node_sum.denominator
+	group by w_node_sum.estimation_cell, 
+		w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs, w_node_sum.denominator,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.panels,
+		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
+)
+, w_diff as (
+	select
+		estimation_cell,
+		aux_conf,
+		force_synthetic,
+		node_estimate_confs	as estimate_conf, denominator,
+		node			as variable,
+		node_sum		as point_est,
+		edges_sum		as point_est_sum,
+		edges_def		as variables_def,
+		edges_found		as variables_found,
+		edges_estimate_confs	as estimate_confs_found,
+		case
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs( (node_sum - edges_sum) / node_sum )
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
+order by diff desc
+;
+';
+
+	--RAISE NOTICE '%', _complete_query;
+	RETURN QUERY EXECUTE _complete_query;
+END;
+$BODY$
+  LANGUAGE plpgsql STABLE
+  COST 100
+  ROWS 100000;
+
+comment on function @extschema@.fn_add_res_ratio_attr(integer[], double precision, boolean) is
+'Function showing ratio estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_res.
+Function input argument is:
+ * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
+Resulting table has following columns:
+ * Estimate estimation cell. FKEY to c_estimation_cell.id.
+ * Estimate auxiliary configuration. FKEY to t_aux_conf.id.
+ * Parameter showing whether estimate is forced to be synthetic.
+ * Estimate configuration id. FKEY to t_estimate_conf.id.
+ * Estimate configuration id of denominator. FKEY to t_estimate_conf.id.
+ * Estimate attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class point estimate.
+ * Sum of sub-classes point estimates (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy_res). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
+ * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
+ * Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_ratio_attr TO PUBLIC;
+
+-- </function>
+
+-- <function name="fn_add_res_total_attr" schema="extschema" src="functions/extschema/additivity/fn_add_res_total_attr.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_add_res_total_attr(integer)
+
+-- DROP FUNCTION @extschema@.fn_add_res_total_attr(integer);
+
+CREATE OR REPLACE FUNCTION @extschema@.fn_add_res_total_attr(
+	IN est_confs integer[],
+	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
+)
+  RETURNS TABLE(
+	estimation_cell		integer,
+	aux_conf		integer,
+	force_synthetic		boolean,
+	estimate_conf		integer,
+	variable		integer,
+	point_est		double precision,
+	point_est_sum		double precision,
+	variables_def		integer[],
+	variables_found		integer[],
+	estimate_confs_found	integer[],
+	diff			double precision
+) AS
+$BODY$
+DECLARE
+	_complete_query text;
+	_array_text text;
+BEGIN
+	--------------------------------QUERY--------------------------------
+	_array_text := concat(quote_literal(est_confs::text), '::integer[]');
+	--raise notice 'est_confs: %',  _array_text;
+	_complete_query := '
+with w_res_cell_var as not materialized (
+	select
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.variable as t_variable__id,
+		t_total_estimate_conf.panel_refyearset_group,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		array_agg(t_panel_refyearset_group.panel order by panel) as panels,
+		t_total_estimate_conf.aux_conf, force_synthetic
+	from @extschema@.t_result
+	inner join @extschema@.t_estimate_conf ON t_estimate_conf.id = t_result.estimate_conf
+	inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	inner join @extschema@.c_panel_refyearset_group ON c_panel_refyearset_group.id = t_total_estimate_conf.panel_refyearset_group
+	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	where (t_estimate_conf.estimate_type = 1)
+	and (t_result.is_latest)
+	and (t_result.estimate_conf = ANY (' || _array_text || '))
+	group by 
+		t_result.estimate_conf,
+		t_result.point,
+		t_total_estimate_conf.estimation_cell,
+		t_total_estimate_conf.variable,
+		t_total_estimate_conf.panel_refyearset_group,
+		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
+		t_total_estimate_conf.aux_conf, force_synthetic
+)
+, w_node_sum as (
+	select
+		estimation_cell,
+		w_res_cell_var.t_variable__id, aux_conf, force_synthetic,
+		estimate_date_begin, estimate_date_end, panels,
+		estimate_conf as node_estimate_confs,
+		sum(point) as node_sum,
+		hierarchy.node,
+		hierarchy.edges as edges_def
+	from w_res_cell_var
+	inner join @extschema@.v_variable_hierarchy_res		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id and hierarchy.panel_refyearset_group = w_res_cell_var.panel_refyearset_group)
+	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def
+	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def
+)
+, w_edge_sum as (
+	select
+		w_node_sum.estimation_cell,
+		w_node_sum.aux_conf,
+		w_node_sum.force_synthetic,
+		w_node_sum.node_estimate_confs,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.panels,
+		w_node_sum.node,
+		w_node_sum.node_sum,
+		w_node_sum.edges_def,
+		array_agg(w_res_cell_var.t_variable__id order by w_res_cell_var.t_variable__id) as edges_found,
+		array_agg(w_res_cell_var.estimate_conf order by w_res_cell_var.estimate_conf) as edges_estimate_confs,
+		sum(w_res_cell_var.point) as edges_sum
+	from w_node_sum
+	left join w_res_cell_var on (
+		w_res_cell_var.estimation_cell = w_node_sum.estimation_cell
+		and w_res_cell_var.estimate_date_begin = w_node_sum.estimate_date_begin
+		and w_res_cell_var.estimate_date_end = w_node_sum.estimate_date_end
+		and w_res_cell_var.panels = w_node_sum.panels
+		and case when
+			w_res_cell_var.aux_conf is null and w_node_sum.aux_conf is null then true
+			else w_res_cell_var.aux_conf = w_node_sum.aux_conf end
+		and case when
+			w_res_cell_var.force_synthetic is null and w_node_sum.force_synthetic is null then true
+			else w_res_cell_var.force_synthetic = w_node_sum.force_synthetic end
+		and w_res_cell_var.t_variable__id = any(w_node_sum.edges_def))
+	group by w_node_sum.estimation_cell, 
+		w_node_sum.aux_conf, w_node_sum.force_synthetic, w_node_sum.node_estimate_confs,
+		w_node_sum.estimate_date_begin, w_node_sum.estimate_date_end, w_node_sum.panels,
+		w_node_sum.node, w_node_sum.node_sum, w_node_sum.edges_def
+)
+, w_diff as (
+	select
+		estimation_cell,
+		aux_conf,
+		force_synthetic,
+		node_estimate_confs	as estimate_conf,
+		node			as variable,
+		node_sum		as point_est,
+		edges_sum		as point_est_sum,
+		edges_def		as variables_def,
+		edges_found		as variables_found,
+		edges_estimate_confs	as estimate_confs_found,
+		case
+			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
+			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			else abs( (node_sum - edges_sum) / node_sum )
+		end as diff
+	from w_edge_sum
+)
+select * from w_diff
+where
+	(' || include_null_diff || ' and ((diff >= ' || min_diff || ') or (diff is null)))
+	or
+	(not ' || include_null_diff || ' and (diff >= ' || min_diff || '))
+order by diff desc
+;
+';
+
+	--RAISE NOTICE '%', _complete_query;
+	RETURN QUERY EXECUTE _complete_query;
+END;
+$BODY$
+  LANGUAGE plpgsql STABLE
+  COST 100
+  ROWS 100000;
+
+comment on function @extschema@.fn_add_res_total_attr(integer[], double precision, boolean) is
+	'Function showing total estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_res.
+Function input argument is:
+ * Array of estimate configuration ids. FKEY to t_estimate_conf.id. All est. conf. ids to be checked (aggregated class together with sub-classes) need to be passed.
+ * Minimal amount of difference [%].
+ * Whether include NULL difference -- indicating defined sub-classes missing in data.
+Resulting table has following columns:
+ * Estimate estimation cell. FKEY to c_estimation_cell.id.
+ * Estimate auxiliary configuration. FKEY to t_aux_conf.id.
+ * Parameter showing whether estimate is forced to be synthetic.
+ * Estimate configuration id. FKEY to t_estimate_conf.id.
+ * Estimate attribute -- variable. FKEY to t_variable.id.
+ * Aggregated class point estimate.
+ * Sum of sub-classes point estimates (belonging to aggregated class).
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy_res). Array of FKEYs to t_variable.id.
+ * Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
+ * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
+ * Relative difference between aggregated class estimate and sum of sub-classes estimates.';
+
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_res_total_attr TO PUBLIC;
 
 -- </function>
