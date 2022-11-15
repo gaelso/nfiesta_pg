@@ -27,81 +27,137 @@ COPY nfiesta_test.c_topic  FROM stdin;
 -- Data for Name: c_target_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 INSERT INTO nfiesta_test.c_target_variable(metadata)
-select json_build_object
-	(
-	'cs',
-		json_build_object
-			(
-			'indikátor', json_build_object('label','forest area','description','Forest area.'),				
-			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','ha','description','Hectare.')
-			)
-	,
-	'en',
-		json_build_object
-			(
-			'indicator', json_build_object('label','forest area','description','Forest area.'),
-			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','ha','description','Hectare.')
-			)
-	)
+select '{"cs": 
+	{"indicator": {"label": "plocha lesa", "description": "Plocha lesa."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hektar."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "střed inventarizační plochy", 
+		"object description": "střed inventarizační plochy", 
+		"label": "plocha lesa", "description": "Plocha lesa.", 
+		"version": {"label": "1. verze", "description": "1. verze."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["celá plocha geografické domény"], "description": ["Celá plocha geografické domény (celá zájmová oblast)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}, 
+"en": 
+	{"indicator": {"label": "forest area", "description": "Area of forests."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hectare."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "the center of the inventory plot", 
+		"object description": "the center of the inventory plot", 
+		"label": "area of forests", "description": "The area of forests.", 
+		"version": {"label": "version 1", "description": "Version 1."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["entire area of geographical domain"], "description": ["The entire area of the geographical domain (the whole area of interest)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}
+}'::json
 union all
-select json_build_object
-	(
-	'cs',
-		json_build_object
-			(
-			'indikátor', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
-			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','ha','description','Hectare.')
-			)
-	,
-	'en',
-		json_build_object
-			(
-			'indicator', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
-			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','ha','description','Hectare.')
-			)
-	)
+select '{"cs": 
+	{"indicator": {"label": "area of geographical domain", "description": "Area of geographical domain."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hektar."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "střed inventarizační plochy", 
+		"object description": "střed inventarizační plochy", 
+		"label": "plocha lesa", "description": "Plocha lesa.", 
+		"version": {"label": "1. verze", "description": "1. verze."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["celá plocha geografické domény"], "description": ["Celá plocha geografické domény (celá zájmová oblast)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}, 
+"en": 
+	{"indicator": {"label": "area of geographical domain", "description": "Area of geographical domain."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hectare."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "the center of the inventory plot", 
+		"object description": "the center of the inventory plot", 
+		"label": "area of forests", "description": "The area of forests.", 
+		"version": {"label": "version 1", "description": "Version 1."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["entire area of geographical domain"], "description": ["The entire area of the geographical domain (the whole area of interest)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}
+}'::json
 union all
-select json_build_object
-	(
-	'cs',
-		json_build_object
-			(
-			'indikátor', json_build_object('label','forest biomass','description','Forest biomass.'),
-			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','t','description','Tonne.')
-			)
-	,
-	'en',
-		json_build_object
-			(
-			'indicator', json_build_object('label','forest biomass','description','Forest biomass.'),
-			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','t','description','Tonne.')
-			)
-	)
+select '{"cs": 
+	{"indicator": {"label": "forest biomass", "description": "Forest biomass."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hektar."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "střed inventarizační plochy", 
+		"object description": "střed inventarizační plochy", 
+		"label": "plocha lesa", "description": "Plocha lesa.", 
+		"version": {"label": "1. verze", "description": "1. verze."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["celá plocha geografické domény"], "description": ["Celá plocha geografické domény (celá zájmová oblast)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}, 
+"en": 
+	{"indicator": {"label": "forest biomass", "description": "Forest biomass."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hectare."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "the center of the inventory plot", 
+		"object description": "the center of the inventory plot", 
+		"label": "area of forests", "description": "The area of forests.", 
+		"version": {"label": "version 1", "description": "Version 1."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["entire area of geographical domain"], "description": ["The entire area of the geographical domain (the whole area of interest)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}
+}'::json
 union all
-select json_build_object
-	(
-	'cs',
-		json_build_object
-			(
-			'indikátor', json_build_object('label','growing stock','description','Growing stock.'),
-			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','m3','description','Cubic metre.')
-			)
-	,
-	'en',
-		json_build_object
-			(
-			'indicator', json_build_object('label','growing stock','description','Growing stock.'),
-			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','m3','description','Cubic metre.')
-			)
-	);
+select '{"cs": 
+	{"indicator": {"label": "growing stock", "description": "Growing stock."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hektar."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "střed inventarizační plochy", 
+		"object description": "střed inventarizační plochy", 
+		"label": "plocha lesa", "description": "Plocha lesa.", 
+		"version": {"label": "1. verze", "description": "1. verze."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["celá plocha geografické domény"], "description": ["Celá plocha geografické domény (celá zájmová oblast)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}, 
+"en": 
+	{"indicator": {"label": "growing stock", "description": "Growing stock."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hectare."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "the center of the inventory plot", 
+		"object description": "the center of the inventory plot", 
+		"label": "area of forests", "description": "The area of forests.", 
+		"version": {"label": "version 1", "description": "Version 1."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["entire area of geographical domain"], "description": ["The entire area of the geographical domain (the whole area of interest)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}
+}'::json
+;
+--
+-- Data for Name: cm_tvariable2topic; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
 COPY nfiesta_test.cm_tvariable2topic  FROM stdin;
 --
 -- Data for Name: c_sub_population; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant

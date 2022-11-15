@@ -13,7 +13,7 @@
 --
 
 -- update column metadata => add etl_join_id into JSON
-with
+/*with
 w1 as	(
 		select
 				id,
@@ -50,6 +50,6 @@ w2 as	(
 		)
 update nfiesta_test.c_target_variable set metadata = w2.metadata4update
 from w2 where w2.id = c_target_variable.id;
-
+*/
 -- check column metadata
 select jsonb_pretty(metadata::jsonb) from nfiesta_test.c_target_variable order by id;
