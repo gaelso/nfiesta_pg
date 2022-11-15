@@ -41,6 +41,9 @@ begin
 		,w2 as	(
 				select
 						(s->>'target_variable')::integer					as target_variable,
+						-- slozeny klic -: dohledat id panelu a reference?ytear?setu 
+						--(s->>'panel')::integer					as target_variable,
+						--(s->>'reference?year?settarget_variable')::integer					as target_variable,
 						(s->>'sub_population_category')::integer			as sub_population_category,
 						(s->>'area_domain_category')::integer				as area_domain_category,
 						(s->>'sub_population_category_superior')::integer	as sub_population_category_superior,
@@ -51,6 +54,7 @@ begin
 				select
 						id,
 						target_variable,
+						-- pridat panel a reference?year?set
 						case when sub_population_category is null then 0 else sub_population_category end as sub_population_category,
 						case when area_domain_category is null then 0 else area_domain_category end as area_domain_category
 				from
@@ -65,7 +69,7 @@ begin
 						w3_sup.id as variable_superior
 				from
 						w2
-						
+				-- pridat do joinu panel a ref_year_set	
 				inner join w3			on ((w2.sub_population_category = w3.sub_population_category) and (w2.area_domain_category = w3.area_domain_category))
 				inner join w3 as w3_sup	on ((w2.sub_population_category_superior = w3_sup.sub_population_category) and (w2.area_domain_category_superior = w3_sup.area_domain_category))
 				)
