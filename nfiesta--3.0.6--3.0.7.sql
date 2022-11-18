@@ -63,7 +63,8 @@ INNER JOIN @extschema@.t_available_datasets		AS edge_ads	ON (edge_var.id 				=	e
 LEFT JOIN @extschema@.c_sub_population_category 	AS edge_spc 	ON edge_var.sub_population_category 		= 	edge_spc.id
 LEFT JOIN @extschema@.c_area_domain_category 		AS edge_adc 	ON edge_var.area_domain_category 		= 	edge_adc.id
 LEFT JOIN @extschema@.c_auxiliary_variable_category 	AS edge_avc 	ON edge_var.auxiliary_variable_category 	= 	edge_avc.id
-WHERE ((node_ads.panel = edge_ads.panel) AND (node_ads.reference_year_set = edge_ads.reference_year_set))
+WHERE  	(node_var.auxiliary_variable_category is null and edge_var.auxiliary_variable_category is null)
+	and ((node_ads.panel = edge_ads.panel) AND (node_ads.reference_year_set = edge_ads.reference_year_set))
 GROUP BY
 	node_ads.panel, node_ads.reference_year_set,
 	t_variable_hierarchy.variable_superior,
@@ -75,6 +76,35 @@ ORDER BY
 ;
 
 GRANT SELECT ON TABLE @extschema@.v_variable_hierarchy_plot TO PUBLIC;
+
+----------------------------------------------------------------------------------------------------------
+
+CREATE OR REPLACE VIEW @extschema@.v_variable_hierarchy_plot_aux AS
+SELECT
+	node_ads.panel, node_ads.reference_year_set,
+	t_variable_hierarchy.variable_superior as node,
+	array_agg(t_variable_hierarchy.variable order by t_variable_hierarchy.variable) AS edges
+FROM @extschema@.t_variable_hierarchy
+INNER JOIN @extschema@.t_variable 			AS node_var	ON (t_variable_hierarchy.variable_superior	=	node_var.id)
+INNER JOIN @extschema@.t_available_datasets		AS node_ads	ON (node_var.id 				=	node_ads.variable)
+INNER JOIN @extschema@.t_variable 			AS edge_var	ON (t_variable_hierarchy.variable		=	edge_var.id)
+INNER JOIN @extschema@.t_available_datasets		AS edge_ads	ON (edge_var.id 				=	edge_ads.variable)
+LEFT JOIN @extschema@.c_sub_population_category 	AS edge_spc 	ON edge_var.sub_population_category 		= 	edge_spc.id
+LEFT JOIN @extschema@.c_area_domain_category 		AS edge_adc 	ON edge_var.area_domain_category 		= 	edge_adc.id
+LEFT JOIN @extschema@.c_auxiliary_variable_category 	AS edge_avc 	ON edge_var.auxiliary_variable_category 	= 	edge_avc.id
+WHERE  	(node_var.auxiliary_variable_category is not null and edge_var.auxiliary_variable_category is not null)
+	and ((node_ads.panel = edge_ads.panel))
+GROUP BY
+	node_ads.panel, node_ads.reference_year_set,
+	t_variable_hierarchy.variable_superior,
+	edge_spc.sub_population, edge_adc.area_domain, edge_avc.auxiliary_variable
+ORDER BY
+	node_ads.panel, node_ads.reference_year_set,
+	t_variable_hierarchy.variable_superior,
+	edge_spc.sub_population, edge_adc.area_domain, edge_avc.auxiliary_variable
+;
+
+GRANT SELECT ON TABLE @extschema@.v_variable_hierarchy_plot_aux TO PUBLIC;
 
 ----------------------------------------------------------------------------------------------------------
 
@@ -339,11 +369,11 @@ with w_plot_var as not materialized (
 
 		w_plot_var.variable,
 		value as node_sum,
-		v_variable_hierarchy_plot.node,
-		v_variable_hierarchy_plot.edges as edges_def
+		v_variable_hierarchy_plot_aux.node,
+		v_variable_hierarchy_plot_aux.edges as edges_def
 	from w_plot_var
-	inner join @extschema@.v_variable_hierarchy_plot on (v_variable_hierarchy_plot.node = w_plot_var.variable and
-							v_variable_hierarchy_plot.panel = w_plot_var.panel)
+	inner join @extschema@.v_variable_hierarchy_plot_aux on (v_variable_hierarchy_plot_aux.node = w_plot_var.variable and
+							v_variable_hierarchy_plot_aux.panel = w_plot_var.panel)
 )
 , w_edge_sum as (
 	select

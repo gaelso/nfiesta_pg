@@ -64,11 +64,11 @@ with w_plot_var as not materialized (
 
 		w_plot_var.variable,
 		value as node_sum,
-		v_variable_hierarchy_plot.node,
-		v_variable_hierarchy_plot.edges as edges_def
+		v_variable_hierarchy_plot_aux.node,
+		v_variable_hierarchy_plot_aux.edges as edges_def
 	from w_plot_var
-	inner join @extschema@.v_variable_hierarchy_plot on (v_variable_hierarchy_plot.node = w_plot_var.variable and
-							v_variable_hierarchy_plot.panel = w_plot_var.panel)
+	inner join @extschema@.v_variable_hierarchy_plot_aux on (v_variable_hierarchy_plot_aux.node = w_plot_var.variable and
+							v_variable_hierarchy_plot_aux.panel = w_plot_var.panel)
 )
 , w_edge_sum as (
 	select
