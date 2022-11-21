@@ -112,12 +112,14 @@ CREATE OR REPLACE VIEW @extschema@.v_variable_hierarchy_res AS
 SELECT
 	node_tec.panel_refyearset_group,
 	t_variable_hierarchy.variable_superior as node,
-	array_agg(t_variable_hierarchy.variable order by t_variable_hierarchy.variable) AS edges
+	array_agg(distinct t_variable_hierarchy.variable order by t_variable_hierarchy.variable) AS edges
 FROM @extschema@.t_variable_hierarchy
 INNER JOIN @extschema@.t_variable 			AS node_var	ON (t_variable_hierarchy.variable_superior	=	node_var.id)
-INNER JOIN @extschema@.t_total_estimate_conf		AS node_tec	ON (node_var.id 				= 	node_tec.variable)
+INNER JOIN (select distinct variable, panel_refyearset_group from @extschema@.t_total_estimate_conf)            
+							AS node_tec     ON (node_var.id                                 =       node_tec.variable)
 INNER JOIN @extschema@.t_variable 			AS edge_var	ON (t_variable_hierarchy.variable		=	edge_var.id)
-INNER JOIN @extschema@.t_total_estimate_conf		AS edge_tec	ON (edge_var.id 				= 	edge_tec.variable)
+INNER JOIN (select distinct variable, panel_refyearset_group from @extschema@.t_total_estimate_conf)           
+							AS edge_tec     ON (edge_var.id                                 =       edge_tec.variable)
 LEFT JOIN @extschema@.c_sub_population_category 	AS edge_spc 	ON edge_var.sub_population_category 		= 	edge_spc.id
 LEFT JOIN @extschema@.c_area_domain_category 		AS edge_adc 	ON edge_var.area_domain_category 		= 	edge_adc.id
 LEFT JOIN @extschema@.c_auxiliary_variable_category 	AS edge_avc 	ON edge_var.auxiliary_variable_category 	= 	edge_avc.id

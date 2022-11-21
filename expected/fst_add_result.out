@@ -8,10 +8,10 @@ select estimation_cell, aux_conf, force_synthetic,
 from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by variable, aux_conf, force_synthetic, estimation_cell, variables_def;
- estimation_cell | aux_conf | force_synthetic | estimate_conf | variable |     point_est     |  point_est_sum   | variables_def | variables_found | estimate_confs_found |     diff     
------------------+----------+-----------------+---------------+----------+-------------------+------------------+---------------+-----------------+----------------------+--------------
-              83 |       15 | f               |          1036 |        3 |  28155.1180392168 | 27459.3375092802 | {1,2}         | {1}             | {1038}               | 0.0247123997
-(1 rows)
+ estimation_cell | aux_conf | force_synthetic | estimate_conf | variable |    point_est     |  point_est_sum   | variables_def | variables_found | estimate_confs_found |     diff     
+-----------------+----------+-----------------+---------------+----------+------------------+------------------+---------------+-----------------+----------------------+--------------
+              83 |       15 | f               |          1036 |        3 | 28155.1180392168 | 27459.3375092802 | {1,2}         | {1}             | {1038}               | 0.0247123997
+(1 row)
 
 with w_fnres as (
 	select nfiesta_test.fn_add_res_total_geo((select array_agg(id order by id) from nfiesta_test.t_estimate_conf)) as res
