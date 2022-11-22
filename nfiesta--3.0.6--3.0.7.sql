@@ -1140,56 +1140,32 @@ begin
 		with
 		w1 as	(
 				select json_array_elements(_variables) as s
-				)
-		,w2 as	(
+			)
+		,w2a as	(
 				select
 						(s->>'target_variable')::integer					as target_variable,
-						-- slozeny klic -: dohledat id panelu a reference?ytear?setu 
-						--(s->>'panel')::integer					as target_variable,
-						(
-							select id 
-							from sdesing.t_panel
-							inner join sdesign.t_stratum 			on (t_panel.stratum = t_stratum.id)
-							inner join sdesign.t_strata_set 		on (t_stratum.strata_set = t_strata_set.id)
-							inner join sdesign.c_country 			on (t_strata_set.country = c_country.id)
-							where 		c_country.label 			= s->>'country'
-								and 	t_strata_set.strata_set 		= s->>'strata_set'
-								and 	t_stratum.stratum 			= s->>'stratum'
-								and	t_panel.panel 				= s->>'panel'
-						) as panel
-						--(s->>'reference?year?settarget_variable')::integer					as target_variable,
-						(
-							select id 
-							from sdesing.t_panel
-							inner join sdesign.t_stratum 			on (t_panel.stratum = t_stratum.id)
-							inner join sdesign.t_strata_set 		on (t_stratum.strata_set = t_strata_set.id)
-							inner join sdesign.c_country 			on (t_strata_set.country = c_country.id)
-							inner join sdesign.cm_refyearset2panel_mapping 	on (t_panel.id = cm_refyearset2panel_mapping.panel)
-							inner join sdesign.t_reference_year_set 	on (cm_refyearset2panel_mapping.reference_year_set = t_reference_year_set.id)
-							where 		c_country.label 			= s->>'country'
-								and 	t_strata_set.strata_set 		= s->>'strata_set'
-								and 	t_stratum.stratum 			= s->>'stratum'
-								and	t_panel.panel 				= s->>'panel'
-								and	t_reference_year_set.reference_year_set	= s->>'reference_year_set'
-						) as reference_year_set
 						(s->>'sub_population_category')::integer		as sub_population_category,
 						(s->>'area_domain_category')::integer			as area_domain_category,
 						(s->>'sub_population_category_superior')::integer	as sub_population_category_superior,
 						(s->>'area_domain_category_superior')::integer		as area_domain_category_superior
 				from w1
-				)
+			)
+		,w2 as (
+			-- ignore panel and reference_year_set information, because it will be delivered through t_available_datasets later in ETL process
+			select * from w2a
+			group by target_variable, sub_population_category, area_domain_category, sub_population_category_superior, area_domain_category_superior
+			order by target_variable, sub_population_category, area_domain_category, sub_population_category_superior, area_domain_category_superior
+		)
 		,w3 as	(
 				select
-						id,
-						target_variable,
-						panel,
-						reference_year_set,
-						case when sub_population_category is null then 0 else sub_population_category end as sub_population_category,
-						case when area_domain_category is null then 0 else area_domain_category end as area_domain_category
+						t_variable.id,
+						t_variable.target_variable,
+						case when t_variable.sub_population_category is null then 0 else t_variable.sub_population_category end as sub_population_category,
+						case when t_variable.area_domain_category is null then 0 else t_variable.area_domain_category end as area_domain_category
 				from
 						@extschema@.t_variable
 				where
-						target_variable = (select distinct target_variable from w2)
+						t_variable.target_variable = (select distinct w2.target_variable from w2)
 				)
 		,w4 as	(
 				select
@@ -1198,18 +1174,13 @@ begin
 						w3_sup.id as variable_superior
 				from
 						w2
-				-- pridat do joinu panel a ref_year_set	
 				inner join w3			on (
 					(w2.sub_population_category = w3.sub_population_category) and 
 					(w2.area_domain_category = w3.area_domain_category) and
-					(w2.panel = w3.panel) and
-					(w2.reference_year_set = w3.reference_year_set)
 				)
 				inner join w3 as w3_sup	on (
 					(w2.sub_population_category_superior = w3_sup.sub_population_category) and 
 					(w2.area_domain_category_superior = w3_sup.area_domain_category)) and
-					(w2.panel = w3_sup.panel) and
-					(w2.reference_year_set = w3_sup.reference_year_set)
 				)
 		,w5 as	(
 				select w4.variable, w4.variable_superior from w4 except
