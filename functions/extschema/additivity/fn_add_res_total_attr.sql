@@ -48,6 +48,7 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.variable as t_variable__id,
+		t_total_estimate_conf.panel_refyearset_group,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
 		array_agg(t_panel_refyearset_group.panel order by panel) as panels,
 		t_total_estimate_conf.aux_conf, force_synthetic
@@ -65,6 +66,7 @@ with w_res_cell_var as not materialized (
 		t_result.point,
 		t_total_estimate_conf.estimation_cell,
 		t_total_estimate_conf.variable,
+		t_total_estimate_conf.panel_refyearset_group,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end, 
 		t_total_estimate_conf.aux_conf, force_synthetic
 )
@@ -78,7 +80,7 @@ with w_res_cell_var as not materialized (
 		hierarchy.node,
 		hierarchy.edges as edges_def
 	from w_res_cell_var
-	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id)
+	inner join @extschema@.v_variable_hierarchy_res		as hierarchy on (hierarchy.node = w_res_cell_var.t_variable__id and hierarchy.panel_refyearset_group = w_res_cell_var.panel_refyearset_group)
 	group by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def
 	order by estimation_cell, w_res_cell_var.t_variable__id, aux_conf, force_synthetic, estimate_date_begin, estimate_date_end, panels, estimate_conf, node, edges_def
 )
@@ -150,7 +152,7 @@ $BODY$
   ROWS 100000;
 
 comment on function @extschema@.fn_add_res_total_attr(integer[], double precision, boolean) is
-	'Function showing total estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+	'Function showing total estimates attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_res.
 Function input argument is:
  * Array of estimate configuration ids. FKEY to t_estimate_conf.id. All est. conf. ids to be checked (aggregated class together with sub-classes) need to be passed.
  * Minimal amount of difference [%].
@@ -163,7 +165,7 @@ Resulting table has following columns:
  * Estimate attribute -- variable. FKEY to t_variable.id.
  * Aggregated class point estimate.
  * Sum of sub-classes point estimates (belonging to aggregated class).
- * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy_res). Array of FKEYs to t_variable.id.
  * Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
  * Estimate configurations found in data (t_result). Array of FKEYs to t_estimate_donf.id.
  * Relative difference between aggregated class estimate and sum of sub-classes estimates.';

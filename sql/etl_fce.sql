@@ -488,14 +488,40 @@ select id, variable, variable_superior from nfiesta_test.t_variable_hierarchy or
 -- import_VARIABLE_HIERARCHY
 with
 w1 as	(
-		select 5 as target_variable, 1 as sub_population_category, 0 as area_domain_category, 0 as sub_population_category_superior, 0 as area_domain_category_superior	union all
-		select 5 as target_variable, 2 as sub_population_category, 0 as area_domain_category, 0 as sub_population_category_superior, 0 as area_domain_category_superior
+		select 
+			5 as target_variable,
+			'CZ' as country,
+			'MS' as strata_set,
+			'NFRD13' as stratum,
+			'NFRD13- 1plot, s2a' as panel, 
+			'2011 - 2015' as reference_year_set, 
+			1 as sub_population_category, 
+			0 as area_domain_category, 
+			0 as sub_population_category_superior, 
+			0 as area_domain_category_superior	
+		union all
+		select 
+			5 as target_variable, 
+			'CZ' as country,
+			'MS' as strata_set,
+			'NFRD13' as stratum,
+			'NFRD13- 1plot, s2a' as panel, 
+			'2011 - 2015' as reference_year_set, 
+			2 as sub_population_category, 
+			0 as area_domain_category, 
+			0 as sub_population_category_superior, 
+			0 as area_domain_category_superior
 		),
 w2 as	(
 		select json_agg
 				(json_build_object
 							(
 								'target_variable', w1.target_variable,
+								'country', w1.country,
+								'strata_set', w1.strata_set,
+								'stratum', w1.stratum,
+								'panel', w1.panel,
+								'reference_year_set', w1.reference_year_set,
 								'sub_population_category', w1.sub_population_category,
 								'area_domain_category', w1.area_domain_category,
 								'sub_population_category_superior', w1.sub_population_category_superior,

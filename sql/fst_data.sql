@@ -427,49 +427,6 @@ from csv.plot_auxiliary_data
 where value != 0;
 
 --
--- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-\set afile :srcdir '/sql/csv/plot_target_data_before.csv'
-CREATE FOREIGN TABLE csv.plot_target_data (
-	country				integer				not null,
-	strata_set			character varying(20)		not null,
-	stratum				character varying(20)		not null,
-	panel				character varying(20)		not null,
-	cluster				character varying(20)		not null,
-	plot				character varying(20)		not null,
-	target_variable			integer				not null,
-	reference_year_set		character varying(20)		not null,
-	sub_population			integer				not null,
-	sub_population_category		integer				not null,
-	area_domain			integer				not null,
-	area_domain_category		integer				not null,
-	value				double precision		not null,
-	comment				text
-) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
-
-insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
-select
-	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
-	value,
-	(select id from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
-	(select id from
-		(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
-		where (
-		plot_target_data.target_variable = t_variable.target_variable and
-		case when (t_variable.sub_population_category is not null) then
-			plot_target_data.sub_population_category = t_variable.sub_population_category
-		else plot_target_data.sub_population_category is null end and
-		case when (t_variable.area_domain_category is not null) then
-			plot_target_data.area_domain_category = t_variable.area_domain_category
-		else plot_target_data.area_domain_category is null end
-		))
-from csv.plot_target_data
-where value != 0;
-
-
---
 -- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -518,6 +475,54 @@ FROM csv.available_datasets;
 
 alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
 alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
+
+--
+-- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+\set afile :srcdir '/sql/csv/plot_target_data_before.csv'
+CREATE FOREIGN TABLE csv.plot_target_data (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	cluster				character varying(20)		not null,
+	plot				character varying(20)		not null,
+	target_variable			integer				not null,
+	reference_year_set		character varying(20)		not null,
+	sub_population			integer				not null,
+	sub_population_category		integer				not null,
+	area_domain			integer				not null,
+	area_domain_category		integer				not null,
+	value				double precision		not null,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
+
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__ins;
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__upd;
+
+insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
+select
+	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
+	value,
+	(select id from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
+	(select id from
+		(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
+		where (
+		plot_target_data.target_variable = t_variable.target_variable and
+		case when (t_variable.sub_population_category is not null) then
+			plot_target_data.sub_population_category = t_variable.sub_population_category
+		else plot_target_data.sub_population_category is null end and
+		case when (t_variable.area_domain_category is not null) then
+			plot_target_data.area_domain_category = t_variable.area_domain_category
+		else plot_target_data.area_domain_category is null end
+		))
+from csv.plot_target_data
+where value != 0;
+
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
 
 --
 -- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant

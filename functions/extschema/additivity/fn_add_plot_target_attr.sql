@@ -58,12 +58,14 @@ BEGIN
 	_complete_query := '
 with w_plot_var as not materialized (
 	select
-		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.reference_year_set,
+		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.panel, t_available_datasets.reference_year_set,
 		coalesce(t_target_data.value, 0) as value
 	from sdesign.f_p_plot
 	inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
 	inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
 	inner join sdesign.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
+	inner join sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+	inner join sdesign.cm_plot2cluster_config_mapping on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
 	inner join @extschema@.t_available_datasets on (t_panel.id = t_available_datasets.panel)
 	inner join @extschema@.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is null)
 	left join @extschema@.t_target_data on (
@@ -78,14 +80,18 @@ with w_plot_var as not materialized (
 , w_node_sum as (
 	select
 		plot,
+		w_plot_var.panel,
 		w_plot_var.reference_year_set,
 		w_plot_var.variable,
 		value as node_sum,
-		v_variable_hierarchy.node,
-		v_variable_hierarchy.edges as edges_def
+		v_variable_hierarchy_plot.node,
+		v_variable_hierarchy_plot.edges as edges_def
 	from w_plot_var
-	inner join @extschema@.v_variable_hierarchy on (v_variable_hierarchy.node = w_plot_var.variable)
-	where (v_variable_hierarchy.edges <@ ' || _array_text_v || ')
+	inner join @extschema@.v_variable_hierarchy_plot on (v_variable_hierarchy_plot.node = w_plot_var.variable and
+							v_variable_hierarchy_plot.panel = w_plot_var.panel and
+							v_variable_hierarchy_plot.reference_year_set = w_plot_var.reference_year_set
+	)
+	where (v_variable_hierarchy_plot.edges <@ ' || _array_text_v || ')
 )
 , w_edge_sum as (
 	select
@@ -99,6 +105,7 @@ with w_plot_var as not materialized (
 	from w_node_sum
 	left join w_plot_var on (
 		w_plot_var.plot = w_node_sum.plot
+		and w_plot_var.panel = w_node_sum.panel
 		and w_plot_var.reference_year_set = w_node_sum.reference_year_set
 		and w_plot_var.variable = any(w_node_sum.edges_def))
 	group by w_node_sum.plot, w_node_sum.reference_year_set,
@@ -138,7 +145,7 @@ $BODY$
   ROWS 100000;
 
 comment on function @extschema@.fn_add_plot_target_attr(integer[], integer[], integer[], double precision, boolean) is
-'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_plot.
 Function input argument is:
  * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
  * Array of plots -- plots (FKEY to f_p_plot.gid). If NULL all available plots are checked.
@@ -151,7 +158,7 @@ Resulting table has following columns:
  * Target total attribute -- variable. FKEY to t_variable.id.
  * Aggregated class local density.
  * Sum of sub-classes local densities (belonging to aggregated class).
- * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy_plot). Array of FKEYs to t_variable.id.
  * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
  * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
