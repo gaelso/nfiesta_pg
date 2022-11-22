@@ -1150,12 +1150,12 @@ begin
 						(s->>'area_domain_category_superior')::integer		as area_domain_category_superior
 				from w1
 			)
-		,w2 as (
+		,w2 as	(
 			-- ignore panel and reference_year_set information, because it will be delivered through t_available_datasets later in ETL process
 			select * from w2a
 			group by target_variable, sub_population_category, area_domain_category, sub_population_category_superior, area_domain_category_superior
 			order by target_variable, sub_population_category, area_domain_category, sub_population_category_superior, area_domain_category_superior
-		)
+			)
 		,w3 as	(
 				select
 						t_variable.id,
@@ -1166,7 +1166,7 @@ begin
 						@extschema@.t_variable
 				where
 						t_variable.target_variable = (select distinct w2.target_variable from w2)
-				)
+			)
 		,w4 as	(
 				select
 						w2.*,
@@ -1174,18 +1174,18 @@ begin
 						w3_sup.id as variable_superior
 				from
 						w2
-				inner join w3			on (
-					(w2.sub_population_category = w3.sub_population_category) and 
-					(w2.area_domain_category = w3.area_domain_category) and
+				inner join w3		on (
+					(w2.sub_population_category = w3.sub_population_category) and
+					(w2.area_domain_category = w3.area_domain_category)
 				)
 				inner join w3 as w3_sup	on (
-					(w2.sub_population_category_superior = w3_sup.sub_population_category) and 
-					(w2.area_domain_category_superior = w3_sup.area_domain_category)) and
-				)
+					(w2.sub_population_category_superior = w3_sup.sub_population_category) and
+					(w2.area_domain_category_superior = w3_sup.area_domain_category))
+			)
 		,w5 as	(
 				select w4.variable, w4.variable_superior from w4 except
 				select tvh.variable, tvh.variable_superior from @extschema@.t_variable_hierarchy as tvh
-				)
+			)
 		insert into @extschema@.t_variable_hierarchy(variable,variable_superior)
 		select variable, variable_superior from w5 order by variable, variable_superior;
 				
