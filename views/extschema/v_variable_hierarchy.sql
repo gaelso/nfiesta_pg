@@ -64,7 +64,7 @@ GRANT SELECT ON TABLE @extschema@.v_variable_hierarchy_plot TO PUBLIC;
 
 CREATE OR REPLACE VIEW @extschema@.v_variable_hierarchy_plot_aux AS
 SELECT
-	node_ads.panel, node_ads.reference_year_set,
+	node_ads.panel,
 	t_variable_hierarchy.variable_superior as node,
 	array_agg(t_variable_hierarchy.variable order by t_variable_hierarchy.variable) AS edges
 FROM @extschema@.t_variable_hierarchy
@@ -78,11 +78,11 @@ LEFT JOIN @extschema@.c_auxiliary_variable_category 	AS edge_avc 	ON edge_var.au
 WHERE  	(node_var.auxiliary_variable_category is not null and edge_var.auxiliary_variable_category is not null)
 	and ((node_ads.panel = edge_ads.panel))
 GROUP BY
-	node_ads.panel, node_ads.reference_year_set,
+	node_ads.panel,
 	t_variable_hierarchy.variable_superior,
 	edge_spc.sub_population, edge_adc.area_domain, edge_avc.auxiliary_variable
 ORDER BY
-	node_ads.panel, node_ads.reference_year_set,
+	node_ads.panel,
 	t_variable_hierarchy.variable_superior,
 	edge_spc.sub_population, edge_adc.area_domain, edge_avc.auxiliary_variable
 ;
