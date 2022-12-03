@@ -90,7 +90,7 @@ BEGIN
 	), w_final AS (
 		SELECT variable_start AS denom, variable AS num
 		FROM w_iter WHERE iter = min_iter AND
-			NOT variable <@ $1
+			NOT ARRAY[variable] <@ $1
 		UNION ALL
 		SELECT t1.var AS denom, t1.var AS num
 		FROM unnest($1) AS t1(var)
