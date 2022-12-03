@@ -38,6 +38,20 @@ variable_denominator 	integer
 AS
 $function$
 BEGIN
+	IF (SELECT count(*) FROM @extschema@.t_variable WHERE array[id] <@ _num_var) != array_length(_num_var,1)
+	THEN
+		RAISE EXCEPTION 'Not all of numerator variables are present in table t_variable.';
+	END IF;
+
+	IF (SELECT count(*) FROM @extschema@.t_variable WHERE array[id] <@ _denom_var) != array_length(_denom_var,1)
+	THEN
+		RAISE EXCEPTION 'Not all of denominator variables are present in table t_variable.';
+	END IF;
+
+	IF array_length(_num_var,1) < array_length(_denom_var,1)
+	THEN
+		RAISE EXCEPTION 'Given array of denominator variables must be shorter (or equal) then given array of numerator variables.';
+	END IF;
 
 	RETURN QUERY EXECUTE
 	'
