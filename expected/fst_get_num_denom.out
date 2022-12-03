@@ -1,10 +1,18 @@
 /*
 	fn_get_num_denom_variables test
 */
-SELECT 
-	*
-FROM
-	nfiesta_test.fn_get_num_denom_variables(array[1,2],array[3]);
+-- test on input parameters
+SELECT * FROM nfiesta_test.fn_get_num_denom_variables(array[1,10],array[3]);
+ERROR:  Not all of numerator variables are present in table t_variable.
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_get_num_denom_variables(integer[],integer[]) line 5 at RAISE
+SELECT * FROM nfiesta_test.fn_get_num_denom_variables(array[1,2],array[10]);
+ERROR:  Not all of denominator variables are present in table t_variable.
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_get_num_denom_variables(integer[],integer[]) line 10 at RAISE
+SELECT * FROM nfiesta_test.fn_get_num_denom_variables(array[1,2],array[1,2,3]);
+ERROR:  Given array of denominator variables must be shorter (or equal) then given array of numerator variables.
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_get_num_denom_variables(integer[],integer[]) line 15 at RAISE
+-- ok
+SELECT * FROM nfiesta_test.fn_get_num_denom_variables(array[1,2],array[3]);
  variable_numerator | variable_denominator 
 --------------------+----------------------
                   1 |                    3
