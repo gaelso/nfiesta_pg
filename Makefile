@@ -105,7 +105,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.0.4--3.0.5.sql \
 	nfiesta--3.0.5--3.0.6.sql \
 	nfiesta--3.0.6--3.0.7.sql \
-	nfiesta--3.0.7--3.0.8.sql
+	nfiesta--3.0.7--3.0.8.sql \
+	nfiesta--3.0.8--3.0.9.sql
 
 REGRESS = install_test so_version fn_inverse
 
@@ -131,7 +132,7 @@ installcheck-sdesign:
 
 installcheck-data:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_data;" -c "create database contrib_regression_data template contrib_regression_sdesign;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_data" REGRESS="fst_data fst_conf fst_update fst_analyze"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_data" REGRESS="fst_data fst_conf fst_update fst_get_num_denom fst_analyze"
 
 installcheck-fst:
 	psql -d contrib_regression -c "drop database if exists contrib_regression_fst;" -c "create database contrib_regression_fst template contrib_regression_data;"
