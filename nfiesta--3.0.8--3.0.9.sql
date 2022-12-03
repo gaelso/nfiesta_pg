@@ -64,7 +64,7 @@ BEGIN
 		FROM w_var AS t1
 		INNER JOIN @extschema@.t_variable_hierarchy AS t2
 		ON t1.variable = t2.variable_superior
-		WHERE t1.variable != ANY ($1)
+		WHERE NOT ARRAY[t1.variable] <@ $1
 	), w_all AS (
 		SELECT distinct iter, t1.variable_start, t1.variable_superior, t1.variable, t3.label AS lab_start, t7.label AS lab_sup, t5.label AS lab_var
 		FROM w_var AS t1
@@ -90,7 +90,7 @@ BEGIN
 	), w_final AS (
 		SELECT variable_start AS denom, variable AS num
 		FROM w_iter WHERE iter = min_iter AND
-			variable != ANY($1)
+			NOT variable <@ $1
 		UNION ALL
 		SELECT t1.var AS denom, t1.var AS num
 		FROM unnest($1) AS t1(var)
