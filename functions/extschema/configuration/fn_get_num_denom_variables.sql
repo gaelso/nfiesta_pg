@@ -86,4 +86,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_get_num_denom_variables(integer,integer) IS 'Function returns table with assigned denominator variables to numerator variables.';
+COMMENT ON FUNCTION @extschema@.fn_get_num_denom_variables(integer[],integer[]) IS 'Function returns table with assigned denominator variables to numerator variables.';
