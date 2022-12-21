@@ -12,4 +12,9 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-alter extension nfiesta update to "3.0.10";
+/*
+here it is possible to test "update with data" / "on production" scenario, when updatescript is handling also update of data
+when this file is empty, all updatescripts (up to version spacified in nfiesta.congrol file) are applied to empty DB during install test befor testing data are loaded
+*/
+
+--alter extension nfiesta update to "X.Y.Z";

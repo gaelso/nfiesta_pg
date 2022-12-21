@@ -172,7 +172,7 @@ csv-export:
 	git diff --quiet sql/csv/*.csv
 
 purge-db:
-	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_nfiesta;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data_gen;"
