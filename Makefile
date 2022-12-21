@@ -161,7 +161,7 @@ installcheck-fst-add:
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_add" REGRESS="fst_result_generations fst_add_plot_level fst_add_aux_total fst_add_result"
 
 installcheck-etl:
-	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;" -c "create database contrib_regression_nfiesta_etl template contrib_regression_nfiesta_fst;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;" -c "create database contrib_regression_nfiesta_etl template contrib_regression_nfiesta_data_gen;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_etl" REGRESS="etl_fce"
 
 csv-export:

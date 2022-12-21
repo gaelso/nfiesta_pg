@@ -42,7 +42,8 @@ select json_build_object
 			(
 			'indikátor', json_build_object('label','forest area','description','Forest area.'),				
 			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','ha','description','Hectare.')
+			'jednotka výstupu', json_build_object('label','ha','description','Hectare.'),
+			'etl_join_id', 1
 			)
 	,
 	'en',
@@ -50,7 +51,8 @@ select json_build_object
 			(
 			'indicator', json_build_object('label','forest area','description','Forest area.'),
 			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','ha','description','Hectare.')
+			'unit of result', json_build_object('label','ha','description','Hectare.'),
+			'etl_join_id', 1
 			)
 	)
 union all
@@ -61,7 +63,8 @@ select json_build_object
 			(
 			'indikátor', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
 			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','ha','description','Hectare.')
+			'jednotka výstupu', json_build_object('label','ha','description','Hectare.'),
+			'etl_join_id', 2
 			)
 	,
 	'en',
@@ -69,7 +72,8 @@ select json_build_object
 			(
 			'indicator', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
 			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','ha','description','Hectare.')
+			'unit of result', json_build_object('label','ha','description','Hectare.'),
+			'etl_join_id', 2
 			)
 	)
 union all
@@ -80,7 +84,8 @@ select json_build_object
 			(
 			'indikátor', json_build_object('label','forest biomass','description','Forest biomass.'),
 			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','t','description','Tonne.')
+			'jednotka výstupu', json_build_object('label','t','description','Tonne.'),
+			'etl_join_id', 3
 			)
 	,
 	'en',
@@ -88,7 +93,8 @@ select json_build_object
 			(
 			'indicator', json_build_object('label','forest biomass','description','Forest biomass.'),
 			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','t','description','Tonne.')
+			'unit of result', json_build_object('label','t','description','Tonne.'),
+			'etl_join_id', 3
 			)
 	)
 union all
@@ -99,7 +105,8 @@ select json_build_object
 			(
 			'indikátor', json_build_object('label','growing stock','description','Growing stock.'),
 			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','m3','description','Cubic metre.')
+			'jednotka výstupu', json_build_object('label','m3','description','Cubic metre.'),
+			'etl_join_id', 4
 			)
 	,
 	'en',
@@ -107,7 +114,8 @@ select json_build_object
 			(
 			'indicator', json_build_object('label','growing stock','description','Growing stock.'),
 			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','m3','description','Cubic metre.')
+			'unit of result', json_build_object('label','m3','description','Cubic metre.'),
+			'etl_join_id', 4
 			)
 	);
 
