@@ -304,24 +304,34 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__ins;
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__upd;
-insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
-select
-	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
-	value,
-	(select id from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
-	(select id from
-		(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
-		where (
-		plot_target_data.target_variable = t_variable.target_variable and
-		case when (t_variable.sub_population_category is not null) then
-			plot_target_data.sub_population_category = t_variable.sub_population_category
-		else plot_target_data.sub_population_category is null end and
-		case when (t_variable.area_domain_category is not null) then
-			plot_target_data.area_domain_category = t_variable.area_domain_category
-		else plot_target_data.area_domain_category is null end
-		))
-from csv.plot_target_data
-where value != 0;
+with w_data as (
+	select
+		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
+		value,
+		(select id as reference_year_set from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
+		(select id as variable from
+			(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
+			where (
+			plot_target_data.target_variable = t_variable.target_variable and
+			case when (t_variable.sub_population_category is not null) then
+				plot_target_data.sub_population_category = t_variable.sub_population_category
+			else plot_target_data.sub_population_category is null end and
+			case when (t_variable.area_domain_category is not null) then
+				plot_target_data.area_domain_category = t_variable.area_domain_category
+			else plot_target_data.area_domain_category is null end
+			)),
+		(select id as panel from sdesign.t_panel where t_panel.panel= plot_target_data.panel)
+	from csv.plot_target_data
+	where value != 0
+)
+insert into nfiesta_test.t_target_data(plot, reference_year_set, variable, available_datasets, value)
+select 
+	plot, 
+	reference_year_set, 
+	variable, 
+	(select id as available_datasets from nfiesta_test.t_available_datasets where t_available_datasets.panel = w_data.panel and t_available_datasets.reference_year_set = w_data.reference_year_set and t_available_datasets.variable = w_data.variable), 
+	value
+from w_data;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
 --

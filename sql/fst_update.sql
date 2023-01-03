@@ -13,8 +13,9 @@
 --
 
 /*
-here it is possible to test "update with data" / "on production" scenario, when updatescript is handling also update of data
-when this file is empty, all updatescripts (up to version spacified in nfiesta.congrol file) are applied to empty DB during install test befor testing data are loaded
+here it is possible to test "data migration" -- "update with data" / "on production" scenario, when updatescript is handling also update / migration of data
+when this file is empty, all updatescripts (up to version spacified in nfiesta.congrol file) are applied to empty DB (no testing data) during install test before testing data are loaded
+so data migration (opdates etc.) runs on 0 records
 */
 
 --alter extension nfiesta update to "X.Y.Z";
