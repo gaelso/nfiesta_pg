@@ -541,7 +541,7 @@ begin
 						w4 inner join w5 on (w4.sub_population_category = w5.sub_population_category and w4.area_domain_category = w5.area_domain_category)
 				)
 		,w7 as	(
-				select distinct w6.target_variable, w6.plot, w6.value, w6.reference_year_set, w6.variable from w6
+				select distinct w6.target_variable, w6.plot, w6.panel, w6.value, w6.reference_year_set, w6.variable from w6
 				)
 		,w8 as	(
 				select distinct w6.panel, w6.reference_year_set, w6.variable from w6
@@ -552,11 +552,22 @@ begin
 				insert into @extschema@.t_available_datasets(panel,reference_year_set,variable)
 				select w8.panel, w8.reference_year_set, w8.variable from w8
 				order by w8.panel, w8.reference_year_set, w8.variable
+				returning t_available_datasets.id, t_available_datasets.panel, t_available_datasets.reference_year_set, t_available_datasets.variable
 				)
 		,w_ttd as	(
 					select
 							ttd.id,
 							ttd.plot,
+							(	select t_panel.id as panel_upr
+								from 		sdesign.f_p_plot
+								inner join 	sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
+								inner join	sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
+								inner join	sdesign.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
+								inner join	sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
+								inner join	sdesign.cm_plot2cluster_config_mapping on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration and
+																f_p_plot.gid = cm_plot2cluster_config_mapping.plot)
+								where f_p_plot.gid = coalesce(w7.plot,ttd.plot)
+							),
 							ttd.value,
 							ttd.reference_year_set,
 							ttd.variable,
@@ -615,14 +626,26 @@ begin
 						(select id from w_ttd where value_identic = false and id is not null)
 						returning t_target_data.plot, t_target_data.reference_year_set, t_target_data.variable
 						)
-		insert into @extschema@.t_target_data(plot,value,reference_year_set,variable,value_inserted,is_latest)
+		,w_tad_u_w9 as (
+			select id, panel, reference_year_set, variable from @extschema@.t_available_datasets 
+			union all 
+			select id, panel, reference_year_set, variable from w9
+		)
+		insert into @extschema@.t_target_data(plot,value,reference_year_set,variable,value_inserted,is_latest,available_datasets)
 		select
 				w_ttd.plot_upr as plot,
 				w_ttd.value_upr as value,
 				w_ttd.reference_year_set_upr as reference_year_set,
 				w_ttd.variable_upr as variable,
 				now() as value_inserted,
-				true as is_latest
+				true as is_latest,
+				(	select 
+						w_tad_u_w9.id as available_datasets 
+					from w_tad_u_w9
+					where (	w_tad_u_w9.panel 		= w_ttd.panel_upr and 
+						w_tad_u_w9.reference_year_set 	= w_ttd.reference_year_set_upr and 
+						w_tad_u_w9.variable 		= w_ttd.variable_upr)
+				)
 		from
 				w_ttd
 				left join w_update on w_ttd.plot_upr = w_update.plot and w_ttd.reference_year_set_upr = w_update.reference_year_set and w_ttd.variable_upr = w_update.variable
