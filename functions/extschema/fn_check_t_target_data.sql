@@ -25,36 +25,45 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 				with w_vars_add_set as (
 						select array_prepend(node, edges) as vs
 					from trans_table
-					inner join sdesign.f_p_plot on (trans_table.plot = f_p_plot.gid)
-					inner join sdesign.t_cluster on (t_cluster.id = f_p_plot.cluster)
-					inner join sdesign.cm_cluster2panel_mapping  on (cm_cluster2panel_mapping.cluster = t_cluster.id)
-					inner join sdesign.t_panel on (t_panel.id = cm_cluster2panel_mapping.panel)
-					inner join sdesign.cm_plot2cluster_config_mapping on (f_p_plot.gid = cm_plot2cluster_config_mapping.plot)
-					inner join sdesign.t_cluster_configuration on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
+					inner join @extschema@.t_available_datasets on (trans_table.available_datasets = t_available_datasets.id)
 					inner join @extschema@.v_variable_hierarchy_plot
-						on ((trans_table.variable = v_variable_hierarchy_plot.node
-							or trans_table.variable = any (v_variable_hierarchy_plot.edges))
-						and t_panel.id = v_variable_hierarchy_plot.panel
-						and trans_table.reference_year_set = v_variable_hierarchy_plot.reference_year_set
+						on ((t_available_datasets.variable 		= v_variable_hierarchy_plot.node
+							or t_available_datasets.variable 	= any (v_variable_hierarchy_plot.edges))
+						and t_available_datasets.panel 			= v_variable_hierarchy_plot.panel
+						and t_available_datasets.reference_year_set 	= v_variable_hierarchy_plot.reference_year_set
 						)
-					where t_panel.cluster_configuration = t_cluster_configuration.id
 				)
 				, w_vars_add_set_un as (
 						select unnest(vs) as v from w_vars_add_set
 				)
-				select array_agg(distinct v)			into _vars_add_set		from w_vars_add_set_un;
-				select array_agg(distinct variable)		into _vars			from trans_table;
-				select array_agg(distinct plot) 		into _plots 			from trans_table;
-				select array_agg(distinct reference_year_set) 	into _refyearsets 		from trans_table;
+				
+				select 
+					array_agg(distinct v)						into _vars_add_set	
+				from w_vars_add_set_un;
+
+				select 
+					array_agg(distinct t_available_datasets.variable)		into _vars		
+				from trans_table
+				inner join @extschema@.t_available_datasets on (trans_table.available_datasets = t_available_datasets.id);
+				
+				select 
+					array_agg(distinct plot) 					into _plots		
+				from trans_table;
+				
+				select 
+					array_agg(distinct t_available_datasets.reference_year_set) 	into _refyearsets	
+				from trans_table
+				inner join @extschema@.t_available_datasets on (trans_table.available_datasets = t_available_datasets.id);
+
 			ELSIF (TG_TABLE_NAME = 't_available_datasets') THEN
 				with w_vars_add_set as (
 						select array_prepend(node, edges) as vs
 					from trans_table
 					inner join @extschema@.v_variable_hierarchy_plot
 						on ((trans_table.variable = v_variable_hierarchy_plot.node
-							or trans_table.variable = any (v_variable_hierarchy_plot.edges))
-						and trans_table.panel = v_variable_hierarchy_plot.panel
-						and trans_table.reference_year_set = v_variable_hierarchy_plot.reference_year_set
+							or trans_table.variable 		= any (v_variable_hierarchy_plot.edges))
+						and trans_table.panel 				= v_variable_hierarchy_plot.panel
+						and trans_table.reference_year_set 		= v_variable_hierarchy_plot.reference_year_set
 						)
 				)
 				, w_vars_add_set_un as (

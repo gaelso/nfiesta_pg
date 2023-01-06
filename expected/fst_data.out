@@ -324,12 +324,16 @@ with w_data as (
 	from csv.plot_target_data
 	where value != 0
 )
-insert into nfiesta_test.t_target_data(plot, reference_year_set, variable, available_datasets, value)
+insert into nfiesta_test.t_target_data(plot, available_datasets, value)
 select 
 	plot, 
-	reference_year_set, 
-	variable, 
-	(select id as available_datasets from nfiesta_test.t_available_datasets where t_available_datasets.panel = w_data.panel and t_available_datasets.reference_year_set = w_data.reference_year_set and t_available_datasets.variable = w_data.variable), 
+	(	select 
+			id as available_datasets 
+		from nfiesta_test.t_available_datasets 
+		where t_available_datasets.panel = w_data.panel 
+		and t_available_datasets.reference_year_set = w_data.reference_year_set 
+		and t_available_datasets.variable = w_data.variable
+	), 
 	value
 from w_data;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;

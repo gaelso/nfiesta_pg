@@ -1,10 +1,10 @@
 \set srcdir `echo $SRC_DIR`
 
 -- test on unique constraint - should fail
-insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, value_inserted, is_latest, available_datasets)
-select plot, value, reference_year_set, variable, value_inserted, is_latest, available_datasets
+insert into nfiesta_test.t_target_data (plot, value, value_inserted, is_latest, available_datasets)
+select plot, value, value_inserted, is_latest, available_datasets
 from nfiesta_test.t_target_data
-order by plot, reference_year_set, variable, is_latest
+order by plot, available_datasets, is_latest
 limit 5;
 
 /*update nfiesta_test.t_target_data set is_latest = false
@@ -44,7 +44,7 @@ OPTIONS ( header 'true', format 'csv', filename :'afile' );
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included
 	SELECT
-		plot, value, reference_year_set, variable, available_datasets, is_latest, max(value) OVER(PARTITION BY plot, reference_year_set, variable) AS max_value
+		plot, value, available_datasets, is_latest, max(value) OVER(PARTITION BY plot, available_datasets) AS max_value
 	FROM
 		nfiesta_test.t_target_data
 )
@@ -71,17 +71,20 @@ WITH w_existing AS (
 , w_new AS (
 	select 
 	plot, 
-	reference_year_set, 
-	variable, 
-	(select id as available_datasets from nfiesta_test.t_available_datasets where t_available_datasets.panel = w_data.panel and t_available_datasets.reference_year_set = w_data.reference_year_set and t_available_datasets.variable = w_data.variable), 
+	(
+		select 
+			id as available_datasets 
+		from nfiesta_test.t_available_datasets 
+		where 		t_available_datasets.panel = w_data.panel 
+			and 	t_available_datasets.reference_year_set = w_data.reference_year_set 
+			and 	t_available_datasets.variable = w_data.variable
+	), 
 	value
 	from w_data
 )
 , w_compare AS(
 	SELECT
 		coalesce(t2.plot, t1.plot) AS plot,
-		coalesce(t2.variable, t1.variable) AS variable, 
-		coalesce(t2.reference_year_set, t1.reference_year_set) AS reference_year_set, 
 		coalesce(t2.available_datasets, t1.available_datasets) AS available_datasets, 
 		coalesce(t2.value,0) AS new_value,
 		t1.value AS old_value
@@ -100,13 +103,11 @@ WITH w_existing AS (
 		w_new AS t2
 	ON
 		t1.plot = t2.plot AND
-		t1.variable = t2.variable AND
-		t1.reference_year_set = t2.reference_year_set
-
+		t1.available_datasets = t2.available_datasets
 ),
 w_which_one AS (
 	SELECT
-		plot, new_value AS value, reference_year_set, variable, available_datasets
+		plot, new_value AS value, available_datasets
 	FROM
 		w_compare
 	WHERE
@@ -120,17 +121,13 @@ w_update AS (
 		w_which_one AS t1
 	WHERE
 		t_target_data.plot = t1.plot AND
-		t_target_data.variable = t1.variable AND
-		t_target_data.reference_year_set = t1.reference_year_set AND
 		t_target_data.available_datasets = t1.available_datasets 
-	RETURNING t1.plot, t1.variable, t1.reference_year_set, t1.value, t1.available_datasets
+	RETURNING t1.plot, t1.value, t1.available_datasets
 )
-INSERT INTO nfiesta_test.t_target_data(plot, value, reference_year_set, variable, available_datasets)
+INSERT INTO nfiesta_test.t_target_data(plot, value, available_datasets)
 SELECT
 	coalesce(t2.plot, t1.plot),
 	coalesce(t2.value, t1.value),
-	coalesce(t2.reference_year_set, t1.reference_year_set),
-	coalesce(t2.variable, t1.variable),
 	coalesce(t2.available_datasets, t1.available_datasets)
 FROM
 	w_which_one AS t1
@@ -141,16 +138,14 @@ LEFT JOIN
 	w_update AS t2
 ON
 	t1.plot = t2.plot AND
-	t1.variable = t2.variable AND
-	t1.reference_year_set = t2.reference_year_set AND
 	t1.available_datasets = t2.available_datasets
 ;
 
 select
-	plot, value, reference_year_set, variable/*, available_datasets*/, is_latest
+	plot, value, available_datasets, is_latest
 from nfiesta_test.t_target_data
 where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27)
-order by plot, reference_year_set, variable/*, available_datasets*/, is_latest;
+order by plot, available_datasets, is_latest;
 
 
 -----------------------------------------------------------------------

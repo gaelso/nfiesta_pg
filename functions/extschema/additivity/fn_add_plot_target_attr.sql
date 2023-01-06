@@ -42,7 +42,7 @@ BEGIN
 	--------------------------------QUERY--------------------------------
 	_array_text_v := concat(quote_literal(variables::text), '::integer[]');
 	if plots is not null then
-		_array_text_p := concat(' AND f_p_plot.gid = ANY (', quote_literal(plots::text), '::integer[])');
+		_array_text_p := concat(' AND t_target_data.plot = ANY (', quote_literal(plots::text), '::integer[])');
 	else
 		_array_text_p := '';
 	end if;
@@ -58,22 +58,12 @@ BEGIN
 	_complete_query := '
 with w_plot_var as not materialized (
 	select
-		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.panel, t_available_datasets.reference_year_set,
+		t_target_data.plot, t_available_datasets.variable, t_available_datasets.panel, t_available_datasets.reference_year_set,
 		coalesce(t_target_data.value, 0) as value
-	from sdesign.f_p_plot
-	inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
-	inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
-	inner join sdesign.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
-	inner join sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
-	inner join sdesign.cm_plot2cluster_config_mapping on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
-	inner join @extschema@.t_available_datasets on (t_panel.id = t_available_datasets.panel)
-	inner join @extschema@.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is null)
-	left join @extschema@.t_target_data on (
-		f_p_plot.gid = t_target_data.plot
-		and t_available_datasets.variable = t_target_data.variable
-		and t_available_datasets.reference_year_set = t_target_data.reference_year_set
-		and t_target_data.is_latest)
-	WHERE 	t_available_datasets.variable = ANY (' || _array_text_v || ') 
+	from @extschema@.t_available_datasets
+	left join @extschema@.t_target_data on (t_target_data.available_datasets = t_available_datasets.id)
+	WHERE 	t_target_data.is_latest
+		AND t_available_datasets.variable = ANY (' || _array_text_v || ') 
 			' || _array_text_p || '
 			' || _array_text_r || '
 )
