@@ -132,11 +132,12 @@ COPY (SELECT * FROM v_plot_auxiliary_data) TO STDOUT DELIMITER ',' CSV HEADER \g
 CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 	WITH w_indb AS (
 		SELECT	plot,
-			t1.variable,
-			t1.reference_year_set,
+			t2.variable,
+			t2.reference_year_set,
 			value,
 			is_latest
-		FROM	nfiesta_test.t_target_data AS t1
+		FROM		nfiesta_test.t_target_data AS t1
+		inner join 	nfiesta_test.t_available_datasets as t2 on (t1.available_datasets = t2.id)
 		WHERE 	is_latest
 	)
 	SELECT	t7.country, t7.strata_set, t6.stratum, t5.panel, t3.cluster, t2.plot, 
