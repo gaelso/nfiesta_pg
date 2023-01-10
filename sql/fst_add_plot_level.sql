@@ -17,8 +17,14 @@ from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
+with w_data as (
+	select t_target_data.id, t_target_data.plot, t_available_datasets.reference_year_set, t_available_datasets.variable
+	from nfiesta_test.t_target_data
+	inner join nfiesta_test.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
+	where plot = 8994 and reference_year_set = 3 and variable = 1
+)
 update nfiesta_test.t_target_data SET value = 1.13
-where plot = 8994 and reference_year_set= 3 and variable=1;
+from w_data where t_target_data.id = w_data.id;
 
 with w_fnres as (
 	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
@@ -69,36 +75,54 @@ full join w_exist on (cm_refyearset2panel_mapping.panel = w_exist.panel
 */
 
 with w_new_noads as (
-	select
-		gid, t_panel.id as panel, cm_refyearset2panel_mapping.reference_year_set, t_variable.variable, t_variable.variable_sup
-	from sdesign.f_p_plot
-	inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster
-	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
-	inner join sdesign.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
-	inner join sdesign.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
-	, (values (7, 1), (8, 1), (9, 2), (10, 2), (11, 3), (12, 3)) AS t_variable (variable, variable_sup)
-	where t_panel.id = 3 and cm_refyearset2panel_mapping.reference_year_set = 3
+        select
+                gid, t_panel.id as panel, cm_refyearset2panel_mapping.reference_year_set, t_variable.variable, t_variable.variable_sup
+        from sdesign.f_p_plot
+        inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster
+        inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
+        inner join sdesign.t_panel ON t_panel.id = cm_cluster2panel_mapping.panel
+        inner join sdesign.cm_refyearset2panel_mapping ON cm_refyearset2panel_mapping.panel = t_panel.id
+        , (values (7, 1), (8, 1), (9, 2), (10, 2), (11, 3), (12, 3)) AS t_variable (variable, variable_sup)
+        where t_panel.id = 3 and cm_refyearset2panel_mapping.reference_year_set = 3
 )
 , w_new as (
-	select w_new_noads.* , t_available_datasets.id as available_datasets
-	from w_new_noads
-	inner join nfiesta_test.t_available_datasets on (	w_new_noads.panel 		= t_available_datasets.panel and 
-								w_new_noads.reference_year_set 	= t_available_datasets.reference_year_set and 
-								w_new_noads.variable 		= t_available_datasets.variable)
+        select w_new_noads.* , t_available_datasets.id as available_datasets, t_available_datasets_sup.id as available_datasets_sup
+        from w_new_noads
+        inner join nfiesta_test.t_available_datasets on (       w_new_noads.panel               = t_available_datasets.panel and
+                                                                w_new_noads.reference_year_set  = t_available_datasets.reference_year_set and
+                                                                w_new_noads.variable            = t_available_datasets.variable)
+        inner join nfiesta_test.t_available_datasets as t_available_datasets_sup on (
+                                                                w_new_noads.panel               = t_available_datasets_sup.panel and
+                                                                w_new_noads.reference_year_set  = t_available_datasets_sup.reference_year_set and
+                                                                w_new_noads.variable_sup        = t_available_datasets_sup.variable)
 )
-insert into nfiesta_test.t_target_data (plot, reference_year_set, variable, available_datasets, value)
-select 
-	w_new.gid, w_new.reference_year_set, w_new.variable, w_new.available_datasets,
-	coalesce(value, 0) / 2 as value
+insert into nfiesta_test.t_target_data (plot, available_datasets, value)
+select
+        w_new.gid, w_new.available_datasets,
+        coalesce(t_target_data.value, 0) / 2 as value
 from w_new
-left join nfiesta_test.t_target_data on (t_target_data.plot = w_new.gid and
-	t_target_data.reference_year_set = w_new.reference_year_set and
-	t_target_data.variable = w_new.variable_sup)
+left join nfiesta_test.t_target_data on (t_target_data.plot = w_new.gid and t_target_data.available_datasets = w_new.available_datasets_sup)
 ;
+
 delete from nfiesta_test.t_target_data where value = 0;
 
-update nfiesta_test.t_target_data set value = 0.8 where plot = 9120 and reference_year_set =3 and variable=7;
-update nfiesta_test.t_target_data set value = 0.19 where plot = 9120 and reference_year_set =3 and variable=8;
+with w_data as (
+	select t_target_data.id, t_target_data.plot, t_available_datasets.reference_year_set, t_available_datasets.variable
+	from nfiesta_test.t_target_data
+	inner join nfiesta_test.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
+	where plot = 9120 and reference_year_set = 3 and variable = 7
+)
+update nfiesta_test.t_target_data SET value = 0.8
+
+from w_data where t_target_data.id = w_data.id;
+with w_data as (
+	select t_target_data.id, t_target_data.plot, t_available_datasets.reference_year_set, t_available_datasets.variable
+	from nfiesta_test.t_target_data
+	inner join nfiesta_test.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
+	where plot = 9120 and reference_year_set = 3 and variable = 8
+)
+update nfiesta_test.t_target_data SET value = 0.19
+from w_data where t_target_data.id = w_data.id;
 
 --set node sum to 0
 /*delete from nfiesta_test.t_target_data where plot = 17 and reference_year_set= 2 and variable=1;
@@ -222,7 +246,9 @@ select * from nfiesta_test.t_target_data where id = 3 or id = 4;
 select * from nfiesta_test.v_variable_hierarchy where node in (1,3) or ARRAY[1,3] && edges;
 */
 update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
-update nfiesta_test.t_target_data set is_latest=false where id in (23133, 23131);
+update nfiesta_test.t_target_data set is_latest=false 
+where plot = 8155 
+and available_datasets in (select id from nfiesta_test.t_available_datasets where panel = 3 and reference_year_set = 3 and variable = 8);
 
 /*
 select * from 
@@ -232,33 +258,36 @@ where panel = 3 order by f_p_plot.gid limit 5;
 */
 
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__del;
-delete from nfiesta_test.t_target_data where id in (23133, 23134);
+delete from nfiesta_test.t_target_data
+where plot = 8155 
+and available_datasets in (select id from nfiesta_test.t_available_datasets where panel = 3 and reference_year_set = 3 and variable in (7, 8));
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
 
-insert into nfiesta_test.t_target_data (id, plot, value, reference_year_set, variable, available_datasets, value_inserted, is_latest) 
-values (23133, 8155, 0.5, 3, 8, 36, now(), true), 
-(23134, 8155, 0.51, 3, 7, 35, now(), true);
+insert into nfiesta_test.t_target_data (plot, value, available_datasets, value_inserted, is_latest) 
+values (8155, 0.5, 36, now(), true), 
+(8155, 0.51, 35, now(), true);
 
-insert into nfiesta_test.t_target_data (id, plot, value, reference_year_set, variable, available_datasets, value_inserted, is_latest) 
-values (23133, 8155, 0.5, 3, 8, 36, now(), true), 
-(23134, 8155, 0.5, 3, 7, 35, now(), true);
+insert into nfiesta_test.t_target_data (plot, value, available_datasets, value_inserted, is_latest) 
+values (8155, 0.5, 36, now(), true), 
+(8155, 0.5, 35, now(), true);
 
 ----------------
 
 with w_plot_data as (
-        select *
+        select t_target_data.id, t_target_data.plot, t_target_data.value, t_target_data.available_datasets, t_target_data.value_inserted, t_target_data.is_latest
         from nfiesta_test.t_target_data
-        where plot = 8155 and reference_year_set = 3 and variable in (7,8)
-        order by variable
+	join nfiesta_test.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
+        where t_target_data.plot = 8155 and t_available_datasets.reference_year_set = 3 and t_available_datasets.variable in (7,8)
+        order by t_available_datasets.variable
 )
 , w_plot_upd as (
         update nfiesta_test.t_target_data set is_latest=false 
 	from w_plot_data 
 	where t_target_data.id = w_plot_data.id 
-	returning t_target_data.plot, t_target_data.reference_year_set, t_target_data.variable, t_target_data.available_datasets
+	returning t_target_data.plot, t_target_data.available_datasets
 )
-insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, available_datasets, value_inserted, is_latest)
-select plot, 0.5, reference_year_set, variable, available_datasets, now(), true from w_plot_upd;
+insert into nfiesta_test.t_target_data (plot, value, available_datasets, value_inserted, is_latest)
+select plot, 0.5, available_datasets, now(), true from w_plot_upd;
 
 ----------------additivity broken by introduction of all-zero local density (no insert in t_target_data) in t_available_dataset
 

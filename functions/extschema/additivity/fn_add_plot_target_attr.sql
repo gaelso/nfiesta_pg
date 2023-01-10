@@ -42,7 +42,7 @@ BEGIN
 	--------------------------------QUERY--------------------------------
 	_array_text_v := concat(quote_literal(variables::text), '::integer[]');
 	if plots is not null then
-		_array_text_p := concat(' AND t_target_data.plot = ANY (', quote_literal(plots::text), '::integer[])');
+		_array_text_p := concat(' AND w_plot_panel.plot = ANY (', quote_literal(plots::text), '::integer[])');
 	else
 		_array_text_p := '';
 	end if;
@@ -57,15 +57,29 @@ BEGIN
 	--raise notice 'plots: %',  _array_text_p;
 	_complete_query := '
 with w_plot_var as not materialized (
-	select
-		t_target_data.plot, t_available_datasets.variable, t_available_datasets.panel, t_available_datasets.reference_year_set,
+	with w_plot_panel as (
+		select
+			f_p_plot.gid as plot, t_panel.id as panel 
+		from	sdesign.t_panel
+		join 	sdesign.cm_cluster2panel_mapping 		on cm_cluster2panel_mapping.panel = t_panel.id
+		join 	sdesign.t_cluster 				on t_cluster.id = cm_cluster2panel_mapping."cluster"
+		join 	sdesign.f_p_plot 				on f_p_plot."cluster" = t_cluster.id
+		join 	sdesign.cm_plot2cluster_config_mapping 		on cm_plot2cluster_config_mapping.plot = f_p_plot.gid
+		join 	sdesign.t_cluster_configuration 		on (t_cluster_configuration.id = t_panel.cluster_configuration 
+									and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
+	)
+	select 
+		w_plot_panel.plot, w_plot_panel.panel,
+		t_available_datasets.reference_year_set, t_available_datasets.variable,
 		coalesce(t_target_data.value, 0) as value
-	from @extschema@.t_available_datasets
-	left join @extschema@.t_target_data on (t_target_data.available_datasets = t_available_datasets.id)
-	WHERE 	t_target_data.is_latest
-		AND t_available_datasets.variable = ANY (' || _array_text_v || ') 
-			' || _array_text_p || '
-			' || _array_text_r || '
+	from w_plot_panel
+	join @extschema@.t_available_datasets	on (t_available_datasets.panel = w_plot_panel.panel)
+	left join @extschema@.t_target_data	on (t_target_data.plot = w_plot_panel.plot 
+						and t_target_data.available_datasets = t_available_datasets.id
+						and t_target_data.is_latest)
+	where 	t_available_datasets.variable = any (' || _array_text_v || ')
+                        ' || _array_text_p || '
+                        ' || _array_text_r || '
 )
 , w_node_sum as (
 	select
