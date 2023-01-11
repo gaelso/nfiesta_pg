@@ -582,7 +582,8 @@ begin
 						case when sub_population_category is null then 0 else sub_population_category end as sub_population_category,
 						case when area_domain_category is null then 0 else area_domain_category end as area_domain_category
 				from
-						@extschema@.t_variable where target_variable = (select distinct w2.target_variable from w2)
+						@extschema@.t_variable 
+				where target_variable = (select distinct w2.target_variable from w2)
 				)
 		,w6 as	(
 				select
@@ -609,6 +610,16 @@ begin
 				order by w8.panel, w8.reference_year_set, w8.variable
 				returning t_available_datasets.id, t_available_datasets.panel, t_available_datasets.reference_year_set, t_available_datasets.variable
 				)
+		,w_tad_u_w9 as (
+			select id, panel, reference_year_set, variable from @extschema@.t_available_datasets 
+			union all 
+			select id, panel, reference_year_set, variable from w9
+		)
+		,w10 as (
+			select w7.*, w_tad_u_w9.id as available_datasets
+			from w7
+			inner join w_tad_u_w9 on (w7.panel = w_tad_u_w9.panel and w7.reference_year_set = w_tad_u_w9.reference_year_set and w7.variable = w_tad_u_w9.variable)
+		)
 		,w_ttd as	(
 					select
 							ttd.id,
@@ -621,43 +632,40 @@ begin
 								inner join	sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
 								inner join	sdesign.cm_plot2cluster_config_mapping on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration and
 																f_p_plot.gid = cm_plot2cluster_config_mapping.plot)
-								where f_p_plot.gid = coalesce(w7.plot,ttd.plot)
+								where f_p_plot.gid = coalesce(w10.plot,ttd.plot)
 							),
 							ttd.value,
-							ttd.reference_year_set,
-							ttd.variable,
-							coalesce(w7.plot,ttd.plot) as plot_upr,
-							coalesce(w7.reference_year_set,ttd.reference_year_set) as reference_year_set_upr,
-							coalesce(w7.variable,ttd.variable) as variable_upr,
+							coalesce(w10.plot,ttd.plot) as plot_upr,
+							coalesce(w10.available_datasets, ttd.available_datasets) as available_datasets_upr,
 							case
-								when ttd.value is     null and w7.value is not null then w7.value
-								when ttd.value is not null and ttd.value is distinct from 0.0 and w7.value is null then 0.0
-								when ttd.value is not null and ttd.value = 0.0 and w7.value is null then null::double precision
-								else w7.value
+								when ttd.value is     null and w10.value is not null then w10.value
+								when ttd.value is not null and ttd.value is distinct from 0.0 and w10.value is null then 0.0
+								when ttd.value is not null and ttd.value = 0.0 and w10.value is null then null::double precision
+								else w10.value
 							end
 								as value_upr,
 							case
-								when ttd.value is     null and w7.value is not null then false
-								when ttd.value is not null and ttd.value is distinct from 0.0 and w7.value is null then false
-								when ttd.value is not null and ttd.value = 0.0 and w7.value is null then null::boolean									
+								when ttd.value is     null and w10.value is not null then false
+								when ttd.value is not null and ttd.value is distinct from 0.0 and w10.value is null then false
+								when ttd.value is not null and ttd.value = 0.0 and w10.value is null then null::boolean									
 								else
 									case
-										when ttd.value = 0.0 and w7.value = 0.0 then true
-										when ttd.value = 0.0 and w7.value is distinct from 0.0
+										when ttd.value = 0.0 and w10.value = 0.0 then true
+										when ttd.value = 0.0 and w10.value is distinct from 0.0
 												then
 													case
-														when (abs(1 - (ttd.value / w7.value)) * 100.0) <= _threshold then true
+														when (abs(1 - (ttd.value / w10.value)) * 100.0) <= _threshold then true
 														else false
 													end
-										when ttd.value is distinct from 0.0 and w7.value = 0.0
+										when ttd.value is distinct from 0.0 and w10.value = 0.0
 												then
 													case
-														when (abs(1 - (w7.value / ttd.value)) * 100.0) <= _threshold then true
+														when (abs(1 - (w10.value / ttd.value)) * 100.0) <= _threshold then true
 														else false
 													end
 										else
 											case
-												when (abs(1 - (ttd.value / w7.value)) * 100.0) <= _threshold then true
+												when (abs(1 - (ttd.value / w10.value)) * 100.0) <= _threshold then true
 												else false
 											end
 									end									
@@ -665,49 +673,40 @@ begin
 								as value_identic				
 					from
 						(
-						select * from @extschema@.t_target_data
-						where variable in	(
-											select id from @extschema@.t_variable where target_variable = (select distinct w2.target_variable from w2)
-											)
-						and reference_year_set in (select distinct w4.t_reference_year_set__id from w4)
-						and plot in (select distinct w7.plot from w7)
+						select * 
+						from @extschema@.t_target_data
+						where available_datasets in (
+							select id 
+							from @extschema@.t_available_datasets 
+							where panel in (select distinct panel from w10)
+							and variable in (select id from @extschema@.t_variable where target_variable = (select distinct w2.target_variable from w2))
+							and reference_year_set in (select distinct w4.t_reference_year_set__id from w4)
+						)
+						and plot in (select distinct w10.plot from w10)
 						and is_latest = true
 						) as ttd
-					full outer join w7
-							on (ttd.plot = w7.plot and ttd.reference_year_set = w7.reference_year_set and ttd.variable = w7.variable)
+					full outer join w10
+							on (ttd.plot = w10.plot and ttd.available_datasets = w10.available_datasets)
 					)
 		,w_update as	(
 						update @extschema@.t_target_data set is_latest = false where id in
 						(select id from w_ttd where value_identic = false and id is not null)
-						returning t_target_data.plot, t_target_data.reference_year_set, t_target_data.variable
+						returning t_target_data.plot, t_target_data.available_datasets
 						)
-		,w_tad_u_w9 as (
-			select id, panel, reference_year_set, variable from @extschema@.t_available_datasets 
-			union all 
-			select id, panel, reference_year_set, variable from w9
-		)
-		insert into @extschema@.t_target_data(plot,value,reference_year_set,variable,value_inserted,is_latest,available_datasets)
+		insert into @extschema@.t_target_data(plot,value,value_inserted,is_latest,available_datasets)
 		select
 				w_ttd.plot_upr as plot,
 				w_ttd.value_upr as value,
-				w_ttd.reference_year_set_upr as reference_year_set,
-				w_ttd.variable_upr as variable,
 				now() as value_inserted,
 				true as is_latest,
-				(	select 
-						w_tad_u_w9.id as available_datasets 
-					from w_tad_u_w9
-					where (	w_tad_u_w9.panel 		= w_ttd.panel_upr and 
-						w_tad_u_w9.reference_year_set 	= w_ttd.reference_year_set_upr and 
-						w_tad_u_w9.variable 		= w_ttd.variable_upr)
-				)
+				available_datasets_upr
 		from
 				w_ttd
-				left join w_update on w_ttd.plot_upr = w_update.plot and w_ttd.reference_year_set_upr = w_update.reference_year_set and w_ttd.variable_upr = w_update.variable
+				left join w_update on w_ttd.plot_upr = w_update.plot and w_ttd.available_datasets_upr = w_update.available_datasets
 		where
 				w_ttd.value_identic = false
 		order
-				by w_ttd.plot_upr, w_ttd.reference_year_set_upr, w_ttd.variable_upr;
+				by w_ttd.plot_upr, w_ttd.available_datasets_upr;
 
 	_res_ttd := concat('The ',(select count(*) from @extschema@.t_target_data where id > _max_id_ttd),' new local densities were inserted for ',(select count(t.plot) from (select distinct plot from @extschema@.t_target_data where id > _max_id_ttd) as t),' plots.');
 	_res_tad := concat('The ',(select count(*) from @extschema@.t_available_datasets where id > _max_id_tad),' new rows were inserted into t_available_datasets.');
