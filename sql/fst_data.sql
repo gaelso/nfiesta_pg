@@ -404,37 +404,6 @@ where variable is not null and variable_superior is not null
 ;
 
 --
--- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-\set afile :srcdir '/sql/csv/plot_auxiliary_data_before.csv'
-CREATE FOREIGN TABLE csv.plot_auxiliary_data (
-	country				integer				not null,
-	strata_set			character varying(20)		not null,
-	stratum				character varying(20)		not null,
-	panel				character varying(20)		not null,
-	cluster				character varying(20)		not null,
-	plot				character varying(20)		not null,
-	auxiliary_variable		integer				not null,
-	auxiliary_variable_category	integer				not null,
-	value				double precision		not null,
-	comment				text
-) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
-
-insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
-select
-	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
-	value,
-	(SELECT id
-	FROM
-		(SELECT * FROM nfiesta_test.t_variable WHERE target_variable IS NULL) AS t_variable
-	WHERE
-		plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category)
-from csv.plot_auxiliary_data
-where value != 0;
-
---
 -- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -483,6 +452,50 @@ FROM csv.available_datasets;
 
 alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
 alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
+
+--
+-- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+\set afile :srcdir '/sql/csv/plot_auxiliary_data_before.csv'
+CREATE FOREIGN TABLE csv.plot_auxiliary_data (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	cluster				character varying(20)		not null,
+	plot				character varying(20)		not null,
+	auxiliary_variable		integer				not null,
+	auxiliary_variable_category	integer				not null,
+	value				double precision		not null,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
+
+with w_data as (
+	select
+		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
+		value,
+		(	select 
+				id as variable 
+			from (select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is not null) as t_variable
+			where plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category
+		),
+		(select id as panel from sdesign.t_panel where t_panel.panel= plot_auxiliary_data.panel)
+	from csv.plot_auxiliary_data
+	where value != 0
+)
+insert into nfiesta_test.t_auxiliary_data(plot, available_datasets, value)
+select 
+	plot, 
+	(	select 
+			id as available_datasets 
+		from nfiesta_test.t_available_datasets 
+		where t_available_datasets.panel = w_data.panel 
+		and t_available_datasets.variable = w_data.variable
+	), 
+	value
+from w_data;
 
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant

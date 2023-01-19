@@ -52,6 +52,58 @@ alter table @extschema@.t_target_data drop column variable;
 
 create unique index uidx__t_target_data__all_columns on @extschema@.t_target_data(plot, available_datasets) where is_latest = true;
 
+---------------------------------------------------------------------------------------------------------------------------------
+
+alter table @extschema@.t_auxiliary_data add column available_datasets integer;
+
+with w_data as (
+	select
+		t_auxiliary_data.id as auxiliary_data__id,
+		t_panel.id as panel,
+		t_auxiliary_data.variable
+	from @extschema@.t_auxiliary_data
+	inner join sdesign.f_p_plot on (t_auxiliary_data.plot = f_p_plot.gid)
+	inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
+	inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
+	inner join sdesign.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
+	inner join sdesign.cm_plot2cluster_config_mapping on (f_p_plot.gid = cm_plot2cluster_config_mapping.plot)
+	inner join sdesign.t_cluster_configuration on (cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
+	where t_panel.cluster_configuration = t_cluster_configuration.id
+)
+, w_data_all as (
+	select
+		auxiliary_data__id, t_available_datasets.id as t_available_datasets__id
+	from w_data
+	inner join @extschema@.t_available_datasets on (	w_data.panel = t_available_datasets.panel
+								and w_data.variable = t_available_datasets.variable)
+)
+update @extschema@.t_auxiliary_data set available_datasets = w_data_all.t_available_datasets__id
+from w_data_all
+where t_auxiliary_data.id = w_data_all.auxiliary_data__id
+;
+
+alter table @extschema@.t_auxiliary_data alter column available_datasets set not null;
+alter table @extschema@.t_auxiliary_data add constraint fkey__t_auxiliary_data__t_available_datasets FOREIGN KEY (available_datasets) REFERENCES @extschema@.t_available_datasets (id);
+
+alter table @extschema@.t_auxiliary_data drop column variable;
+---------------------------------------------------------------------------------------------------------------------------------
+
+/*alter table @extschema@.t_available_datasets add column last_change timestamp with time zone;
+
+with w_ttd as (
+        select
+                available_datasets,
+                max(value_inserted) as last_change
+        from @extschema@.t_target_data
+        group by available_datasets
+        order by available_datasets
+)
+update
+        @extschema@.t_available_datasets SET last_change = w_ttd.last_change
+from w_ttd where t_available_datasets.id = w_ttd.available_datasets;
+
+alter table @extschema@.t_available_datasets alter column last_change set not null;*/
+
 -- <function name="fn_etl_import_ldsity_values" schema="extschema" src="functions/extschema/etl/fn_etl_import_ldsity_values.sql">
 --
 -- Copyright 2017, 2022 ÚHÚL
