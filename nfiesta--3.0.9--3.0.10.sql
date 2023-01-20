@@ -86,6 +86,8 @@ alter table @extschema@.t_auxiliary_data alter column available_datasets set not
 alter table @extschema@.t_auxiliary_data add constraint fkey__t_auxiliary_data__t_available_datasets FOREIGN KEY (available_datasets) REFERENCES @extschema@.t_available_datasets (id);
 
 alter table @extschema@.t_auxiliary_data drop column variable;
+
+create unique index uidx__t_auxiliary_data__all_columns on @extschema@.t_auxiliary_data(plot, available_datasets) where is_latest = true;
 ---------------------------------------------------------------------------------------------------------------------------------
 
 /*alter table @extschema@.t_available_datasets add column last_change timestamp with time zone;
