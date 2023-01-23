@@ -41,20 +41,24 @@ BEGIN
 with w_plot_var as not materialized (
 	select
 		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.panel,
-		coalesce(t_auxiliary_data.value, 0) as value
+		coalesce(adads.value, 0) as value
 	from sdesign.f_p_plot
 	inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
 	inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
 	inner join sdesign.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
 	inner join sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
 	inner join sdesign.cm_plot2cluster_config_mapping on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
-	inner join @extschema@.t_available_datasets on (t_panel.id = t_available_datasets.panel)
 	inner join @extschema@.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is not null)
-	left join @extschema@.t_auxiliary_data on (
-		f_p_plot.gid = t_auxiliary_data.plot
-		and t_available_datasets.variable = t_auxiliary_data.variable
-		and t_auxiliary_data.is_latest)
-	WHERE t_available_datasets.variable = ANY (' || _array_text || ')
+	left join (	select
+				plot, variable, value, is_latest
+			from @extschema@.t_auxiliary_data 
+			inner join @extschema@.t_available_datasets on (t_auxiliary_data.available_datasets = t_available_datasets.id)
+		) as adads
+		on (
+			f_p_plot.gid = adads.plot and
+			t_variable.id = adads.variable and
+			adads.is_latest)
+	WHERE adads.variable = ANY (' || _array_text || ')
 
 )
 , w_node_sum as (

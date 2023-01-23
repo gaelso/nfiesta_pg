@@ -140,7 +140,7 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			t_variable.id as attribute,
 			t_cluster_configuration.plots_per_cluster,
 			w_plot.plot_is_in_cell,
-			coalesce(t_auxiliary_data.value, 0) as ldsity,
+			coalesce(adads.value, 0) as ldsity,
 			true as is_aux, false as is_target,
 			w_plot.geom
 		from w_plot as w_plot
@@ -148,10 +148,15 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 		inner join sdesign.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 		inner join w_configuration on w_plot.conf_id = w_configuration.id
 		inner join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
-		left join @extschema@.t_auxiliary_data on (
-			w_plot.gid = t_auxiliary_data.plot and
-			t_variable.id = t_auxiliary_data.variable and
-			t_auxiliary_data.is_latest)
+		left join (	select
+				plot, variable, value, is_latest
+			from @extschema@.t_auxiliary_data 
+			inner join @extschema@.t_available_datasets on (t_auxiliary_data.available_datasets = t_available_datasets.id)
+		) as adads
+		on (
+			w_plot.gid = adads.plot and
+			t_variable.id = adads.variable and
+			adads.is_latest)
 	union all
 		select
 			w_plot.gid,
