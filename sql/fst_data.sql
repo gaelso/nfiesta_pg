@@ -428,7 +428,7 @@ OPTIONS ( header 'true', format 'csv', filename :'afile' );
 alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
 alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__upd;
 
-INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable)
+INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, last_change)
 SELECT
 	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
 	(SELECT id FROM sdesign.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
@@ -447,7 +447,8 @@ SELECT
 				available_datasets.auxiliary_variable_category = t_variable.auxiliary_variable_category
 			ELSE available_datasets.auxiliary_variable_category IS NULL END
 			)
-	)
+	),
+	now() as last_change
 FROM csv.available_datasets;
 
 alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;

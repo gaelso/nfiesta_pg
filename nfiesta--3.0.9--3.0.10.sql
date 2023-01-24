@@ -88,23 +88,37 @@ alter table @extschema@.t_auxiliary_data add constraint fkey__t_auxiliary_data__
 alter table @extschema@.t_auxiliary_data drop column variable;
 
 create unique index uidx__t_auxiliary_data__all_columns on @extschema@.t_auxiliary_data(plot, available_datasets) where is_latest = true;
+
 ---------------------------------------------------------------------------------------------------------------------------------
 
-/*alter table @extschema@.t_available_datasets add column last_change timestamp with time zone;
+alter table @extschema@.t_available_datasets disable trigger trg__available_datasets__upd;
+alter table nfiesta_test.t_available_datasets add column last_change timestamp with time zone;
 
 with w_ttd as (
-        select
+	select * from
+        (select
                 available_datasets,
                 max(value_inserted) as last_change
-        from @extschema@.t_target_data
+        from nfiesta_test.t_target_data
         group by available_datasets
-        order by available_datasets
+        order by available_datasets) as t1
+	union all
+	select * from
+        (select
+                available_datasets,
+                max(value_inserted) as last_change
+        from nfiesta_test.t_auxiliary_data
+        group by available_datasets
+        order by available_datasets) as t2
 )
 update
-        @extschema@.t_available_datasets SET last_change = w_ttd.last_change
+        nfiesta_test.t_available_datasets SET last_change = w_ttd.last_change
 from w_ttd where t_available_datasets.id = w_ttd.available_datasets;
 
-alter table @extschema@.t_available_datasets alter column last_change set not null;*/
+alter table nfiesta_test.t_available_datasets alter column last_change set not null;
+alter table @extschema@.t_available_datasets enable trigger trg__available_datasets__upd;
+
+---------------------------------------------------------------------------------------------------------------------------------
 
 -- <function name="fn_etl_import_ldsity_values" schema="extschema" src="functions/extschema/etl/fn_etl_import_ldsity_values.sql">
 --
