@@ -174,6 +174,7 @@ where c_auxiliary_variable_category.label = 'forest'
 */
 insert into nfiesta_test.t_variable_hierarchy values (9, 13, 5),(10, 14, 5); -- compare against category from different variable
 insert into nfiesta_test.t_variable_hierarchy values (11, 13, 15),(12, 14, 15); -- compare against explicit category "without distinction"
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, NULL, 13), (3, NULL, 14), (3, NULL, 15);
 /*
 with w_exist as(
 	select panel, variable, count(*)
@@ -185,9 +186,9 @@ with w_exist as(
 )
 select * from w_exist order by panel, variable;
 */
-with w_new as (
+with w_new_noads as (
 	select
-		gid, t_variable.variable
+		gid, t_panel.id as panel, t_variable.variable
 	from sdesign.f_p_plot
 	inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
@@ -195,19 +196,47 @@ with w_new as (
 	, (values (13), (14), (15)) AS t_variable (variable)
 	where t_panel.id = 3
 )
-insert into nfiesta_test.t_auxiliary_data (plot, variable, value)
-select w_new.*,
+, w_new as (
+        select 
+		w_new_noads.gid, w_new_noads.panel, w_new_noads.variable, 
+		t_available_datasets.id as available_datasets
+        from w_new_noads
+        inner join nfiesta_test.t_available_datasets on (       w_new_noads.panel               = t_available_datasets.panel and
+                                                                w_new_noads.variable            = t_available_datasets.variable)
+)
+insert into nfiesta_test.t_auxiliary_data (plot, available_datasets, value)
+select
+	w_new.gid, w_new.available_datasets, 
 	case when w_new.variable = 15 then coalesce(t_auxiliary_data.value, 0)
 	else coalesce(t_auxiliary_data.value, 0) / 2 end as value
 from w_new
-left join nfiesta_test.t_auxiliary_data on (t_auxiliary_data.plot = w_new.gid and
-	t_auxiliary_data.variable = 5)
+left join nfiesta_test.t_auxiliary_data on (t_auxiliary_data.plot = w_new.gid and t_auxiliary_data.available_datasets = (select id from nfiesta_test.t_available_datasets where panel = w_new.panel and variable = 5))
 ;
 delete from nfiesta_test.t_auxiliary_data where value = 0;
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, NULL, 13), (3, NULL, 14), (3, NULL, 15);
-update nfiesta_test.t_auxiliary_data set value = 0.7 where plot = 8994 and variable=13;
-update nfiesta_test.t_auxiliary_data set value = 0.31 where plot = 8994 and variable=14;
-update nfiesta_test.t_auxiliary_data set value = 1.1 where plot = 8994 and variable=15;
+with w_data as (
+	select t_auxiliary_data.id, t_auxiliary_data.plot, t_available_datasets.variable
+	from nfiesta_test.t_auxiliary_data
+	inner join nfiesta_test.t_available_datasets on (t_auxiliary_data.available_datasets = t_available_datasets.id)
+	where plot = 8994 and variable = 13
+)
+update nfiesta_test.t_auxiliary_data SET value = 0.7
+from w_data where t_auxiliary_data.id = w_data.id;
+with w_data as (
+	select t_auxiliary_data.id, t_auxiliary_data.plot, t_available_datasets.variable
+	from nfiesta_test.t_auxiliary_data
+	inner join nfiesta_test.t_available_datasets on (t_auxiliary_data.available_datasets = t_available_datasets.id)
+	where plot = 8994 and variable = 14
+)
+update nfiesta_test.t_auxiliary_data SET value = 0.31
+from w_data where t_auxiliary_data.id = w_data.id;
+with w_data as (
+	select t_auxiliary_data.id, t_auxiliary_data.plot, t_available_datasets.variable
+	from nfiesta_test.t_auxiliary_data
+	inner join nfiesta_test.t_available_datasets on (t_auxiliary_data.available_datasets = t_available_datasets.id)
+	where plot = 8994 and variable = 15
+)
+update nfiesta_test.t_auxiliary_data SET value = 1.1
+from w_data where t_auxiliary_data.id = w_data.id;
 with w_fnres as (
 	select nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
 )
