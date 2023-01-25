@@ -55,9 +55,9 @@ insert into nfiesta_test.c_area_domain_category values (8, 2, 'non-LČR', 'Owned
 insert into nfiesta_test.t_variable values (11,1,NULL,7,NULL),	(12,1,NULL,8,NULL);
 insert into nfiesta_test.t_variable_hierarchy values (7,11,3),(8,12,3);
 
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, 3, 7), (3, 3, 8);
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, 3, 9), (3, 3, 10);
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, 3, 11), (3, 3, 12);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 7, now()), (3, 3, 8, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 9, now()), (3, 3, 10, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 11, now()), (3, 3, 12, now());
 /*
 with w_exist as(
 	select panel, reference_year_set, variable, count(*)
@@ -177,7 +177,7 @@ where c_auxiliary_variable_category.label = 'forest'
 insert into nfiesta_test.t_variable_hierarchy values (9, 13, 5),(10, 14, 5); -- compare against category from different variable
 insert into nfiesta_test.t_variable_hierarchy values (11, 13, 15),(12, 14, 15); -- compare against explicit category "without distinction"
 
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) values (3, NULL, 13), (3, NULL, 14), (3, NULL, 15);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, NULL, 13, now()), (3, NULL, 14, now()), (3, NULL, 15, now());
 /*
 with w_exist as(
 	select panel, variable, count(*)
@@ -342,5 +342,5 @@ values
 (14, 17, 10);
 
 --select * from nfiesta_test.t_available_datasets order by variable;
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable) 
-values (3,3,16);
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) 
+values (3,3,16, now());

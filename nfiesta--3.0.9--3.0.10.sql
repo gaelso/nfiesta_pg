@@ -673,8 +673,8 @@ begin
 				select panel, reference_year_set, variable from @extschema@.t_available_datasets
 				)
 		,w9 as	(
-				insert into @extschema@.t_available_datasets(panel,reference_year_set,variable)
-				select w8.panel, w8.reference_year_set, w8.variable from w8
+				insert into @extschema@.t_available_datasets(panel,reference_year_set,variable,last_change)
+				select w8.panel, w8.reference_year_set, w8.variable, now() from w8
 				order by w8.panel, w8.reference_year_set, w8.variable
 				returning t_available_datasets.id, t_available_datasets.panel, t_available_datasets.reference_year_set, t_available_datasets.variable
 				)
