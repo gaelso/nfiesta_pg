@@ -1029,7 +1029,7 @@ BEGIN
 	--raise notice 'variables: %',  _array_text_v;
 	--raise notice 'plots: %',  _array_text_p;
 	_complete_query := '
-with w_plot_var as not materialized (
+with w_plot_var as materialized (
 	with w_plot_panel as (
 		select
 			f_p_plot.gid as plot, t_panel.id as panel 
