@@ -56,7 +56,7 @@ BEGIN
 	--raise notice 'variables: %',  _array_text_v;
 	--raise notice 'plots: %',  _array_text_p;
 	_complete_query := '
-with w_plot_var as not materialized (
+with w_plot_var as materialized (
 	select
 		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.panel, t_available_datasets.reference_year_set,
 		coalesce(t_target_data.value, 0) as value
