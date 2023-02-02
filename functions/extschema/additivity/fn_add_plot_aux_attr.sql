@@ -38,7 +38,7 @@ BEGIN
 	_array_text := concat(quote_literal(variables::text), '::integer[]');
 	--raise notice 'variables: %',  _array_text;
 	_complete_query := '
-with w_plot_var as not materialized (
+with w_plot_var as materialized (
 	select
 		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.panel,
 		coalesce(t_auxiliary_data.value, 0) as value
