@@ -11,6 +11,31 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
+CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER AS $src$
+    DECLARE
+    BEGIN
+        IF (TG_OP = 'DELETE' or TG_OP = 'UPDATE' or TG_OP = 'INSERT') THEN
+		IF (TG_TABLE_NAME = 't_target_data' or TG_TABLE_NAME = 't_auxiliary_data') THEN
+			with w_data as (
+				select 
+					available_datasets, max(value_inserted) as max_val_ins
+				from trans_table
+				group by available_datasets
+			)
+			update @extschema@.t_available_datasets 
+			set last_change = w_data.max_val_ins
+			from w_data
+			where t_available_datasets.id = w_data.available_datasets
+			;
+		ELSE
+			RAISE EXCEPTION 'fn_update_last_change -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
+		END IF;
+	ELSE
+		RAISE EXCEPTION 'fn_update_last_change -- trigger operation not known: %', TG_OP;
+	END IF;
+        RETURN NULL; -- result is ignored since this is an AFTER trigger
+    END;
+$src$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER AS $src$
     DECLARE
@@ -133,23 +158,47 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
     END;
 $src$ LANGUAGE plpgsql;
 
+---------------------------------------------
+
 DROP TRIGGER trg__target_data__ins ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__ins
     AFTER INSERT ON @extschema@.t_target_data
     REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
 DROP TRIGGER trg__target_data__upd ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__upd
     AFTER UPDATE ON @extschema@.t_target_data
     REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
 DROP TRIGGER trg__target_data__del ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__del
     AFTER DELETE ON @extschema@.t_target_data
     REFERENCING OLD TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+
+---------------------------------------------
+/* 
+DROP TRIGGER trg__auxiliary_data__ins ON @extschema@.t_auxiliary_data;
+CREATE TRIGGER trg__auxiliary_data__ins
+    AFTER INSERT ON @extschema@.t_auxiliary_data
+    REFERENCING NEW TABLE AS trans_table
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+
+DROP TRIGGER trg__auxiliary_data__upd ON @extschema@.t_auxiliary_data;
+CREATE TRIGGER trg__auxiliary_data__upd
+    AFTER UPDATE ON @extschema@.t_auxiliary_data
+    REFERENCING NEW TABLE AS trans_table
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+
+DROP TRIGGER trg__auxiliary_data__del ON @extschema@.t_auxiliary_data;
+CREATE TRIGGER trg__auxiliary_data__del
+    AFTER DELETE ON @extschema@.t_auxiliary_data
+    REFERENCING OLD TABLE AS trans_table
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+*/
+---------------------------------------------
 
 DROP TRIGGER trg__available_datasets__ins ON @extschema@.t_available_datasets;
 CREATE TRIGGER trg__available_datasets__ins
