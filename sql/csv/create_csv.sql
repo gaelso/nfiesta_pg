@@ -84,10 +84,9 @@ CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 	INNER JOIN sdesign.t_stratum ON t_stratum.id = t2.stratum
 	INNER JOIN sdesign.t_strata_set ON t_strata_set.id = t_stratum.strata_set
 	INNER JOIN sdesign.c_country ON c_country.id = t_strata_set.country
-	order by 
-		c_country.id, t_strata_set.strata_set, t_stratum.stratum, t2.panel, t4.reference_year_set, 
-		t3.target_variable, t5.sub_population, t3.sub_population_category, t6.area_domain, 
-		t3.area_domain_category,  t7.auxiliary_variable, t3.auxiliary_variable_category	
+	ORDER BY
+		c_country.id, t_strata_set.strata_set, t_stratum.stratum, t2.panel, t4.reference_year_set, t3.target_variable, t5.sub_population, 
+		t3.sub_population_category, t6.area_domain, t3.area_domain_category, t7.auxiliary_variable, t3.auxiliary_variable_category
 );
 
 \set afile :srcdir '/sql/csv/available_datasets.csv'
