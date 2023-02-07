@@ -537,7 +537,7 @@ select id, variable, variable_superior from nfiesta_test.t_variable_hierarchy or
 
 
 -- check_t_available_datasets
-select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by id;
+select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
 
 
 -- check_t_target_data 
@@ -616,7 +616,7 @@ select (nfiesta_test.fn_etl_import_ldsity_values(w2.res)) from w2;
 	
 	
 -- check_t_available_datasets
-select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by id;
+select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
 
 
 -- check_t_target_data 
