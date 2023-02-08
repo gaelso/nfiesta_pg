@@ -796,7 +796,7 @@ grant execute on function @extschema@.fn_etl_import_ldsity_values(json, double p
 
 -- </function>
 
--- <function name="fn_check_t_target_data" schema="extschema" src="functions/extschema/fn_check_t_target_data.sql">
+-- <function name="fn_add_triggers" schema="extschema" src="functions/extschema/additivity/fn_add_triggers.sql">
 --
 -- Copyright 2021, 2022 ÚHÚL
 --
