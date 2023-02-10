@@ -162,17 +162,17 @@ CREATE TRIGGER trg__auxiliary_data__del
 */
 ---------------------------------------------
 
-CREATE TRIGGER trg__available_datasets__ins
+CREATE CONSTRAINT TRIGGER trg__available_datasets__ins
     AFTER INSERT ON @extschema@.t_available_datasets
-    REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_launch_add_check();
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
 
-CREATE TRIGGER trg__available_datasets__upd
+CREATE CONSTRAINT TRIGGER trg__available_datasets__upd
     AFTER UPDATE ON @extschema@.t_available_datasets
-    REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_launch_add_check();
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
 
-CREATE TRIGGER trg__available_datasets__del
+CREATE CONSTRAINT TRIGGER trg__available_datasets__del
     AFTER DELETE ON @extschema@.t_available_datasets
-    REFERENCING OLD TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_launch_add_check();
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
