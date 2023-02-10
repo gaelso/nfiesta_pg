@@ -49,41 +49,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
 		_errp json;
     BEGIN
         IF (TG_OP = 'DELETE' or TG_OP = 'UPDATE' or TG_OP = 'INSERT') THEN
-			IF (TG_TABLE_NAME = 't_target_data') THEN
-				with w_vars_add_set as (
-						select array_prepend(node, edges) as vs
-					from trans_table
-					inner join @extschema@.t_available_datasets on (trans_table.available_datasets = t_available_datasets.id)
-					inner join @extschema@.v_variable_hierarchy_plot
-						on ((t_available_datasets.variable 		= v_variable_hierarchy_plot.node
-							or t_available_datasets.variable 	= any (v_variable_hierarchy_plot.edges))
-						and t_available_datasets.panel 			= v_variable_hierarchy_plot.panel
-						and t_available_datasets.reference_year_set 	= v_variable_hierarchy_plot.reference_year_set
-						)
-				)
-				, w_vars_add_set_un as (
-						select unnest(vs) as v from w_vars_add_set
-				)
-				
-				select 
-					array_agg(distinct v)						into _vars_add_set	
-				from w_vars_add_set_un;
-
-				select 
-					array_agg(distinct t_available_datasets.variable)		into _vars		
-				from trans_table
-				inner join @extschema@.t_available_datasets on (trans_table.available_datasets = t_available_datasets.id);
-				
-				select 
-					array_agg(distinct plot) 					into _plots		
-				from trans_table;
-				
-				select 
-					array_agg(distinct t_available_datasets.reference_year_set) 	into _refyearsets	
-				from trans_table
-				inner join @extschema@.t_available_datasets on (trans_table.available_datasets = t_available_datasets.id);
-
-			ELSIF (TG_TABLE_NAME = 't_available_datasets') THEN
+			IF (TG_TABLE_NAME = 't_available_datasets') THEN
 				with w_vars_add_set as (
 						select array_prepend(node, edges) as vs
 					from trans_table
@@ -112,7 +78,6 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
 			ELSE
 				RAISE EXCEPTION 'fn_launch_add_check -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
 			END IF;
-
 
 			if _vars_add_set is not null then
 				--raise notice '%		fn_launch_add_check -- % -- % -- CHECK START -- select target_data.fn_add_plot_target_attr(%, %, %, %, %);', clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP, _vars_add_set, _plots, _refyearsets, 1e-6, true;
