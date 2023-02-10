@@ -796,6 +796,8 @@ grant execute on function @extschema@.fn_etl_import_ldsity_values(json, double p
 
 -- </function>
 
+drop function nfiesta_test.fn_check_t_target_data() cascade;
+
 -- <function name="fn_add_triggers" schema="extschema" src="functions/extschema/additivity/fn_add_triggers.sql">
 --
 -- Copyright 2021, 2022 ÚHÚL
@@ -810,6 +812,8 @@ grant execute on function @extschema@.fn_etl_import_ldsity_values(json, double p
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
+
+--drop function @extschema@.fn_update_last_change() cascade;
 CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER AS $src$
     DECLARE
     BEGIN
@@ -836,7 +840,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER A
     END;
 $src$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER AS $src$
+--drop function @extschema@.fn_launch_add_check() cascade;
+CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS $src$
     DECLARE
 		_vars int[];
 		_vars_add_set int[];
@@ -906,12 +911,12 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 					;
 				select array_agg(distinct reference_year_set) 	into _refyearsets 		from trans_table;
 			ELSE
-				RAISE EXCEPTION 'fn_check_t_target_data -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
+				RAISE EXCEPTION 'fn_launch_add_check -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
 			END IF;
 
 
 			if _vars_add_set is not null then
-				--raise notice '%		fn_check_t_target_data -- % -- % -- CHECK START -- select target_data.fn_add_plot_target_attr(%, %, %, %, %);', clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP, _vars_add_set, _plots, _refyearsets, 1e-6, true;
+				--raise notice '%		fn_launch_add_check -- % -- % -- CHECK START -- select target_data.fn_add_plot_target_attr(%, %, %, %, %);', clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP, _vars_add_set, _plots, _refyearsets, 1e-6, true;
 				
 				with w_err as (
 					select @extschema@.fn_add_plot_target_attr(_vars_add_set, _plots, _refyearsets, 1e-6, true) as fn_err
@@ -934,24 +939,24 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_check_t_target_data() RETURNS TRIGGER 
 					from w_err_t
 				)
 				select json_agg(errj) into _errp from w_err_json;
-				--raise notice '%		fn_check_t_target_data -- % -- % -- CHECK STOP', clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP;
+				--raise notice '%		fn_launch_add_check -- % -- % -- CHECK STOP', clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP;
 
 				IF
 					(json_array_length(_errp) > 0)
-					THEN RAISE EXCEPTION 'fn_check_t_target_data -- % -- % -- plot level local densities are not additive:
+					THEN RAISE EXCEPTION 'fnlaunch_add_check -- % -- % -- plot level local densities are not additive:
 						checked variables: %, variables in additivity set: %, checked plots: %,
 						found err plots: 
 						%', TG_TABLE_NAME, TG_OP, _vars, _vars_add_set, _plots, jsonb_pretty(_errp::jsonb);
 				END IF;
 			else
-				RAISE WARNING 'fn_check_t_target_data -- % -- % -- additivity check was skiped:
+				RAISE WARNING 'fn_launch_add_check -- % -- % -- additivity check was skiped:
 						* 0 rows edited (last line displays no plots)
 						* corresponding variable hierarchy not found (last line displays no variables in additivity set)
 						checked variables: %, variables in additivity set: %, checked plots: %,'
 						, TG_TABLE_NAME, TG_OP, _vars, _vars_add_set, _plots;
 			end if;
 	ELSE
-		RAISE EXCEPTION 'fn_check_t_target_data -- trigger operation not known: %', TG_OP;
+		RAISE EXCEPTION 'fn_launch_add_check -- trigger operation not known: %', TG_OP;
 	END IF;
         RETURN NULL; -- result is ignored since this is an AFTER trigger
     END;
@@ -959,19 +964,16 @@ $src$ LANGUAGE plpgsql;
 
 ---------------------------------------------
 
-DROP TRIGGER trg__target_data__ins ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__ins
     AFTER INSERT ON @extschema@.t_target_data
     REFERENCING NEW TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
-DROP TRIGGER trg__target_data__upd ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__upd
     AFTER UPDATE ON @extschema@.t_target_data
     REFERENCING NEW TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
-DROP TRIGGER trg__target_data__del ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__del
     AFTER DELETE ON @extschema@.t_target_data
     REFERENCING OLD TABLE AS trans_table
@@ -979,19 +981,16 @@ CREATE TRIGGER trg__target_data__del
 
 ---------------------------------------------
 /* 
-DROP TRIGGER trg__auxiliary_data__ins ON @extschema@.t_auxiliary_data;
 CREATE TRIGGER trg__auxiliary_data__ins
     AFTER INSERT ON @extschema@.t_auxiliary_data
     REFERENCING NEW TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
-DROP TRIGGER trg__auxiliary_data__upd ON @extschema@.t_auxiliary_data;
 CREATE TRIGGER trg__auxiliary_data__upd
     AFTER UPDATE ON @extschema@.t_auxiliary_data
     REFERENCING NEW TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
-DROP TRIGGER trg__auxiliary_data__del ON @extschema@.t_auxiliary_data;
 CREATE TRIGGER trg__auxiliary_data__del
     AFTER DELETE ON @extschema@.t_auxiliary_data
     REFERENCING OLD TABLE AS trans_table
@@ -999,23 +998,20 @@ CREATE TRIGGER trg__auxiliary_data__del
 */
 ---------------------------------------------
 
-DROP TRIGGER trg__available_datasets__ins ON @extschema@.t_available_datasets;
 CREATE TRIGGER trg__available_datasets__ins
     AFTER INSERT ON @extschema@.t_available_datasets
     REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_launch_add_check();
 
-DROP TRIGGER trg__available_datasets__upd ON @extschema@.t_available_datasets;
 CREATE TRIGGER trg__available_datasets__upd
     AFTER UPDATE ON @extschema@.t_available_datasets
     REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_launch_add_check();
 
-DROP TRIGGER trg__available_datasets__del ON @extschema@.t_available_datasets;
 CREATE TRIGGER trg__available_datasets__del
     AFTER DELETE ON @extschema@.t_available_datasets
     REFERENCING OLD TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_check_t_target_data();
+    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_launch_add_check();
 
 -- </function>
 
