@@ -207,7 +207,7 @@ w1 as	(
 			'variables',w5.variables
 			) as res from w5
 		)
-select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w6;
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables('cs',w6.res))::jsonb) from w6;
 	
 
 -- check_VARIABLES => ETL process continues
@@ -280,7 +280,7 @@ w1 as	(
 			'variables',w5.variables
 			) as res from w5
 		)
-select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w6;
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables('cs',w6.res))::jsonb) from w6;
 
 
 -- get_AREA_DOMAINS
