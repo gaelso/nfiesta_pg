@@ -146,6 +146,7 @@ json_build_object
 
 
 -- check_VARIABLES => etl process is stopped
+-- CS
 with
 w1 as	(
 		select 'NFRD11- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
@@ -207,10 +208,77 @@ w1 as	(
 			'variables',w5.variables
 			) as res from w5
 		)
-select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w6;
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res,'cs'::varchar))::jsonb) from w6;
+
+
+-- check_VARIABLES => etl process is stopped
+-- EN
+with
+w1 as	(
+		select 'NFRD11- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD13- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD14- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set
+		)
+,w2 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'panel',  w1.panel,
+					'reference_year_set',  w1.reference_year_set
+					)
+				) as res from w1
+		)
+,w3 as	(
+		select
+				'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc,
+				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+			union all
+		select
+				'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'les podle SLHP'::varchar as vadc, 'null'::varchar as vspc,
+				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+			union all
+		select
+				'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'neles podle SLHP'::varchar as vadc, 'null'::varchar as vspc,
+				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+		)
+,w4 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'area_domain',  w3.vad,
+					'sub_population',  w3.vsp,
+					'area_domain_category', w3.vadc,
+					'sub_population_category', w3.vspc,
+					'area_domain_etl_id', w3.vad_id,
+					'sub_population_etl_id', w3.vsp_id,
+					'area_domain_category_etl_id', w3.vadc_id,
+					'sub_population_category_etl_id', w3.vspc_id
+					)
+				) as res from w3
+		)
+,w5 as	(
+		select
+				'CZ' as country,
+				1 as target_variable,
+				w2.res as panels_and_reference_year_sets,
+				w4.res as variables
+		from
+				w2 inner join w4 on w2.id = w4.id
+		)
+,w6 as	(
+		select json_build_object
+			(
+			'panels_and_reference_year_sets', w5.panels_and_reference_year_sets,								
+			'country',w5.country,
+			'target_variable',w5.target_variable,								
+			'variables',w5.variables
+			) as res from w5
+		)
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res,'en'::varchar))::jsonb) from w6;
 	
 
 -- check_VARIABLES => ETL process continues
+-- CS
 with
 w1 as	(
 		select 'NFRD11- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
@@ -280,7 +348,81 @@ w1 as	(
 			'variables',w5.variables
 			) as res from w5
 		)
-select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res))::jsonb) from w6;
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res,'cs'::varchar))::jsonb) from w6;
+
+
+-- check_VARIABLES => ETL process continues
+-- EN
+with
+w1 as	(
+		select 'NFRD11- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD13- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set union all
+		select 'NFRD14- 1plot, s2a' as panel, '2011 - 2015' as reference_year_set
+		)
+,w2 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'panel',  w1.panel,
+					'reference_year_set',  w1.reference_year_set
+					)
+				) as res from w1
+		)
+,w3 as	(
+		select
+				'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc,
+				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+			union all
+		select
+				'land register according to SFMPG area' as vad, 'null'::varchar as vsp, 'SFMPG forest'::varchar as vadc, 'null'::varchar as vspc,
+				3::integer as vad_id, 0::integer as vsp_id, 7::integer as vadc_id, 0::integer as vspc_id
+			union all
+		select
+				'land register according to SFMPG area' as vad, 'null'::varchar as vsp, 'SFMPG non-forest'::varchar as vadc, 'null'::varchar as vspc,
+				3::integer as vad_id, 0::integer as vsp_id, 8::integer as vadc_id, 0::integer as vspc_id
+			union all
+		select
+			'land registry' as vad, 'null'::varchar as vsp, 'forest' as vadc, 'null'::varchar as vspc,
+			0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+		union all
+		select
+			'land registry' as vad, 'null'::varchar as vsp, 'non-forest' as vadc, 'null'::varchar as vspc,
+			0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+		)	
+,w4 as	(
+		select 1 as id,
+		json_agg(json_build_object
+					(
+					'area_domain',  w3.vad,
+					'sub_population',  w3.vsp,
+					'area_domain_category', w3.vadc,
+					'sub_population_category', w3.vspc,
+					'area_domain_etl_id', w3.vad_id,
+					'sub_population_etl_id', w3.vsp_id,
+					'area_domain_category_etl_id', w3.vadc_id,
+					'sub_population_category_etl_id', w3.vspc_id
+					)
+				) as res from w3
+		)
+,w5 as	(
+		select
+				'CZ' as country,
+				1 as target_variable,
+				w2.res as panels_and_reference_year_sets,
+				w4.res as variables
+		from
+				w2 inner join w4 on w2.id = w4.id
+		)
+,w6 as	(
+		select json_build_object
+			(
+			'panels_and_reference_year_sets', w5.panels_and_reference_year_sets,								
+			'country',w5.country,
+			'target_variable',w5.target_variable,								
+			'variables',w5.variables
+			) as res from w5
+		)
+select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w6.res,'en'::varchar))::jsonb) from w6;
 
 
 -- get_AREA_DOMAINS

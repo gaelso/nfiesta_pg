@@ -12,13 +12,14 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_check_variables(json)
+-- Function: @extschema@.fn_etl_check_variables(json, character varying)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_check_variables(json) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_check_variables(json, character varying) CASCADE;
 
 create or replace function @extschema@.fn_etl_check_variables
 (
-	_variables	json
+	_variables	json,
+	_national_language	character varying(2) default 'en'::character varying(2)
 )
 returns json
 as
@@ -30,9 +31,14 @@ declare
 		_refyearset2panel_mapping					integer[];
 		_res										json;
 begin
+		if _national_language is null
+		then
+			raise exception 'Error 01: fn_etl_check_variables: Input argument _national_language must not by NULL!';
+		end if;
+
 		if _variables is null
 		then
-			raise exception 'Error 01: fn_etl_check_variables: Input argument _variables must not by NULL!';
+			raise exception 'Error 02: fn_etl_check_variables: Input argument _variables must not by NULL!';
 		end if;
 
 		_country := (_variables->>'country')::varchar;
@@ -163,10 +169,14 @@ begin
 					t1.target_variable,
 					t1.sub_population_category,
 					t1.area_domain_category,
-					coalesce(t2.label_en,'null'::varchar) as spc_label,
-					coalesce(t3.label_en,'null'::varchar) as adc_label,
-					coalesce(t4.label_en,'null'::varchar) as spt_label,
-					coalesce(t5.label_en,'null'::varchar) as adt_label,
+					coalesce(t2.label,'null'::varchar) as spc_label,
+					coalesce(t3.label,'null'::varchar) as adc_label,
+					coalesce(t4.label,'null'::varchar) as spt_label,
+					coalesce(t5.label,'null'::varchar) as adt_label,
+					coalesce(t2.label_en,'null'::varchar) as spc_label_en,
+					coalesce(t3.label_en,'null'::varchar) as adc_label_en,
+					coalesce(t4.label_en,'null'::varchar) as spt_label_en,
+					coalesce(t5.label_en,'null'::varchar) as adt_label_en,					
 					t2.id as spc_id,
 					t3.id as adc_id,
 					t4.id as spt_id,
@@ -180,7 +190,7 @@ begin
 				order by t1.id 
 				)
 		,w4 as	(
-				select distinct spt_label, spc_label, adt_label, adc_label, spc_id, adc_id, spt_id, adt_id from w3
+				select distinct spt_label, spc_label, adt_label, adc_label, spt_label_en, spc_label_en, adt_label_en, adc_label_en, spc_id, adc_id, spt_id, adt_id from w3
 				)
 		,w5 as	(-- list of attribute variables for target variable [target DB]
 				select
@@ -189,10 +199,14 @@ begin
 						spc_label,
 						adt_label,
 						adc_label,
-						string_to_array(spt_label,';') as spt_label_array,
-						string_to_array(spc_label,';') as spc_label_array,
-						string_to_array(adt_label,';') as adt_label_array,
-						string_to_array(adc_label,';') as adc_label_array,
+						spt_label_en,
+						spc_label_en,
+						adt_label_en,
+						adc_label_en,
+						string_to_array(spt_label_en,';') as spt_label_en_array,
+						string_to_array(spc_label_en,';') as spc_label_en_array,
+						string_to_array(adt_label_en,';') as adt_label_en_array,
+						string_to_array(adc_label_en,';') as adc_label_en_array,
 						case when spt_id is null then 0 else spt_id end as spt_id,
 						case when spc_id is null then 0 else spc_id end as spc_id,
 						case when adt_id is null then 0 else adt_id end as adt_id,
@@ -211,10 +225,10 @@ begin
 				)
 		,w7 as	(
 				select
-						string_to_array((s->>'sub_population')::varchar,';')			as vsp,
-						string_to_array((s->>'sub_population_category')::varchar,';')	as vspc,
-						string_to_array((s->>'area_domain')::varchar,';')				as vad,
-						string_to_array((s->>'area_domain_category')::varchar,';')		as vadc,
+						string_to_array((s->>'sub_population')::varchar,';')			as vsp,			-- EN
+						string_to_array((s->>'sub_population_category')::varchar,';')	as vspc,		-- EN
+						string_to_array((s->>'area_domain')::varchar,';')				as vad,			-- EN
+						string_to_array((s->>'area_domain_category')::varchar,';')		as vadc,		-- EN
 						(s->>'sub_population_etl_id')::integer							as vsp_id,
 						(s->>'sub_population_category_etl_id')::integer					as vspc_id,
 						(s->>'area_domain_etl_id')::integer								as vad_id,
@@ -250,23 +264,69 @@ begin
 						w9 left join w7
 				on
 					(
-					@extschema@.fn_etl_array_compare(w9.spt_label_array,w7.vsp)  and
-					@extschema@.fn_etl_array_compare(w9.spc_label_array,w7.vspc) and
-					@extschema@.fn_etl_array_compare(w9.adt_label_array,w7.vad)  and
-					@extschema@.fn_etl_array_compare(w9.adc_label_array,w7.vadc)
+					@extschema@.fn_etl_array_compare(w9.spt_label_en_array,w7.vsp)  and
+					@extschema@.fn_etl_array_compare(w9.spc_label_en_array,w7.vspc) and
+					@extschema@.fn_etl_array_compare(w9.adt_label_en_array,w7.vad)  and
+					@extschema@.fn_etl_array_compare(w9.adc_label_en_array,w7.vadc)
 					)
 				)
 		select
-				json_agg(json_build_object(
-					'sub_population', w10.spt_label,
-					'sub_population_category', w10.spc_label,
-					'area_domain', w10.adt_label,
-					'area_domain_category',	w10.adc_label))
+				case
+				when _national_language = 'en'
+				then
+					json_build_object
+									(
+									'en',json_agg(json_build_object
+											(
+											'sub_population', w10.spt_label_en,
+											'sub_population_category', w10.spc_label_en,
+											'area_domain', w10.adt_label_en,
+											'area_domain_category',	w10.adc_label_en
+											))
+									)
+
+				else
+					json_build_object
+									(
+									_national_language,json_agg(json_build_object
+																(
+																'sub_population', w10.spt_label,
+																'sub_population_category', w10.spc_label,
+																'area_domain', w10.adt_label,
+																'area_domain_category',	w10.adc_label
+																))
+									,
+									'en',json_agg(json_build_object
+											(
+											'sub_population', w10.spt_label_en,
+											'sub_population_category', w10.spc_label_en,
+											'area_domain', w10.adt_label_en,
+											'area_domain_category',	w10.adc_label_en
+											))
+									)
+				end				
 		from
 				w10 where is_missing = true
 		into
 				_res;
-	
+
+		if _national_language = 'en'::varchar
+		then
+				if ((_res)->>'en') is null
+				then
+					_res := null::json;
+				else
+					_res := _res;
+				end if;
+		else
+				if (((_res)->>'cs') is null or ((_res)->>'en') is null)
+				then
+					_res := null::json;
+				else
+					_res := _res;
+				end if;
+		end if;
+		
 		return _res;
 end;
 $$
@@ -275,7 +335,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_check_variables(json) is
+comment on function @extschema@.fn_etl_check_variables(json, character varying) is
 'Function checks that input variables are contained in target database.';
 
-grant execute on function @extschema@.fn_etl_check_variables(json) to public;
+grant execute on function @extschema@.fn_etl_check_variables(json, character varying) to public;
