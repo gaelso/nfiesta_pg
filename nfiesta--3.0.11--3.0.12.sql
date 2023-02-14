@@ -31,14 +31,14 @@ DROP FUNCTION IF EXISTS @extschema@.fn_etl_check_variables(json) CASCADE;
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_check_variables(character varying, json)
+-- Function: @extschema@.fn_etl_check_variables(json, character varying)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_check_variables(character varying, json) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_check_variables(json, character varying) CASCADE;
 
 create or replace function @extschema@.fn_etl_check_variables
 (
-	_national_language	character varying(2) default 'en'::character varying(2),
-	_variables	json
+	_variables	json,
+	_national_language	character varying(2) default 'en'::character varying(2)
 )
 returns json
 as
@@ -328,7 +328,24 @@ begin
 				w10 where is_missing = true
 		into
 				_res;
-	
+
+		if _national_language = 'en'::varchar
+		then
+				if ((_res)->>'en') is null
+				then
+					_res := null::json;
+				else
+					_res := _res;
+				end if;
+		else
+				if (((_res)->>'cs') is null or ((_res)->>'en') is null)
+				then
+					_res := null::json;
+				else
+					_res := _res;
+				end if;
+		end if;
+		
 		return _res;
 end;
 $$
@@ -337,8 +354,8 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_check_variables(character varying, json) is
+comment on function @extschema@.fn_etl_check_variables(json, character varying) is
 'Function checks that input variables are contained in target database.';
 
-grant execute on function @extschema@.fn_etl_check_variables(character varying, json) to public;
+grant execute on function @extschema@.fn_etl_check_variables(json, character varying) to public;
 -- </function>
