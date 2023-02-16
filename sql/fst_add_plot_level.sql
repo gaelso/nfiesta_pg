@@ -1,6 +1,12 @@
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__pr_upd;
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__ch_upd;
+
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__del;
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__ins;
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__upd;
+alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__del;
+alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
+alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__upd;
 
 alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__del;
 alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
@@ -257,13 +263,19 @@ from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, variable;
 
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__del;
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__pr_upd;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__ch_upd;
 
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
+alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__del;
+alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
+alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__upd;
+
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__del;
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
 
 ---------------------------------------------------------------------------------------
 
