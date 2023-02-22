@@ -985,16 +985,14 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
 				from w_vars_add_set_un;
 				------------------ _plots
 				select 
-					array_agg(distinct t_target_data.plot)	into _plots		
+					array_agg(distinct f_p_plot.gid)	into _plots		
 				from @extschema@.t_available_datasets
-				inner join @extschema@.t_target_data on (t_target_data.available_datasets = t_available_datasets.id)
-				where t_available_datasets.id = new.id
-				--and t_target_data.value_inserted >= old.last_change
-				and t_target_data.is_latest;
-				/*raise notice '%		fn_launch_add_check -- % -- % -- PLOTS: old.last_change %, new.last_change %', 
-					clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', 
-					TG_TABLE_NAME, TG_OP, 
-					new.last_change, old.last_change;*/
+				inner join sdesign.t_panel 				on (t_panel.id = t_available_datasets.panel)
+				inner join sdesign.cm_cluster2panel_mapping 		on (t_panel.id = cm_cluster2panel_mapping.panel)
+				inner join sdesign.t_cluster 				on (t_cluster.id = cm_cluster2panel_mapping.cluster)
+				inner join sdesign.t_cluster_configuration 		on (t_panel.cluster_configuration = t_cluster_configuration.id)
+				inner join sdesign.cm_plot2cluster_config_mapping 	on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
+				inner join sdesign.f_p_plot 				on (f_p_plot.cluster = t_cluster.id and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
 				------------------ _refyearsets
 				select 
 					array_agg(distinct reference_year_set) into _refyearsets 
@@ -1032,7 +1030,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
 					clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP;*/
 				IF
 					(json_array_length(_errp) > 0)
-					THEN RAISE EXCEPTION 'fnlaunch_add_check -- % -- % -- plot level local densities are not additive:
+					THEN RAISE EXCEPTION 'fn_launch_add_check -- % -- % -- plot level local densities are not additive:
 						variables in additivity set: %, checked plots: %, refyearsets: %,
 						found err plots: 
 						%', TG_TABLE_NAME, TG_OP, _vars_add_set, _plots, _refyearsets, 
