@@ -22,7 +22,14 @@ variable_denominator 	integer
 )
 AS
 $function$
+DECLARE
+_denom_var4query	integer[];
 BEGIN
+	IF _num_var IS NULL
+	THEN
+		RAISE EXCEPTION 'Given array of numerator variables is NULL!';
+	END IF;
+
 	IF (SELECT count(*) FROM @extschema@.t_variable WHERE array[id] <@ _num_var) != array_length(_num_var,1)
 	THEN
 		RAISE EXCEPTION 'Not all of numerator variables are present in table t_variable.';
@@ -36,6 +43,11 @@ BEGIN
 	IF array_length(_num_var,1) < array_length(_denom_var,1)
 	THEN
 		RAISE EXCEPTION 'Given array of denominator variables must be shorter (or equal) then given array of numerator variables.';
+	END IF;
+
+	IF _denom_var IS NULL
+	THEN _denom_var4query := _num_var;
+	ELSE _denom_var4query := _denom_var;
 	END IF;
 
 	RETURN QUERY EXECUTE
@@ -80,7 +92,7 @@ BEGIN
 		SELECT t1.var AS denom, t1.var AS num
 		FROM unnest($1) AS t1(var)
 	)
-	SELECT DISTINCT t1.num, t1.denom --, t3.label AS lab_denom, t5.label AS lab_num
+	SELECT DISTINCT t1.num, CASE WHEN $3 IS NOT NULL THEN t1.denom ELSE NULL::int END AS denom --, t3.label AS lab_denom, t5.label AS lab_num
 	FROM w_final AS t1
 	INNER JOIN @extschema@.t_variable AS t2
 	ON t1.denom = t2.id
@@ -90,10 +102,9 @@ BEGIN
 	ON t1.num = t4.id
 	LEFT JOIN @extschema@.c_sub_population_category AS t5
 	ON t4.sub_population_category = t5.id
-	ORDER BY t1.denom, t1.num;
+	ORDER BY denom, t1.num;
 	'
-	USING _denom_var, _num_var;
-
+	USING _denom_var4query, _num_var, _denom_var;
 
 END;
 $function$
