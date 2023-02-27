@@ -1,3 +1,5 @@
+-------------------------------------------------------------------------PREPARE TEST HIERARCHIES--------------------------------------------------------
+
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__pr_upd;
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__ch_upd;
 
@@ -12,6 +14,8 @@ alter table nfiesta_test.t_available_datasets disable trigger trg__available_dat
 alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
 alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__upd;
 
+-------------------------------------------------------------------------TARGET LOCAL DENSITY
+
 with w_fnres as (
 	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
 )
@@ -23,6 +27,7 @@ from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
+-------------------------------------------------PLOT 8994
 with w_data as (
 	select t_target_data.id, t_target_data.plot, t_available_datasets.reference_year_set, t_available_datasets.variable
 	from nfiesta_test.t_target_data
@@ -64,21 +69,6 @@ insert into nfiesta_test.t_variable_hierarchy values (7,11,3),(8,12,3);
 insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 7, now()), (3, 3, 8, now());
 insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 9, now()), (3, 3, 10, now());
 insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 11, now()), (3, 3, 12, now());
-/*
-with w_exist as(
-	select panel, reference_year_set, variable, count(*)
-	from nfiesta_test.t_target_data
-	inner join sdesign.f_p_plot ON f_p_plot.gid = t_target_data.plot
-	inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster
-	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.cluster = t_cluster.id
-	group by panel, reference_year_set, variable
-)
-select cm_refyearset2panel_mapping.*, variable, count
-from sdesign.cm_refyearset2panel_mapping
-full join w_exist on (cm_refyearset2panel_mapping.panel = w_exist.panel
-	and cm_refyearset2panel_mapping.reference_year_set = w_exist.reference_year_set)
- order by panel, reference_year_set, variable;
-*/
 
 with w_new_noads as (
         select
@@ -112,43 +102,8 @@ left join nfiesta_test.t_target_data on (t_target_data.plot = w_new.gid and t_ta
 
 delete from nfiesta_test.t_target_data where value = 0;
 
-with w_data as (
-	select t_target_data.id, t_target_data.plot, t_available_datasets.reference_year_set, t_available_datasets.variable
-	from nfiesta_test.t_target_data
-	inner join nfiesta_test.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
-	where plot = 9120 and reference_year_set = 3 and variable = 7
-)
-update nfiesta_test.t_target_data SET value = 0.8
-from w_data where t_target_data.id = w_data.id;
 
-with w_data as (
-	select t_target_data.id, t_target_data.plot, t_available_datasets.reference_year_set, t_available_datasets.variable
-	from nfiesta_test.t_target_data
-	inner join nfiesta_test.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
-	where plot = 9120 and reference_year_set = 3 and variable = 8
-)
-update nfiesta_test.t_target_data SET value = 0.19
-from w_data where t_target_data.id = w_data.id;
-
---set node sum to 0
-/*delete from nfiesta_test.t_target_data where plot = 17 and reference_year_set= 2 and variable=1;
-insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable)
-values
-(17,-1,2,7),
-(17,0.99,2,8);*/
-
-with w_fnres as (
-	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
-)
-select plot, reference_year_set,
-	variable, round(ldsity::numeric, 10) as ldsity,
-	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
-	round(diff::numeric, 10) as diff
-from (select (res).* from w_fnres) as foo
-where diff > 0.0001 or diff is null
-order by plot, reference_year_set, variable;
-
-------------------------------------------
+-------------------------------------------------------------------------AUXILIARY LOCAL DENSITY
 
 with w_fnres as (
 	select nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
@@ -165,36 +120,10 @@ insert into nfiesta_test.c_auxiliary_variable values (2, 'f-a-z', 'forest altitu
 insert into nfiesta_test.c_auxiliary_variable_category values (3, 2, 'forest-low', 'forest in lowlands');
 insert into nfiesta_test.c_auxiliary_variable_category values (4, 2, 'forest-hi', 'forest in mountains');
 insert into nfiesta_test.c_auxiliary_variable_category values (5, 2, 'forest-all', 'without distinction');
-
 insert into nfiesta_test.t_variable values (13,NULL,NULL,NULL,3), (14,NULL,NULL,NULL,4), (15,NULL,NULL,NULL,5);
-
-/*
-select t_variable.id as t_variable__id
-from nfiesta_test.t_variable
-inner join nfiesta_test.c_auxiliary_variable_category ON c_auxiliary_variable_category.id = t_variable.auxiliary_variable_category
-where c_auxiliary_variable_category.label = 'forest'
-+------------------+
-| t_variable__id   |
-|------------------|
-| 5                |
-+------------------+
-*/
-
 insert into nfiesta_test.t_variable_hierarchy values (9, 13, 5),(10, 14, 5); -- compare against category from different variable
 insert into nfiesta_test.t_variable_hierarchy values (11, 13, 15),(12, 14, 15); -- compare against explicit category "without distinction"
-
 insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, NULL, 13, now()), (3, NULL, 14, now()), (3, NULL, 15, now());
-/*
-with w_exist as(
-	select panel, variable, count(*)
-	from nfiesta_test.t_auxiliary_data
-	inner join sdesign.f_p_plot on f_p_plot.gid = t_auxiliary_data.plot
-	inner join sdesign.t_cluster on t_cluster.id = f_p_plot.cluster
-	inner join sdesign.cm_cluster2panel_mapping on cm_cluster2panel_mapping.cluster = t_cluster.id
-	group by panel, variable
-)
-select * from w_exist order by panel, variable;
-*/
 
 with w_new_noads as (
 	select
@@ -224,6 +153,8 @@ left join nfiesta_test.t_auxiliary_data on (t_auxiliary_data.plot = w_new.gid an
 ;
 
 delete from nfiesta_test.t_auxiliary_data where value = 0;
+
+-------------------------------------------------PLOT 8994
 
 with w_data as (
 	select t_auxiliary_data.id, t_auxiliary_data.plot, t_available_datasets.variable
@@ -272,34 +203,25 @@ alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
 alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__del;
 alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
 alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__upd;
-
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
 alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__del;
 alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
 alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
 
----------------------------------------------------------------------------------------
-
-/*
-select * from nfiesta_test.t_target_data where plot = 5;
-select * from nfiesta_test.v_variable_hierarchy where node = 1 or 1 = any (edges);
-*/
+-------------------------------------------------------------------------TEST DATA MANIPULATION--------------------------------------------------------
 delete from nfiesta_test.t_target_data where id = 3;
 
-/*
-select * from nfiesta_test.t_target_data where id = 3 or id = 4;
-select * from nfiesta_test.v_variable_hierarchy where node in (1,3) or ARRAY[1,3] && edges;
-*/
 update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
+
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__pr_upd;
+update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__pr_upd;
+
 update nfiesta_test.t_target_data set is_latest=false 
 where plot = 8155 
 and available_datasets in (select id from nfiesta_test.t_available_datasets where panel = 3 and reference_year_set = 3 and variable = 8);
 
-/*
-select * from 
-sdesign.f_p_plot inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id) 
-inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster) 
-where panel = 3 order by f_p_plot.gid limit 5;
-*/
+----------------
 
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__del;
 delete from nfiesta_test.t_target_data
@@ -333,6 +255,7 @@ with w_plot_data as (
 insert into nfiesta_test.t_target_data (plot, value, available_datasets, value_inserted, is_latest)
 select plot, 0.5, available_datasets, now(), true from w_plot_upd;
 
+
 ----------------additivity broken by introduction of all-zero local density (no insert in t_target_data) in t_available_dataset
 
 --select * from nfiesta_test.c_area_domain_category;
@@ -356,3 +279,41 @@ values
 --select * from nfiesta_test.t_available_datasets order by variable;
 insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) 
 values (3,3,16, now());
+
+-------------------------------------------------PLOT 9120
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__pr_upd;
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__ch_upd;
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__upd;
+
+with w_data as (
+	select t_target_data.id, t_target_data.plot, t_available_datasets.reference_year_set, t_available_datasets.variable
+	from nfiesta_test.t_target_data
+	inner join nfiesta_test.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
+	where plot = 9120 and reference_year_set = 3 and variable = 7
+)
+update nfiesta_test.t_target_data SET value = 0.8
+from w_data where t_target_data.id = w_data.id;
+
+with w_data as (
+	select t_target_data.id, t_target_data.plot, t_available_datasets.reference_year_set, t_available_datasets.variable
+	from nfiesta_test.t_target_data
+	inner join nfiesta_test.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
+	where plot = 9120 and reference_year_set = 3 and variable = 8
+)
+update nfiesta_test.t_target_data SET value = 0.19
+from w_data where t_target_data.id = w_data.id;
+
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__pr_upd;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__ch_upd;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
+
+with w_fnres as (
+	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+)
+select plot, reference_year_set,
+	variable, round(ldsity::numeric, 10) as ldsity,
+	variables_def, variables_found, round(ldsity_sum::numeric, 10) as ldsity_sum,
+	round(diff::numeric, 10) as diff
+from (select (res).* from w_fnres) as foo
+where diff > 0.0001 or diff is null
+order by plot, reference_year_set, variable;
