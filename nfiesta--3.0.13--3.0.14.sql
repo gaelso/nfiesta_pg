@@ -18,12 +18,12 @@
 -- <function name="fn_get_num_denom_variables" schema="extschema" src="functions/extschema/configuration/fn_get_num_denom_variables.sql">
 -- </function>
 
--- <function name="fn_get_area_domains4target_variable" schema="extschema" src="functions/extschema/fn_get_area_domains4target_variable.sql">
+-- <function name="fn_get_area_domains4target_variable" schema="extschema" src="functions/extschema/configuration/fn_get_area_domains4target_variable.sql">
 -- </function>
 
--- <function name="fn_get_sub_populations4target_variable" schema="extschema" src="functions/extschema/fn_get_sub_populations4target_variable.sql">
+-- <function name="fn_get_sub_populations4target_variable" schema="extschema" src="functions/extschema/configuration/fn_get_sub_populations4target_variable.sql">
 -- </function>
 
--- <function name="fn_get_attribute_categories4target_variable" schema="extschema" src="functions/extschema/fn_get_attribute_categories4target_variable.sql">
+-- <function name="fn_get_attribute_categories4target_variable" schema="extschema" src="functions/extschema/configuration/fn_get_attribute_categories4target_variable.sql">
 -- </function>
 
