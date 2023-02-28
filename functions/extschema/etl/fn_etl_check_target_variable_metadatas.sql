@@ -30,7 +30,8 @@ returns table
 	metadata_target						json,
 	metadata_diff						boolean,
 	metadata_diff_national_language		boolean,
-	metadata_diff_english_language		boolean
+	metadata_diff_english_language		boolean,
+	missing_metadata_national_language	boolean
 )
 as
 $$
@@ -48,9 +49,9 @@ begin
 		else
 			if _metadata_diff = true
 			then 
-				_cond := 'w5.metadata_diff = true';	-- metadata_diff_national_language = true and metadata_diff_english_language = true
+				_cond := 'metadata_diff = true';
 			else
-				_cond := 'w5.metadata_diff = false';
+				_cond := 'metadata_diff = false';
 			end if;
 		end if;
 		-------------------------------
@@ -84,6 +85,7 @@ begin
 							w2.target_variable_target,
 							w2.metadata_source,
 							w3.metadata_target,
+							null::boolean as metadata_diff_national_language,
 							case
 								when	(
 										(w2.metadata_source->''en'')::jsonb @> (w3.metadata_target->''en'')::jsonb
@@ -91,24 +93,12 @@ begin
 										(w3.metadata_target->''en'')::jsonb @> (w2.metadata_source->''en'')::jsonb
 										)
 								then
-										true
-								else
 										false
-							end
-								as metadata_diff_national_language,
-							case
-								when	(
-										(w2.metadata_source->''en'')::jsonb @> (w3.metadata_target->''en'')::jsonb
-										and
-										(w3.metadata_target->''en'')::jsonb @> (w2.metadata_source->''en'')::jsonb
-										)
-								then
-										true
 								else
-										false
+										true
 							end
-								as metadata_diff_english_language
-
+								as metadata_diff_english_language,
+							null::boolean as missing_metadata_national_language
 					from
 							w2 inner join w3 on w2.target_variable_target = w3.id
 					)
@@ -117,14 +107,11 @@ begin
 							w4.target_variable_source,
 							w4.target_variable_target,
 							w4.metadata_source,
-							w4.metadata_target,
-							case
-								when w4.metadata_diff_national_language = true and w4.metadata_diff_english_language = true
-								then true
-								else false
-							end as metadata_diff,
+							json_build_object(''en'',w4.metadata_target->''en'') as metadata_target,
+							w4.metadata_diff_english_language as metadata_diff,
 							w4.metadata_diff_national_language,
-							w4.metadata_diff_english_language
+							w4.metadata_diff_english_language,
+							w4.missing_metadata_national_language
 					from
 							w4
 					)
@@ -135,7 +122,8 @@ begin
 					w5.metadata_target,
 					w5.metadata_diff,
 					w5.metadata_diff_national_language,
-					w5.metadata_diff_english_language
+					w5.metadata_diff_english_language,
+					w5.missing_metadata_national_language
 			from
 					w5
 			where
@@ -172,64 +160,126 @@ begin
 							w2.target_variable_source,
 							w2.target_variable_target,
 							w2.metadata_source,
-							w3.metadata_target,
-							case
-								when	(
-										(w2.metadata_source->$1)::jsonb @> (w3.metadata_target->$1)::jsonb
-										and
-										(w3.metadata_target->$1)::jsonb @> (w2.metadata_source->$1)::jsonb
-										)
-								then
-										true
-								else
-										false
-							end
-								as metadata_diff_national_language,
-							case
-								when	(
-										(w2.metadata_source->''en'')::jsonb @> (w3.metadata_target->''en'')::jsonb
-										and
-										(w3.metadata_target->''en'')::jsonb @> (w2.metadata_source->''en'')::jsonb
-										)
-								then
-										true
-								else
-										false
-							end
-								as metadata_diff_english_language
+							w3.metadata_target
 					from
 							w2 inner join w3 on w2.target_variable_target = w3.id
 					)
 			,w5 as	(
 					select
-							w4.target_variable_source,
-							w4.target_variable_target,
-							w4.metadata_source,
-							w4.metadata_target,
+							t.target_variable_target,
+							array_agg(t.json_keys_target) as json_keys_target
+					from
+							(
+							select
+									w4.target_variable_target,
+									json_object_keys(w4.metadata_target) as json_keys_target
+							from w4
+							) as t
+					group
+							by t.target_variable_target
+					)
+			,w6 as	(
+					select
+							w4.*,
+							w5.json_keys_target,
+							case when $1 = any(w5.json_keys_target) then false else true end as missing_metadata_national_language
+					from
+							w4 inner join w5 on w4.target_variable_target = w5.target_variable_target
+					)
+			,w7 as	(
+					select
+							w6.target_variable_source,
+							w6.target_variable_target,
+							w6.metadata_source,
+							w6.metadata_target,
+							w6.json_keys_target,
+							w6.missing_metadata_national_language,
+							-------------------------------------
 							case
-								when w4.metadata_diff_national_language = true and w4.metadata_diff_english_language = true
+								when w6.missing_metadata_national_language = true
+								then
+									false
+								else
+									case
+										when	(
+												(w6.metadata_source->$1)::jsonb @> (w6.metadata_target->$1)::jsonb
+												and
+												(w6.metadata_target->$1)::jsonb @> (w6.metadata_source->$1)::jsonb
+												)
+										then
+												false
+										else
+												true
+									end
+							end
+								as metadata_diff_national_language,
+							-------------------------------------
+							case
+								when	(
+										(w6.metadata_source->''en'')::jsonb @> (w6.metadata_target->''en'')::jsonb
+										and
+										(w6.metadata_target->''en'')::jsonb @> (w6.metadata_source->''en'')::jsonb
+										)
+								then
+										false
+								else
+										true
+							end
+								as metadata_diff_english_language
+							-------------------------------------
+					from
+							w6
+					)
+			,w8 as	(
+					select
+							w7.*,
+							case
+								when w7.metadata_diff_national_language = true or w7.metadata_diff_english_language = true
 								then true
 								else false
-							end as metadata_diff,
-							w4.metadata_diff_national_language,
-							w4.metadata_diff_english_language
+							end as metadata_diff
+					from w7
+					)
+			,w9 as	(
+					select
+							w8.target_variable_source,
+							w8.target_variable_target,
+							w8.metadata_source,
+							w8.metadata_target as metadata_target_original,
+							w8.metadata_diff,
+							w8.metadata_diff_national_language,
+							w8.metadata_diff_english_language,
+							w8.missing_metadata_national_language,
+							--------------------------------------
+							case
+								when w8.missing_metadata_national_language = true
+								then
+									json_build_object(''en'',w8.metadata_target->''en'')
+								else
+									json_build_object	(
+														$1,w8.metadata_target->$1,
+														''en'',w8.metadata_target->''en''
+														)
+							end
+								as metadata_target
 					from
-							w4
+							w8
 					)
 			select
-					w5.target_variable_source,
-					w5.target_variable_target,
-					w5.metadata_source,
-					w5.metadata_target,
-					w5.metadata_diff,
-					w5.metadata_diff_national_language,
-					w5.metadata_diff_english_language
+					w9.target_variable_source,
+					w9.target_variable_target,
+					w9.metadata_source,
+					w9.metadata_target,
+					w9.metadata_diff,
+					w9.metadata_diff_national_language,
+					w9.metadata_diff_english_language,
+					w9.missing_metadata_national_language
 			from
-					w5
+					w9
 			where
 					'|| _cond ||'
 			order
-					by w5.target_variable_source;
+					by w9.target_variable_source;
 			'
 			using _national_language, _metadatas;
 		end if;

@@ -643,7 +643,10 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -682,7 +685,10 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -721,7 +727,10 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -762,7 +771,8 @@ select
 		(w1.res).metadata_target,
 		(w1.res).metadata_diff,
 		(w1.res).metadata_diff_national_language,
-		(w1.res).metadata_diff_english_language
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -796,4 +806,50 @@ select json_build_object
 					)
 			) as res
 )
-select nfiesta_test.fn_etl_update_target_variable_metadata(5,w0.res,true,'fi'::character varying) from w0;
+select nfiesta_test.fn_etl_update_target_variable_metadata
+	(
+		5,
+		w0.res,
+		true,
+		false,
+		false,
+		false,
+		true,
+		'fi'::character varying
+	)
+from
+	w0;
+
+
+
+-- insert_TARGET_VARIABLE_METADATA [DE] 
+with
+w0 as
+(
+select json_build_object
+			(
+			'en',json_build_object
+					(
+					'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+					'stav nebo zmena',json_build_object('label','state','description','State.'),
+					'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+					'etl_join_id',500
+					),
+			'de',json_build_object
+					(
+					'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+					'stav nebo zmena',json_build_object('label','state','description','State.'),
+					'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+					'etl_join_id',500
+					)
+			) as res
+)
+select nfiesta_test.fn_etl_insert_target_variable_metadata
+	(
+		5,
+		w0.res,
+		true,
+		'de'::character varying
+	)
+from
+	w0;
