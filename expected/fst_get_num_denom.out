@@ -123,10 +123,10 @@ ERROR:  Given numerator area domain (6) does not exist in table c_area_domain!
 CONTEXT:  PL/pgSQL function nfiesta_test.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer) line 15 at RAISE
 -- ok
 SELECT * FROM nfiesta_test.fn_get_attribute_categories4target_variable(1,1,NULL,1,NULL,NULL);
- nominator_variable | denominator_variable |   label    |                         description                         |  label_en  |                       description_en                        
---------------------+----------------------+------------+-------------------------------------------------------------+------------+-------------------------------------------------------------
-                  1 |                    3 | forest     | Forest area indicated by land registry. (CZ. PUPFL)         | forest     | Forest area indicated by land registry.
-                  2 |                    3 | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL). | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL).
-                  3 |                    3 |            |                                                             |            | 
+ nominator_variable | denominator_variable |             label             |                                 description                                  |        label_en         |                              description_en                               
+--------------------+----------------------+-------------------------------+------------------------------------------------------------------------------+-------------------------+---------------------------------------------------------------------------
+                  1 |                    3 | forest / bez rozlišení        | Forest area indicated by land registry. (CZ. PUPFL) / Bez rozlišení.         | forest / altogether     | Forest area indicated by land registry. / Altogether.
+                  2 |                    3 | non-forest / bez rozlišení    | Non-forest area indicated by land registry (CZ. non-PUPFL). / Bez rozlišení. | non-forest / altogether | Non-forest area indicated by land registry (CZ. non-PUPFL). / Altogether.
+                  3 |                    3 | bez rozlišení / bez rozlišení | Bez rozlišení. / Bez rozlišení.                                              | altogether / altogether | Altogether. / Altogether.
 (3 rows)
 

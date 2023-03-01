@@ -786,14 +786,14 @@ RETURN QUERY
 		SELECT 
 			t1.variable_numerator,
 			t1.variable_denominator,
-			concat_ws(' - ', t2.adc_label, t2.spc_label)::varchar AS label_num, 
-			concat_ws(' - ', t3.adc_label, t3.spc_label)::varchar AS label_denom,
-			concat_ws(' - ', t2.adc_description, t2.spc_description)::text AS description_num, 
-			concat_ws(' - ', t3.adc_description, t3.spc_description)::text AS description_denom,
-			concat_ws(' - ', t2.adc_label_en, t2.spc_label_en)::varchar AS label_en_num, 
-			concat_ws(' - ', t3.adc_label_en, t3.spc_label_en)::varchar AS label_en_denom,
-			concat_ws(' - ', t2.adc_description_en, t2.spc_description_en)::text AS description_en_num, 
-			concat_ws(' - ', t3.adc_description_en, t3.spc_description_en)::text AS description_en_denom
+			coalesce(nullif(concat_ws(' - ', t2.adc_label, t2.spc_label),''),'bez rozlišení')::varchar AS label_num, 
+			coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar AS label_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_description, t2.spc_description),''),'Bez rozlišení.')::text AS description_num, 
+			coalesce(nullif(concat_ws(' - ', t3.adc_description, t3.spc_description),''),'Bez rozlišení.')::text AS description_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_label_en, t2.spc_label_en),''),'altogether')::varchar AS label_en_num, 
+			coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar AS label_en_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_description_en, t2.spc_description_en),''),'Altogether.')::text AS description_en_num, 
+			coalesce(nullif(concat_ws(' - ', t3.adc_description_en, t3.spc_description_en),''),'Altogether.')::text AS description_en_denom
 		FROM
 			w_num_denom AS t1
 		INNER JOIN 
@@ -806,10 +806,10 @@ RETURN QUERY
 	SELECT
 		variable_numerator,
 		variable_denominator,
-		concat_ws(' / ', nullif(label_num,''), nullif(label_denom,''))::varchar AS label, 
-		concat_ws(' / ', nullif(description_num,''), nullif(description_denom,''))::text AS description, 
-		concat_ws(' / ', nullif(label_en_num,''), nullif(label_en_denom,''))::varchar AS label_en, 
-		concat_ws(' / ', nullif(description_en_num,''), nullif(description_en_denom,''))::text AS description_en 
+		concat_ws(' / ', label_num, label_denom)::varchar AS label, 
+		concat_ws(' / ', description_num, description_denom)::text AS description, 
+		concat_ws(' / ', label_en_num, label_en_denom)::varchar AS label_en, 
+		concat_ws(' / ', description_en_num, description_en_denom)::text AS description_en 
 	FROM w_final
 	ORDER BY variable_numerator, variable_denominator;
 
