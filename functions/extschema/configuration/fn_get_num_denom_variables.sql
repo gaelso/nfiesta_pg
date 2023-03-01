@@ -15,7 +15,7 @@
 -- Function: @extschema@.fn_get_num_denom_variables.sql(integer, integer)
 --DROP FUNCTION @extschema@.fn_get_num_denom_variables.sql(integer, integer);
 CREATE OR REPLACE FUNCTION @extschema@.fn_get_num_denom_variables(
-		_num_var integer[], _denom_var integer[])
+		_num_var integer[], _denom_var integer[] DEFAULT NULL::int[])
 RETURNS TABLE (
 variable_numerator 	integer,
 variable_denominator 	integer

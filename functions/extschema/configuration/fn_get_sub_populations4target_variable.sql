@@ -16,7 +16,7 @@
 --DROP FUNCTION @extschema@.fn_get_sub_populations4target_variable(integer, integer);
 CREATE OR REPLACE FUNCTION @extschema@.fn_get_sub_populations4target_variable(
 		_target_variable integer, 
-		_numerator_sub_population integer)
+		_numerator_sub_population integer DEFAULT NULL::int)
 RETURNS TABLE (
 	id integer,
 	label varchar,
@@ -31,20 +31,20 @@ IF _target_variable IS NULL THEN
 	RAISE EXCEPTION 'Target variable is NULL!';
 END IF;
 
-IF NOT EXISTS (SELECT id FROM @extschema@.c_target_variable WHERE id = _target_variable)
+IF NOT EXISTS (SELECT * FROM @extschema@.c_target_variable AS t1 WHERE t1.id = _target_variable)
 THEN
 	RAISE EXCEPTION 'Specified target_variable (%) does not exist in table c_target_variable!', _target_variable;
 END IF;
 
-IF _numerator_sub_population IS NULL
+IF _numerator_sub_population IS NOT NULL
 THEN
-	IF NOT EXISTS (SELECT * FROM @extschema@.c_sub_population WHERE id = _numerator_sub_population)
+	IF NOT EXISTS (SELECT * FROM @extschema@.c_sub_population AS t1 WHERE t1.id = _numerator_sub_population)
 	THEN RAISE EXCEPTION 'Given area domain (%) does not exist in table c_sub_population!', _numerator_sub_population;
 	END IF;
 END IF;
 
 RETURN QUERY EXECUTE
-	WITH RECURSIVE w_variables (target_variable, variable_superior, variable) AS (
+	'WITH RECURSIVE w_variables (target_variable, variable_superior, variable) AS (
 			SELECT
 				t2.target_variable,
 				variable_superior,
@@ -116,10 +116,10 @@ RETURN QUERY EXECUTE
 			LEFT JOIN
 				(SELECT
 					0 AS id,
-					'bez rozlišení' AS label, 
-					'Bez rozlišení.' AS description,
-					'altogether' AS label_en,
-					'Altogether.' AS description_en
+					''bez rozlišení'' AS label, 
+					''Bez rozlišení.'' AS description,
+					''altogether'' AS label_en,
+					''Altogether.'' AS description_en
 				) AS t3
 			ON coalesce(t1.sub_population,0) = t3.id
 		)

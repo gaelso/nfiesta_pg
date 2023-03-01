@@ -12,8 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_get_area_sub_population_categories.sql(integer, integer, integer)
---DROP FUNCTION @extschema@.fn_get_area_sub_population_categories.sql(integer, integer, integer);
+-- Function: @extschema@.fn_get_area_sub_population_categories(integer, integer, integer)
+--DROP FUNCTION @extschema@.fn_get_area_sub_population_categories(integer, integer, integer);
 CREATE OR REPLACE FUNCTION @extschema@.fn_get_area_sub_population_categories(
 		_target_variable integer, _area_or_sub_pop integer, _id integer)
 RETURNS TABLE (
@@ -78,16 +78,16 @@ THEN
 	RETURN QUERY EXECUTE
 	'WITH RECURSIVE w_variables (target_variable, variable_superior, variable) AS (
 		SELECT
-			t2.target_variable,
-			variable_superior,
-			variable
-		FROM @extschema@.t_variable_hierarchy AS t1
-		LEFT JOIN @extschema@.t_variable AS t2
-		ON t1.variable = t2.id
+			t1.target_variable,
+			coalesce(t2.variable_superior,t1.id) AS variable_superior,
+			coalesce(t2.variable, t1.id) AS variable
+		FROM @extschema@.t_variable AS t1
+		LEFT JOIN @extschema@.t_variable_hierarchy AS t2
+		ON t2.variable = t1.id
 		LEFT JOIN @extschema@.c_area_domain_category AS t3
-		ON t2.area_domain_category = t3.id
-		WHERE 	t2.target_variable = $1 AND
-			CASE WHEN $2 IS NOT NULL THEN t3.area_domain = $2 ELSE t3.id IS NULL END
+		ON t1.area_domain_category = t3.id
+		WHERE 	t1.target_variable = $1 AND
+			CASE WHEN $2 IS NOT NULL THEN t3.area_domain = $2 ELSE t1.area_domain_category IS NULL END
 		UNION ALL
 		SELECT
 			t1.target_variable,
@@ -133,7 +133,8 @@ THEN
 		FROM w_union
 	)
 	SELECT
-		t3.id AS variable, t2.area_domain AS type, t2.id AS category
+		t3.id AS variable, t2.area_domain AS type, t2.id AS category,
+		t2.label, t2.description, t2.label_en, t2.description_en
 	FROM
 		w_distinct AS t1
 	LEFT JOIN
@@ -169,16 +170,16 @@ THEN
 	RETURN QUERY EXECUTE
 	'WITH RECURSIVE w_variables (target_variable, variable_superior, variable) AS (
 		SELECT
-			t2.target_variable,
-			variable_superior,
-			variable
-		FROM @extschema@.t_variable_hierarchy AS t1
-		LEFT JOIN @extschema@.t_variable AS t2
-		ON t1.variable = t2.id
+			t1.target_variable,
+			coalesce(t2.variable_superior,t1.id) AS variable_superior,
+			coalesce(t2.variable, t1.id) AS variable
+		FROM @extschema@.t_variable AS t1
+		LEFT JOIN @extschema@.t_variable_hierarchy AS t2
+		ON t2.variable = t1.id
 		LEFT JOIN @extschema@.c_sub_population_category AS t3
-		ON t2.sub_population_category = t3.id
-		WHERE 	t2.target_variable = $1 AND
-			CASE WHEN $2 IS NOT NULL THEN t3.sub_population = $2 ELSE t3.id IS NULL END
+		ON t1.sub_population_category = t3.id
+		WHERE 	t1.target_variable = $1 AND
+			CASE WHEN $2 IS NOT NULL THEN t3.sub_population = $2 ELSE t1.sub_population_category IS NULL END
 		UNION ALL
 		SELECT
 			t1.target_variable,
@@ -225,7 +226,7 @@ THEN
 	)
 	SELECT
 		t3.id AS variable, t2.sub_population AS type, t2.id AS category,
-		t2.label, t2.label_en, t2.description, t2.description_en
+		t2.label, t2.description, t2.label_en, t2.description_en
 	FROM
 		w_distinct AS t1
 	LEFT JOIN

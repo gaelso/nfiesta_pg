@@ -16,7 +16,7 @@
 --DROP FUNCTION @extschema@.fn_get_area_domains4target_variable(integer, integer);
 CREATE OR REPLACE FUNCTION @extschema@.fn_get_area_domains4target_variable(
 		_target_variable integer, 
-		_numerator_area_domain integer)
+		_numerator_area_domain integer DEFAULT NULL::int)
 RETURNS TABLE (
 	id integer,
 	label varchar,
@@ -31,14 +31,14 @@ IF _target_variable IS NULL THEN
 	RAISE EXCEPTION 'Target variable is NULL!';
 END IF;
 
-IF NOT EXISTS (SELECT id FROM @extschema@.c_target_variable WHERE id = _target_variable)
+IF NOT EXISTS (SELECT * FROM @extschema@.c_target_variable AS t1 WHERE t1.id = _target_variable)
 THEN
 	RAISE EXCEPTION 'Specified target_variable (%) does not exist in table c_target_variable!', _target_variable;
 END IF;
 
-IF _numerator_area_domain IS NULL
+IF _numerator_area_domain IS NOT NULL
 THEN
-	IF NOT EXISTS (SELECT * FROM @extschema@.c_area_domain WHERE id = _numerator_area_domain)
+	IF NOT EXISTS (SELECT * FROM @extschema@.c_area_domain AS t1 WHERE t1.id = _numerator_area_domain)
 	THEN RAISE EXCEPTION 'Given area domain (%) does not exist in table c_area_domain!', _numerator_area_domain;
 	END IF;
 END IF;
@@ -116,10 +116,10 @@ RETURN QUERY EXECUTE
 			LEFT JOIN
 				(SELECT
 					0 AS id,
-					'bez rozlišení' AS label, 
-					'Bez rozlišení.' AS description,
-					'altogether' AS label_en,
-					'Altogether.' AS description_en
+					''bez rozlišení'' AS label, 
+					''Bez rozlišení.'' AS description,
+					''altogether'' AS label_en,
+					''Altogether.'' AS description_en
 				) AS t3
 			ON coalesce(t1.area_domain,0) = t3.id
 		)
