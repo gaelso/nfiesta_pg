@@ -221,7 +221,7 @@ begin
 							case
 								when w6.missing_metadata_national_language = true
 								then
-									false
+									true
 								else
 									case
 										when	(
@@ -402,6 +402,11 @@ begin
 	then
 		raise exception 'Error 05: fn_etl_update_target_variable_metadata: Input argument _national_language_boolean must not be NULL!';
 	end if;
+
+	if _english_language_boolean = false and _national_language_boolean = false
+	then
+		raise exception 'Error 06: fn_etl_update_target_variable_metadata: One of the input argument _english_language_boolean or _national_language_boolean must be TRUE!';
+	end if;
 	-------------------------------------------------------
 	if _national_language = 'en'
 	then
@@ -410,13 +415,13 @@ begin
 			then
 				if _metadata_diff_national_language is not null or _missing_national_language is not null
 				then
-					raise exception 'Error 06: fn_etl_update_target_variable_metadata: If national language is set to "EN" then update is allowed only for english metadata. The both input arguments "_metadata_diff_national_language" and "_missing_national_language" must be NULL!';
+					raise exception 'Error 07: fn_etl_update_target_variable_metadata: If national language is set to "EN" then update is allowed only for english metadata. The both input arguments "_metadata_diff_national_language" and "_missing_national_language" must be NULL!';
 				end if;
 
 				raise notice 'UPDATE is allowed';
 				_variant := 'V0';
 			else
-				raise exception 'Error 07: fn_etl_update_target_variable_metadata: If national language is set to "EN" then update is allowed only for english metadata.';
+				raise exception 'Error 08: fn_etl_update_target_variable_metadata: If national language is set to "EN" then update is allowed only for english metadata.';
 			end if;
 	else
 		-- branch 'national language'
@@ -429,7 +434,7 @@ begin
 				raise notice 'UPDATE is allowed';
 				_variant := 'V1';
 			else
-				raise exception 'Error 08: fn_etl_update_target_variable_metadata: If for language application mode is set national language and user wants to update only english metadata then the input argument _english_language_boolean must be true and the inpurt argument _national_language_boolean must be false!';
+				raise exception 'Error 09: fn_etl_update_target_variable_metadata: If for language application mode is set national language and user wants to update only english metadata then the input argument _english_language_boolean must be true and the inpurt argument _national_language_boolean must be false!';
 			end if;
 		end if;
 
@@ -443,7 +448,7 @@ begin
 				raise notice 'UPDATE is allowed';
 				_variant := 'V2';
 			else
-				raise exception 'Error 09: fn_etl_update_target_variable_metadata: If for language application mode is set national language and user wants to update english and national metadata then the input argument _english_language_boolean must be true and the input argument _national_language_boolean must be true, and in case english updating the input argument _metadata_diff_english_language must be true, and in case national updating the input argument _metadata_diff_national_language must be true and the input argument _missing_national_language must be false!';
+				raise exception 'Error 10: fn_etl_update_target_variable_metadata: If for language application mode is set national language and user wants to update english and national metadata then the input argument _english_language_boolean must be true and the input argument _national_language_boolean must be true, and in case english updating the input argument _metadata_diff_english_language must be true, and in case national updating the input argument _metadata_diff_national_language must be true and the input argument _missing_national_language must be false!';
 			end if;
 		end if;
 
@@ -455,7 +460,7 @@ begin
 				raise notice 'UPDATE is allowed';
 				_variant := 'V3';
 			else
-				raise exception 'Error 10: fn_etl_update_target_variable_metadata: If for language application mode is set national language and user wants to update national metadata then the input argument _english_language_boolean must be false and the input argument _national_language_boolean must be true, and in case national updating the input argument _metadata_diff_national_language must be true and the input argument _missing_national_language must be false!';				
+				raise exception 'Error 11: fn_etl_update_target_variable_metadata: If for language application mode is set national language and user wants to update national metadata then the input argument _english_language_boolean must be false and the input argument _national_language_boolean must be true, and in case national updating the input argument _metadata_diff_national_language must be true and the input argument _missing_national_language must be false!';				
 			end if;
 		end if;
 
@@ -480,7 +485,7 @@ begin
 		when _variant in ('V2') then  _national_languages := array['en'::character varying] || array[_national_language];
 		when _variant in ('V3') then _national_languages := array[_national_language];
 		else
-			raise exception 'Error 11: fn_etl_update_target_variable_metadata: Not defince internal argument _variant';
+			raise exception 'Error 12: fn_etl_update_target_variable_metadata: Not defince internal argument _variant';
 	end case;	
 
 	/*
@@ -491,7 +496,7 @@ begin
 
 	if (array_length(_national_languages,1) > 2 or array_length(_national_languages,1) < 1)
 	then
-		raise exception 'Error 12: fn_etl_update_target_variable_metadata: Number of elements in internal argument _national_languages must be one or two!';
+		raise exception 'Error 13: fn_etl_update_target_variable_metadata: Number of elements in internal argument _national_languages must be one or two!';
 	end if;
 
 	-- check that elements in internal argument _national_languages are contained in input argument _metadata and in target DB
@@ -507,7 +512,7 @@ begin
 			where w1.json_key = _national_languages[i]
 			)
 		then
-			raise exception 'Error 13: fn_etl_update_target_variable_metadata: The language = "%" for update in input argument _national_languages is not present in argument _metadata!',_national_languages[i];
+			raise exception 'Error 14: fn_etl_update_target_variable_metadata: The language = "%" for update in input argument _national_languages is not present in argument _metadata!',_national_languages[i];
 		end if;
 
 		-- metadata in target DB
@@ -522,7 +527,7 @@ begin
 			where w1.json_key = _national_languages[i]
 			)
 		then
-			raise exception 'Error 14: fn_etl_update_target_variable_metadata: The language = % for update in input argument _national_languages is not present in metadatas for given target_variable in target DB!',_national_languages[i];
+			raise exception 'Error 15: fn_etl_update_target_variable_metadata: The language = % for update in input argument _national_languages is not present in metadatas for given target_variable in target DB!',_national_languages[i];
 		end if;
 
 	end loop;

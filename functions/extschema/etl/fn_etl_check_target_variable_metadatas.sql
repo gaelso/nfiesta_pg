@@ -198,7 +198,7 @@ begin
 							case
 								when w6.missing_metadata_national_language = true
 								then
-									false
+									true
 								else
 									case
 										when	(
