@@ -37,6 +37,7 @@ $BODY$
   LANGUAGE plpgsql VOLATILE
   COST 100;
 
+drop trigger if exists trg__target_data__pr_upd ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__pr_upd
 BEFORE UPDATE OF id, plot, value, value_inserted, available_datasets -- only update of is_latests is possible
 ON @extschema@.t_target_data
@@ -58,6 +59,7 @@ $BODY$
   LANGUAGE plpgsql VOLATILE
   COST 100;
 
+drop trigger if exists trg__target_data__ch_upd ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__ch_upd
 AFTER UPDATE OF is_latest
 ON @extschema@.t_target_data
@@ -135,32 +137,38 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER A
     END;
 $src$ LANGUAGE plpgsql;
 
+drop trigger if exists trg__target_data__ins ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__ins
     AFTER INSERT ON @extschema@.t_target_data
     REFERENCING NEW TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
+drop trigger if exists trg__target_data__upd ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__upd
     AFTER UPDATE ON @extschema@.t_target_data
     REFERENCING NEW TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
+drop trigger if exists trg__target_data__del ON @extschema@.t_target_data;
 CREATE TRIGGER trg__target_data__del
     AFTER DELETE ON @extschema@.t_target_data
     REFERENCING OLD TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
 ---------------------------------------------
+drop trigger if exists trg__auxiliary_data__ins ON @extschema@.t_auxiliary_data;
 CREATE TRIGGER trg__auxiliary_data__ins
     AFTER INSERT ON @extschema@.t_auxiliary_data
     REFERENCING NEW TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
+drop trigger if exists trg__auxiliary_data__upd ON @extschema@.t_auxiliary_data;
 CREATE TRIGGER trg__auxiliary_data__upd
     AFTER UPDATE ON @extschema@.t_auxiliary_data
     REFERENCING NEW TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
+drop trigger if exists trg__auxiliary_data__del ON @extschema@.t_auxiliary_data;
 CREATE TRIGGER trg__auxiliary_data__del
     AFTER DELETE ON @extschema@.t_auxiliary_data
     REFERENCING OLD TABLE AS trans_table
@@ -418,16 +426,19 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
     END;
 $src$ LANGUAGE plpgsql;
 
+drop trigger if exists trg__additivity_set_plot__ins on @extschema@.t_additivity_set_plot;
 CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__ins
     AFTER INSERT ON @extschema@.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
 
+drop trigger if exists trg__additivity_set_plot__upd on @extschema@.t_additivity_set_plot;
 CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__upd
     AFTER UPDATE ON @extschema@.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
 
+drop trigger if exists trg__additivity_set_plot__del on @extschema@.t_additivity_set_plot;
 CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__del
     AFTER DELETE ON @extschema@.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
