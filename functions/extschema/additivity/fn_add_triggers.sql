@@ -153,50 +153,205 @@ CREATE TRIGGER trg__auxiliary_data__del
 
 --------------------------------------------------------------------------------------------------------------------------------
 
+DROP TABLE IF EXISTS nfiesta_test.t_additivity_set_plot;
+
+CREATE TABLE IF NOT EXISTS nfiesta_test.t_additivity_set_plot
+(
+	id serial NOT NULL,
+	panel integer,
+	reference_year_set integer,
+	node integer,
+	edges integer[],
+	add_check_treshold double precision,
+	valid_from timestamp with time zone default now(),
+	CONSTRAINT pkey__t_additivity_set_plot PRIMARY KEY (id)
+)
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS nfiesta_test.t_additivity_set_plot
+    OWNER to vagrant;
+
+REVOKE ALL ON TABLE nfiesta_test.t_additivity_set_plot FROM PUBLIC;
+
+GRANT /*UPDATE, INSERT, DELETE,*/ SELECT ON TABLE nfiesta_test.t_additivity_set_plot TO app_nfiesta;
+
+GRANT ALL ON TABLE nfiesta_test.t_additivity_set_plot TO vagrant;
+
+GRANT SELECT ON TABLE nfiesta_test.t_additivity_set_plot TO PUBLIC;
+
+COMMENT ON TABLE nfiesta_test.t_additivity_set_plot IS 'Table for additivity checks triggers.';
+
+---------------------------------------------
+
+CREATE OR REPLACE FUNCTION nfiesta_test.tg_refresh_t_additivity_set_plot()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+	RAISE NOTICE 'tg_refresh_t_additivity_set_plot -- % -- %', TG_OP, TG_TABLE_NAME;
+	IF (TG_TABLE_NAME = 't_variable_hierarchy') THEN
+    	IF (TG_OP = 'DELETE') THEN
+        	RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- DELETE on table t_variable_hierarchy not permited';
+        ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
+			INSERT INTO nfiesta_test.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold) 
+			SELECT node_ads.panel,
+				node_ads.reference_year_set,
+				t_variable_hierarchy.variable_superior AS node,
+				array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
+				10e-6 as add_check_treshold
+			FROM nfiesta_test.t_variable_hierarchy
+			JOIN nfiesta_test.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
+			JOIN nfiesta_test.t_available_datasets 		AS node_ads ON node_var.id = node_ads.variable
+			JOIN nfiesta_test.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
+			JOIN nfiesta_test.t_available_datasets 		AS edge_ads ON edge_var.id = edge_ads.variable
+			LEFT JOIN nfiesta_test.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
+			LEFT JOIN nfiesta_test.c_area_domain_category 			ON edge_var.area_domain_category = c_area_domain_category.id
+			LEFT JOIN nfiesta_test.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
+			WHERE 
+				node_ads.panel = edge_ads.panel 					AND node_ads.reference_year_set = edge_ads.reference_year_set
+				AND node_var.auxiliary_variable_category IS NULL 	AND edge_var.auxiliary_variable_category IS NULL 
+				--------------------------------------------------------------------t_variable_hierarchy
+				AND (
+					t_variable_hierarchy.variable 			in (select variable 			from trans_table) 
+					OR 
+					t_variable_hierarchy.variable_superior 	in (select variable_superior 	from trans_table) 
+				)
+				--------------------------------------------------------------------t_variable_hierarchy
+			GROUP BY 	node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior, 
+						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
+			ORDER BY 	node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior, 
+						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable;
+		ELSE
+				RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- trigger operation not known: %', TG_OP;
+		END IF;
+	ELSIF (TG_TABLE_NAME = 't_available_datasets') THEN
+    	IF (TG_OP = 'DELETE') THEN
+        	RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- DELETE on table t_available_datasets not permited';
+        ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
+			INSERT INTO nfiesta_test.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold)
+			SELECT node_ads.panel,
+				node_ads.reference_year_set,
+				t_variable_hierarchy.variable_superior AS node,
+				array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
+				10e-6 as add_check_treshold
+			FROM nfiesta_test.t_variable_hierarchy
+			JOIN nfiesta_test.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
+			JOIN nfiesta_test.t_available_datasets 		AS node_ads ON node_var.id = node_ads.variable
+			JOIN nfiesta_test.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
+			JOIN nfiesta_test.t_available_datasets 		AS edge_ads ON edge_var.id = edge_ads.variable
+			LEFT JOIN nfiesta_test.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
+			LEFT JOIN nfiesta_test.c_area_domain_category 			ON edge_var.area_domain_category = c_area_domain_category.id
+			LEFT JOIN nfiesta_test.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
+			WHERE 
+				node_ads.panel = edge_ads.panel 					AND node_ads.reference_year_set = edge_ads.reference_year_set
+				AND node_var.auxiliary_variable_category IS NULL 	AND edge_var.auxiliary_variable_category IS NULL
+				--------------------------------------------------------------------t_available_datasets
+				AND (
+					node_ads.id 							in (select id 					from trans_table)
+					OR
+					edge_ads.id							 	in (select id 					from trans_table)
+
+				)
+				--------------------------------------------------------------------t_available_datasets
+			GROUP BY 	node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
+						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
+			ORDER BY 	node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
+						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable;
+		ELSE
+				RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- trigger operation not known: %', TG_OP;
+		END IF;
+	ELSE
+		RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
+	END IF;
+	RETURN NULL;
+END;
+$$;
+
+--target_data.t_variable_hierarchy
+drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd ON nfiesta_test.t_variable_hierarchy;
+CREATE TRIGGER trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd
+AFTER UPDATE ON nfiesta_test.t_variable_hierarchy
+REFERENCING NEW TABLE AS trans_table
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta_test.tg_refresh_t_additivity_set_plot();
+
+drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins ON nfiesta_test.t_variable_hierarchy;
+CREATE TRIGGER trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins
+AFTER INSERT ON nfiesta_test.t_variable_hierarchy
+REFERENCING NEW TABLE AS trans_table
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta_test.tg_refresh_t_additivity_set_plot();
+
+drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del ON nfiesta_test.t_variable_hierarchy;
+CREATE TRIGGER trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del
+AFTER DELETE ON nfiesta_test.t_variable_hierarchy
+REFERENCING OLD TABLE AS trans_table
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta_test.tg_refresh_t_additivity_set_plot();
+
+/*
+delete from nfiesta_test.t_additivity_set_plot;
+select * from nfiesta_test.t_additivity_set_plot;
+select * from nfiesta_test.t_variable_hierarchy;
+update nfiesta_test.t_variable_hierarchy set variable = 16 where id = 14;
+insert into nfiesta_test.t_variable_hierarchy (id, variable, variable_superior) values (15, 1, 14);
+delete from nfiesta_test.t_variable_hierarchy where id = 15;
+*/
+
+--target_data.t_available_datasets
+drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__upd ON nfiesta_test.t_available_datasets;
+CREATE TRIGGER trg__t_available_datasets__refresh_t_additivity_set_plot__upd
+AFTER UPDATE ON nfiesta_test.t_available_datasets
+REFERENCING NEW TABLE AS trans_table
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta_test.tg_refresh_t_additivity_set_plot();
+
+drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__ins ON nfiesta_test.t_available_datasets;
+CREATE TRIGGER trg__t_available_datasets__refresh_t_additivity_set_plot__ins
+AFTER INSERT ON nfiesta_test.t_available_datasets
+REFERENCING NEW TABLE AS trans_table
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta_test.tg_refresh_t_additivity_set_plot();
+
+drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__del ON nfiesta_test.t_available_datasets;
+CREATE TRIGGER trg__t_available_datasets__refresh_t_additivity_set_plot__del
+AFTER DELETE ON nfiesta_test.t_available_datasets
+REFERENCING OLD TABLE AS trans_table
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta_test.tg_refresh_t_additivity_set_plot();
+
+/*
+delete from nfiesta_test.t_additivity_set_plot;
+select * from nfiesta_test.t_additivity_set_plot;
+select * from nfiesta_test.t_available_datasets;
+update nfiesta_test.t_available_datasets set last_change = now() where id = 1;
+insert into nfiesta_test.t_available_datasets (id, panel, reference_year_set, variable, last_change) values (50, 1, 2, 8, now());
+delete from nfiesta_test.t_available_datasets where id = 50;
+*/
+
+--------------------------------------------------------------------------------------------------------------------------------
+
 --drop function @extschema@.fn_launch_add_check() cascade;
 CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS $src$
     DECLARE
-		_vars int[];
 		_vars_add_set int[];
 		_plots int[];
 		_refyearsets int[];
+		_treshold double precision;
 		_errp json;
     BEGIN
         IF (TG_OP = 'DELETE' or TG_OP = 'UPDATE' or TG_OP = 'INSERT') THEN
-			IF (TG_TABLE_NAME = 't_available_datasets') THEN
+			IF (TG_TABLE_NAME = 't_additivity_set_plot') THEN
 				------------------ _vars_add_set
-				with w_vars_add_set as (
-						select array_prepend(node, edges) as vs
-					from @extschema@.t_available_datasets
-					inner join @extschema@.v_variable_hierarchy_plot
-						on ((t_available_datasets.variable = v_variable_hierarchy_plot.node
-							or t_available_datasets.variable    = any (v_variable_hierarchy_plot.edges))
-						and t_available_datasets.panel              = v_variable_hierarchy_plot.panel
-						and t_available_datasets.reference_year_set = v_variable_hierarchy_plot.reference_year_set
-						)
-					where t_available_datasets.id = new.id
-				)
-				, w_vars_add_set_un as (
-						select unnest(vs) as v from w_vars_add_set
-				)
 				select
-					array_agg(distinct v)		into _vars_add_set
-				from w_vars_add_set_un;
+					array_prepend(node, edges)		into _vars_add_set
+				from new;
 				------------------ _plots
-				select 
-					array_agg(distinct f_p_plot.gid)	into _plots		
-				from @extschema@.t_available_datasets
-				inner join sdesign.t_panel 				on (t_panel.id = t_available_datasets.panel)
+				select
+					array_agg(distinct f_p_plot.gid)	into _plots
+				from sdesign.t_panel 				on (t_panel.id = t_available_datasets.panel)
 				inner join sdesign.cm_cluster2panel_mapping 		on (t_panel.id = cm_cluster2panel_mapping.panel)
 				inner join sdesign.t_cluster 				on (t_cluster.id = cm_cluster2panel_mapping.cluster)
 				inner join sdesign.t_cluster_configuration 		on (t_panel.cluster_configuration = t_cluster_configuration.id)
 				inner join sdesign.cm_plot2cluster_config_mapping 	on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
-				inner join sdesign.f_p_plot 				on (f_p_plot.cluster = t_cluster.id and cm_plot2cluster_config_mapping.plot = f_p_plot.gid);
+				inner join sdesign.f_p_plot 				on (f_p_plot.cluster = t_cluster.id and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+				where t_panel.id = new.panel;
 				------------------ _refyearsets
-				select 
-					array_agg(distinct reference_year_set) into _refyearsets 
-				from @extschema@.t_available_datasets
-				where t_available_datasets.id = new.id;
+				select
+					array_agg(distinct reference_year_set) into _refyearsets
+				from new;
 			ELSE
 				RAISE EXCEPTION 'fn_launch_add_check -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
 			END IF;
@@ -248,17 +403,17 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
     END;
 $src$ LANGUAGE plpgsql;
 
-CREATE CONSTRAINT TRIGGER trg__available_datasets__ins
-    AFTER INSERT ON @extschema@.t_available_datasets
+CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__ins
+    AFTER INSERT ON @extschema@.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
 
-CREATE CONSTRAINT TRIGGER trg__available_datasets__upd
-    AFTER UPDATE ON @extschema@.t_available_datasets
+CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__upd
+    AFTER UPDATE ON @extschema@.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
 
-CREATE CONSTRAINT TRIGGER trg__available_datasets__del
-    AFTER DELETE ON @extschema@.t_available_datasets
+CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__del
+    AFTER DELETE ON @extschema@.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
