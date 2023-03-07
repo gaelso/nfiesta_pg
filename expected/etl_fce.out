@@ -18,7 +18,7 @@
 -- In particular, any such results must not be presented or interpreted as an alternative to any information published by CZNFI,
 -- be it a past or future CZNFI publication.
 --
--- check_TARGET_VARIABLE
+-- check_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
 select * from nfiesta_test.fn_etl_check_target_variable
 (
 json_build_object
@@ -44,7 +44,34 @@ json_build_object
                              
 (1 row)
 
--- get_TARGET_VARIABLE
+-- check_TARGET_VARIABLE (input argument etl_id int[] is not null)
+select * from nfiesta_test.fn_etl_check_target_variable
+(
+json_build_object
+	(
+	'cs',json_build_object
+			(
+			'indikator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',4
+			),
+	'en',json_build_object
+			(
+			'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',4
+			)
+	),
+	array[5]
+);
+ fn_etl_check_target_variable 
+------------------------------
+                             
+(1 row)
+
+-- get_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
 select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('cs');
  id |                         metadata                          
 ----+-----------------------------------------------------------
@@ -251,6 +278,164 @@ select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_ge
     | }
 (4 rows)
 
+-- get_TARGET_VARIABLE (input argument etl_id int[] is not null)
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('cs', array[3]);
+ id |                         metadata                          
+----+-----------------------------------------------------------
+  1 | {                                                        +
+    |     "cs": {                                              +
+    |         "indikátor": {                                   +
+    |             "label": "forest area",                      +
+    |             "description": "Forest area."                +
+    |         },                                               +
+    |         "etl_join_id": 1,                                +
+    |         "stav nebo změna": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         },                                               +
+    |         "jednotka výstupu": {                            +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         }                                                +
+    |     },                                                   +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "forest area",                      +
+    |             "description": "Forest area."                +
+    |         },                                               +
+    |         "etl_join_id": 1,                                +
+    |         "unit of result": {                              +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+  2 | {                                                        +
+    |     "cs": {                                              +
+    |         "indikátor": {                                   +
+    |             "label": "area of geographical domain",      +
+    |             "description": "Area of geographical domain."+
+    |         },                                               +
+    |         "etl_join_id": 2,                                +
+    |         "stav nebo změna": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         },                                               +
+    |         "jednotka výstupu": {                            +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         }                                                +
+    |     },                                                   +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "area of geographical domain",      +
+    |             "description": "Area of geographical domain."+
+    |         },                                               +
+    |         "etl_join_id": 2,                                +
+    |         "unit of result": {                              +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+  4 | {                                                        +
+    |     "cs": {                                              +
+    |         "indikátor": {                                   +
+    |             "label": "growing stock",                    +
+    |             "description": "Growing stock."              +
+    |         },                                               +
+    |         "etl_join_id": 4,                                +
+    |         "stav nebo změna": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         },                                               +
+    |         "jednotka výstupu": {                            +
+    |             "label": "m3",                               +
+    |             "description": "Cubic metre."                +
+    |         }                                                +
+    |     },                                                   +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "growing stock",                    +
+    |             "description": "Growing stock."              +
+    |         },                                               +
+    |         "etl_join_id": 4,                                +
+    |         "unit of result": {                              +
+    |             "label": "m3",                               +
+    |             "description": "Cubic metre."                +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+(3 rows)
+
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('en', array[3]);
+ id |                         metadata                          
+----+-----------------------------------------------------------
+  1 | {                                                        +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "forest area",                      +
+    |             "description": "Forest area."                +
+    |         },                                               +
+    |         "etl_join_id": 1,                                +
+    |         "unit of result": {                              +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+  2 | {                                                        +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "area of geographical domain",      +
+    |             "description": "Area of geographical domain."+
+    |         },                                               +
+    |         "etl_join_id": 2,                                +
+    |         "unit of result": {                              +
+    |             "label": "ha",                               +
+    |             "description": "Hectare."                    +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+  4 | {                                                        +
+    |     "en": {                                              +
+    |         "indicator": {                                   +
+    |             "label": "growing stock",                    +
+    |             "description": "Growing stock."              +
+    |         },                                               +
+    |         "etl_join_id": 4,                                +
+    |         "unit of result": {                              +
+    |             "label": "m3",                               +
+    |             "description": "Cubic metre."                +
+    |         },                                               +
+    |         "state or change": {                             +
+    |             "label": "state",                            +
+    |             "description": "State."                      +
+    |         }                                                +
+    |     }                                                    +
+    | }
+(3 rows)
+
 -- import_TARGET_VARIABLE
 select * from nfiesta_test.fn_etl_import_target_variable
 (
@@ -342,7 +527,7 @@ select id, metadata from nfiesta_test.c_target_variable order by id;
   5 | {"fi" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}}
 (5 rows)
 
--- check_TARGET_VARIABLE
+-- check_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
 select * from nfiesta_test.fn_etl_check_target_variable
 (
 json_build_object
@@ -366,6 +551,33 @@ json_build_object
  fn_etl_check_target_variable 
 ------------------------------
                             5
+(1 row)
+
+-- check_TARGET_VARIABLE (input argument etl_id int[] is not null)
+select * from nfiesta_test.fn_etl_check_target_variable
+(
+json_build_object
+	(
+	'cs',json_build_object
+			(
+			'indikator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			),
+	'en',json_build_object
+			(
+			'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			)
+	),
+	array[5]
+);
+ fn_etl_check_target_variable 
+------------------------------
+                             
 (1 row)
 
 -- check_VARIABLES => etl process is stopped
@@ -24370,12 +24582,15 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
- target_variable_source | target_variable_target |                                                                                                                                                                                                                                                                    metadata_source                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                                                                                                                          metadata_target                                                                                                                                                                                                                                                                                                                                                                                                          | metadata_diff 
-------------------------+------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------
-                      2 |                      5 | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | {"fi" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | t
+ target_variable_source | target_variable_target |                                                                                                                                                                                                                                                                    metadata_source                                                                                                                                                                                                                                                                     |                                                                                                                               metadata_target                                                                                                                               | metadata_diff | metadata_diff_national_language | metadata_diff_english_language | missing_metadata_national_language 
+------------------------+------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------+---------------------------------+--------------------------------+------------------------------------
+                      2 |                      5 | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | {"en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | f             |                                 | f                              | 
 (1 row)
 
 -- check_TARGET_VARIABLE_METADATAS [CS] -- OK
@@ -24412,12 +24627,15 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
- target_variable_source | target_variable_target |                                                                                                                                                                                                                                                                    metadata_source                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                                                                                                                          metadata_target                                                                                                                                                                                                                                                                                                                                                                                                          | metadata_diff 
-------------------------+------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------
-                      2 |                      5 | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | {"fi" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | t
+ target_variable_source | target_variable_target |                                                                                                                                                                                                                                                                    metadata_source                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                    metadata_target                                                                                                                                                                                                                                                                     | metadata_diff | metadata_diff_national_language | metadata_diff_english_language | missing_metadata_national_language 
+------------------------+------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------+---------------------------------+--------------------------------+------------------------------------
+                      2 |                      5 | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | f             | f                               | f                              | f
 (1 row)
 
 -- check_TARGET_VARIABLE_METADATAS [EN] -- KO
@@ -24454,12 +24672,15 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
- target_variable_source | target_variable_target |                                                                                                                                                                                                                                                                     metadata_source                                                                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                                                                                                                                                                          metadata_target                                                                                                                                                                                                                                                                                                                                                                                                          | metadata_diff 
-------------------------+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------
-                      2 |                      5 | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "change", "description" : "Change."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | {"fi" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | f
+ target_variable_source | target_variable_target |                                                                                                                                                                                                                                                                     metadata_source                                                                                                                                                                                                                                                                      |                                                                                                                               metadata_target                                                                                                                               | metadata_diff | metadata_diff_national_language | metadata_diff_english_language | missing_metadata_national_language 
+------------------------+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------+---------------------------------+--------------------------------+------------------------------------
+                      2 |                      5 | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "change", "description" : "Change."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | {"en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | t             |                                 | t                              | 
 (1 row)
 
 -- check_TARGET_VARIABLE_METADATAS [CS] -- KO
@@ -24498,12 +24719,13 @@ select
 		(w1.res).metadata_target,
 		(w1.res).metadata_diff,
 		(w1.res).metadata_diff_national_language,
-		(w1.res).metadata_diff_english_language
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
- target_variable_source | target_variable_target |                                                                                                                                                                                                                                                                     metadata_source                                                                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                                                                                                                                                                          metadata_target                                                                                                                                                                                                                                                                                                                                                                                                          | metadata_diff | metadata_diff_national_language | metadata_diff_english_language 
-------------------------+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------+---------------------------------+--------------------------------
-                      2 |                      5 | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "change", "description" : "Change."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | {"fi" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | f             | f                               | t
+ target_variable_source | target_variable_target |                                                                                                                                                                                                                                                                     metadata_source                                                                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                                    metadata_target                                                                                                                                                                                                                                                                     | metadata_diff | metadata_diff_national_language | metadata_diff_english_language | missing_metadata_national_language 
+------------------------+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------+---------------------------------+--------------------------------+------------------------------------
+                      2 |                      5 | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "change", "description" : "Change."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | {"cs" : {"indikator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}, "en" : {"indicator" : {"label" : "number of merch stems", "description" : "Number of merchantable wood stems."}, "stav nebo zmena" : {"label" : "state", "description" : "State."}, "jednotka vystupu" : {"label" : "pc.", "description" : "Piece."}, "etl_join_id" : 50}} | t             | t                               | f                              | f
 (1 row)
 
 -- update_TARGET_VARIABLE_METADATA [EN,FI] 
@@ -24535,9 +24757,59 @@ select json_build_object
 					)
 			) as res
 )
-select nfiesta_test.fn_etl_update_target_variable_metadata(5,w0.res,true,'fi'::character varying) from w0;
-                                 fn_etl_update_target_variable_metadata                                  
----------------------------------------------------------------------------------------------------------
- The metadata of target variable [c_target_variable.id = 5] for language elements = {en,fi} was changed.
+select nfiesta_test.fn_etl_update_target_variable_metadata
+	(
+		5,
+		w0.res,
+		true,
+		false,
+		false,
+		false,
+		true,
+		'fi'::character varying
+	)
+from
+	w0;
+NOTICE:  UPDATE is allowed
+                                fn_etl_update_target_variable_metadata                                
+------------------------------------------------------------------------------------------------------
+ The metadata of target variable [c_target_variable.id = 5] for language elements = {fi} was changed.
+(1 row)
+
+-- insert_TARGET_VARIABLE_METADATA [DE] 
+with
+w0 as
+(
+select json_build_object
+			(
+			'en',json_build_object
+					(
+					'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+					'stav nebo zmena',json_build_object('label','state','description','State.'),
+					'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+					'etl_join_id',500
+					),
+			'de',json_build_object
+					(
+					'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+					'stav nebo zmena',json_build_object('label','state','description','State.'),
+					'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+					'etl_join_id',500
+					)
+			) as res
+)
+select nfiesta_test.fn_etl_insert_target_variable_metadata
+	(
+		5,
+		w0.res,
+		true,
+		'de'::character varying
+	)
+from
+	w0;
+NOTICE:  INSERT is allowed
+                                       fn_etl_insert_target_variable_metadata                                       
+--------------------------------------------------------------------------------------------------------------------
+ The metadata of target variable [c_target_variable.id = 5] was changed. Added metadata for national language "de".
 (1 row)
 
