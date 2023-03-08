@@ -165,29 +165,24 @@ DROP TABLE IF EXISTS @extschema@.t_additivity_set_plot;
 
 CREATE TABLE IF NOT EXISTS @extschema@.t_additivity_set_plot
 (
-	id serial NOT NULL,
-	panel integer,
-	reference_year_set integer,
-	node integer,
-	edges integer[],
-	add_check_treshold double precision,
-	valid_from timestamp with time zone default now(),
+	id 			serial NOT NULL,
+	panel 			integer,
+	reference_year_set 	integer,
+	node 			integer,
+	edges 			integer[],
+	add_check_treshold 	double precision,
+	valid_from 		timestamp with time zone default now(),
+	dbg_data		json,
 	CONSTRAINT pkey__t_additivity_set_plot PRIMARY KEY (id)
 )
-TABLESPACE pg_default;
-
-ALTER TABLE IF EXISTS @extschema@.t_additivity_set_plot
-    OWNER to vagrant;
-
-REVOKE ALL ON TABLE @extschema@.t_additivity_set_plot FROM PUBLIC;
-
-GRANT /*UPDATE, INSERT, DELETE,*/ SELECT ON TABLE @extschema@.t_additivity_set_plot TO app_nfiesta;
-
-GRANT ALL ON TABLE @extschema@.t_additivity_set_plot TO vagrant;
-
-GRANT SELECT ON TABLE @extschema@.t_additivity_set_plot TO PUBLIC;
 
 COMMENT ON TABLE @extschema@.t_additivity_set_plot IS 'Table for additivity checks triggers.';
+
+GRANT SELECT, INSERT, UPDATE, DELETE 	ON TABLE  	@extschema@.t_additivity_set_plot 		TO app_nfiesta;
+GRANT USAGE, SELECT, UPDATE 		ON SEQUENCE	@extschema@.t_additivity_set_plot_id_seq 	TO app_nfiesta;
+
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot_id_seq', '');
 
 ---------------------------------------------
 
@@ -199,12 +194,13 @@ BEGIN
     	IF (TG_OP = 'DELETE') THEN
         	RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- DELETE on table t_variable_hierarchy not permited';
         ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
-			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold) 
+			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold, dbg_data) 
 			SELECT node_ads.panel,
 				node_ads.reference_year_set,
 				t_variable_hierarchy.variable_superior AS node,
 				array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
-				10e-6 as add_check_treshold
+				10e-6 as add_check_treshold,
+				json_build_object('TG_TABLE_NAME', TG_TABLE_NAME, 'TG_OP', TG_OP)
 			FROM @extschema@.t_variable_hierarchy
 			JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
 			JOIN @extschema@.t_available_datasets 		AS node_ads ON node_var.id = node_ads.variable
@@ -234,12 +230,13 @@ BEGIN
     	IF (TG_OP = 'DELETE') THEN
         	RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- DELETE on table t_available_datasets not permited';
         ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
-			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold)
+			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold, dbg_data)
 			SELECT node_ads.panel,
 				node_ads.reference_year_set,
 				t_variable_hierarchy.variable_superior AS node,
 				array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
-				10e-6 as add_check_treshold
+				10e-6 as add_check_treshold,
+				json_build_object('TG_TABLE_NAME', TG_TABLE_NAME, 'TG_OP', TG_OP)
 			FROM @extschema@.t_variable_hierarchy
 			JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
 			JOIN @extschema@.t_available_datasets 		AS node_ads ON node_var.id = node_ads.variable
@@ -367,6 +364,11 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
 			if _vars_add_set is not null then
 				/*raise notice '%		fn_launch_add_check -- % -- % -- CHECK START -- select target_data.fn_add_plot_target_attr(%, %, %, %, %);', 
 					clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP, _vars_add_set, _plots, _refyearsets, 1e-6, true;*/
+				update @extschema@.t_additivity_set_plot 
+				set dbg_data = jsonb_set(dbg_data::jsonb, 
+						'{add_check_start}', , to_jsonb((clock_timestamp()::timestamp with time zone)::text)
+						)::json 
+				where id = new.id;
 				with w_err as (
 					select @extschema@.fn_add_plot_target_attr(_vars_add_set, _plots, _refyearsets, 1e-6, true) as fn_err
 				)
@@ -390,6 +392,11 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
 				select json_agg(errj) into _errp from w_err_json;
 				/*raise notice '%		fn_launch_add_check -- % -- % -- CHECK STOP', 
 					clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP;*/
+				update @extschema@.t_additivity_set_plot 
+				set dbg_data = jsonb_set(dbg_data::jsonb, 
+						'{add_check_stop}', to_jsonb((clock_timestamp()::timestamp with time zone)::text)
+						)::json 
+				where id = new.id;
 				IF
 					(json_array_length(_errp) > 0)
 					THEN RAISE EXCEPTION 'fn_launch_add_check -- % -- % -- plot level local densities are not additive:
