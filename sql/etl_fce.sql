@@ -19,7 +19,7 @@
 -- be it a past or future CZNFI publication.
 --
 
--- check_TARGET_VARIABLE
+-- check_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
 select * from nfiesta_test.fn_etl_check_target_variable
 (
 json_build_object
@@ -42,9 +42,38 @@ json_build_object
 );
 
 
--- get_TARGET_VARIABLE
+-- check_TARGET_VARIABLE (input argument etl_id int[] is not null)
+select * from nfiesta_test.fn_etl_check_target_variable
+(
+json_build_object
+	(
+	'cs',json_build_object
+			(
+			'indikator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',4
+			),
+	'en',json_build_object
+			(
+			'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',4
+			)
+	),
+	array[5]
+);
+
+
+-- get_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
 select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('cs');
 select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('en');
+
+
+-- get_TARGET_VARIABLE (input argument etl_id int[] is not null)
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('cs', array[3]);
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('en', array[3]);
 
 
 -- import_TARGET_VARIABLE
@@ -122,7 +151,7 @@ json_build_object
 select id, metadata from nfiesta_test.c_target_variable order by id;
 
 
--- check_TARGET_VARIABLE
+-- check_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
 select * from nfiesta_test.fn_etl_check_target_variable
 (
 json_build_object
@@ -142,6 +171,30 @@ json_build_object
 			'etl_join_id',50
 			)
 	)
+);
+
+
+-- check_TARGET_VARIABLE (input argument etl_id int[] is not null)
+select * from nfiesta_test.fn_etl_check_target_variable
+(
+json_build_object
+	(
+	'cs',json_build_object
+			(
+			'indikator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			),
+	'en',json_build_object
+			(
+			'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			)
+	),
+	array[5]
 );
 
 
@@ -643,7 +696,10 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -682,7 +738,10 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -721,7 +780,10 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -762,7 +824,8 @@ select
 		(w1.res).metadata_target,
 		(w1.res).metadata_diff,
 		(w1.res).metadata_diff_national_language,
-		(w1.res).metadata_diff_english_language
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -796,4 +859,50 @@ select json_build_object
 					)
 			) as res
 )
-select nfiesta_test.fn_etl_update_target_variable_metadata(5,w0.res,true,'fi'::character varying) from w0;
+select nfiesta_test.fn_etl_update_target_variable_metadata
+	(
+		5,
+		w0.res,
+		true,
+		false,
+		false,
+		false,
+		true,
+		'fi'::character varying
+	)
+from
+	w0;
+
+
+
+-- insert_TARGET_VARIABLE_METADATA [DE] 
+with
+w0 as
+(
+select json_build_object
+			(
+			'en',json_build_object
+					(
+					'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+					'stav nebo zmena',json_build_object('label','state','description','State.'),
+					'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+					'etl_join_id',500
+					),
+			'de',json_build_object
+					(
+					'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+					'stav nebo zmena',json_build_object('label','state','description','State.'),
+					'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+					'etl_join_id',500
+					)
+			) as res
+)
+select nfiesta_test.fn_etl_insert_target_variable_metadata
+	(
+		5,
+		w0.res,
+		true,
+		'de'::character varying
+	)
+from
+	w0;
