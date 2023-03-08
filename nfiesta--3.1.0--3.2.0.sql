@@ -194,14 +194,11 @@ CREATE TABLE IF NOT EXISTS @extschema@.t_additivity_set_plot
 )
 TABLESPACE pg_default;
 
-ALTER TABLE IF EXISTS @extschema@.t_additivity_set_plot
-    OWNER to vagrant;
+ALTER TABLE IF EXISTS @extschema@.t_additivity_set_plot OWNER to adm_nfiesta;
 
 REVOKE ALL ON TABLE @extschema@.t_additivity_set_plot FROM PUBLIC;
 
 GRANT /*UPDATE, INSERT, DELETE,*/ SELECT ON TABLE @extschema@.t_additivity_set_plot TO app_nfiesta;
-
-GRANT ALL ON TABLE @extschema@.t_additivity_set_plot TO vagrant;
 
 GRANT SELECT ON TABLE @extschema@.t_additivity_set_plot TO PUBLIC;
 
