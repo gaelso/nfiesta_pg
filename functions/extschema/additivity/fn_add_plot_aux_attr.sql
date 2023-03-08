@@ -32,32 +32,38 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_aux_attr(
 $BODY$
 DECLARE
 	_complete_query text;
-	_array_text text;
+	_array_text_v text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text := concat(quote_literal(variables::text), '::integer[]');
+	_array_text_v := concat(quote_literal(variables::text), '::integer[]');
 	--raise notice 'variables: %',  _array_text;
 	_complete_query := '
-with w_plot_var as materialized (
-	select
-		f_p_plot.gid as plot, t_available_datasets.variable, t_available_datasets.panel,
-		coalesce(t_auxiliary_data.value, 0) as value
-	from sdesign.f_p_plot
-	inner join sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
-	inner join sdesign.cm_cluster2panel_mapping on (t_cluster.id = cm_cluster2panel_mapping.cluster)
-	inner join sdesign.t_panel on (cm_cluster2panel_mapping.panel = t_panel.id)
-	inner join sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
-	inner join sdesign.cm_plot2cluster_config_mapping on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
-	inner join @extschema@.t_available_datasets on (t_panel.id = t_available_datasets.panel)
-	inner join @extschema@.t_variable on (t_available_datasets.variable = t_variable.id and t_variable.auxiliary_variable_category is not null)
-	left join @extschema@.t_auxiliary_data on (
-		f_p_plot.gid = t_auxiliary_data.plot
-		and t_available_datasets.variable = t_auxiliary_data.variable
-		and t_auxiliary_data.is_latest)
-	WHERE t_available_datasets.variable = ANY (' || _array_text || ')
 
-)
-, w_node_sum as (
+with w_plot_var as materialized (
+	with w_plot_panel as (
+		select
+			f_p_plot.gid as plot, t_panel.id as panel 
+		from	sdesign.t_panel
+		join 	sdesign.cm_cluster2panel_mapping 		on cm_cluster2panel_mapping.panel = t_panel.id
+		join 	sdesign.t_cluster 				on t_cluster.id = cm_cluster2panel_mapping."cluster"
+		join 	sdesign.f_p_plot 				on f_p_plot."cluster" = t_cluster.id
+		join 	sdesign.cm_plot2cluster_config_mapping 		on cm_plot2cluster_config_mapping.plot = f_p_plot.gid
+		join 	sdesign.t_cluster_configuration 		on (t_cluster_configuration.id = t_panel.cluster_configuration 
+									and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
+	)
+	select 
+		w_plot_panel.plot, w_plot_panel.panel,
+		t_available_datasets.reference_year_set, t_available_datasets.variable,
+		coalesce(t_auxiliary_data.value, 0) as value
+	from w_plot_panel
+	join @extschema@.t_available_datasets	on (t_available_datasets.panel = w_plot_panel.panel)
+	left join @extschema@.t_auxiliary_data	on (t_auxiliary_data.plot = w_plot_panel.plot 
+						and t_auxiliary_data.available_datasets = t_available_datasets.id
+						and t_auxiliary_data.is_latest)
+	where 	t_available_datasets.variable = any (' || _array_text_v || ')
+
+
+), w_node_sum as (
 	select
 		plot,
 		w_plot_var.panel,

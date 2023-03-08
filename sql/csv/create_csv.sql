@@ -95,10 +95,10 @@ COPY (SELECT * FROM v_available_datasets) TO STDOUT DELIMITER ',' CSV HEADER \g 
 CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data AS (
 	WITH w_indb AS (
 		SELECT	plot,
-			t1.variable,
+			available_datasets,
 			value,
 			is_latest
-		FROM	nfiesta_test.t_auxiliary_data AS t1
+		FROM	nfiesta_test.t_auxiliary_data
 		WHERE 	is_latest
 	)
 	select
@@ -119,11 +119,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data AS (
 	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
 	inner join sdesign.t_strata_set ON t_strata_set.id = t_stratum.strata_set
 	inner join sdesign.c_country ON c_country.id = t_strata_set.country
-	INNER JOIN 	nfiesta_test.t_available_datasets 
-	ON 		t_available_datasets.panel = t_panel.id
-	LEFT JOIN 	w_indb AS t_auxiliary_data 
-	ON 		t_auxiliary_data.plot = f_p_plot.gid AND 
-			t_auxiliary_data.variable = t_available_datasets.variable
+	INNER JOIN 	nfiesta_test.t_available_datasets ON t_available_datasets.panel = t_panel.id
+	LEFT JOIN 	w_indb AS t_auxiliary_data ON t_auxiliary_data.plot = f_p_plot.gid AND t_auxiliary_data.available_datasets = t_available_datasets.id
 	INNER JOIN	nfiesta_test.t_variable ON t_available_datasets.variable = t_variable.id
 	INNER JOIN nfiesta_test.c_auxiliary_variable_category ON c_auxiliary_variable_category.id = t_variable.auxiliary_variable_category
 	INNER JOIN  nfiesta_test.c_auxiliary_variable ON c_auxiliary_variable.id = c_auxiliary_variable_category.auxiliary_variable
@@ -135,11 +132,12 @@ COPY (SELECT * FROM v_plot_auxiliary_data) TO STDOUT DELIMITER ',' CSV HEADER \g
 CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 	WITH w_indb AS (
 		SELECT	plot,
-			t1.variable,
-			t1.reference_year_set,
+			t2.variable,
+			t2.reference_year_set,
 			value,
 			is_latest
-		FROM	nfiesta_test.t_target_data AS t1
+		FROM		nfiesta_test.t_target_data AS t1
+		inner join 	nfiesta_test.t_available_datasets as t2 on (t1.available_datasets = t2.id)
 		WHERE 	is_latest
 	)
 	SELECT	t7.country, t7.strata_set, t6.stratum, t5.panel, t3.cluster, t2.plot, 
