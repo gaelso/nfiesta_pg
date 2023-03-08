@@ -10,16 +10,9 @@ alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__d
 alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
 alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__upd;
 
-alter table nfiesta_test.t_variable_hierarchy disable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd;
-alter table nfiesta_test.t_variable_hierarchy disable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins;
-alter table nfiesta_test.t_variable_hierarchy disable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del;
-alter table nfiesta_test.t_available_datasets disable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__upd;
-alter table nfiesta_test.t_available_datasets disable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__ins;
-alter table nfiesta_test.t_available_datasets disable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__del;
-
-alter table nfiesta_test.t_additivity_set_plot disable trigger trg__additivity_set_plot__ins;
-alter table nfiesta_test.t_additivity_set_plot disable trigger trg__additivity_set_plot__upd;
-alter table nfiesta_test.t_additivity_set_plot disable trigger trg__additivity_set_plot__del;
+alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__del;
+alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
+alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__upd;
 
 -------------------------------------------------------------------------TARGET LOCAL DENSITY
 
@@ -210,17 +203,10 @@ alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
 alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__del;
 alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
 alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__upd;
-
-alter table nfiesta_test.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd;
-alter table nfiesta_test.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins;
-alter table nfiesta_test.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del;
-alter table nfiesta_test.t_available_datasets enable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__upd;
-alter table nfiesta_test.t_available_datasets enable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__ins;
-alter table nfiesta_test.t_available_datasets enable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__del;
-
-alter table nfiesta_test.t_additivity_set_plot enable trigger trg__additivity_set_plot__ins;
-alter table nfiesta_test.t_additivity_set_plot enable trigger trg__additivity_set_plot__upd;
-alter table nfiesta_test.t_additivity_set_plot enable trigger trg__additivity_set_plot__del;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__del;
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
 
 -------------------------------------------------------------------------TEST DATA MANIPULATION--------------------------------------------------------
 delete from nfiesta_test.t_target_data where id = 3;

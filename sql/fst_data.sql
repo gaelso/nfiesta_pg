@@ -425,7 +425,7 @@ CREATE FOREIGN TABLE csv.available_datasets (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
-alter table nfiesta_test.t_available_datasets disable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__ins;
+alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
 
 INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, last_change)
 SELECT
@@ -450,7 +450,7 @@ SELECT
 	now() as last_change
 FROM csv.available_datasets;
 
-alter table nfiesta_test.t_available_datasets enable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__ins;
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
 
 --
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
