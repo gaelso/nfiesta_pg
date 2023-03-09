@@ -12,13 +12,14 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_check_target_variable(json)
+-- Function: @extschema@.fn_etl_check_target_variable(json, integer[])
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_check_target_variable(json) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_check_target_variable(json, integer[]) CASCADE;
 
 create or replace function @extschema@.fn_etl_check_target_variable
 (
-	_metadata json
+	_metadata json,
+	_etl_id integer[] default null::integer[]
 )
 returns integer
 as
@@ -31,11 +32,12 @@ begin
 			raise exception 'Error 01: fn_etl_check_target_variable: Input argument _metadata must not by NULL!';
 		end if; 
 	
-		select id from @extschema@.c_target_variable
-		where	(
-				(metadata->'en')::jsonb @> (_metadata->'en')::jsonb
+		select ctv.id from @extschema@.c_target_variable as ctv
+		where ctv.id not in (select unnest(_etl_id))
+		and	(
+				(ctv.metadata->'en')::jsonb @> (_metadata->'en')::jsonb
 				and
-				(_metadata->'en')::jsonb @> (metadata->'en')::jsonb
+				(_metadata->'en')::jsonb @> (ctv.metadata->'en')::jsonb
 				)
 		into _id;
 
@@ -47,7 +49,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_check_target_variable(json) is
-'Function returns record ID from table c_target_variable based on given parameter.';
+comment on function @extschema@.fn_etl_check_target_variable(json, integer[]) is
+'The function returns record ID from table c_target_variable if source metadata of target variable were founded (are the same) in c_target_variable table in target database.';
 
-grant execute on function @extschema@.fn_etl_check_target_variable(json) to public;
+grant execute on function @extschema@.fn_etl_check_target_variable(json, integer[]) to public;

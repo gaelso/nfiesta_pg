@@ -19,7 +19,7 @@
 -- be it a past or future CZNFI publication.
 --
 
--- check_TARGET_VARIABLE
+-- check_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
 select * from nfiesta_test.fn_etl_check_target_variable
 (
 json_build_object
@@ -42,9 +42,38 @@ json_build_object
 );
 
 
--- get_TARGET_VARIABLE
+-- check_TARGET_VARIABLE (input argument etl_id int[] is not null)
+select * from nfiesta_test.fn_etl_check_target_variable
+(
+json_build_object
+	(
+	'cs',json_build_object
+			(
+			'indikator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',4
+			),
+	'en',json_build_object
+			(
+			'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',4
+			)
+	),
+	array[5]
+);
+
+
+-- get_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
 select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('cs');
 select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('en');
+
+
+-- get_TARGET_VARIABLE (input argument etl_id int[] is not null)
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('cs', array[3]);
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('en', array[3]);
 
 
 -- import_TARGET_VARIABLE
@@ -122,7 +151,7 @@ json_build_object
 select id, metadata from nfiesta_test.c_target_variable order by id;
 
 
--- check_TARGET_VARIABLE
+-- check_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
 select * from nfiesta_test.fn_etl_check_target_variable
 (
 json_build_object
@@ -145,6 +174,30 @@ json_build_object
 );
 
 
+-- check_TARGET_VARIABLE (input argument etl_id int[] is not null)
+select * from nfiesta_test.fn_etl_check_target_variable
+(
+json_build_object
+	(
+	'cs',json_build_object
+			(
+			'indikator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			),
+	'en',json_build_object
+			(
+			'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+			'stav nebo zmena',json_build_object('label','state','description','State.'),
+			'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+			'etl_join_id',50
+			)
+	),
+	array[5]
+);
+
+
 -- check_VARIABLES => etl process is stopped
 with
 w1 as	(
@@ -154,16 +207,7 @@ w1 as	(
 		)
 ,w2 as	(
 		select
-				'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc,
-				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
-			union all
-		select
-				'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'les podle SLHP'::varchar as vadc, 'null'::varchar as vspc,
-				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
-			union all
-		select
-				'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'neles podle SLHP'::varchar as vadc, 'null'::varchar as vspc,
-				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id, true as check_variables
 		)
 ,w3 as	(
 		select w1.*, w2.* from w1,w2
@@ -175,18 +219,15 @@ w1 as	(
 						(
 						'panel',w3.panel,
 						'reference_year_set', w3.reference_year_set,
-						'area_domain',  w3.vad,
-						'sub_population',  w3.vsp,
-						'area_domain_category', w3.vadc,
-						'sub_population_category', w3.vspc,
 						'area_domain_etl_id', w3.vad_id,
 						'sub_population_etl_id', w3.vsp_id,
 						'area_domain_category_etl_id', w3.vadc_id,
-						'sub_population_category_etl_id', w3.vspc_id
+						'sub_population_category_etl_id', w3.vspc_id,
+						'check_variables',w3.check_variables
 						)
 						) as variables
 		from w3	
-		)	
+		)
 ,w5 as	(
 		select
 				1 as id,
@@ -216,16 +257,13 @@ w1 as	(
 		)
 ,w2 as	(
 		select
-				'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc,
-				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id, true as check_variables
 			union all
 		select
-			'land registry' as vad, 'null'::varchar as vsp, 'forest' as vadc, 'null'::varchar as vspc,
-			1::integer as vad_id, 0::integer as vsp_id, 1::integer as vadc_id, 0::integer as vspc_id
-		union all
+				1::integer as vad_id, 0::integer as vsp_id, 1::integer as vadc_id, 0::integer as vspc_id, true as check_variables
+			union all
 		select
-			'land registry' as vad, 'null'::varchar as vsp, 'non-forest' as vadc, 'null'::varchar as vspc,
-			1::integer as vad_id, 0::integer as vsp_id, 2::integer as vadc_id, 0::integer as vspc_id
+				1::integer as vad_id, 0::integer as vsp_id, 2::integer as vadc_id, 0::integer as vspc_id, true as check_variables
 		)
 ,w3 as	(
 		select w1.*, w2.* from w1,w2
@@ -237,18 +275,15 @@ w1 as	(
 						(
 						'panel',w3.panel,
 						'reference_year_set', w3.reference_year_set,
-						'area_domain',  w3.vad,
-						'sub_population',  w3.vsp,
-						'area_domain_category', w3.vadc,
-						'sub_population_category', w3.vspc,
 						'area_domain_etl_id', w3.vad_id,
 						'sub_population_etl_id', w3.vsp_id,
 						'area_domain_category_etl_id', w3.vadc_id,
-						'sub_population_category_etl_id', w3.vspc_id
+						'sub_population_category_etl_id', w3.vspc_id,
+						'check_variables',w3.check_variables
 						)
 						) as variables
 		from w3	
-		)	
+		)
 ,w5 as	(
 		select
 				1 as id,
@@ -527,7 +562,7 @@ select id, panel, reference_year_set, variable from nfiesta_test.t_available_dat
 
 
 -- check_t_target_data 
-select id, plot, value, reference_year_set, variable, is_latest from nfiesta_test.t_target_data where plot = 8155 order by id;
+select id, plot, value, available_datasets, is_latest from nfiesta_test.t_target_data where plot = 8155 order by id;
 
 
 -- import_LDSITY_VALUES
@@ -606,7 +641,7 @@ select id, panel, reference_year_set, variable from nfiesta_test.t_available_dat
 
 
 -- check_t_target_data 
-select id, plot, value, reference_year_set, variable, is_latest from nfiesta_test.t_target_data order by id;
+select id, plot, value, available_datasets, is_latest from nfiesta_test.t_target_data order by id;
 
 
 -- check_TARGET_VARIABLE_METADATAS [EN] -- OK
@@ -643,7 +678,10 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -682,7 +720,10 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -721,7 +762,10 @@ select
 		(w1.res).target_variable_target,
 		(w1.res).metadata_source,
 		(w1.res).metadata_target,
-		(w1.res).metadata_diff
+		(w1.res).metadata_diff,
+		(w1.res).metadata_diff_national_language,
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -762,7 +806,8 @@ select
 		(w1.res).metadata_target,
 		(w1.res).metadata_diff,
 		(w1.res).metadata_diff_national_language,
-		(w1.res).metadata_diff_english_language
+		(w1.res).metadata_diff_english_language,
+		(w1.res).missing_metadata_national_language
 from
 		w1;
 
@@ -796,4 +841,50 @@ select json_build_object
 					)
 			) as res
 )
-select nfiesta_test.fn_etl_update_target_variable_metadata(5,w0.res,true,'fi'::character varying) from w0;
+select nfiesta_test.fn_etl_update_target_variable_metadata
+	(
+		5,
+		w0.res,
+		true,
+		false,
+		false,
+		false,
+		true,
+		'fi'::character varying
+	)
+from
+	w0;
+
+
+
+-- insert_TARGET_VARIABLE_METADATA [DE] 
+with
+w0 as
+(
+select json_build_object
+			(
+			'en',json_build_object
+					(
+					'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+					'stav nebo zmena',json_build_object('label','state','description','State.'),
+					'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+					'etl_join_id',500
+					),
+			'de',json_build_object
+					(
+					'indicator',json_build_object('label','number of merch stems','description','Number of merchantable wood stems.'),
+					'stav nebo zmena',json_build_object('label','state','description','State.'),
+					'jednotka vystupu',json_build_object('label','pc.','description','Piece.'),
+					'etl_join_id',500
+					)
+			) as res
+)
+select nfiesta_test.fn_etl_insert_target_variable_metadata
+	(
+		5,
+		w0.res,
+		true,
+		'de'::character varying
+	)
+from
+	w0;

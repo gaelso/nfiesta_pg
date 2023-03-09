@@ -63,7 +63,7 @@ w_ldsity_plot AS MATERIALIZED (
 		t_total_estimate_conf.variable as attribute,
 		plots_per_cluster,
 		true AS plot_is_in_cell,
-		coalesce(t_target_data.value, 0) as ldsity,
+		coalesce(tdads.value, 0) as ldsity,
 		f_p_plot.geom
 	from @extschema@.t_total_estimate_conf
 	inner join @extschema@.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id
@@ -78,11 +78,16 @@ w_ldsity_plot AS MATERIALIZED (
 	inner join sdesign.t_stratum ON t_panel.stratum = t_stratum.id
 	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell 
 											and cm_plot2cell_mapping.plot = f_p_plot.gid)
-	left join @extschema@.t_target_data on (
-		f_p_plot.gid = t_target_data.plot and
-		t_panel_refyearset_group.reference_year_set = t_target_data.reference_year_set and
-		t_total_estimate_conf.variable = t_target_data.variable and
-		t_target_data.is_latest)
+	left join (	select 
+				plot, reference_year_set, variable, value, is_latest 
+			from @extschema@.t_target_data 
+			inner join @extschema@.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
+		) as tdads on (
+			f_p_plot.gid = tdads.plot and
+			t_panel_refyearset_group.reference_year_set = tdads.reference_year_set and
+			t_total_estimate_conf.variable = tdads.variable and
+			tdads.is_latest
+		)
 	where t_total_estimate_conf.id = ' || conf_id || '
 )
 , w_ldsity_cluster AS MATERIALIZED (

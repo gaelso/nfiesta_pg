@@ -12,13 +12,14 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_target_variable(character varying)
+-- Function: @extschema@.fn_etl_get_target_variable(character varying, integer[])
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable(character varying) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_target_variable(character varying, integer[]) CASCADE;
 
 create or replace function @extschema@.fn_etl_get_target_variable
 (
-	_national_language	character varying(2) default 'en'::character varying
+	_national_language	character varying(2) default 'en'::character varying,
+	_etl_id				integer[] default null::integer[]
 )
 returns table
 (
@@ -39,6 +40,8 @@ begin
 							ctv.metadata->'en' as metadata
 					from
 							 @extschema@.c_target_variable as ctv
+					where
+							ctv.id not in (select unnest(_etl_id))
 					)
 			select
 					w1.id,
@@ -54,6 +57,8 @@ begin
 							ctv.metadata->'en' as metadata
 					from
 							 @extschema@.c_target_variable as ctv
+					where
+							ctv.id not in (select unnest(_etl_id))
 					)
 			,w2 as	(
 					select
@@ -61,6 +66,8 @@ begin
 							ctv.metadata->_national_language as metadata
 					from
 							 @extschema@.c_target_variable as ctv
+					where
+							ctv.id not in (select unnest(_etl_id))
 					)
 			,w3 as	(
 					select
@@ -88,7 +95,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_target_variable(character varying) is
+comment on function @extschema@.fn_etl_get_target_variable(character varying, integer[]) is
 'Function returns records from table c_target_variable.';
 
-grant execute on function @extschema@.fn_etl_get_target_variable(character varying) to public;
+grant execute on function @extschema@.fn_etl_get_target_variable(character varying, integer[]) to public;
