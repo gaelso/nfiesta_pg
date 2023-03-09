@@ -207,16 +207,7 @@ w1 as	(
 		)
 ,w2 as	(
 		select
-				'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc,
-				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
-			union all
-		select
-				'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'les podle SLHP'::varchar as vadc, 'null'::varchar as vspc,
-				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
-			union all
-		select
-				'zarazeni pozemku podle SLHP' as vad, 'null'::varchar as vsp, 'neles podle SLHP'::varchar as vadc, 'null'::varchar as vspc,
-				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id, true as check_variables
 		)
 ,w3 as	(
 		select w1.*, w2.* from w1,w2
@@ -228,18 +219,15 @@ w1 as	(
 						(
 						'panel',w3.panel,
 						'reference_year_set', w3.reference_year_set,
-						'area_domain',  w3.vad,
-						'sub_population',  w3.vsp,
-						'area_domain_category', w3.vadc,
-						'sub_population_category', w3.vspc,
 						'area_domain_etl_id', w3.vad_id,
 						'sub_population_etl_id', w3.vsp_id,
 						'area_domain_category_etl_id', w3.vadc_id,
-						'sub_population_category_etl_id', w3.vspc_id
+						'sub_population_category_etl_id', w3.vspc_id,
+						'check_variables',w3.check_variables
 						)
 						) as variables
 		from w3	
-		)	
+		)
 ,w5 as	(
 		select
 				1 as id,
@@ -269,16 +257,13 @@ w1 as	(
 		)
 ,w2 as	(
 		select
-				'null'::varchar as vad, 'null'::varchar as vsp, 'null'::varchar as vadc, 'null'::varchar as vspc,
-				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id
+				0::integer as vad_id, 0::integer as vsp_id, 0::integer as vadc_id, 0::integer as vspc_id, true as check_variables
 			union all
 		select
-			'land registry' as vad, 'null'::varchar as vsp, 'forest' as vadc, 'null'::varchar as vspc,
-			1::integer as vad_id, 0::integer as vsp_id, 1::integer as vadc_id, 0::integer as vspc_id
-		union all
+				1::integer as vad_id, 0::integer as vsp_id, 1::integer as vadc_id, 0::integer as vspc_id, true as check_variables
+			union all
 		select
-			'land registry' as vad, 'null'::varchar as vsp, 'non-forest' as vadc, 'null'::varchar as vspc,
-			1::integer as vad_id, 0::integer as vsp_id, 2::integer as vadc_id, 0::integer as vspc_id
+				1::integer as vad_id, 0::integer as vsp_id, 2::integer as vadc_id, 0::integer as vspc_id, true as check_variables
 		)
 ,w3 as	(
 		select w1.*, w2.* from w1,w2
@@ -290,18 +275,15 @@ w1 as	(
 						(
 						'panel',w3.panel,
 						'reference_year_set', w3.reference_year_set,
-						'area_domain',  w3.vad,
-						'sub_population',  w3.vsp,
-						'area_domain_category', w3.vadc,
-						'sub_population_category', w3.vspc,
 						'area_domain_etl_id', w3.vad_id,
 						'sub_population_etl_id', w3.vsp_id,
 						'area_domain_category_etl_id', w3.vadc_id,
-						'sub_population_category_etl_id', w3.vspc_id
+						'sub_population_category_etl_id', w3.vspc_id,
+						'check_variables',w3.check_variables
 						)
 						) as variables
 		from w3	
-		)	
+		)
 ,w5 as	(
 		select
 				1 as id,
