@@ -192,7 +192,7 @@ CREATE TABLE IF NOT EXISTS @extschema@.t_additivity_set_plot
 	valid_from 		timestamp with time zone default now(),
 	dbg_data		json,
 	CONSTRAINT pkey__t_additivity_set_plot PRIMARY KEY (id)
-)
+);
 
 COMMENT ON TABLE @extschema@.t_additivity_set_plot IS 'Table for additivity checks triggers.';
 
