@@ -74,18 +74,23 @@ w_configuration AS MATERIALIZED (
 		w_plot.cluster,
 		t_variable.id as attribute,
 		t_cluster_configuration.plots_per_cluster,
-		coalesce(t_auxiliary_data.value, 0) as ldsity,
+		coalesce(adads.value, 0) as ldsity,
 		w_plot.geom,
 		true as is_aux
 	FROM w_plot
 	inner join sdesign.cm_plot2cluster_config_mapping on w_plot.gid = cm_plot2cluster_config_mapping.plot
 	inner join sdesign.t_cluster_configuration on cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id
 	inner join w_configuration on w_plot.conf_id = w_configuration.id
-	left join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
-	left join @extschema@.t_auxiliary_data on (
-		w_plot.gid = t_auxiliary_data.plot and
-		t_variable.id = t_auxiliary_data.variable and
-		t_auxiliary_data.is_latest)
+	inner join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
+	left join (	select
+			plot, variable, value, is_latest
+		from @extschema@.t_auxiliary_data 
+		inner join @extschema@.t_available_datasets on (t_auxiliary_data.available_datasets = t_available_datasets.id)
+	) as adads
+	on (
+		w_plot.gid = adads.plot and
+		t_variable.id = adads.variable and
+		adads.is_latest)
 )
 , w_ldsity_cluster AS MATERIALIZED (
  	SELECT

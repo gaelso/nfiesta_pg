@@ -34,7 +34,8 @@ select json_build_object
 			(
 			'indikátor', json_build_object('label','forest area','description','Forest area.'),				
 			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','ha','description','Hectare.')
+			'jednotka výstupu', json_build_object('label','ha','description','Hectare.'),
+			'etl_join_id', 1
 			)
 	,
 	'en',
@@ -42,7 +43,8 @@ select json_build_object
 			(
 			'indicator', json_build_object('label','forest area','description','Forest area.'),
 			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','ha','description','Hectare.')
+			'unit of result', json_build_object('label','ha','description','Hectare.'),
+			'etl_join_id', 1
 			)
 	)
 union all
@@ -53,7 +55,8 @@ select json_build_object
 			(
 			'indikátor', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
 			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','ha','description','Hectare.')
+			'jednotka výstupu', json_build_object('label','ha','description','Hectare.'),
+			'etl_join_id', 2
 			)
 	,
 	'en',
@@ -61,7 +64,8 @@ select json_build_object
 			(
 			'indicator', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
 			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','ha','description','Hectare.')
+			'unit of result', json_build_object('label','ha','description','Hectare.'),
+			'etl_join_id', 2
 			)
 	)
 union all
@@ -72,7 +76,8 @@ select json_build_object
 			(
 			'indikátor', json_build_object('label','forest biomass','description','Forest biomass.'),
 			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','t','description','Tonne.')
+			'jednotka výstupu', json_build_object('label','t','description','Tonne.'),
+			'etl_join_id', 3
 			)
 	,
 	'en',
@@ -80,7 +85,8 @@ select json_build_object
 			(
 			'indicator', json_build_object('label','forest biomass','description','Forest biomass.'),
 			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','t','description','Tonne.')
+			'unit of result', json_build_object('label','t','description','Tonne.'),
+			'etl_join_id', 3
 			)
 	)
 union all
@@ -91,7 +97,8 @@ select json_build_object
 			(
 			'indikátor', json_build_object('label','growing stock','description','Growing stock.'),
 			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','m3','description','Cubic metre.')
+			'jednotka výstupu', json_build_object('label','m3','description','Cubic metre.'),
+			'etl_join_id', 4
 			)
 	,
 	'en',
@@ -99,7 +106,8 @@ select json_build_object
 			(
 			'indicator', json_build_object('label','growing stock','description','Growing stock.'),
 			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','m3','description','Cubic metre.')
+			'unit of result', json_build_object('label','m3','description','Cubic metre.'),
+			'etl_join_id', 4
 			)
 	);
 COPY nfiesta_test.cm_tvariable2topic  FROM stdin;
@@ -201,34 +209,6 @@ select variable, variable_superior from w_data
 where variable is not null and variable_superior is not null
 ;
 --
--- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-\set afile :srcdir '/sql/csv/plot_auxiliary_data_before.csv'
-CREATE FOREIGN TABLE csv.plot_auxiliary_data (
-	country				integer				not null,
-	strata_set			character varying(20)		not null,
-	stratum				character varying(20)		not null,
-	panel				character varying(20)		not null,
-	cluster				character varying(20)		not null,
-	plot				character varying(20)		not null,
-	auxiliary_variable		integer				not null,
-	auxiliary_variable_category	integer				not null,
-	value				double precision		not null,
-	comment				text
-) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
-insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
-select
-	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
-	value,
-	(SELECT id
-	FROM
-		(SELECT * FROM nfiesta_test.t_variable WHERE target_variable IS NULL) AS t_variable
-	WHERE
-		plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category)
-from csv.plot_auxiliary_data
-where value != 0;
---
 -- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 \set afile :srcdir '/sql/csv/available_datasets.csv'
@@ -249,8 +229,7 @@ CREATE FOREIGN TABLE csv.available_datasets (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
-alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__upd;
-INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable)
+INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, last_change)
 SELECT
 	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
 	(SELECT id FROM sdesign.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
@@ -269,10 +248,53 @@ SELECT
 				available_datasets.auxiliary_variable_category = t_variable.auxiliary_variable_category
 			ELSE available_datasets.auxiliary_variable_category IS NULL END
 			)
-	)
+	),
+	now() as last_change
 FROM csv.available_datasets;
 alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
+--
+-- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+\set afile :srcdir '/sql/csv/plot_auxiliary_data_before.csv'
+CREATE FOREIGN TABLE csv.plot_auxiliary_data (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	cluster				character varying(20)		not null,
+	plot				character varying(20)		not null,
+	auxiliary_variable		integer				not null,
+	auxiliary_variable_category	integer				not null,
+	value				double precision		not null,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
+alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
+with w_data as (
+	select
+		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
+		value,
+		(	select 
+				id as variable 
+			from (select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is not null) as t_variable
+			where plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category
+		),
+		(select id as panel from sdesign.t_panel where t_panel.panel= plot_auxiliary_data.panel)
+	from csv.plot_auxiliary_data
+	where value != 0
+)
+insert into nfiesta_test.t_auxiliary_data(plot, available_datasets, value)
+select 
+	plot, 
+	(	select 
+			id as available_datasets 
+		from nfiesta_test.t_available_datasets 
+		where t_available_datasets.panel = w_data.panel 
+		and t_available_datasets.variable = w_data.variable
+	), 
+	value
+from w_data;
+alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -295,27 +317,39 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__ins;
-alter table nfiesta_test.t_target_data disable trigger trg__target_data__upd;
-insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
-select
-	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
-	value,
-	(select id from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
-	(select id from
-		(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
-		where (
-		plot_target_data.target_variable = t_variable.target_variable and
-		case when (t_variable.sub_population_category is not null) then
-			plot_target_data.sub_population_category = t_variable.sub_population_category
-		else plot_target_data.sub_population_category is null end and
-		case when (t_variable.area_domain_category is not null) then
-			plot_target_data.area_domain_category = t_variable.area_domain_category
-		else plot_target_data.area_domain_category is null end
-		))
-from csv.plot_target_data
-where value != 0;
+with w_data as (
+	select
+		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
+		value,
+		(select id as reference_year_set from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
+		(select id as variable from
+			(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
+			where (
+			plot_target_data.target_variable = t_variable.target_variable and
+			case when (t_variable.sub_population_category is not null) then
+				plot_target_data.sub_population_category = t_variable.sub_population_category
+			else plot_target_data.sub_population_category is null end and
+			case when (t_variable.area_domain_category is not null) then
+				plot_target_data.area_domain_category = t_variable.area_domain_category
+			else plot_target_data.area_domain_category is null end
+			)),
+		(select id as panel from sdesign.t_panel where t_panel.panel= plot_target_data.panel)
+	from csv.plot_target_data
+	where value != 0
+)
+insert into nfiesta_test.t_target_data(plot, available_datasets, value)
+select 
+	plot, 
+	(	select 
+			id as available_datasets 
+		from nfiesta_test.t_available_datasets 
+		where t_available_datasets.panel = w_data.panel 
+		and t_available_datasets.reference_year_set = w_data.reference_year_set 
+		and t_available_datasets.variable = w_data.variable
+	), 
+	value
+from w_data;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
-alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
 --
 -- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --
