@@ -194,72 +194,77 @@ BEGIN
     	IF (TG_OP = 'DELETE') THEN
         	RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- DELETE on table t_variable_hierarchy not permited';
         ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
-			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold, dbg_data) 
-			SELECT node_ads.panel,
-				node_ads.reference_year_set,
-				t_variable_hierarchy.variable_superior AS node,
-				array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
-				10e-6 as add_check_treshold,
-				json_build_object('TG_TABLE_NAME', TG_TABLE_NAME, 'TG_OP', TG_OP, 'trigerred_time', (clock_timestamp()::timestamp with time zone)::text)
-			FROM @extschema@.t_variable_hierarchy
-			JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
-			JOIN @extschema@.t_available_datasets 		AS node_ads ON node_var.id = node_ads.variable
-			JOIN @extschema@.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
-			JOIN @extschema@.t_available_datasets 		AS edge_ads ON edge_var.id = edge_ads.variable
-			LEFT JOIN @extschema@.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
-			LEFT JOIN @extschema@.c_area_domain_category 			ON edge_var.area_domain_category = c_area_domain_category.id
-			LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
-			WHERE 
-				node_ads.panel = edge_ads.panel 					AND node_ads.reference_year_set = edge_ads.reference_year_set
-				AND node_var.auxiliary_variable_category IS NULL 	AND edge_var.auxiliary_variable_category IS NULL 
-				--------------------------------------------------------------------t_variable_hierarchy
-				AND (
-					t_variable_hierarchy.variable 			in (select variable 			from trans_table) 
-					OR 
-					t_variable_hierarchy.variable_superior 	in (select variable_superior 	from trans_table) 
-				)
-				--------------------------------------------------------------------t_variable_hierarchy
-			GROUP BY 	node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior, 
+			with w_data as (
+				SELECT 	node_ads.id as node_ads_id, node_ads.panel, node_ads.reference_year_set,
+					t_variable_hierarchy.variable_superior AS node,
+					array_agg(edge_ads.id) as edge_ads_id,
+					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
+					10e-6 as add_check_treshold,
+					json_build_object('TG_TABLE_NAME', TG_TABLE_NAME, 'TG_OP', TG_OP, 'trigerred_time', (clock_timestamp()::timestamp with time zone)::text) as dbg_data
+				FROM @extschema@.t_variable_hierarchy
+				JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
+				JOIN @extschema@.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
+				JOIN @extschema@.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
+				JOIN @extschema@.t_available_datasets 			AS edge_ads ON edge_var.id = edge_ads.variable
+				LEFT JOIN @extschema@.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
+				LEFT JOIN @extschema@.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
+				LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
+				WHERE
+					node_ads.panel = edge_ads.panel				AND node_ads.reference_year_set = edge_ads.reference_year_set
+					AND node_var.auxiliary_variable_category IS NULL	AND edge_var.auxiliary_variable_category IS NULL
+				GROUP BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
-			ORDER BY 	node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior, 
-						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable;
+				ORDER BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
+						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
+			)
+			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold, dbg_data)
+			select w_data.panel, w_data.reference_year_set, w_data.node, w_data.edges, w_data.add_check_treshold, w_data.dbg_data
+			from w_data join trans_table on
+					(
+						trans_table.variable_superior = node
+						OR
+						trans_table.variable = any (w_data.edges)
+					)
+			;
 		ELSE
 				RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- trigger operation not known: %', TG_OP;
 		END IF;
 	ELSIF (TG_TABLE_NAME = 't_available_datasets') THEN
-    	IF (TG_OP = 'DELETE') THEN
-        	RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- DELETE on table t_available_datasets not permited';
-        ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
-			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold, dbg_data)
-			SELECT node_ads.panel,
-				node_ads.reference_year_set,
-				t_variable_hierarchy.variable_superior AS node,
-				array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
-				10e-6 as add_check_treshold,
-				json_build_object('TG_TABLE_NAME', TG_TABLE_NAME, 'TG_OP', TG_OP, 'trigerred_time', (clock_timestamp()::timestamp with time zone)::text)
-			FROM @extschema@.t_variable_hierarchy
-			JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
-			JOIN @extschema@.t_available_datasets 		AS node_ads ON node_var.id = node_ads.variable
-			JOIN @extschema@.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
-			JOIN @extschema@.t_available_datasets 		AS edge_ads ON edge_var.id = edge_ads.variable
-			LEFT JOIN @extschema@.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
-			LEFT JOIN @extschema@.c_area_domain_category 			ON edge_var.area_domain_category = c_area_domain_category.id
-			LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
-			WHERE 
-				node_ads.panel = edge_ads.panel 					AND node_ads.reference_year_set = edge_ads.reference_year_set
-				AND node_var.auxiliary_variable_category IS NULL 	AND edge_var.auxiliary_variable_category IS NULL
-				--------------------------------------------------------------------t_available_datasets
-				AND (
-					node_ads.id 							in (select id 					from trans_table)
-					OR
-					edge_ads.id							 	in (select id 					from trans_table)
-
-				)
-				--------------------------------------------------------------------t_available_datasets
-			GROUP BY 	node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
+	IF (TG_OP = 'DELETE') THEN
+		RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- DELETE on table t_available_datasets not permited';
+	ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
+			with w_data as (
+				SELECT 	node_ads.id as node_ads_id, node_ads.panel, node_ads.reference_year_set,
+					t_variable_hierarchy.variable_superior AS node,
+					array_agg(edge_ads.id) as edge_ads_id,
+					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
+					10e-6 as add_check_treshold,
+					json_build_object('TG_TABLE_NAME', TG_TABLE_NAME, 'TG_OP', TG_OP, 'trigerred_time', (clock_timestamp()::timestamp with time zone)::text) as dbg_data
+				FROM @extschema@.t_variable_hierarchy
+				JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
+				JOIN @extschema@.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
+				JOIN @extschema@.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
+				JOIN @extschema@.t_available_datasets 			AS edge_ads ON edge_var.id = edge_ads.variable
+				LEFT JOIN @extschema@.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
+				LEFT JOIN @extschema@.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
+				LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
+				WHERE
+					node_ads.panel = edge_ads.panel				AND node_ads.reference_year_set = edge_ads.reference_year_set
+					AND node_var.auxiliary_variable_category IS NULL	AND edge_var.auxiliary_variable_category IS NULL
+				GROUP BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
-			ORDER BY 	node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
-						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable;
+				ORDER BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
+						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
+			)
+			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold, dbg_data)
+			select w_data.panel, w_data.reference_year_set, w_data.node, w_data.edges, w_data.add_check_treshold, w_data.dbg_data
+			from w_data join trans_table on
+					(
+						trans_table.id = w_data.node_ads_id
+						OR
+						trans_table.id = any (w_data.edge_ads_id)
+					)
+			;
 		ELSE
 				RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- trigger operation not known: %', TG_OP;
 		END IF;
