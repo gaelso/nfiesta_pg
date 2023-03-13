@@ -164,10 +164,6 @@ select '{"cs":
 }'::json
 ;
 
---
--- Data for Name: cm_tvariable2topic; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
 COPY nfiesta_test.cm_tvariable2topic  FROM stdin;
 1	1	1
 2	2	1
@@ -453,6 +449,55 @@ where variable is not null and variable_superior is not null
 ;
 
 --
+-- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+--
+
+\set afile :srcdir '/sql/csv/available_datasets.csv'
+CREATE FOREIGN TABLE csv.available_datasets (
+	country				integer				not null,
+	strata_set			character varying(20)		not null,
+	stratum				character varying(20)		not null,
+	panel				character varying(20)		not null,
+	reference_year_set		character varying(20),
+	target_variable			integer,
+	sub_population			integer,
+	sub_population_category		integer,
+	area_domain			integer,
+	area_domain_category		integer,
+	auxiliary_variable		integer,
+	auxiliary_variable_category	integer,
+	comment				text
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', filename :'afile' );
+
+alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
+
+INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, last_change)
+SELECT
+	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
+	(SELECT id FROM sdesign.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
+	(SELECT id FROM nfiesta_test.t_variable
+		WHERE (
+			CASE WHEN t_variable.target_variable IS NOT NULL THEN
+				available_datasets.target_variable = t_variable.target_variable
+			ELSE available_datasets.target_variable IS NULL END AND
+			CASE WHEN (t_variable.sub_population_category IS NOT NULL) THEN
+				available_datasets.sub_population_category = t_variable.sub_population_category
+			ELSE available_datasets.sub_population_category IS NULL END AND
+			CASE WHEN (t_variable.area_domain_category IS NOT NULL) THEN
+				available_datasets.area_domain_category = t_variable.area_domain_category
+			ELSE available_datasets.area_domain_category IS NULL END AND
+			CASE WHEN t_variable.auxiliary_variable_category IS NOT NULL THEN
+				available_datasets.auxiliary_variable_category = t_variable.auxiliary_variable_category
+			ELSE available_datasets.auxiliary_variable_category IS NULL END
+			)
+	),
+	now() as last_change
+FROM csv.available_datasets;
+
+alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
+
+--
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 
@@ -471,17 +516,34 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
-insert into nfiesta_test.t_auxiliary_data(plot, value, variable)
-select
-	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
-	value,
-	(SELECT id
-	FROM
-		(SELECT * FROM nfiesta_test.t_variable WHERE target_variable IS NULL) AS t_variable
-	WHERE
-		plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category)
-from csv.plot_auxiliary_data
-where value != 0;
+alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
+
+with w_data as (
+	select
+		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
+		value,
+		(	select 
+				id as variable 
+			from (select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is not null) as t_variable
+			where plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category
+		),
+		(select id as panel from sdesign.t_panel where t_panel.panel= plot_auxiliary_data.panel)
+	from csv.plot_auxiliary_data
+	where value != 0
+)
+insert into nfiesta_test.t_auxiliary_data(plot, available_datasets, value)
+select 
+	plot, 
+	(	select 
+			id as available_datasets 
+		from nfiesta_test.t_available_datasets 
+		where t_available_datasets.panel = w_data.panel 
+		and t_available_datasets.variable = w_data.variable
+	), 
+	value
+from w_data;
+
+alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
 
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -506,75 +568,42 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
-insert into nfiesta_test.t_target_data(plot, value, reference_year_set, variable)
-select
-	(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
-	value,
-	(select id from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
-	(select id from
-		(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
-		where (
-		plot_target_data.target_variable = t_variable.target_variable and
-		case when (t_variable.sub_population_category is not null) then
-			plot_target_data.sub_population_category = t_variable.sub_population_category
-		else plot_target_data.sub_population_category is null end and
-		case when (t_variable.area_domain_category is not null) then
-			plot_target_data.area_domain_category = t_variable.area_domain_category
-		else plot_target_data.area_domain_category is null end
-		))
-from csv.plot_target_data
-where value != 0;
+alter table nfiesta_test.t_target_data disable trigger trg__target_data__ins;
 
+with w_data as (
+	select
+		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
+		value,
+		(select id as reference_year_set from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
+		(select id as variable from
+			(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
+			where (
+			plot_target_data.target_variable = t_variable.target_variable and
+			case when (t_variable.sub_population_category is not null) then
+				plot_target_data.sub_population_category = t_variable.sub_population_category
+			else plot_target_data.sub_population_category is null end and
+			case when (t_variable.area_domain_category is not null) then
+				plot_target_data.area_domain_category = t_variable.area_domain_category
+			else plot_target_data.area_domain_category is null end
+			)),
+		(select id as panel from sdesign.t_panel where t_panel.panel= plot_target_data.panel)
+	from csv.plot_target_data
+	where value != 0
+)
+insert into nfiesta_test.t_target_data(plot, available_datasets, value)
+select 
+	plot, 
+	(	select 
+			id as available_datasets 
+		from nfiesta_test.t_available_datasets 
+		where t_available_datasets.panel = w_data.panel 
+		and t_available_datasets.reference_year_set = w_data.reference_year_set 
+		and t_available_datasets.variable = w_data.variable
+	), 
+	value
+from w_data;
 
---
--- Data for Name: t_available_datasets; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
---
-
-\set afile :srcdir '/sql/csv/available_datasets.csv'
-CREATE FOREIGN TABLE csv.available_datasets (
-	country				integer				not null,
-	strata_set			character varying(20)		not null,
-	stratum				character varying(20)		not null,
-	panel				character varying(20)		not null,
-	reference_year_set		character varying(20),
-	target_variable			integer,
-	sub_population			integer,
-	sub_population_category		integer,
-	area_domain			integer,
-	area_domain_category		integer,
-	auxiliary_variable		integer,
-	auxiliary_variable_category	integer,
-	comment				text
-) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
-
-alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
-alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__upd;
-
-INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable)
-SELECT
-	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
-	(SELECT id FROM sdesign.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
-	(SELECT id FROM nfiesta_test.t_variable
-		WHERE (
-			CASE WHEN t_variable.target_variable IS NOT NULL THEN
-				available_datasets.target_variable = t_variable.target_variable
-			ELSE available_datasets.target_variable IS NULL END AND
-			CASE WHEN (t_variable.sub_population_category IS NOT NULL) THEN
-				available_datasets.sub_population_category = t_variable.sub_population_category
-			ELSE available_datasets.sub_population_category IS NULL END AND
-			CASE WHEN (t_variable.area_domain_category IS NOT NULL) THEN
-				available_datasets.area_domain_category = t_variable.area_domain_category
-			ELSE available_datasets.area_domain_category IS NULL END AND
-			CASE WHEN t_variable.auxiliary_variable_category IS NOT NULL THEN
-				available_datasets.auxiliary_variable_category = t_variable.auxiliary_variable_category
-			ELSE available_datasets.auxiliary_variable_category IS NULL END
-			)
-	)
-FROM csv.available_datasets;
-
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
+alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
 
 --
 -- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
