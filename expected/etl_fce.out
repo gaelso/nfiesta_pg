@@ -640,159 +640,429 @@ select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_ge
 
 -- get_TARGET_VARIABLE (input argument etl_id int[] is not null)
 select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('cs', array[3]);
- id |                         metadata                          
-----+-----------------------------------------------------------
-  1 | {                                                        +
-    |     "cs": {                                              +
-    |         "indikátor": {                                   +
-    |             "label": "forest area",                      +
-    |             "description": "Forest area."                +
-    |         },                                               +
-    |         "etl_join_id": 1,                                +
-    |         "stav nebo změna": {                             +
-    |             "label": "state",                            +
-    |             "description": "State."                      +
-    |         },                                               +
-    |         "jednotka výstupu": {                            +
-    |             "label": "ha",                               +
-    |             "description": "Hectare."                    +
-    |         }                                                +
-    |     },                                                   +
-    |     "en": {                                              +
-    |         "indicator": {                                   +
-    |             "label": "forest area",                      +
-    |             "description": "Forest area."                +
-    |         },                                               +
-    |         "etl_join_id": 1,                                +
-    |         "unit of result": {                              +
-    |             "label": "ha",                               +
-    |             "description": "Hectare."                    +
-    |         },                                               +
-    |         "state or change": {                             +
-    |             "label": "state",                            +
-    |             "description": "State."                      +
-    |         }                                                +
-    |     }                                                    +
+ id |                                                                     metadata                                                                     
+----+--------------------------------------------------------------------------------------------------------------------------------------------------
+  1 | {                                                                                                                                               +
+    |     "cs": {                                                                                                                                     +
+    |         "unit": {                                                                                                                               +
+    |             "label": "ha",                                                                                                                      +
+    |             "description": "Hektar."                                                                                                            +
+    |         },                                                                                                                                      +
+    |         "indicator": {                                                                                                                          +
+    |             "label": "plocha lesa",                                                                                                             +
+    |             "description": "Plocha lesa."                                                                                                       +
+    |         },                                                                                                                                      +
+    |         "local densities": [                                                                                                                    +
+    |             {                                                                                                                                   +
+    |                 "label": "plocha lesa",                                                                                                         +
+    |                 "version": {                                                                                                                    +
+    |                     "label": "1. verze",                                                                                                        +
+    |                     "description": "1. verze."                                                                                                  +
+    |                 },                                                                                                                              +
+    |                 "population": {                                                                                                                 +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "area domain": {                                                                                                                +
+    |                     "label": [                                                                                                                  +
+    |                         "celá plocha geografické domény"                                                                                        +
+    |                     ],                                                                                                                          +
+    |                     "description": [                                                                                                            +
+    |                         "Celá plocha geografické domény (celá zájmová oblast)."                                                                 +
+    |                     ]                                                                                                                           +
+    |                 },                                                                                                                              +
+    |                 "description": "Plocha lesa.",                                                                                                  +
+    |                 "object label": "střed inventarizační plochy",                                                                                  +
+    |                 "use_negative": false,                                                                                                          +
+    |                 "object type label": "core",                                                                                                    +
+    |                 "definition variant": {                                                                                                         +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "object description": "střed inventarizační plochy",                                                                            +
+    |                 "object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total."+
+    |             }                                                                                                                                   +
+    |         ],                                                                                                                                      +
+    |         "state or change": {                                                                                                                    +
+    |             "label": "state variable",                                                                                                          +
+    |             "description": "State variable."                                                                                                    +
+    |         }                                                                                                                                       +
+    |     },                                                                                                                                          +
+    |     "en": {                                                                                                                                     +
+    |         "unit": {                                                                                                                               +
+    |             "label": "ha",                                                                                                                      +
+    |             "description": "Hectare."                                                                                                           +
+    |         },                                                                                                                                      +
+    |         "indicator": {                                                                                                                          +
+    |             "label": "forest area",                                                                                                             +
+    |             "description": "Area of forests."                                                                                                   +
+    |         },                                                                                                                                      +
+    |         "local densities": [                                                                                                                    +
+    |             {                                                                                                                                   +
+    |                 "label": "area of forests",                                                                                                     +
+    |                 "version": {                                                                                                                    +
+    |                     "label": "version 1",                                                                                                       +
+    |                     "description": "Version 1."                                                                                                 +
+    |                 },                                                                                                                              +
+    |                 "population": {                                                                                                                 +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "area domain": {                                                                                                                +
+    |                     "label": [                                                                                                                  +
+    |                         "entire area of geographical domain"                                                                                    +
+    |                     ],                                                                                                                          +
+    |                     "description": [                                                                                                            +
+    |                         "The entire area of the geographical domain (the whole area of interest)."                                              +
+    |                     ]                                                                                                                           +
+    |                 },                                                                                                                              +
+    |                 "description": "The area of forests.",                                                                                          +
+    |                 "object label": "the center of the inventory plot",                                                                             +
+    |                 "use_negative": false,                                                                                                          +
+    |                 "object type label": "core",                                                                                                    +
+    |                 "definition variant": {                                                                                                         +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "object description": "the center of the inventory plot",                                                                       +
+    |                 "object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total."+
+    |             }                                                                                                                                   +
+    |         ],                                                                                                                                      +
+    |         "state or change": {                                                                                                                    +
+    |             "label": "state variable",                                                                                                          +
+    |             "description": "State variable."                                                                                                    +
+    |         }                                                                                                                                       +
+    |     }                                                                                                                                           +
     | }
-  2 | {                                                        +
-    |     "cs": {                                              +
-    |         "indikátor": {                                   +
-    |             "label": "area of geographical domain",      +
-    |             "description": "Area of geographical domain."+
-    |         },                                               +
-    |         "etl_join_id": 2,                                +
-    |         "stav nebo změna": {                             +
-    |             "label": "state",                            +
-    |             "description": "State."                      +
-    |         },                                               +
-    |         "jednotka výstupu": {                            +
-    |             "label": "ha",                               +
-    |             "description": "Hectare."                    +
-    |         }                                                +
-    |     },                                                   +
-    |     "en": {                                              +
-    |         "indicator": {                                   +
-    |             "label": "area of geographical domain",      +
-    |             "description": "Area of geographical domain."+
-    |         },                                               +
-    |         "etl_join_id": 2,                                +
-    |         "unit of result": {                              +
-    |             "label": "ha",                               +
-    |             "description": "Hectare."                    +
-    |         },                                               +
-    |         "state or change": {                             +
-    |             "label": "state",                            +
-    |             "description": "State."                      +
-    |         }                                                +
-    |     }                                                    +
+  2 | {                                                                                                                                               +
+    |     "cs": {                                                                                                                                     +
+    |         "unit": {                                                                                                                               +
+    |             "label": "ha",                                                                                                                      +
+    |             "description": "Hektar."                                                                                                            +
+    |         },                                                                                                                                      +
+    |         "indicator": {                                                                                                                          +
+    |             "label": "area of geographical domain",                                                                                             +
+    |             "description": "Area of geographical domain."                                                                                       +
+    |         },                                                                                                                                      +
+    |         "local densities": [                                                                                                                    +
+    |             {                                                                                                                                   +
+    |                 "label": "plocha lesa",                                                                                                         +
+    |                 "version": {                                                                                                                    +
+    |                     "label": "1. verze",                                                                                                        +
+    |                     "description": "1. verze."                                                                                                  +
+    |                 },                                                                                                                              +
+    |                 "population": {                                                                                                                 +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "area domain": {                                                                                                                +
+    |                     "label": [                                                                                                                  +
+    |                         "celá plocha geografické domény"                                                                                        +
+    |                     ],                                                                                                                          +
+    |                     "description": [                                                                                                            +
+    |                         "Celá plocha geografické domény (celá zájmová oblast)."                                                                 +
+    |                     ]                                                                                                                           +
+    |                 },                                                                                                                              +
+    |                 "description": "Plocha lesa.",                                                                                                  +
+    |                 "object label": "střed inventarizační plochy",                                                                                  +
+    |                 "use_negative": false,                                                                                                          +
+    |                 "object type label": "core",                                                                                                    +
+    |                 "definition variant": {                                                                                                         +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "object description": "střed inventarizační plochy",                                                                            +
+    |                 "object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total."+
+    |             }                                                                                                                                   +
+    |         ],                                                                                                                                      +
+    |         "state or change": {                                                                                                                    +
+    |             "label": "state variable",                                                                                                          +
+    |             "description": "State variable."                                                                                                    +
+    |         }                                                                                                                                       +
+    |     },                                                                                                                                          +
+    |     "en": {                                                                                                                                     +
+    |         "unit": {                                                                                                                               +
+    |             "label": "ha",                                                                                                                      +
+    |             "description": "Hectare."                                                                                                           +
+    |         },                                                                                                                                      +
+    |         "indicator": {                                                                                                                          +
+    |             "label": "area of geographical domain",                                                                                             +
+    |             "description": "Area of geographical domain."                                                                                       +
+    |         },                                                                                                                                      +
+    |         "local densities": [                                                                                                                    +
+    |             {                                                                                                                                   +
+    |                 "label": "area of forests",                                                                                                     +
+    |                 "version": {                                                                                                                    +
+    |                     "label": "version 1",                                                                                                       +
+    |                     "description": "Version 1."                                                                                                 +
+    |                 },                                                                                                                              +
+    |                 "population": {                                                                                                                 +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "area domain": {                                                                                                                +
+    |                     "label": [                                                                                                                  +
+    |                         "entire area of geographical domain"                                                                                    +
+    |                     ],                                                                                                                          +
+    |                     "description": [                                                                                                            +
+    |                         "The entire area of the geographical domain (the whole area of interest)."                                              +
+    |                     ]                                                                                                                           +
+    |                 },                                                                                                                              +
+    |                 "description": "The area of forests.",                                                                                          +
+    |                 "object label": "the center of the inventory plot",                                                                             +
+    |                 "use_negative": false,                                                                                                          +
+    |                 "object type label": "core",                                                                                                    +
+    |                 "definition variant": {                                                                                                         +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "object description": "the center of the inventory plot",                                                                       +
+    |                 "object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total."+
+    |             }                                                                                                                                   +
+    |         ],                                                                                                                                      +
+    |         "state or change": {                                                                                                                    +
+    |             "label": "state variable",                                                                                                          +
+    |             "description": "State variable."                                                                                                    +
+    |         }                                                                                                                                       +
+    |     }                                                                                                                                           +
     | }
-  4 | {                                                        +
-    |     "cs": {                                              +
-    |         "indikátor": {                                   +
-    |             "label": "growing stock",                    +
-    |             "description": "Growing stock."              +
-    |         },                                               +
-    |         "etl_join_id": 4,                                +
-    |         "stav nebo změna": {                             +
-    |             "label": "state",                            +
-    |             "description": "State."                      +
-    |         },                                               +
-    |         "jednotka výstupu": {                            +
-    |             "label": "m3",                               +
-    |             "description": "Cubic metre."                +
-    |         }                                                +
-    |     },                                                   +
-    |     "en": {                                              +
-    |         "indicator": {                                   +
-    |             "label": "growing stock",                    +
-    |             "description": "Growing stock."              +
-    |         },                                               +
-    |         "etl_join_id": 4,                                +
-    |         "unit of result": {                              +
-    |             "label": "m3",                               +
-    |             "description": "Cubic metre."                +
-    |         },                                               +
-    |         "state or change": {                             +
-    |             "label": "state",                            +
-    |             "description": "State."                      +
-    |         }                                                +
-    |     }                                                    +
+  4 | {                                                                                                                                               +
+    |     "cs": {                                                                                                                                     +
+    |         "unit": {                                                                                                                               +
+    |             "label": "ha",                                                                                                                      +
+    |             "description": "Hektar."                                                                                                            +
+    |         },                                                                                                                                      +
+    |         "indicator": {                                                                                                                          +
+    |             "label": "growing stock",                                                                                                           +
+    |             "description": "Growing stock."                                                                                                     +
+    |         },                                                                                                                                      +
+    |         "local densities": [                                                                                                                    +
+    |             {                                                                                                                                   +
+    |                 "label": "plocha lesa",                                                                                                         +
+    |                 "version": {                                                                                                                    +
+    |                     "label": "1. verze",                                                                                                        +
+    |                     "description": "1. verze."                                                                                                  +
+    |                 },                                                                                                                              +
+    |                 "population": {                                                                                                                 +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "area domain": {                                                                                                                +
+    |                     "label": [                                                                                                                  +
+    |                         "celá plocha geografické domény"                                                                                        +
+    |                     ],                                                                                                                          +
+    |                     "description": [                                                                                                            +
+    |                         "Celá plocha geografické domény (celá zájmová oblast)."                                                                 +
+    |                     ]                                                                                                                           +
+    |                 },                                                                                                                              +
+    |                 "description": "Plocha lesa.",                                                                                                  +
+    |                 "object label": "střed inventarizační plochy",                                                                                  +
+    |                 "use_negative": false,                                                                                                          +
+    |                 "object type label": "core",                                                                                                    +
+    |                 "definition variant": {                                                                                                         +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "object description": "střed inventarizační plochy",                                                                            +
+    |                 "object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total."+
+    |             }                                                                                                                                   +
+    |         ],                                                                                                                                      +
+    |         "state or change": {                                                                                                                    +
+    |             "label": "state variable",                                                                                                          +
+    |             "description": "State variable."                                                                                                    +
+    |         }                                                                                                                                       +
+    |     },                                                                                                                                          +
+    |     "en": {                                                                                                                                     +
+    |         "unit": {                                                                                                                               +
+    |             "label": "ha",                                                                                                                      +
+    |             "description": "Hectare."                                                                                                           +
+    |         },                                                                                                                                      +
+    |         "indicator": {                                                                                                                          +
+    |             "label": "growing stock",                                                                                                           +
+    |             "description": "Growing stock."                                                                                                     +
+    |         },                                                                                                                                      +
+    |         "local densities": [                                                                                                                    +
+    |             {                                                                                                                                   +
+    |                 "label": "area of forests",                                                                                                     +
+    |                 "version": {                                                                                                                    +
+    |                     "label": "version 1",                                                                                                       +
+    |                     "description": "Version 1."                                                                                                 +
+    |                 },                                                                                                                              +
+    |                 "population": {                                                                                                                 +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "area domain": {                                                                                                                +
+    |                     "label": [                                                                                                                  +
+    |                         "entire area of geographical domain"                                                                                    +
+    |                     ],                                                                                                                          +
+    |                     "description": [                                                                                                            +
+    |                         "The entire area of the geographical domain (the whole area of interest)."                                              +
+    |                     ]                                                                                                                           +
+    |                 },                                                                                                                              +
+    |                 "description": "The area of forests.",                                                                                          +
+    |                 "object label": "the center of the inventory plot",                                                                             +
+    |                 "use_negative": false,                                                                                                          +
+    |                 "object type label": "core",                                                                                                    +
+    |                 "definition variant": {                                                                                                         +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "object description": "the center of the inventory plot",                                                                       +
+    |                 "object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total."+
+    |             }                                                                                                                                   +
+    |         ],                                                                                                                                      +
+    |         "state or change": {                                                                                                                    +
+    |             "label": "state variable",                                                                                                          +
+    |             "description": "State variable."                                                                                                    +
+    |         }                                                                                                                                       +
+    |     }                                                                                                                                           +
     | }
 (3 rows)
 
 select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('en', array[3]);
- id |                         metadata                          
-----+-----------------------------------------------------------
-  1 | {                                                        +
-    |     "en": {                                              +
-    |         "indicator": {                                   +
-    |             "label": "forest area",                      +
-    |             "description": "Forest area."                +
-    |         },                                               +
-    |         "etl_join_id": 1,                                +
-    |         "unit of result": {                              +
-    |             "label": "ha",                               +
-    |             "description": "Hectare."                    +
-    |         },                                               +
-    |         "state or change": {                             +
-    |             "label": "state",                            +
-    |             "description": "State."                      +
-    |         }                                                +
-    |     }                                                    +
+ id |                                                                     metadata                                                                     
+----+--------------------------------------------------------------------------------------------------------------------------------------------------
+  1 | {                                                                                                                                               +
+    |     "en": {                                                                                                                                     +
+    |         "unit": {                                                                                                                               +
+    |             "label": "ha",                                                                                                                      +
+    |             "description": "Hectare."                                                                                                           +
+    |         },                                                                                                                                      +
+    |         "indicator": {                                                                                                                          +
+    |             "label": "forest area",                                                                                                             +
+    |             "description": "Area of forests."                                                                                                   +
+    |         },                                                                                                                                      +
+    |         "local densities": [                                                                                                                    +
+    |             {                                                                                                                                   +
+    |                 "label": "area of forests",                                                                                                     +
+    |                 "version": {                                                                                                                    +
+    |                     "label": "version 1",                                                                                                       +
+    |                     "description": "Version 1."                                                                                                 +
+    |                 },                                                                                                                              +
+    |                 "population": {                                                                                                                 +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "area domain": {                                                                                                                +
+    |                     "label": [                                                                                                                  +
+    |                         "entire area of geographical domain"                                                                                    +
+    |                     ],                                                                                                                          +
+    |                     "description": [                                                                                                            +
+    |                         "The entire area of the geographical domain (the whole area of interest)."                                              +
+    |                     ]                                                                                                                           +
+    |                 },                                                                                                                              +
+    |                 "description": "The area of forests.",                                                                                          +
+    |                 "object label": "the center of the inventory plot",                                                                             +
+    |                 "use_negative": false,                                                                                                          +
+    |                 "object type label": "core",                                                                                                    +
+    |                 "definition variant": {                                                                                                         +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "object description": "the center of the inventory plot",                                                                       +
+    |                 "object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total."+
+    |             }                                                                                                                                   +
+    |         ],                                                                                                                                      +
+    |         "state or change": {                                                                                                                    +
+    |             "label": "state variable",                                                                                                          +
+    |             "description": "State variable."                                                                                                    +
+    |         }                                                                                                                                       +
+    |     }                                                                                                                                           +
     | }
-  2 | {                                                        +
-    |     "en": {                                              +
-    |         "indicator": {                                   +
-    |             "label": "area of geographical domain",      +
-    |             "description": "Area of geographical domain."+
-    |         },                                               +
-    |         "etl_join_id": 2,                                +
-    |         "unit of result": {                              +
-    |             "label": "ha",                               +
-    |             "description": "Hectare."                    +
-    |         },                                               +
-    |         "state or change": {                             +
-    |             "label": "state",                            +
-    |             "description": "State."                      +
-    |         }                                                +
-    |     }                                                    +
+  2 | {                                                                                                                                               +
+    |     "en": {                                                                                                                                     +
+    |         "unit": {                                                                                                                               +
+    |             "label": "ha",                                                                                                                      +
+    |             "description": "Hectare."                                                                                                           +
+    |         },                                                                                                                                      +
+    |         "indicator": {                                                                                                                          +
+    |             "label": "area of geographical domain",                                                                                             +
+    |             "description": "Area of geographical domain."                                                                                       +
+    |         },                                                                                                                                      +
+    |         "local densities": [                                                                                                                    +
+    |             {                                                                                                                                   +
+    |                 "label": "area of forests",                                                                                                     +
+    |                 "version": {                                                                                                                    +
+    |                     "label": "version 1",                                                                                                       +
+    |                     "description": "Version 1."                                                                                                 +
+    |                 },                                                                                                                              +
+    |                 "population": {                                                                                                                 +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "area domain": {                                                                                                                +
+    |                     "label": [                                                                                                                  +
+    |                         "entire area of geographical domain"                                                                                    +
+    |                     ],                                                                                                                          +
+    |                     "description": [                                                                                                            +
+    |                         "The entire area of the geographical domain (the whole area of interest)."                                              +
+    |                     ]                                                                                                                           +
+    |                 },                                                                                                                              +
+    |                 "description": "The area of forests.",                                                                                          +
+    |                 "object label": "the center of the inventory plot",                                                                             +
+    |                 "use_negative": false,                                                                                                          +
+    |                 "object type label": "core",                                                                                                    +
+    |                 "definition variant": {                                                                                                         +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "object description": "the center of the inventory plot",                                                                       +
+    |                 "object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total."+
+    |             }                                                                                                                                   +
+    |         ],                                                                                                                                      +
+    |         "state or change": {                                                                                                                    +
+    |             "label": "state variable",                                                                                                          +
+    |             "description": "State variable."                                                                                                    +
+    |         }                                                                                                                                       +
+    |     }                                                                                                                                           +
     | }
-  4 | {                                                        +
-    |     "en": {                                              +
-    |         "indicator": {                                   +
-    |             "label": "growing stock",                    +
-    |             "description": "Growing stock."              +
-    |         },                                               +
-    |         "etl_join_id": 4,                                +
-    |         "unit of result": {                              +
-    |             "label": "m3",                               +
-    |             "description": "Cubic metre."                +
-    |         },                                               +
-    |         "state or change": {                             +
-    |             "label": "state",                            +
-    |             "description": "State."                      +
-    |         }                                                +
-    |     }                                                    +
+  4 | {                                                                                                                                               +
+    |     "en": {                                                                                                                                     +
+    |         "unit": {                                                                                                                               +
+    |             "label": "ha",                                                                                                                      +
+    |             "description": "Hectare."                                                                                                           +
+    |         },                                                                                                                                      +
+    |         "indicator": {                                                                                                                          +
+    |             "label": "growing stock",                                                                                                           +
+    |             "description": "Growing stock."                                                                                                     +
+    |         },                                                                                                                                      +
+    |         "local densities": [                                                                                                                    +
+    |             {                                                                                                                                   +
+    |                 "label": "area of forests",                                                                                                     +
+    |                 "version": {                                                                                                                    +
+    |                     "label": "version 1",                                                                                                       +
+    |                     "description": "Version 1."                                                                                                 +
+    |                 },                                                                                                                              +
+    |                 "population": {                                                                                                                 +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "area domain": {                                                                                                                +
+    |                     "label": [                                                                                                                  +
+    |                         "entire area of geographical domain"                                                                                    +
+    |                     ],                                                                                                                          +
+    |                     "description": [                                                                                                            +
+    |                         "The entire area of the geographical domain (the whole area of interest)."                                              +
+    |                     ]                                                                                                                           +
+    |                 },                                                                                                                              +
+    |                 "description": "The area of forests.",                                                                                          +
+    |                 "object label": "the center of the inventory plot",                                                                             +
+    |                 "use_negative": false,                                                                                                          +
+    |                 "object type label": "core",                                                                                                    +
+    |                 "definition variant": {                                                                                                         +
+    |                     "label": null,                                                                                                              +
+    |                     "description": null                                                                                                         +
+    |                 },                                                                                                                              +
+    |                 "object description": "the center of the inventory plot",                                                                       +
+    |                 "object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total."+
+    |             }                                                                                                                                   +
+    |         ],                                                                                                                                      +
+    |         "state or change": {                                                                                                                    +
+    |             "label": "state variable",                                                                                                          +
+    |             "description": "State variable."                                                                                                    +
+    |         }                                                                                                                                       +
+    |     }                                                                                                                                           +
     | }
 (3 rows)
 
