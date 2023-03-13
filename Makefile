@@ -103,7 +103,17 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.0.2--3.0.3.sql \
 	nfiesta--3.0.3--3.0.4.sql \
 	nfiesta--3.0.4--3.0.5.sql \
-	nfiesta--3.0.5--3.0.6.sql
+	nfiesta--3.0.5--3.0.6.sql \
+	nfiesta--3.0.6--3.0.7.sql \
+	nfiesta--3.0.7--3.0.8.sql \
+	nfiesta--3.0.8--3.0.9.sql \
+	nfiesta--3.0.9--3.0.10.sql \
+	nfiesta--3.0.10--3.0.11.sql \
+	nfiesta--3.0.11--3.0.12.sql \
+	nfiesta--3.0.12--3.0.13.sql \
+	nfiesta--3.0.13--3.0.14.sql \
+	nfiesta--3.0.14--3.1.0.sql \
+	nfiesta--3.1.0--3.1.1.sql
 
 REGRESS = install_test so_version fn_inverse
 
@@ -112,11 +122,12 @@ export SRC_DIR := $(shell pwd)
 all:
 
 installcheck-all:
-	make installcheck
+	make installcheck REGRESS_OPTS="--dbname=contrib_regression_nfiesta"
 	make installcheck-sdesign
 	make installcheck-data
-	make installcheck-fst
+	make installcheck-data-gen
 	make csv-export
+	make installcheck-upd
 	make installcheck-fst-1p
 	make installcheck-fst-2p
 	make installcheck-rpa
@@ -124,43 +135,59 @@ installcheck-all:
 	make installcheck-etl
 
 installcheck-sdesign:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_sdesign;" -c "create database contrib_regression_sdesign template contrib_regression;"
-	cd deps/nfiesta_sdesign && make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_sdesign" REGRESS="csv fn_import_data check_data check_triggers"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;" -c "create database contrib_regression_nfiesta_sdesign template contrib_regression_nfiesta;"
+	cd deps/nfiesta_sdesign && make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_sdesign" REGRESS="csv fn_import_data check_data check_triggers"
 
 installcheck-data:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_data;" -c "create database contrib_regression_data template contrib_regression_sdesign;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_data" REGRESS="fst_data fst_conf fst_update fst_analyze"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data;" -c "create database contrib_regression_nfiesta_data template contrib_regression_nfiesta_sdesign;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_data" REGRESS="fst_data fst_conf fst_get_num_denom fst_analyze"
 
-installcheck-fst:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_fst;" -c "create database contrib_regression_fst template contrib_regression_data;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst" REGRESS="fst_data_generations"
+installcheck-data-gen:
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data_gen;" -c "create database contrib_regression_nfiesta_data_gen template contrib_regression_nfiesta_data;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_data_gen" REGRESS="fst_data_generations fst_analyze"
+
+installcheck-upd:
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_upd;" -c "create database contrib_regression_nfiesta_upd template contrib_regression_nfiesta_data_gen;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_upd" REGRESS="fst_update"
 
 installcheck-fst-1p:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_1p;" -c "create database contrib_regression_fst_1p template contrib_regression_fst;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_1p" REGRESS="fst_1p_est_conf fst_1p_v_conf_overview fst_1p_data fst_1p_total fst_1p_ratio"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_1p;" -c "create database contrib_regression_nfiesta_fst_1p template contrib_regression_nfiesta_upd;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_1p" REGRESS="fst_1p_est_conf fst_1p_v_conf_overview fst_1p_data fst_1p_total fst_1p_ratio"
 
 installcheck-fst-2p:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_2p;" -c "create database contrib_regression_fst_2p template contrib_regression_fst_1p;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_2p" REGRESS="fst_2p_gbeta fst_2p_est_conf fst_2p_v_conf_overview fst_2p_data fst_2p_total fst_2p_ratio"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_2p;" -c "create database contrib_regression_nfiesta_fst_2p template contrib_regression_nfiesta_fst_1p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_2p" REGRESS="fst_2p_gbeta fst_2p_est_conf fst_2p_v_conf_overview fst_2p_data fst_2p_total fst_2p_ratio"
 
 installcheck-rpa:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_rpa;" -c "create database contrib_regression_rpa template contrib_regression_fst_2p;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_rpa" REGRESS="fst_remove_param_area"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_rpa;" -c "create database contrib_regression_nfiesta_rpa template contrib_regression_nfiesta_fst_2p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_rpa" REGRESS="fst_remove_param_area"
 
 installcheck-fst-add:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_fst_add;" -c "create database contrib_regression_fst_add template contrib_regression_fst_2p;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_fst_add" REGRESS="fst_result_generations fst_add_plot_level fst_add_aux_total fst_add_result"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_add;" -c "create database contrib_regression_nfiesta_fst_add template contrib_regression_nfiesta_fst_2p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_add" REGRESS="fst_result_generations fst_add_plot_level fst_add_aux_total fst_add_result"
 
 installcheck-etl:
-	psql -d contrib_regression -c "drop database if exists contrib_regression_etl;" -c "create database contrib_regression_etl template contrib_regression_fst;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_etl" REGRESS="etl_fce"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;" -c "create database contrib_regression_nfiesta_etl template contrib_regression_nfiesta_data_gen;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_etl" REGRESS="etl_fce"
 
 csv-export:
-	psql --quiet --no-psqlrc contrib_regression_data -f sql/csv/create_csv.sql && \
+	psql --quiet --no-psqlrc contrib_regression_nfiesta_data -f sql/csv/create_csv.sql && \
 	cp sql/csv/plot_auxiliary_data.csv sql/csv/plot_auxiliary_data_before.csv && \
 	cp sql/csv/plot_target_data.csv sql/csv/plot_target_data_before.csv && \
-	psql --quiet --no-psqlrc contrib_regression_fst -f sql/csv/create_csv.sql
+	psql --quiet --no-psqlrc contrib_regression_nfiesta_data_gen -f sql/csv/create_csv.sql
 	git diff --quiet sql/csv/*.csv
+
+purge-db:
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data_gen;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_upd;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_1p;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_2p;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_rpa;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_add;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;"
 
 purge:
 	rm -rf /usr/share/postgresql/12/extension/nfiesta.control /usr/share/postgresql/12/nfiesta_pg_dir 

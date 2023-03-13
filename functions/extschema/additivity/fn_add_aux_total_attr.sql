@@ -55,7 +55,7 @@ with w_auxtotal_cell_var as not materialized (
 		hierarchy.node,
 		hierarchy.edges as edges_def
 	from w_auxtotal_cell_var
-	inner join @extschema@.v_variable_hierarchy		as hierarchy on (hierarchy.node = w_auxtotal_cell_var.variable)
+	inner join @extschema@.v_variable_hierarchy_aux_total		as hierarchy on (hierarchy.node = w_auxtotal_cell_var.variable)
 	group by estimation_cell, variable, node, edges
 	order by estimation_cell, variable, node, edges
 )
@@ -106,7 +106,7 @@ $BODY$
   ROWS 100000;
 
 comment on function @extschema@.fn_add_aux_total_attr(integer[], double precision, boolean) is
-'Function showing auxiliary total attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy.
+'Function showing auxiliary total attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates). Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_aux_total.
 Function input argument is:
  * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
  * Minimal amount of difference [%].
@@ -116,7 +116,7 @@ Resulting table has following columns:
  * Auxiliary total attribute -- variable. FKEY to t_variable.id.
  * Aggregated class auxiliary total.
  * Sum of sub-classes auxiliary totals (belonging to aggregated class).
- * Attributes -- variables defined in hierarchy (v_variable_hierarchy). Array of FKEYs to t_variable.id.
+ * Attributes -- variables defined in hierarchy (v_variable_hierarchy_aux_total). Array of FKEYs to t_variable.id.
  * Attributes -- variables found in data (t_result). Array of FKEYs to t_variable.id.
  * Relative difference between aggregated class auxiliary total and sum of sub-classes auxiliary totals.';
 

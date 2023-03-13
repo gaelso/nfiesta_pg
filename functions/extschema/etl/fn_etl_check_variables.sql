@@ -29,6 +29,8 @@ declare
 		_count_comb_panels_and_reference_year_sets	integer;
 		_refyearset2panel_mapping					integer[];
 		_res										json;
+
+		_check_variables							integer;
 begin
 		if _variables is null
 		then
@@ -71,7 +73,7 @@ begin
 		-- check 1
 		with
 		w1 as	(
-				select json_array_elements(_variables->'panels_and_reference_year_sets') as s
+				select json_array_elements(_variables->'variables') as s
 				)
 		,w2 as	(
 				select
@@ -79,12 +81,15 @@ begin
 						(s->>'reference_year_set')::varchar as reference_year_set
 				from w1
 				)
-		select count(*) from w2
+		,w3 as	(
+				select distinct w2.panel, w2.reference_year_set from w2
+				)
+		select count(*) from w3
 		into _count_comb_panels_and_reference_year_sets;
 
 		if _count_comb_panels_and_reference_year_sets is null
 		then
-			raise exception 'Error 06: fn_etl_check_variables: Internal argument _count_comb_panels_and_reference_year_sets must not by NULL!';
+			raise exception 'Error 06: fn_etl_check_variables: Internal element variables in input JSON not contains any combination of panel and reference year set!';
 		end if;
 
 		------------
@@ -94,7 +99,7 @@ begin
 		-- check 2
 		with
 		w1 as	(
-				select json_array_elements(_variables->'panels_and_reference_year_sets') as s
+				select json_array_elements(_variables->'variables') as s
 				)
 		,w2 as	(
 				select
@@ -103,6 +108,9 @@ begin
 				from w1
 				)
 		,w3 as	(
+				select distinct w2.panel, w2.reference_year_set from w2
+				)
+		,w4 as	(
 				select
 					t1.id as panel_id,
 					t1.panel,
@@ -119,12 +127,12 @@ begin
 				inner join sdesign.cm_refyearset2panel_mapping as t2 on t1.id = t2.panel
 				inner join sdesign.t_reference_year_set as t3 on t2.reference_year_set = t3.id
 				)
-		,w4 as	(
-				select w3.refyearset2panel_mapping from w2 inner join w3
-				on w2.panel = w3.panel and w2.reference_year_set = w3.reference_year_set
+		,w5 as	(
+				select w4.refyearset2panel_mapping from w3 inner join w4
+				on w3.panel = w4.panel and w3.reference_year_set = w4.reference_year_set
 				)
-		select array_agg(w4.refyearset2panel_mapping order by w4.refyearset2panel_mapping)
-		from w4
+		select array_agg(w5.refyearset2panel_mapping order by w5.refyearset2panel_mapping)
+		from w5
 		into _refyearset2panel_mapping;
 
 		------------
@@ -138,13 +146,36 @@ begin
 
 		if _count_comb_panels_and_reference_year_sets != array_length(_refyearset2panel_mapping,1)
 		then
-			raise exception 'Error 08: fn_etl_check_variables: Some input combination of panel and reference year set is not present in sampling design!';
-		end if;			
+			raise exception 'Error 08: fn_etl_check_variables: Some input combination of panel and reference year set in input JSON is not present in sampling design!';
+		end if;		
 
+		-- check 3
+		with
+		w1 as	(
+				select json_array_elements(_variables->'variables') as s
+				)
+		,w2 as	(
+				select
+						(s->>'check_variables')::boolean as check_variables
+				from w1
+				)
+		select count(w2.*) from w2 where w2.check_variables = false
+		into _check_variables;
+
+		if _check_variables > 0
+		then
+			raise exception 'Error 09: fn_etl_check_variables: Element check_variables in input argument _variables contains value FALSE!';
+		end if;
+
+		-------------------------------------------------------------
+		-------------------------------------------------------------
 		with
 		w1 as	(
 				select
-						a.*
+						a.id,
+						a.panel as panel__tdb,
+						a.reference_year_set as reference_year_set__tdb,
+						a.variable as variable__tdb
 				from
 							(select * from @extschema@.t_available_datasets) as a
 				inner join	(		
@@ -154,119 +185,144 @@ begin
 									on a.panel = b.panel and a.reference_year_set = b.reference_year_set
 				)
 		,w2 as	(
-				select distinct variable from w1 where variable in
+				select distinct variable__tdb from w1 where variable__tdb in
 					(select id from @extschema@.t_variable where target_variable = _target_variable)
-				order by variable
 				)
 		,w3 as	(
 				select
-					t1.target_variable,
-					t1.sub_population_category,
-					t1.area_domain_category,
-					coalesce(t2.label_en,'null'::varchar) as spc_label,
-					coalesce(t3.label_en,'null'::varchar) as adc_label,
-					coalesce(t4.label_en,'null'::varchar) as spt_label,
-					coalesce(t5.label_en,'null'::varchar) as adt_label,
-					t2.id as spc_id,
-					t3.id as adc_id,
-					t4.id as spt_id,
-					t5.id as adt_id
-		 		from
-					(select * from @extschema@.t_variable where id in (select variable from w2)) as t1
-					left join @extschema@.c_sub_population_category as t2 on t1.sub_population_category = t2.id
-					left join @extschema@.c_area_domain_category as t3 on t1.area_domain_category = t3.id
+						t1.panel__tdb,
+						t1.reference_year_set__tdb,
+						t1.variable__tdb,
+						tv.target_variable,
+						tv.sub_population_category,
+						tv.area_domain_category,
+						coalesce(t2.label,'null'::varchar) as spc_label,
+						coalesce(t2.label_en,'null'::varchar) as spc_label_en,
+						coalesce(t3.label,'null'::varchar) as adc_label,
+						coalesce(t3.label_en,'null'::varchar) as adc_label_en,
+						coalesce(t4.label,'null'::varchar) as spt_label,
+						coalesce(t4.label_en,'null'::varchar) as spt_label_en,
+						coalesce(t5.label,'null'::varchar) as adt_label,						
+						coalesce(t5.label_en,'null'::varchar) as adt_label_en,					
+						t2.id as spc_id,
+						t3.id as adc_id,
+						t4.id as spt_id,
+						t5.id as adt_id						
+				from
+						(select w1.* from w1 where w1.variable__tdb in (select w2.variable__tdb from w2)) as t1				
+					inner join @extschema@.t_variable as tv on t1.variable__tdb = tv.id
+					left join @extschema@.c_sub_population_category as t2 on tv.sub_population_category = t2.id
+					left join @extschema@.c_area_domain_category as t3 on tv.area_domain_category = t3.id
 					left join @extschema@.c_sub_population as t4 on t2.sub_population = t4.id
 					left join @extschema@.c_area_domain as t5 on t3.area_domain = t5.id
-				order by t1.id 
 				)
 		,w4 as	(
-				select distinct spt_label, spc_label, adt_label, adc_label, spc_id, adc_id, spt_id, adt_id from w3
-				)
+				select distinct panel__tdb, reference_year_set__tdb, spt_label, spc_label, adt_label, adc_label, spt_label_en, spc_label_en, adt_label_en, adc_label_en, spc_id, adc_id, spt_id, adt_id from w3
+				)		
 		,w5 as	(-- list of attribute variables for target variable [target DB]
 				select
 						row_number() over() as new_id,
+						panel__tdb,
+						reference_year_set__tdb,
 						spt_label,
 						spc_label,
 						adt_label,
 						adc_label,
-						string_to_array(spt_label,';') as spt_label_array,
-						string_to_array(spc_label,';') as spc_label_array,
-						string_to_array(adt_label,';') as adt_label_array,
-						string_to_array(adc_label,';') as adc_label_array,
+						spt_label_en,
+						spc_label_en,
+						adt_label_en,
+						adc_label_en,
 						case when spt_id is null then 0 else spt_id end as spt_id,
 						case when spc_id is null then 0 else spc_id end as spc_id,
 						case when adt_id is null then 0 else adt_id end as adt_id,
 						case when adc_id is null then 0 else adc_id end as adc_id
 				from w4
 				)
-		,w5a as	(
-				select w5.* from w5 where w5.spt_id = 0 and w5.spc_id = 0 and w5.adt_id = 0 and w5.adc_id = 0	-- row without distinction
-				)
-		,w5b as	(
-				select w5.* from w5 where w5.new_id != (select w5a.new_id from w5a) -- attribute variables without row without distinction
+		,w5c as	( -- adding label of panel and reference year set
+				select
+						w5.*,
+						tp.panel as panel__tdb__label,
+						trys.reference_year_set as reference_year_set__tdb__label
+				from
+						w5
+						inner join sdesign.t_panel as tp on w5.panel__tdb = tp.id
+						inner join sdesign.t_reference_year_set as trys on w5.reference_year_set__tdb = trys.id
 				)
 		------------------------------------------------------------------
-		,w6 as	(-- list of attribute variables [source DB]
+		,w7a as	(-- list of attribute variables [source DB]
 				select json_array_elements(_variables->'variables') as s
 				)
 		,w7 as	(
 				select
-						string_to_array((s->>'sub_population')::varchar,';')			as vsp,
-						string_to_array((s->>'sub_population_category')::varchar,';')	as vspc,
-						string_to_array((s->>'area_domain')::varchar,';')				as vad,
-						string_to_array((s->>'area_domain_category')::varchar,';')		as vadc,
+						(s->>'panel')::varchar											as panel__sdb,
+						(s->>'reference_year_set')::varchar								as reference_year_set__sdb,
 						(s->>'sub_population_etl_id')::integer							as vsp_id,
 						(s->>'sub_population_category_etl_id')::integer					as vspc_id,
 						(s->>'area_domain_etl_id')::integer								as vad_id,
 						(s->>'area_domain_category_etl_id')::integer					as vadc_id
-				from w6
-				)
-		,w8 as	(-- list of attribute variables that were ETLed
-				select
-						w5b.*,
-						w7.*
-
 				from
-						w5b inner join w7
+						w7a
+				)
+		------------------------------------------------------------------
+		,w8 as	(-- list of attribute variables between target db and source db that were paired
+				select
+						w5c.*,
+						w7.*
+				from
+						w5c inner join w7
 				on
 						(
-						w5b.spt_id = w7.vsp_id	and
-						w5b.spc_id = w7.vspc_id and
-						w5b.adt_id = w7.vad_id	and
-						w5b.adc_id = w7.vadc_id
+						w5c.panel__tdb__label = w7.panel__sdb and
+						w5c.reference_year_set__tdb__label = w7.reference_year_set__sdb and
+						w5c.spt_id = w7.vsp_id	and
+						w5c.spc_id = w7.vspc_id and
+						w5c.adt_id = w7.vad_id	and
+						w5c.adc_id = w7.vadc_id
 						)
 				)
-		,w9 as	(
-				select w5b.* from w5b where w5b.new_id not in (select w8.new_id from w8)
-				)				
+		------------------------------------------------------------------
+		,w9 as	(-- list of attribute variables that are missing
+				select w5c.* from w5c where w5c.new_id not in (select w8.new_id from w8)
+				)
 		,w10 as	(
 				select
-						w9.*,
-						w7.*,
-						case when (w7.vsp is null or w7.vspc is null or w7.vad is null or w7.vadc is null) then true
-						else false
-						end as is_missing
+						w9.panel__tdb__label as panel,
+						w9.reference_year_set__tdb__label as reference_year_set,
+						w9.spt_label as sub_population,
+						w9.spc_label as sub_population_category,
+						w9.adt_label as area_domain,
+						w9.adc_label as area_domain_category,
+						w9.spt_label_en as sub_population_en,
+						w9.spc_label_en as sub_population_category_en,
+						w9.adt_label_en as area_domain_en,
+						w9.adc_label_en as area_domain_category_en
 				from
-						w9 left join w7
-				on
-					(
-					@extschema@.fn_etl_array_compare(w9.spt_label_array,w7.vsp)  and
-					@extschema@.fn_etl_array_compare(w9.spc_label_array,w7.vspc) and
-					@extschema@.fn_etl_array_compare(w9.adt_label_array,w7.vad)  and
-					@extschema@.fn_etl_array_compare(w9.adc_label_array,w7.vadc)
-					)
+						w9
+				order
+						by	w9.reference_year_set__tdb__label,
+							w9.panel__tdb__label,
+							w9.spt_id,
+							w9.spc_id,
+							w9.adt_id,
+							w9.adc_id
 				)
-		select
-				json_agg(json_build_object(
-					'sub_population', w10.spt_label,
-					'sub_population_category', w10.spc_label,
-					'area_domain', w10.adt_label,
-					'area_domain_category',	w10.adc_label))
-		from
-				w10 where is_missing = true
-		into
-				_res;
-	
+		select json_agg(json_build_object
+							(
+							'panel',w10.panel,
+							'reference_year_set',w10.reference_year_set,
+							'sub_population',w10.sub_population,
+							'sub_population_category',w10.sub_population_category,
+							'area_domain',w10.area_domain,
+							'area_domain_category',w10.area_domain_category,
+							'sub_population_en',w10.sub_population_en,
+							'sub_population_category_en',w10.sub_population_category_en,
+							'area_domain_en',w10.area_domain_en,
+							'area_domain_category_en',w10.area_domain_category_en							
+							)
+						)
+		from w10
+		into _res;
+
 		return _res;
 end;
 $$
