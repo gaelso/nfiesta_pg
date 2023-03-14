@@ -17,7 +17,7 @@ DROP TRIGGER trg__available_datasets__del ON @extschema@.t_available_datasets;
 
 --------------------------------------------------------------------------------------------------------------------------------
 
-DROP TABLE IF EXISTS @extschema@.t_additivity_set_plot;
+--DROP TABLE IF EXISTS @extschema@.t_additivity_set_plot;
 
 CREATE TABLE IF NOT EXISTS @extschema@.t_additivity_set_plot
 (
@@ -32,9 +32,9 @@ CREATE TABLE IF NOT EXISTS @extschema@.t_additivity_set_plot
 	CONSTRAINT pkey__t_additivity_set_plot PRIMARY KEY (id)
 );
 
-ALTER TABLE nfiesta.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__panel FOREIGN KEY (panel) REFERENCES sdesign.t_panel (id);
-ALTER TABLE nfiesta.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__reference_year_set FOREIGN KEY (reference_year_set) REFERENCES sdesign.t_reference_year_set (id);
-ALTER TABLE nfiesta.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__variable FOREIGN KEY (node) REFERENCES @extschema@.t_variable (id);
+ALTER TABLE @extschema@.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__panel FOREIGN KEY (panel) REFERENCES sdesign.t_panel (id);
+ALTER TABLE @extschema@.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__reference_year_set FOREIGN KEY (reference_year_set) REFERENCES sdesign.t_reference_year_set (id);
+ALTER TABLE @extschema@.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__variable FOREIGN KEY (node) REFERENCES @extschema@.t_variable (id);
 
 COMMENT ON TABLE @extschema@.t_additivity_set_plot IS 'Table for additivity checks triggers.';
 
