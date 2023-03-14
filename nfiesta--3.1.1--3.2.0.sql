@@ -14,7 +14,37 @@
 DROP TRIGGER trg__available_datasets__ins ON @extschema@.t_available_datasets;
 DROP TRIGGER trg__available_datasets__upd ON @extschema@.t_available_datasets;
 DROP TRIGGER trg__available_datasets__del ON @extschema@.t_available_datasets;
- 
+
+--------------------------------------------------------------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS @extschema@.t_additivity_set_plot;
+
+CREATE TABLE IF NOT EXISTS @extschema@.t_additivity_set_plot
+(
+	id 			serial NOT NULL,
+	panel 			integer,
+	reference_year_set 	integer,
+	node 			integer,
+	edges 			integer[],
+	add_check_treshold 	double precision,
+	valid_from 		timestamp with time zone default now(),
+	dbg_data		json,
+	CONSTRAINT pkey__t_additivity_set_plot PRIMARY KEY (id)
+);
+
+ALTER TABLE nfiesta.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__panel FOREIGN KEY (panel) REFERENCES sdesign.t_panel (id);
+ALTER TABLE nfiesta.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__reference_year_set FOREIGN KEY (reference_year_set) REFERENCES sdesign.t_reference_year_set (id);
+ALTER TABLE nfiesta.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__variable FOREIGN KEY (node) REFERENCES @extschema@.t_variable (id);
+
+COMMENT ON TABLE @extschema@.t_additivity_set_plot IS 'Table for additivity checks triggers.';
+
+GRANT SELECT, INSERT, UPDATE, DELETE 	ON TABLE  	@extschema@.t_additivity_set_plot 		TO app_nfiesta;
+GRANT USAGE, SELECT, UPDATE 		ON SEQUENCE	@extschema@.t_additivity_set_plot_id_seq 	TO app_nfiesta;
+
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot', '');
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot_id_seq', '');
+
+
 -- <function name="fn_add_triggers" schema="extschema" src="functions/extschema/additivity/fn_add_triggers.sql">
 --
 -- Copyright 2021, 2022 ÚHÚL

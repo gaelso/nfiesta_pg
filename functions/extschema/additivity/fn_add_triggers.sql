@@ -159,30 +159,6 @@ CREATE TRIGGER trg__auxiliary_data__del
     REFERENCING OLD TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
---------------------------------------------------------------------------------------------------------------------------------
-
-DROP TABLE IF EXISTS @extschema@.t_additivity_set_plot;
-
-CREATE TABLE IF NOT EXISTS @extschema@.t_additivity_set_plot
-(
-	id 			serial NOT NULL,
-	panel 			integer,
-	reference_year_set 	integer,
-	node 			integer,
-	edges 			integer[],
-	add_check_treshold 	double precision,
-	valid_from 		timestamp with time zone default now(),
-	dbg_data		json,
-	CONSTRAINT pkey__t_additivity_set_plot PRIMARY KEY (id)
-);
-
-COMMENT ON TABLE @extschema@.t_additivity_set_plot IS 'Table for additivity checks triggers.';
-
-GRANT SELECT, INSERT, UPDATE, DELETE 	ON TABLE  	@extschema@.t_additivity_set_plot 		TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE 		ON SEQUENCE	@extschema@.t_additivity_set_plot_id_seq 	TO app_nfiesta;
-
-SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot', '');
-SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot_id_seq', '');
 
 ---------------------------------------------
 
