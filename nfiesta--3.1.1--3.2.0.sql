@@ -207,40 +207,16 @@ CREATE TRIGGER trg__auxiliary_data__del
     REFERENCING OLD TABLE AS trans_table
     FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
 
---------------------------------------------------------------------------------------------------------------------------------
-
-DROP TABLE IF EXISTS @extschema@.t_additivity_set_plot;
-
-CREATE TABLE IF NOT EXISTS @extschema@.t_additivity_set_plot
-(
-	id 			serial NOT NULL,
-	panel 			integer,
-	reference_year_set 	integer,
-	node 			integer,
-	edges 			integer[],
-	add_check_treshold 	double precision,
-	valid_from 		timestamp with time zone default now(),
-	dbg_data		json,
-	CONSTRAINT pkey__t_additivity_set_plot PRIMARY KEY (id)
-);
-
-COMMENT ON TABLE @extschema@.t_additivity_set_plot IS 'Table for additivity checks triggers.';
-
-GRANT SELECT, INSERT, UPDATE, DELETE 	ON TABLE  	@extschema@.t_additivity_set_plot 		TO app_nfiesta;
-GRANT USAGE, SELECT, UPDATE 		ON SEQUENCE	@extschema@.t_additivity_set_plot_id_seq 	TO app_nfiesta;
-
-SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot', '');
-SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot_id_seq', '');
 
 ---------------------------------------------
 
-CREATE OR REPLACE FUNCTION @extschema@.tg_refresh_t_additivity_set_plot()
+CREATE OR REPLACE FUNCTION @extschema@.fn_refresh_t_additivity_set_plot()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-	--RAISE NOTICE 'tg_refresh_t_additivity_set_plot -- % -- %', TG_OP, TG_TABLE_NAME;
+	--RAISE NOTICE 'fn_refresh_t_additivity_set_plot -- % -- %', TG_OP, TG_TABLE_NAME;
 	IF (TG_TABLE_NAME = 't_variable_hierarchy') THEN
     	IF (TG_OP = 'DELETE') THEN
-        	RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- DELETE on table t_variable_hierarchy not permited';
+        	RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- DELETE on table t_variable_hierarchy not permited';
         ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
 			with w_data as (
 				SELECT 	node_ads.id as node_ads_id, node_ads.panel, node_ads.reference_year_set,
@@ -280,11 +256,11 @@ BEGIN
 			from w_distinct_selection
 			;
 		ELSE
-				RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- trigger operation not known: %', TG_OP;
+				RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- trigger operation not known: %', TG_OP;
 		END IF;
 	ELSIF (TG_TABLE_NAME = 't_available_datasets') THEN
 	IF (TG_OP = 'DELETE') THEN
-		RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- DELETE on table t_available_datasets not permited';
+		RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- DELETE on table t_available_datasets not permited';
 	ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
 			with w_data as (
 				SELECT 	node_ads.id as node_ads_id, node_ads.panel, node_ads.reference_year_set,
@@ -324,10 +300,10 @@ BEGIN
 			from w_distinct_selection
 			;
 		ELSE
-				RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- trigger operation not known: %', TG_OP;
+				RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- trigger operation not known: %', TG_OP;
 		END IF;
 	ELSE
-		RAISE EXCEPTION 'tg_refresh_t_additivity_set_plot -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
+		RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
 	END IF;
 	RETURN NULL;
 END;
@@ -338,19 +314,19 @@ drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot_
 CREATE TRIGGER trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd
 AFTER UPDATE ON @extschema@.t_variable_hierarchy
 REFERENCING NEW TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.tg_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
 
 drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins ON @extschema@.t_variable_hierarchy;
 CREATE TRIGGER trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins
 AFTER INSERT ON @extschema@.t_variable_hierarchy
 REFERENCING NEW TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.tg_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
 
 drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del ON @extschema@.t_variable_hierarchy;
 CREATE TRIGGER trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del
 AFTER DELETE ON @extschema@.t_variable_hierarchy
 REFERENCING OLD TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.tg_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
 
 /*
 delete from @extschema@.t_additivity_set_plot;
@@ -366,19 +342,19 @@ drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot_
 CREATE TRIGGER trg__t_available_datasets__refresh_t_additivity_set_plot__upd
 AFTER UPDATE ON @extschema@.t_available_datasets
 REFERENCING NEW TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.tg_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
 
 drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__ins ON @extschema@.t_available_datasets;
 CREATE TRIGGER trg__t_available_datasets__refresh_t_additivity_set_plot__ins
 AFTER INSERT ON @extschema@.t_available_datasets
 REFERENCING NEW TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.tg_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
 
 drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__del ON @extschema@.t_available_datasets;
 CREATE TRIGGER trg__t_available_datasets__refresh_t_additivity_set_plot__del
 AFTER DELETE ON @extschema@.t_available_datasets
 REFERENCING OLD TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.tg_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
 
 /*
 delete from @extschema@.t_additivity_set_plot;
