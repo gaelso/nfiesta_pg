@@ -18,7 +18,7 @@
 
 create or replace function @extschema@.fn_etl_import_ldsity_values
 (
-	_ldsity_values json,
+	_available_datasets_and_ldsity_values json,
 	_threshold double precision default 0.000001
 )
 returns text
@@ -28,63 +28,122 @@ declare
 		_max_id_ttd								integer;
 		_max_id_tad								integer;
 		_target_variable						integer;
+		_target_variable_ad						integer;
 		_country								varchar;
+		_country_ad								varchar;
 		_strata_sets							varchar[];
+		_strata_sets_ad							varchar[];
 		_stratums								varchar[];
+		_stratums_ad							varchar[];
 		_panels									varchar[];
+		_panels_ad								varchar[];
 		_reference_year_sets					varchar[];
+		_reference_year_sets_ad					varchar[];
 		_inventory_campaigns					varchar[];
+		_inventory_campaigns_ad					varchar[];
 		_clusters								varchar[];
 		_cluster_configurations					varchar[];
+		_cluster_configurations_ad				varchar[];
 		_array_target_variable					integer[];
+		_array_target_variable_ad				integer[];
 		_array_sub_population_category			integer[];
+		_array_sub_population_category_ad		integer[];
 		_array_area_domain_category				integer[];
+		_array_area_domain_category_ad			integer[];
 		_array_panel							varchar[];
+		_array_panel_ad							varchar[];
 		_array_reference_year_set				varchar[];
+		_array_reference_year_set_ad			varchar[];
 		_check_cmrys2pm							integer;
+		_check_cmrys2pm_ad						integer;
 		_array_cmrys2pm							integer[];
+		_array_cmrys2pm_ad						integer[];
 		_check_count_records_input_json			integer;
 		_check_count_records_after_inner_join	integer;
 		_res_ttd								text;
 		_res_tad								text;
 		_res									text;
 begin
-		if _ldsity_values is null
+		if _available_datasets_and_ldsity_values is null
 		then
-			raise exception 'Error 01: fn_etl_import_ldsity_values: Input argument _ldsity_values must not by NULL!';
+			raise exception 'Error 01: fn_etl_import_ldsity_values: Input argument _available_datasets_and_ldsity_values must not by NULL!';
 		end if;
 	
 		_max_id_ttd := (select coalesce(max(id),0) from @extschema@.t_target_data);
 		_max_id_tad := (select coalesce(max(id),0) from @extschema@.t_available_datasets);
 
 		---------------------------------------------------------------------------------
-		-- check target variable --
+		-- check target variable [element "available_datasets"] --
 		with
-		w1 as	(select json_array_elements(_ldsity_values) as s)
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s)
+		,w2 as	(select	(s->>'target_variable')::integer as target_variable	from w1)
+		select distinct w2.target_variable from w2
+		into _target_variable_ad;
+
+		if (select count(ctv.*) is distinct from 1 from @extschema@.c_target_variable as ctv where ctv.id = _target_variable_ad)
+		then
+			raise exception 'Error 02a: fn_etl_import_ldsity_values: Input JSON element "target_variable = %" in element "available_datasets" is not present in table c_target_variable!',_target_variable_ad;
+		end if;
+
+		-- check target variable [element "ldsity_values"] --
+		with
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s)
 		,w2 as	(select	(s->>'target_variable')::integer as target_variable	from w1)
 		select distinct w2.target_variable from w2
 		into _target_variable;
 
 		if (select count(ctv.*) is distinct from 1 from @extschema@.c_target_variable as ctv where ctv.id = _target_variable)
 		then
-			raise exception 'Error 02: fn_etl_import_ldsity_values: Input JSON element "target_variable = %" is not present in table c_target_variable!',_target_variable;
+			raise exception 'Error 02b: fn_etl_import_ldsity_values: Input JSON element "target_variable = %" in element "ldsity_values" is not present in table c_target_variable!',_target_variable;
 		end if;
 		---------------------------------------------------------------------------------
-		-- check country --
+		-- check country [element "available_datasets"] --
 		with
-		w1 as	(select json_array_elements(_ldsity_values) as s)
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s)
+		,w2 as	(select	(s->>'country')::varchar as country	from w1)
+		select distinct w2.country from w2
+		into _country_ad;
+
+		if (select count(cc.*) is distinct from 1 from sdesign.c_country as cc where cc.label = _country_ad)
+		then
+			raise exception 'Error 03a: fn_etl_import_ldsity_values: Input JSON element "country = %" in element "available_datasets" is not present in table sdesign.c_country!',_country_ad;
+		end if;
+
+		-- check country [element "ldsity_values"] --
+		with
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s)
 		,w2 as	(select	(s->>'country')::varchar as country	from w1)
 		select distinct w2.country from w2
 		into _country;
 
 		if (select count(cc.*) is distinct from 1 from sdesign.c_country as cc where cc.label = _country)
 		then
-			raise exception 'Error 03: fn_etl_import_ldsity_values: Input JSON element "country = %" is not present in table sdesign.c_country!',_country;
+			raise exception 'Error 03b: fn_etl_import_ldsity_values: Input JSON element "country = %" in element "ldsity_values" is not present in table sdesign.c_country!',_country;
 		end if;
 		---------------------------------------------------------------------------------
-		-- check strata sets --
+		-- check strata sets [element "available_datasets"] --
 		with
-		w1 as	(select json_array_elements(_ldsity_values) as s)
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s)
+		,w2 as	(select	(s->>'strata_set')::varchar as strata_set from w1)
+		,w3 as	(select distinct w2.strata_set from w2)
+		select array_agg(w3.strata_set order by w3.strata_set) from w3
+		into _strata_sets_ad;
+
+		for i in 1..array_length(_strata_sets_ad,1)
+		loop
+			if	(
+				select count(tss.*) is distinct from 1 from sdesign.t_strata_set as tss where tss.country =
+				(select cc.id from sdesign.c_country as cc where cc.label = _country_ad)
+				and tss.strata_set = _strata_sets_ad[i]
+				)
+			then
+				raise exception 'Error 04a: fn_etl_import_ldsity_values: Some of input JSON element "strata_set = %" in element "available_datasets" is not present in table sdesign.t_strata for input JSON element "country = %"!',_strata_sets_ad[i], _country_ad;
+			end if;		
+		end loop;
+
+		-- check strata sets [element "ldsity_values"] --
+		with
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s)
 		,w2 as	(select	(s->>'strata_set')::varchar as strata_set from w1)
 		,w3 as	(select distinct w2.strata_set from w2)
 		select array_agg(w3.strata_set order by w3.strata_set) from w3
@@ -98,13 +157,34 @@ begin
 				and tss.strata_set = _strata_sets[i]
 				)
 			then
-				raise exception 'Error 04: fn_etl_import_ldsity_values: Some of input JSON element "strata_set = %" is not present in table sdesign.t_strata for input JSON element "country = %"!',_strata_sets[i], _country;
+				raise exception 'Error 04b: fn_etl_import_ldsity_values: Some of input JSON element "strata_set = %" in element "ldsity_values" is not present in table sdesign.t_strata for input JSON element "country = %"!',_strata_sets[i], _country;
 			end if;		
 		end loop;
 		---------------------------------------------------------------------------------
-		-- check stratums --
-			with
-		w1 as	(select json_array_elements(_ldsity_values) as s)
+		-- check stratums [element "available_datasets"] --
+		with
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s)
+		,w2 as	(select	(s->>'stratum')::varchar as stratum from w1)
+		,w3 as	(select distinct w2.stratum from w2)
+		select array_agg(w3.stratum order by w3.stratum) from w3
+		into _stratums_ad;
+
+		for i in 1..array_length(_stratums_ad,1)
+		loop
+			if	(
+				select count(ts.*) is distinct from 1 from sdesign.t_stratum as ts where ts.strata_set in
+				(select tss.id from sdesign.t_strata_set as tss where tss.country =
+				(select cc.id from sdesign.c_country as cc where cc.label = _country_ad))
+				and ts.stratum = _stratums_ad[i]
+				)
+			then
+				raise exception 'Error 05a: fn_etl_import_ldsity_values: Some of input JSON element "stratum = %" in element "available_datasets" is not present in table sdesign.t_stratum for input JSON element "country = %"!',_stratums_ad[i], _country_ad;
+			end if;	
+		end loop;
+
+		-- check stratums [element "ldsity_values"] --
+		with
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s)
 		,w2 as	(select	(s->>'stratum')::varchar as stratum from w1)
 		,w3 as	(select distinct w2.stratum from w2)
 		select array_agg(w3.stratum order by w3.stratum) from w3
@@ -119,13 +199,35 @@ begin
 				and ts.stratum = _stratums[i]
 				)
 			then
-				raise exception 'Error 05: fn_etl_import_ldsity_values: Some of input JSON element "stratum = %" is not present in table sdesign.t_stratum for input JSON element "country = %"!',_stratums[i], _country;
+				raise exception 'Error 05b: fn_etl_import_ldsity_values: Some of input JSON element "stratum = %" in element "ldsity_values" is not present in table sdesign.t_stratum for input JSON element "country = %"!',_stratums[i], _country;
 			end if;	
 		end loop;
 		---------------------------------------------------------------------------------
-		-- check panels --
+		-- check panels [element "available_datasets"] --
 		with
-		w1 as	(select json_array_elements(_ldsity_values) as s)
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s)
+		,w2 as	(select	(s->>'panel')::varchar as panel	from w1)
+		,w3 as	(select distinct w2.panel from w2)
+		select array_agg(w3.panel order by w3.panel) from w3
+		into _panels_ad;
+
+		for i in 1..array_length(_panels_ad,1)
+		loop
+			if	(
+				select count(tp.*) is distinct from 1 from sdesign.t_panel as tp where tp.stratum in
+				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+				(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+				(select cc.id from sdesign.c_country as cc where cc.label = _country_ad)))
+				and tp.panel = _panels_ad[i]
+				)
+			then
+				raise exception 'Error 06a: fn_etl_import_ldsity_values: Some of input JSON element "panel = %" in element "available_datasets" is not present in table sdesign.t_panel for input JSON element "country = %"!',_panels_ad[i], _country_ad;
+			end if;		
+		end loop;
+
+		-- check panels [element "ldsity_values"] --
+		with
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s)
 		,w2 as	(select	(s->>'panel')::varchar as panel	from w1)
 		,w3 as	(select distinct w2.panel from w2)
 		select array_agg(w3.panel order by w3.panel) from w3
@@ -141,13 +243,37 @@ begin
 				and tp.panel = _panels[i]
 				)
 			then
-				raise exception 'Error 06: fn_etl_import_ldsity_values: Some of input JSON element "panel = %" is not present in table sdesign.t_panel for input JSON element "country = %"!',_panel[i], _country;
+				raise exception 'Error 06b: fn_etl_import_ldsity_values: Some of input JSON element "panel = %" in element "ldsity_values" is not present in table sdesign.t_panel for input JSON element "country = %"!',_panels[i], _country;
 			end if;		
 		end loop;
 		---------------------------------------------------------------------------------
-		-- check reference year sets --
+		-- check reference year sets [element "available_datasets"] --
 		with
-		w1 as	(select json_array_elements(_ldsity_values) as s)
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s)
+		,w2 as	(select	(s->>'reference_year_set')::varchar as reference_year_set from w1)
+		,w3 as	(select distinct w2.reference_year_set from w2)
+		select array_agg(w3.reference_year_set order by w3.reference_year_set) from w3
+		into _reference_year_sets_ad;
+
+		for i in 1..array_length(_reference_year_sets_ad,1)
+		loop
+			if	(
+				select count(trys.*) is distinct from 1 from sdesign.t_reference_year_set as trys where trys.id in
+				(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
+				(select tp.id from sdesign.t_panel as tp where tp.stratum in
+				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+				(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+				(select cc.id from sdesign.c_country as cc where cc.label = _country_ad)))))
+				and trys.reference_year_set = _reference_year_sets_ad[i]
+				)
+			then
+				raise exception 'Error 07a: fn_etl_import_ldsity_values: Some of input JSON element "reference_year_set = %" in element "available_datasets" is not present in table sdesign.t_reference_year_set for input JSON element "country = %"!',_reference_year_sets_ad[i], _country_ad;
+			end if;		
+		end loop;
+
+		-- check reference year sets [element "ldsity_values"] --
+		with
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s)
 		,w2 as	(select	(s->>'reference_year_set')::varchar as reference_year_set from w1)
 		,w3 as	(select distinct w2.reference_year_set from w2)
 		select array_agg(w3.reference_year_set order by w3.reference_year_set) from w3
@@ -165,13 +291,38 @@ begin
 				and trys.reference_year_set = _reference_year_sets[i]
 				)
 			then
-				raise exception 'Error 07: fn_etl_import_ldsity_values: Some of input JSON element "reference_year_set = %" is not present in table sdesign.t_reference_year_set for input JSON element "country = %"!',_reference_year_sets[i], _country;
+				raise exception 'Error 07b: fn_etl_import_ldsity_values: Some of input JSON element "reference_year_set = %" in element "ldsity_values" is not present in table sdesign.t_reference_year_set for input JSON element "country = %"!',_reference_year_sets[i], _country;
 			end if;		
 		end loop;
 		---------------------------------------------------------------------------------
-		-- check inventory campaigns --
+		-- check inventory campaigns [element "available_datasets"] --
 		with
-		w1 as	(select json_array_elements(_ldsity_values) as s)
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s)
+		,w2 as	(select	(s->>'inventory_campaign')::varchar as inventory_campaign from w1)
+		,w3 as	(select distinct w2.inventory_campaign from w2)
+		select array_agg(w3.inventory_campaign order by w3.inventory_campaign) from w3
+		into _inventory_campaigns_ad;
+
+		for i in 1..array_length(_inventory_campaigns_ad,1)
+		loop
+			if	(
+				select count(tic.*) is distinct from 1 from sdesign.t_inventory_campaign as tic where tic.id in
+				(select trys.inventory_campaign from sdesign.t_reference_year_set as trys where trys.id in
+				(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
+				(select tp.id from sdesign.t_panel as tp where tp.stratum in
+				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+				(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+				(select cc.id from sdesign.c_country as cc where cc.label = _country_ad))))))
+				and tic.inventory = _inventory_campaigns_ad[i]
+				)
+			then
+				raise exception 'Error 08a: fn_etl_import_ldsity_values: Some of input JSON element "inventory_campaign = %" in element "available_datasets" is not present in table sdesign.t_inventory_campaign for input JSON element "country = %"!',_inventory_campaigns_ad[i], _country_ad;
+			end if;		
+		end loop;
+
+		-- check inventory campaigns [element "ldsity_values"] --
+		with
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s)
 		,w2 as	(select	(s->>'inventory_campaign')::varchar as inventory_campaign from w1)
 		,w3 as	(select distinct w2.inventory_campaign from w2)
 		select array_agg(w3.inventory_campaign order by w3.inventory_campaign) from w3
@@ -190,13 +341,13 @@ begin
 				and tic.inventory = _inventory_campaigns[i]
 				)
 			then
-				raise exception 'Error 08: fn_etl_import_ldsity_values: Some of input JSON element "inventory_campaign = %" is not present in table sdesign.t_inventory_campaign for input JSON element "country = %"!',_inventory_campaigns[i], _country;
+				raise exception 'Error 08b: fn_etl_import_ldsity_values: Some of input JSON element "inventory_campaign = %" in element "ldsity_values" is not present in table sdesign.t_inventory_campaign for input JSON element "country = %"!',_inventory_campaigns[i], _country;
 			end if;		
 		end loop;
 		---------------------------------------------------------------------------------
-		-- check clusters --
+		-- check clusters [element "ldsity_values"] --
 		with
-		w1 as	(select json_array_elements(_ldsity_values) as s)
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s)
 		,w2 as	(select	(s->>'cluster')::varchar as cluster from w1)
 		,w3 as	(select distinct w2.cluster from w2)
 		select array_agg(w3.cluster order by w3.cluster) from w3
@@ -218,9 +369,32 @@ begin
 			end if;		
 		end loop;
 		---------------------------------------------------------------------------------
-		-- check cluster configurations --
+		-- check cluster configurations [element "available_datasets"] --
 		with
-		w1 as	(select json_array_elements(_ldsity_values) as s)
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s)
+		,w2 as	(select	(s->>'cluster_configuration')::varchar as cluster_configuration from w1)
+		,w3 as	(select distinct w2.cluster_configuration from w2)
+		select array_agg(w3.cluster_configuration order by w3.cluster_configuration) from w3
+		into _cluster_configurations_ad;
+
+		for i in 1..array_length(_cluster_configurations_ad,1)
+		loop
+			if	(
+				select count(tcc.*) is distinct from 1 from sdesign.t_cluster_configuration as tcc where tcc.id in
+				(select tp.cluster_configuration from sdesign.t_panel as tp where tp.stratum in
+				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+				(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+				(select cc.id from sdesign.c_country as cc where cc.label = _country_ad))))
+				and tcc.cluster_configuration = _cluster_configurations_ad[i]
+				)
+			then
+				raise exception 'Error 10b: fn_etl_import_ldsity_values: Some of input JSON element "cluster_configuration = %" in element "available_datasets" is not present in table sdesign.t_cluster_configuration for input JSON element "country = %"!',_cluster_configurations_ad[i], _country_ad;
+			end if;		
+		end loop;
+
+		-- check cluster configurations [element "ldsity_values"] --
+		with
+		w1 as	(select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s)
 		,w2 as	(select	(s->>'cluster_configuration')::varchar as cluster_configuration from w1)
 		,w3 as	(select distinct w2.cluster_configuration from w2)
 		select array_agg(w3.cluster_configuration order by w3.cluster_configuration) from w3
@@ -237,14 +411,60 @@ begin
 				and tcc.cluster_configuration = _cluster_configurations[i]
 				)
 			then
-				raise exception 'Error 10: fn_etl_import_ldsity_values: Some of input JSON element "cluster_configuration = %" is not present in table sdesign.t_cluster_configuration for input JSON element "country = %"!',_cluster_configurations[i], _country;
+				raise exception 'Error 10b: fn_etl_import_ldsity_values: Some of input JSON element "cluster_configuration = %" in element "ldsity_values" is not present in table sdesign.t_cluster_configuration for input JSON element "country = %"!',_cluster_configurations[i], _country;
 			end if;		
 		end loop;
 		---------------------------------------------------------------------------------
-		-- check combinations of target_variable, sub_population_category and area_domain_category --
+		-- check combinations of target_variable, sub_population_category and area_domain_category [element "available_datasets"] --
 		with
 		w1 as	(
-				select json_array_elements(_ldsity_values) as s
+				select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s
+				)
+		,w2 as	(
+				select
+						(s->>'target_variable')::integer			as target_variable,
+						(s->>'sub_population_category')::integer	as sub_population_category,
+						(s->>'area_domain_category')::integer		as area_domain_category	
+				from w1
+				)
+		,w3 as	(select distinct target_variable, sub_population_category, area_domain_category from w2)
+		select
+				array_agg(w3.target_variable order by w3.sub_population_category, w3.area_domain_category) as target_variable,
+				array_agg(w3.sub_population_category order by w3.sub_population_category, w3.area_domain_category) as sub_population_category,
+				array_agg(w3.area_domain_category order by w3.sub_population_category, w3.area_domain_category) as area_domain_category
+		from
+				w3
+		into
+				_array_target_variable_ad,
+				_array_sub_population_category_ad,
+				_array_area_domain_category_ad;
+
+		for i in 1..array_length(_array_sub_population_category_ad,1)
+		loop
+			if	(
+				with
+				w1 as	(
+						select
+								id,
+								target_variable,
+								case when sub_population_category is null then 0 else sub_population_category end as sub_population_category,
+								case when area_domain_category is null then 0 else area_domain_category end as area_domain_category
+						from
+								@extschema@.t_variable where target_variable = _array_target_variable_ad[i]
+						)
+				select count(w1.*) is distinct from 1 from w1
+				where w1.sub_population_category = _array_sub_population_category_ad[i]
+				and w1.area_domain_category = _array_area_domain_category_ad[i]
+				)
+			then
+				raise exception 'Error 11a: fn_etl_import_ldsity_values: Some of input combination JSON elements "target_variable = %", "sub_population_category = %" and "area_domain_category = %" in element "available_datasets" is not present in table t_variable!',_array_target_variable_ad[i], _array_sub_population_category_ad[i], _array_area_domain_category_ad[i];
+			end if;
+		end loop;
+
+		-- check combinations of target_variable, sub_population_category and area_domain_category [element "ldsity_values"] --
+		with
+		w1 as	(
+				select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s
 				)
 		,w2 as	(
 				select
@@ -283,14 +503,69 @@ begin
 				and w1.area_domain_category = _array_area_domain_category[i]
 				)
 			then
-				raise exception 'Error 11: fn_etl_import_ldsity_values: Some of input combination JSON elements "target_variable = %", "sub_population_category = %" and "area_domain_category = %" is not present in table t_variable!',_array_target_variable[i], _array_sub_population_category[i], _array_area_domain_category[i];
+				raise exception 'Error 11b: fn_etl_import_ldsity_values: Some of input combination JSON elements "target_variable = %", "sub_population_category = %" and "area_domain_category = %" in element "ldsity_values" is not present in table t_variable!',_array_target_variable[i], _array_sub_population_category[i], _array_area_domain_category[i];
 			end if;
 		end loop;
 		---------------------------------------------------------------------------------
-		-- check combinations of panel and reference year set
+		-- check combinations of panel and reference year set [element "available_datasets"] --
 		with
 		w1 as	(
-				select json_array_elements(_ldsity_values) as s
+				select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s
+				)
+		,w2 as	(
+				select
+						(s->>'panel')::varchar				as panel,
+						(s->>'reference_year_set')::varchar	as reference_year_set
+				from w1
+				)
+		,w3 as	(select distinct panel, reference_year_set from w2)
+		select
+				array_agg(w3.panel order by w3.panel, w3.reference_year_set) as panel,
+				array_agg(w3.reference_year_set order by w3.panel, w3.reference_year_set) as reference_year_set
+		from
+				w3
+		into
+				_array_panel_ad,
+				_array_reference_year_set_ad;
+
+		for i in 1..array_length(_array_panel_ad,1)
+		loop
+			select cmrys.id from sdesign.cm_refyearset2panel_mapping as cmrys
+			where cmrys.panel =	(
+							select tp.id from sdesign.t_panel as tp where tp.stratum in
+							(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+							(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+							(select cc.id from sdesign.c_country as cc where cc.label = _country_ad)))
+							and tp.panel = _array_panel_ad[i]
+							)
+			and cmrys.reference_year_set =	(
+											select trys.id from sdesign.t_reference_year_set as trys where trys.id in
+											(select cmr.reference_year_set from sdesign.cm_refyearset2panel_mapping as cmr where cmr.panel in
+											(select tp.id from sdesign.t_panel as tp where tp.stratum in
+											(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
+											(select tss.id from sdesign.t_strata_set as tss where tss.country = 
+											(select cc.id from sdesign.c_country as cc where cc.label = _country_ad)))))
+											and trys.reference_year_set = _array_reference_year_set_ad[i]
+											)
+			into _check_cmrys2pm_ad;
+
+			if _check_cmrys2pm_ad is null
+			then
+				raise exception 'Error 12a: fn_etl_import_ldsity_values: Some of input combination JSON elements "panel = %" and "reference_year_set = %" in element "available_datasets" is not present in table sdesign.cm_refyearset2panel_mapping for input JSON element "country = %"!',_array_panel_ad[i], _array_reference_year_set_ad[i], _country_ad;
+			end if;
+
+			if i = 1
+			then
+				_array_cmrys2pm_ad := array[_check_cmrys2pm_ad];
+			else
+				_array_cmrys2pm_ad := _array_cmrys2pm_ad || array[_check_cmrys2pm_ad];
+			end if;
+		end loop;
+
+		-- check combinations of panel and reference year set [element "ldsity_values"] --
+		with
+		w1 as	(
+				select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s
 				)
 		,w2 as	(
 				select
@@ -331,7 +606,7 @@ begin
 
 			if _check_cmrys2pm is null
 			then
-				raise exception 'Error 12: fn_etl_import_ldsity_values: Some of input combination JSON elements "panel = %" and "reference_year_set = %" is not present in table sdesign.cm_refyearset2panel_mapping for input JSON element "country = %"!',_array_panel[i], _array_reference_year_set[i], _country;
+				raise exception 'Error 12b: fn_etl_import_ldsity_values: Some of input combination JSON elements "panel = %" and "reference_year_set = %" in element "ldsity_values" is not present in table sdesign.cm_refyearset2panel_mapping for input JSON element "country = %"!',_array_panel[i], _array_reference_year_set[i], _country;
 			end if;
 
 			if i = 1
@@ -342,10 +617,11 @@ begin
 			end if;
 		end loop;
 		---------------------------------------------------------------------------------
-		-- get count of records in input JSON
+		---------------------------------------------------------------------------------
+		-- get count of records in input JSON in part ldsity_values
 		with
 		w1 as	(
-				select json_array_elements(_ldsity_values) as s
+				select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s
 				)
 		,w2 as	(
 				select
@@ -367,7 +643,7 @@ begin
 		-- get count of records after inner join with sdesign for given combinations of panels and reference year sets
 		with
 		w1 as	(
-				select json_array_elements(_ldsity_values) as s
+				select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s
 				)
 		,w2 as	(
 				select
@@ -444,10 +720,115 @@ begin
 		end if;
 		---------------------------------------------------------------------------------
 		---------------------------------------------------------------------------------
-		-- RES QUERY --
+		-- INSERT available datasets INTO t_available_datasets table
 		with
 		w1 as	(
-				select json_array_elements(_ldsity_values) as s
+				select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s
+				)
+		,w2 as	(
+				select
+						(s->>'target_variable')::integer			as target_variable,
+						(s->>'country')::varchar					as country,
+						(s->>'strata_set')::varchar					as strata_set,
+						(s->>'stratum')::varchar					as stratum,
+						(s->>'reference_year_set')::varchar			as reference_year_set,
+						(s->>'panel')::varchar						as panel,
+						(s->>'cluster_configuration')::varchar		as cluster_configuration,
+						(s->>'inventory_campaign')::varchar			as inventory_campaign,
+						(s->>'sub_population_category')::integer	as sub_population_category,
+						(s->>'area_domain_category')::integer		as area_domain_category
+				from w1
+				)
+		,w3 as	(
+				select distinct t.t_panel__id, t.t_panel__panel, t.t_cluster_configuration__id, t.t_cluster_configuration__cluster_configuration,
+				t.t_stratum__id, t.t_stratum__stratum, t.t_strata_set__id, t.t_strata_set__strata_set, t.c_country__id, t.c_country__label,
+				t.t_reference_year_set__id, t.t_reference_year_set__reference_year_set, t.t_inventory_campaign__id, t.t_inventory_campaign__inventory
+				from
+						(
+						select		
+								t_panel.id as t_panel__id,
+								t_panel.panel as t_panel__panel,
+								t_cluster.id as t_cluster__id,
+								t_cluster.cluster as t_cluster__cluster,
+								f_p_plot.gid as f_p_plot__gid,
+								f_p_plot.plot as f_p_plot__plot,
+								t_cluster_configuration.id as t_cluster_configuration__id,
+								t_cluster_configuration.cluster_configuration as t_cluster_configuration__cluster_configuration,
+								t_stratum.id as t_stratum__id,
+								t_stratum.stratum as t_stratum__stratum,
+								t_strata_set.id as t_strata_set__id,
+								t_strata_set.strata_set as t_strata_set__strata_set,
+								c_country.id as c_country__id,
+								c_country.label as c_country__label,
+								t_reference_year_set.id as t_reference_year_set__id,
+								t_reference_year_set.reference_year_set as t_reference_year_set__reference_year_set,
+								t_inventory_campaign.id as t_inventory_campaign__id,
+								t_inventory_campaign.inventory as t_inventory_campaign__inventory
+						from
+									sdesign.cm_refyearset2panel_mapping
+						inner join	sdesign.t_panel on t_panel.id = cm_refyearset2panel_mapping.panel
+						inner join	sdesign.cm_cluster2panel_mapping on cm_cluster2panel_mapping.panel = t_panel.id
+						inner join	sdesign.t_cluster on t_cluster.id = cm_cluster2panel_mapping."cluster"
+						inner join	sdesign.f_p_plot on f_p_plot."cluster" = t_cluster.id
+						inner join	sdesign.cm_plot2cluster_config_mapping on f_p_plot.gid = cm_plot2cluster_config_mapping.plot
+						inner join	sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
+						inner join	sdesign.t_stratum on t_panel.stratum = t_stratum.id
+						inner join	sdesign.t_strata_set on t_stratum.strata_set = t_strata_set.id
+						inner join	sdesign.c_country on t_strata_set.country = c_country.id
+						inner join	sdesign.t_reference_year_set on cm_refyearset2panel_mapping.reference_year_set = t_reference_year_set.id
+						inner join	sdesign.t_inventory_campaign on t_reference_year_set.inventory_campaign = t_inventory_campaign.id
+						where
+								cm_refyearset2panel_mapping.id in (select unnest(_array_cmrys2pm_ad))
+						) as t
+				)
+		,w4 as	(
+				select
+						w2.*,
+						w3.t_panel__id,
+						w3.t_reference_year_set__id
+				from
+						w2 inner join w3
+						on w2.panel = w3.t_panel__panel
+						and w2.stratum = w3.t_stratum__stratum
+						and w2.reference_year_set = w3.t_reference_year_set__reference_year_set
+						and w2.inventory_campaign = w3.t_inventory_campaign__inventory
+						and w2.cluster_configuration = w3.t_cluster_configuration__cluster_configuration
+						and w2.strata_set = w3.t_strata_set__strata_set
+						and w2.country = w3.c_country__label
+				)
+		,w5 as	(
+				select
+						id,
+						target_variable,
+						case when sub_population_category is null then 0 else sub_population_category end as sub_population_category,
+						case when area_domain_category is null then 0 else area_domain_category end as area_domain_category
+				from
+						@extschema@.t_variable 
+				where target_variable = (select distinct w2.target_variable from w2)
+				)
+		,w6 as	(
+				select
+						w4.target_variable,
+						w4.t_panel__id as panel,
+						w4.t_reference_year_set__id as reference_year_set,
+						w5.id as variable
+				from
+						w4 inner join w5 on (w4.sub_population_category = w5.sub_population_category and w4.area_domain_category = w5.area_domain_category)
+				)
+		,w7 as	(
+				select distinct w6.panel, w6.reference_year_set, w6.variable from w6
+				except
+				select panel, reference_year_set, variable from @extschema@.t_available_datasets
+				)
+		insert into @extschema@.t_available_datasets(panel,reference_year_set,variable,last_change)
+		select w7.panel, w7.reference_year_set, w7.variable, now() from w7
+		order by w7.panel, w7.reference_year_set, w7.variable;
+		---------------------------------------------------------------------------------
+		---------------------------------------------------------------------------------
+		-- INSERT ldsity values INTO t_target_data table
+		with
+		w1 as	(
+				select json_array_elements((_available_datasets_and_ldsity_values->>'ldsity_values')::json) as s
 				)
 		,w2 as	(
 				select
@@ -544,27 +925,15 @@ begin
 		,w7 as	(
 				select distinct w6.target_variable, w6.plot, w6.panel, w6.value, w6.reference_year_set, w6.variable from w6
 				)
-		,w8 as	(
-				select distinct w6.panel, w6.reference_year_set, w6.variable from w6
-				except
-				select panel, reference_year_set, variable from @extschema@.t_available_datasets
+		,w10 as	(
+				select w7.*, tad.id as available_datasets
+				from w7 inner join @extschema@.t_available_datasets as tad
+				on	(
+					w7.panel = tad.panel and
+					w7.reference_year_set = tad.reference_year_set and
+					w7.variable = tad.variable
+					)
 				)
-		,w9 as	(
-				insert into @extschema@.t_available_datasets(panel,reference_year_set,variable,last_change)
-				select w8.panel, w8.reference_year_set, w8.variable, now() from w8
-				order by w8.panel, w8.reference_year_set, w8.variable
-				returning t_available_datasets.id, t_available_datasets.panel, t_available_datasets.reference_year_set, t_available_datasets.variable
-				)
-		,w_tad_u_w9 as (
-			select id, panel, reference_year_set, variable from @extschema@.t_available_datasets 
-			union all 
-			select id, panel, reference_year_set, variable from w9
-		)
-		,w10 as (
-			select w7.*, w_tad_u_w9.id as available_datasets
-			from w7
-			inner join w_tad_u_w9 on (w7.panel = w_tad_u_w9.panel and w7.reference_year_set = w_tad_u_w9.reference_year_set and w7.variable = w_tad_u_w9.variable)
-		)
 		,w_ttd as	(
 					select
 							ttd.id,
