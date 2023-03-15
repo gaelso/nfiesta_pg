@@ -22,19 +22,14 @@ DROP TRIGGER trg__available_datasets__del ON @extschema@.t_available_datasets;
 CREATE TABLE IF NOT EXISTS @extschema@.t_additivity_set_plot
 (
 	id 			serial NOT NULL,
-	panel 			integer,
-	reference_year_set 	integer,
-	node 			integer,
+	available_datasets	integer,
 	edges 			integer[],
 	add_check_treshold 	double precision,
 	valid_from 		timestamp with time zone default now(),
 	dbg_data		jsonb,
-	CONSTRAINT pkey__t_additivity_set_plot PRIMARY KEY (id)
+	CONSTRAINT pkey__t_additivity_set_plot PRIMARY KEY (id),
+	CONSTRAINT fkey__t_additivity_set_plot__available_datasets FOREIGN KEY (available_datasets) REFERENCES  @extschema@.t_available_datasets(id)
 );
-
-ALTER TABLE @extschema@.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__panel FOREIGN KEY (panel) REFERENCES sdesign.t_panel (id);
-ALTER TABLE @extschema@.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__reference_year_set FOREIGN KEY (reference_year_set) REFERENCES sdesign.t_reference_year_set (id);
-ALTER TABLE @extschema@.t_additivity_set_plot ADD CONSTRAINT fkey__t_additivity_set_plot__variable FOREIGN KEY (node) REFERENCES @extschema@.t_variable (id);
 
 COMMENT ON TABLE @extschema@.t_additivity_set_plot IS 'Table for additivity checks triggers.';
 
@@ -44,6 +39,10 @@ GRANT USAGE, SELECT, UPDATE 		ON SEQUENCE	@extschema@.t_additivity_set_plot_id_s
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot', '');
 SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot_id_seq', '');
 
+DROP SEQUENCE IF EXISTS @extschema@.t_additivity_set_plot_progress_monitor_seq;
+CREATE SEQUENCE @extschema@.t_additivity_set_plot_progress_monitor_seq;
+GRANT USAGE, SELECT, UPDATE 		ON SEQUENCE	@extschema@.t_additivity_set_plot_progress_monitor_seq 	TO app_nfiesta;
+SELECT pg_catalog.pg_extension_config_dump('@extschema@.t_additivity_set_plot_progress_monitor_seq', '');
 
 -- <function name="fn_add_triggers" schema="extschema" src="functions/extschema/additivity/fn_add_triggers.sql">
 --
@@ -219,7 +218,7 @@ BEGIN
         	RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- DELETE on table t_variable_hierarchy not permited';
         ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
 			with w_data as (
-				SELECT 	node_ads.id as node_ads_id, node_ads.panel, node_ads.reference_year_set,
+				SELECT 	node_ads.id as node_ads_id,
 					t_variable_hierarchy.variable_superior AS node,
 					array_agg(edge_ads.id) as edge_ads_id,
 					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
@@ -241,17 +240,17 @@ BEGIN
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
 			),
 			w_distinct_selection as (
-				select distinct w_data.panel, w_data.reference_year_set, w_data.node, w_data.edges, w_data.add_check_treshold
+				select distinct w_data.node_ads_id, w_data.edges, w_data.add_check_treshold
 				from w_data join trans_table on
 				(
-					trans_table.variable_superior = node
+					trans_table.variable_superior = w_data.node
 					OR
 					trans_table.variable = any (w_data.edges)
 				)
 			)
-			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold, dbg_data)
+			INSERT INTO @extschema@.t_additivity_set_plot(available_datasets, edges, add_check_treshold, dbg_data)
 			select
-				panel, reference_year_set, node, edges, add_check_treshold,
+				node_ads_id, edges, add_check_treshold,
 				json_build_object(
 					'fn_refresh_t_additivity_set_plot', json_build_object(
 						'TG_TABLE_NAME', TG_TABLE_NAME, 
@@ -269,8 +268,7 @@ BEGIN
 		RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- DELETE on table t_available_datasets not permited';
 	ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
 			with w_data as (
-				SELECT 	node_ads.id as node_ads_id, node_ads.panel, node_ads.reference_year_set,
-					t_variable_hierarchy.variable_superior AS node,
+				SELECT 	node_ads.id as node_ads_id,
 					array_agg(edge_ads.id) as edge_ads_id,
 					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
 					10e-6 as add_check_treshold
@@ -291,7 +289,7 @@ BEGIN
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
 			),
 			w_distinct_selection as (
-				select distinct w_data.panel, w_data.reference_year_set, w_data.node, w_data.edges, w_data.add_check_treshold
+				select distinct w_data.node_ads_id, w_data.edges, w_data.add_check_treshold
 				from w_data join trans_table on
 				(
 					trans_table.id = w_data.node_ads_id
@@ -299,9 +297,9 @@ BEGIN
 					trans_table.id = any (w_data.edge_ads_id)
 				)
 			)
-			INSERT INTO @extschema@.t_additivity_set_plot(panel, reference_year_set, node, edges, add_check_treshold, dbg_data)
+			INSERT INTO @extschema@.t_additivity_set_plot(available_datasets, edges, add_check_treshold, dbg_data)
 			select
-				panel, reference_year_set, node, edges, add_check_treshold,
+				node_ads_id, edges, add_check_treshold,
 				json_build_object(
 					'fn_refresh_t_additivity_set_plot', json_build_object(
 						'TG_TABLE_NAME', TG_TABLE_NAME, 
@@ -397,22 +395,25 @@ BEGIN
 		ELSIF (TG_OP = 'INSERT') THEN
 			------------------ _vars_add_set
 			select
-				array_prepend(new.node, new.edges)		into _vars_add_set
-			;
+				array_prepend(t_available_datasets.variable, new.edges)		into _vars_add_set
+			from @extschema@.t_available_datasets
+			where t_available_datasets.id = new.available_datasets;
 			------------------ _plots
 			select
 				array_agg(distinct f_p_plot.gid)	into _plots
-			from sdesign.t_panel
-			inner join sdesign.cm_cluster2panel_mapping 		on (t_panel.id = cm_cluster2panel_mapping.panel)
-			inner join sdesign.t_cluster 				on (t_cluster.id = cm_cluster2panel_mapping.cluster)
-			inner join sdesign.t_cluster_configuration 		on (t_panel.cluster_configuration = t_cluster_configuration.id)
-			inner join sdesign.cm_plot2cluster_config_mapping 	on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
-			inner join sdesign.f_p_plot 				on (f_p_plot.cluster = t_cluster.id and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
-			where t_panel.id = new.panel;
+			from @extschema@.t_available_datasets
+			join sdesign.t_panel				on (t_available_datasets.panel = t_panel.id)
+			join sdesign.cm_cluster2panel_mapping 		on (t_panel.id = cm_cluster2panel_mapping.panel)
+			join sdesign.t_cluster 				on (t_cluster.id = cm_cluster2panel_mapping.cluster)
+			join sdesign.t_cluster_configuration 		on (t_panel.cluster_configuration = t_cluster_configuration.id)
+			join sdesign.cm_plot2cluster_config_mapping 	on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
+			join sdesign.f_p_plot 				on (f_p_plot.cluster = t_cluster.id and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+			where t_available_datasets.id = new.available_datasets;
 			------------------ _refyearsets
 			select
-				array_agg(distinct new.reference_year_set) into _refyearsets
-			;
+				array_agg(t_available_datasets.reference_year_set) into _refyearsets
+			from @extschema@.t_available_datasets
+			where t_available_datasets.id = new.available_datasets;
 			----------------------------------------------------------------------------------------------
 			if _vars_add_set is not null then
 				/*raise notice '%		fn_launch_add_check -- % -- % -- CHECK START -- select target_data.fn_add_plot_target_attr(%, %, %, %, %);', 
@@ -420,7 +421,7 @@ BEGIN
 				_dbg_data = jsonb_build_object(
 							'add_check_start', (clock_timestamp()::timestamp with time zone)::text
 						);
-				
+				--!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!TARGET OR AUX!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 				with w_err as (
 					select @extschema@.fn_add_plot_target_attr(_vars_add_set, _plots, _refyearsets, 1e-6, true) as fn_err
 				)
