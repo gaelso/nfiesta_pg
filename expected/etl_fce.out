@@ -2064,9 +2064,37 @@ w1 as	(
 				2 as sub_population_category,
 				0 as area_domain_category,
 				0.0 as value
-		),
-w2 as	(
-		select json_agg
+		)
+,w2 as	(
+		select distinct w1.target_variable, w1.country, w1.strata_set, w1.stratum,
+		w1.reference_year_set, w1.panel, w1.cluster_configuration, w1.inventory_campaign,
+		w1.sub_population_category, w1.area_domain_category
+		from w1
+		)
+,w3 as	(
+		select
+				1 as id4join,
+				json_agg
+				(json_build_object
+							(
+								'target_variable', w2.target_variable,
+								'country', w2.country,
+								'strata_set', w2.strata_set,
+								'stratum', w2.stratum,
+								'reference_year_set', w2.reference_year_set,
+								'panel', w2.panel,
+								'cluster_configuration', w2.cluster_configuration,
+								'inventory_campaign', w2.inventory_campaign,
+								'sub_population_category', w2.sub_population_category,
+								'area_domain_category', w2.area_domain_category
+							)
+				) as res_available_datasets
+		from w2
+		)
+,w4 as	(
+		select
+				1 as id4join,
+				json_agg
 				(json_build_object
 							(
 								'target_variable', w1.target_variable,
@@ -2083,9 +2111,22 @@ w2 as	(
 								'area_domain_category', w1.area_domain_category,
 								'value', w1.value
 							)
-				) as res from w1
-		)		
-select (nfiesta_test.fn_etl_import_ldsity_values(w2.res)) from w2;
+				) as res_ldsity_values
+		from w1
+		)
+,w5 as	(
+		select w3.res_available_datasets, w4.res_ldsity_values
+		from w3 inner join w4 on w3.id4join = w4.id4join
+		)
+,w6 as	(
+		select json_build_object
+			(
+			'available_datasets',w5.res_available_datasets,
+			'ldsity_values',w5.res_ldsity_values
+			) as res
+		from w5
+		)
+select (nfiesta_test.fn_etl_import_ldsity_values(w6.res)) from w6;
                                          fn_etl_import_ldsity_values                                          
 --------------------------------------------------------------------------------------------------------------
  The 3 new local densities were inserted for 1 plots. The 3 new rows were inserted into t_available_datasets.
