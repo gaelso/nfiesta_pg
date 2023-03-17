@@ -27,16 +27,21 @@ RETURNS TABLE (
 AS
 $function$
 BEGIN
+
 IF _target_variable IS NULL THEN
-	RAISE EXCEPTION 'Target variable is NULL!';
+	RAISE WARNING 'Target variable is NULL.';
+	RETURN QUERY SELECT NULL::int, NULL::varchar, NULL::text, NULL::varchar, NULL::text;
 END IF;
 
-IF NOT EXISTS (SELECT * FROM @extschema@.c_target_variable AS t1 WHERE t1.id = _target_variable)
+IF _target_variable IS NOT NULL 
 THEN
-	RAISE EXCEPTION 'Specified target_variable (%) does not exist in table c_target_variable!', _target_variable;
+	IF NOT EXISTS (SELECT * FROM @extschema@.c_target_variable AS t1 WHERE t1.id = _target_variable)
+	THEN
+		RAISE EXCEPTION 'Specified target_variable (%) does not exist in table c_target_variable!', _target_variable;
+	END IF;
 END IF;
 
-IF _numerator_area_domain IS NOT NULL
+IF _numerator_area_domain IS NOT NULL AND _numerator_area_domain != 0 
 THEN
 	IF NOT EXISTS (SELECT * FROM @extschema@.c_area_domain AS t1 WHERE t1.id = _numerator_area_domain)
 	THEN RAISE EXCEPTION 'Given area domain (%) does not exist in table c_area_domain!', _numerator_area_domain;
@@ -46,19 +51,22 @@ END IF;
 RETURN QUERY EXECUTE
 	'WITH RECURSIVE w_variables (target_variable, variable_superior, variable) AS (
 			SELECT
-				t2.target_variable,
+				t1.target_variable,
 				variable_superior,
 				variable
-			FROM @extschema@.t_variable_hierarchy AS t1
-			LEFT JOIN @extschema@.t_variable AS t2
-			ON t1.variable = t2.id
+			FROM @extschema@.t_variable AS t1
+			LEFT JOIN @extschema@.t_variable_hierarchy AS t2
+			ON t1.id = t2.variable
 			LEFT JOIN @extschema@.c_area_domain_category AS t3
-			ON t2.area_domain_category = t3.id
-			WHERE 	t2.target_variable = $1 AND 		-- first used as a nominator and second as denominator
-				-- this condition is applied when the target variable is selected a denominator
+			ON t1.area_domain_category = t3.id
+			WHERE 	t1.target_variable = $1 AND 		-- first used as a nominator and second as denominator
+				-- this condition is applied when the target variable is selected as a denominator
 				-- and the user defined an area_domain for nominator
 				-- the principle is to find a common sorting for both variables (nom and denom)
-				CASE WHEN $2 IS NOT NULL THEN t3.area_domain = $2 ELSE true END
+				CASE 	WHEN $2 IS NOT NULL AND $2 != 0 THEN t3.area_domain = $2
+					WHEN $2 = 0 THEN t1.area_domain_category IS NULL 
+				ELSE true 
+				END
 			UNION ALL
 			SELECT
 				t1.target_variable,
@@ -77,14 +85,14 @@ RETURN QUERY EXECUTE
 				t3.id AS id_cat_sup, t3.label AS category_sup,
 				t5.id AS id_cat, t5.label AS category
 			FROM w_variables AS t1
-			INNER JOIN
+			LEFT JOIN
 				@extschema@.t_variable AS t2
 			ON 
 				t1.variable_superior = t2.id
 			LEFT JOIN
 				@extschema@.c_area_domain_category AS t3
 			ON t2.area_domain_category = t3.id
-			INNER JOIN
+			LEFT JOIN
 				@extschema@.t_variable AS t4
 			ON 
 				t1.variable = t4.id

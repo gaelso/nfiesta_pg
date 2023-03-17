@@ -120,13 +120,25 @@ RETURN QUERY
 			t1.variable_numerator,
 			t1.variable_denominator,
 			coalesce(nullif(concat_ws(' - ', t2.adc_label, t2.spc_label),''),'bez rozlišení')::varchar AS label_num, 
-			coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar AS label_denom,
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar 
+			ELSE NULL::varchar
+			END AS label_denom,
 			coalesce(nullif(concat_ws(' - ', t2.adc_description, t2.spc_description),''),'Bez rozlišení.')::text AS description_num, 
-			coalesce(nullif(concat_ws(' - ', t3.adc_description, t3.spc_description),''),'Bez rozlišení.')::text AS description_denom,
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description, t3.spc_description),''),'Bez rozlišení.')::text
+			ELSE NULL::text
+			END AS description_denom,
 			coalesce(nullif(concat_ws(' - ', t2.adc_label_en, t2.spc_label_en),''),'altogether')::varchar AS label_en_num, 
-			coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar AS label_en_denom,
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar 
+			ELSE NULL::varchar
+			END AS label_en_denom,
 			coalesce(nullif(concat_ws(' - ', t2.adc_description_en, t2.spc_description_en),''),'Altogether.')::text AS description_en_num, 
-			coalesce(nullif(concat_ws(' - ', t3.adc_description_en, t3.spc_description_en),''),'Altogether.')::text AS description_en_denom
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description_en, t3.spc_description_en),''),'Altogether.')::text
+			ELSE NULL::text
+			END AS description_en_denom
 		FROM
 			w_num_denom AS t1
 		INNER JOIN 
