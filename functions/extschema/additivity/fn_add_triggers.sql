@@ -333,7 +333,8 @@ delete from @extschema@.t_available_datasets where id = 50;
 --drop function @extschema@.fn_launch_add_check() cascade;
 CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS $src$
 DECLARE
-		_vars_add_set int[];
+		_var_sup int;
+		_var_inf int[];
 		_plots int[];
 		_refyearsets int[];
 		_treshold double precision;
@@ -348,10 +349,13 @@ BEGIN
 		ELSIF (TG_OP = 'INSERT') THEN
 			------------------ _vars_add_set
 			select
-				array_prepend(t_available_datasets.variable, new.edges)		into _vars_add_set
+				t_available_datasets.variable 	into _var_sup
 			from @extschema@.t_available_datasets
 			where t_available_datasets.id = new.available_datasets;
-			------------------ _plots
+			select
+				new.edges			into _var_inf
+			;
+		------------------ _plots
 			select
 				array_agg(distinct f_p_plot.gid)	into _plots
 			from @extschema@.t_available_datasets
@@ -368,7 +372,7 @@ BEGIN
 			from @extschema@.t_available_datasets
 			where t_available_datasets.id = new.available_datasets;
 			----------------------------------------------------------------------------------------------
-			if _vars_add_set is not null then
+			if array_prepend(_var_sup, _var_inf) is not null then
 				/*raise notice '%		fn_launch_add_check -- % -- % -- CHECK START -- select target_data.fn_add_plot_target_attr(%, %, %, %, %);', 
 					clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP, _vars_add_set, _plots, _refyearsets, 1e-6, true;*/
 				_dbg_data = jsonb_build_object(
@@ -376,7 +380,7 @@ BEGIN
 						);
 				--!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!TARGET OR AUX!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 				with w_err as (
-					select @extschema@.fn_add_plot_target_attr(_vars_add_set, _plots, _refyearsets, 1e-6, true) as fn_err
+					select @extschema@.fn_add_plot_target_attr(_var_sup, _var_inf, _plots, _refyearsets, 1e-6, true) as fn_err
 				)
 				, w_err_t as (
 					select (fn_err).* from w_err
@@ -410,9 +414,9 @@ BEGIN
 				IF
 					(json_array_length(_errp) > 0)
 					THEN RAISE EXCEPTION 'fn_launch_add_check -- % -- % -- plot level local densities are not additive:
-						variables in additivity set: %, checked plots: %, refyearsets: %,
+						variables in additivity set: sup: %, inf: % , checked plots: %, refyearsets: %,
 						found err plots: 
-						%', TG_TABLE_NAME, TG_OP, _vars_add_set, _plots, _refyearsets, 
+						%', TG_TABLE_NAME, TG_OP, _var_sup, _var_inf, _plots, _refyearsets, 
 						jsonb_pretty(_errp::jsonb);
 				END IF;
 			else
