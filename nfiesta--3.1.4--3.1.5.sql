@@ -14,6 +14,11 @@
 
 
 
+ALTER TABLE @extschema@.cm_tvariable2topic ADD CONSTRAINT ukey__cm_tvariable2topic UNIQUE (target_variable,topic);
+ALTER TABLE @extschema@.c_topic ADD CONSTRAINT ukey__c_topic__label UNIQUE (label);
+ALTER TABLE @extschema@.c_topic ADD CONSTRAINT ukey__c_topic__label_en UNIQUE (label_en);
+
+
 DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) CASCADE;
 
 
