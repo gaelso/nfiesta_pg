@@ -31,7 +31,8 @@ DECLARE
 BEGIN
 
 IF _target_variable IS NULL THEN
-	RAISE EXCEPTION 'Target variable is NULL!';
+	RAISE WARNING 'Target variable is NULL.';
+	RETURN QUERY SELECT NULL::int, NULL::int, NULL::int, NULL::varchar, NULL::text, NULL::varchar, NULL::text;
 END IF;
 
 IF _area_or_sub_pop IS NULL
@@ -44,12 +45,12 @@ THEN
 	RAISE EXCEPTION 'Parameter area domain or sub_population has to be either 100 (area_domain) or 200 (sub_population)!';
 END IF; 
 
-IF NOT EXISTS (SELECT id FROM @extschema@.c_target_variable WHERE id = _target_variable)
+IF _target_variable IS NOT NULL AND NOT EXISTS (SELECT id FROM @extschema@.c_target_variable WHERE id = _target_variable)
 THEN
 	RAISE EXCEPTION 'Specified target_variable (%) does not exist in table c_target_variable!', _target_variable;
 END IF;
 
-IF NOT EXISTS (
+IF _target_variable IS NOT NULL AND NOT EXISTS (
 	SELECT t1.id
 	FROM @extschema@.t_variable AS t1
 	WHERE t1.target_variable = _target_variable)

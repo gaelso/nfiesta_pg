@@ -27,89 +27,134 @@ COPY nfiesta_test.c_topic  FROM stdin;
 -- Data for Name: c_target_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 INSERT INTO nfiesta_test.c_target_variable(metadata)
-select json_build_object
-	(
-	'cs',
-		json_build_object
-			(
-			'indikátor', json_build_object('label','forest area','description','Forest area.'),				
-			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','ha','description','Hectare.'),
-			'etl_join_id', 1
-			)
-	,
-	'en',
-		json_build_object
-			(
-			'indicator', json_build_object('label','forest area','description','Forest area.'),
-			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','ha','description','Hectare.'),
-			'etl_join_id', 1
-			)
-	)
+select '{"cs": 
+	{"indicator": {"label": "plocha lesa", "description": "Plocha lesa."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hektar."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "střed inventarizační plochy", 
+		"object description": "střed inventarizační plochy", 
+		"label": "plocha lesa", "description": "Plocha lesa.", 
+		"version": {"label": "1. verze", "description": "1. verze."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["celá plocha geografické domény"], "description": ["Celá plocha geografické domény (celá zájmová oblast)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}, 
+"en": 
+	{"indicator": {"label": "forest area", "description": "Area of forests."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hectare."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "the center of the inventory plot", 
+		"object description": "the center of the inventory plot", 
+		"label": "area of forests", "description": "The area of forests.", 
+		"version": {"label": "version 1", "description": "Version 1."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["entire area of geographical domain"], "description": ["The entire area of the geographical domain (the whole area of interest)."]}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}
+}'::json
 union all
-select json_build_object
-	(
-	'cs',
-		json_build_object
-			(
-			'indikátor', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
-			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','ha','description','Hectare.'),
-			'etl_join_id', 2
-			)
-	,
-	'en',
-		json_build_object
-			(
-			'indicator', json_build_object('label','area of geographical domain','description','Area of geographical domain.'),
-			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','ha','description','Hectare.'),
-			'etl_join_id', 2
-			)
-	)
+select '{"cs": 
+	{"indicator": {"label": "rozloha celé geografické domény", "description": "Rozloha celé geografické domény (např. rozloha kategorií pozemků)."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hektar."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "střed inventarizační plochy", 
+		"object description": "střed inventarizační plochy", 
+		"label": "rozloha území", "description": "Rozloha území.", 
+		"version": {"label": "1. verze", "description": "1. verze."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": null, "description": null}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}, 
+"en": 
+	{"indicator": {"label": "area of geographical domain", "description": "Area of geographical domain (e.g. extent of land categories)."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "ha", "description": "Hectare."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "the center of the inventory plot", 
+		"object description": "the center of the inventory plot", 
+		"label": "whole domain area", "description": "Whole domain area extent.", 
+		"version": {"label": "version 1", "description": "Version 1."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": null, "description": null}, 
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}
+}'::json
 union all
-select json_build_object
-	(
-	'cs',
-		json_build_object
-			(
-			'indikátor', json_build_object('label','forest biomass','description','Forest biomass.'),
-			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','t','description','Tonne.'),
-			'etl_join_id', 3
-			)
-	,
-	'en',
-		json_build_object
-			(
-			'indicator', json_build_object('label','forest biomass','description','Forest biomass.'),
-			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','t','description','Tonne.'),
-			'etl_join_id', 3
-			)
-	)
+select '{"cs": 
+	{"indicator": {"label": "nadzemní biomasa", "description": "Hmotnost nadzemní biomasy dřevin."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "t", "description": "Tuna."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "jedinci hroubí", 
+		"object description": "Kmeny jedinců hroubí.", 
+		"label": "nadzemní biomasa jedinců hroubí", "description": "Hmotnost nadzemní biomasy dřevin jedinců hroubí.", 
+		"version": {"label": "1. verze", "description": "1. verze."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["kategorie Les","přístupný a schůdný"], "description": ["Kategorie pozemku FAO FRA - Les.", "Přístupný a schůdný střed."]}, 
+		"population": {"label": ["živí jedinci hroubí"], "description": ["Živí jedinci hroubí včetně živých vývratů."]}, "use_negative": false}]
+	}, 
+"en": 
+	{"indicator": {"label": "above ground biomass", "description": "Above ground biomass."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "t", "description": "Tons."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "merchantable wood stems", 
+		"object description": "Merchantable wood stems.", 
+		"label": "above ground biomass of merch. wood stems", "description": "Above ground biomass of merchantable wood stems.", 
+		"version": {"label": "version 1", "description": "Version 1."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["forest category","accessible"], "description": ["FAO FRA forest category","Accessible plot center."]}, 
+		"population": {"label": ["living stems"], "description": ["Living merchantable wood stems including living wind falls."]}, "use_negative": false}]
+	}
+}'::json
 union all
-select json_build_object
-	(
-	'cs',
-		json_build_object
-			(
-			'indikátor', json_build_object('label','growing stock','description','Growing stock.'),
-			'stav nebo změna', json_build_object('label','state','description','State.'),
-			'jednotka výstupu', json_build_object('label','m3','description','Cubic metre.'),
-			'etl_join_id', 4
-			)
-	,
-	'en',
-		json_build_object
-			(
-			'indicator', json_build_object('label','growing stock','description','Growing stock.'),
-			'state or change', json_build_object('label','state','description','State.'),
-			'unit of result', json_build_object('label','m3','description','Cubic metre.'),
-			'etl_join_id', 4
-			)
-	);
+select '{"cs": 
+	{"indicator": {"label": "zásoba hroubí", "description": "Zásoba hroubí."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "m3 b.k.", "description": "Metry krychlové bez kůry."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "jedinci hroubí", 
+		"object description": "Kmeny jedinců hroubí.", 
+		"label": "objem ÚLT b.k.", "description": "Objem kmene hroubí podle tabulek ÚLT. Bez kůry.", 
+		"version": {"label": "1. verze", "description": "1. verze."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["kategorie Les","přístupný a schůdný"], "description": ["Kategorie pozemku FAO FRA - Les.", "Přístupný a schůdný střed."]}, 
+		"population": {"label": ["živí jedinci hroubí"], "description": ["Živí jedinci hroubí včetně živých vývratů."]}, "use_negative": false}]
+	}, 
+"en": 
+	{"indicator": {"label": "growing stock", "description": "Growing stock of merchantable wood stems."}, 
+	"state or change": {"label": "state variable", "description": "State variable."}, 
+	"unit": {"label": "m3 u.b.", "description": "Cubic meters under bark."}, 
+	"local densities": [
+		{"object type label": "core", 
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
+		"object label": "merchantable wood stems", 
+		"object description": "Merchantable wood stems.", 
+		"label": "stem volume ULT u.b.", "description": "Stem volume ULT under bark.", 
+		"version": {"label": "version 1", "description": "Version 1."}, 
+		"definition variant": {"label": null, "description": null}, 
+		"area domain": {"label": ["forest category","accessible"], "description": ["FAO FRA forest category","Accessible plot center."]}, 
+		"population": {"label": ["living stems"], "description": ["Living merchantable wood stems including living wind falls."]}, "use_negative": false}]
+	}
+}'::json
+;
 COPY nfiesta_test.cm_tvariable2topic  FROM stdin;
 --
 -- Data for Name: c_sub_population; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
