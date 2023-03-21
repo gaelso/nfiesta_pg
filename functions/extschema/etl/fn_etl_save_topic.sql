@@ -12,43 +12,32 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer)
+-- Function: @extschema@.fn_etl_save_topic(varchar, text, varchar, text)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_save_topic(varchar, text, varchar, text) CASCADE;
 
 create or replace function @extschema@.fn_etl_save_topic
 (
 	_label				varchar(200),
 	_description		text,
 	_label_en			varchar(200),
-	_description_en		text,
-	_id					integer default null::integer
+	_description_en		text
 )
 returns integer
 as
 $$
+declare
+		_id integer;
 begin
-	if _label is null or _description is null
+	if _label is null or _description is null or _label_en is null or _description_en is null
 	then
-		raise exception 'Error 01: fn_etl_save_topic: Mandatory input of label or description is null (%, %, %, %).', _label, _description, _label_en, _description_en;
+		raise exception 'Error 01: fn_etl_save_topic: Mandatory input of label, description, label_en or description_en is null (%, %, %, %).', _label, _description, _label_en, _description_en;
 	end if; 
 
-	if _id is null
-	then
-		insert into @extschema@.c_topic(label, description, label_en, description_en)
-		select _label, _description, _label_en, _description_en
-		returning id
-		into _id;
-	else
-		update @extschema@.c_topic
-		set
-			label = _label,
-			description = _description,
-			label_en = _label_en,
-			description_en = _description_en
-		where
-			@extschema@.id = _id;
-	end if;
+	insert into @extschema@.c_topic(label, description, label_en, description_en)
+	select _label, _description, _label_en, _description_en
+	returning id
+	into _id;
 
 	return _id;
 end;
@@ -58,7 +47,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) is
-'Function inserts a record into table c_topic based on given parameters.';
+comment on function @extschema@.fn_etl_save_topic(varchar, text, varchar, text) is
+'Function inserts a record into c_topic table.';
 
-grant execute on function @extschema@.fn_etl_save_topic(varchar, text, varchar, text, integer) to public;
+grant execute on function @extschema@.fn_etl_save_topic(varchar, text, varchar, text) to public;
