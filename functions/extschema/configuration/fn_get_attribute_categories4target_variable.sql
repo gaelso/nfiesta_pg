@@ -41,14 +41,14 @@ THEN
 	RAISE EXCEPTION 'Specified numerator target variable (%) does not exist in table c_target_variable!', _numerator_target_variable;
 END IF;
 
-IF _numerator_area_domain IS NOT NULL
+IF _numerator_area_domain IS NOT NULL AND _numerator_area_domain != 0
 THEN
 	IF NOT EXISTS (SELECT * FROM @extschema@.c_area_domain WHERE id = _numerator_area_domain)
 	THEN RAISE EXCEPTION 'Given numerator area domain (%) does not exist in table c_area_domain!', _numerator_area_domain;
 	END IF;
 END IF;
 
-IF _numerator_sub_population IS NOT NULL
+IF _numerator_sub_population IS NOT NULL AND _numerator_sub_population != 0
 THEN
 	IF NOT EXISTS (SELECT * FROM @extschema@.c_sub_population WHERE id = _numerator_sub_population)
 	THEN RAISE EXCEPTION 'Given numerator sub population (%) does not exist in table c_sub_population!', _numerator_sub_population;
@@ -62,14 +62,14 @@ THEN
 	END IF;
 END IF;
 
-IF _denominator_area_domain IS NOT NULL
+IF _denominator_area_domain IS NOT NULL AND _denominator_area_domain != 0
 THEN
 	IF NOT EXISTS (SELECT * FROM @extschema@.c_area_domain WHERE id = _denominator_area_domain)
 	THEN RAISE EXCEPTION 'Given denominator area domain (%) does not exist in table c_area_domain!', _denominator_area_domain;
 	END IF;
 END IF;
 
-IF _denominator_sub_population IS NOT NULL
+IF _denominator_sub_population IS NOT NULL AND _denominator_sub_population != 0
 THEN
 	IF NOT EXISTS (SELECT * FROM @extschema@.c_sub_population WHERE id = _denominator_sub_population)
 	THEN RAISE EXCEPTION 'Given denominator sub population (%) does not exist in table c_sub_population!', _denominator_sub_population;
