@@ -1547,24 +1547,24 @@ select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w7.res))::jsonb) from w
 (1 row)
 
 -- get_AREA_DOMAINS
-select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_area_domains(1);
- id | etl_id |     label     |             description              |   label_en    |             description              
-----+--------+---------------+--------------------------------------+---------------+--------------------------------------
-  1 |      1 | land registry | Land use indicated by land registry. | land registry | Land use indicated by land registry.
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_get_area_domains(1);
+ id | etl_id |     label     |             description              |   label_en    |            description_en            | atomic 
+----+--------+---------------+--------------------------------------+---------------+--------------------------------------+--------
+  1 |      1 | land registry | Land use indicated by land registry. | land registry | Land use indicated by land registry. | t
 (1 row)
 
 	
 -- check_AREA_DOMAIN
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
- id | etl_id |     label     |             description              |   label_en    |            description_en            
-----+--------+---------------+--------------------------------------+---------------+--------------------------------------
- 10 |      1 | land registry | Land use indicated by land registry. | land registry | Land use indicated by land registry.
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
+ id | etl_id |     label     |             description              |   label_en    |            description_en            | atomic 
+----+--------+---------------+--------------------------------------+---------------+--------------------------------------+--------
+ 10 |      1 | land registry | Land use indicated by land registry. | land registry | Land use indicated by land registry. | t
 (1 row)
 
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
- id | etl_id | label | description | label_en | description_en 
-----+--------+-------+-------------+----------+----------------
- 10 |        |       |             |          | 
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
+ id | etl_id | label | description | label_en | description_en | atomic 
+----+--------+-------+-------------+----------+----------------+--------
+ 10 |        |       |             |          |                | 
 (1 row)
 
 	
@@ -1575,7 +1575,8 @@ select * from nfiesta_test.fn_etl_import_area_domain
 	'land tenure (4 categories)'::varchar,
 	'The land tenure (according to the Land Use Registry) aggregated into 4 categories.'::text,
 	'land tenure (4 categories)'::varchar,
-	'The land tenure (according to the Land Use Registry) aggregated into 4 categories.'::text
+	'The land tenure (according to the Land Use Registry) aggregated into 4 categories.'::text,
+	true
 	);
  id | etl_id 
 ----+--------
@@ -1583,11 +1584,11 @@ select * from nfiesta_test.fn_etl_import_area_domain
 (1 row)
 
 -- check_c_area_domain
-select id, label, description, label_en, description_en from nfiesta_test.c_area_domain order by id;
- id |           label            |                                    description                                     |          label_en          |                                   description_en                                   
-----+----------------------------+------------------------------------------------------------------------------------+----------------------------+------------------------------------------------------------------------------------
-  1 | land registry              | Land use indicated by land registry.                                               | land registry              | Land use indicated by land registry.
-  2 | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories.
+select id, label, description, label_en, description_en, atomic from nfiesta_test.c_area_domain order by id;
+ id |           label            |                                    description                                     |          label_en          |                                   description_en                                   | atomic 
+----+----------------------------+------------------------------------------------------------------------------------+----------------------------+------------------------------------------------------------------------------------+--------
+  1 | land registry              | Land use indicated by land registry.                                               | land registry              | Land use indicated by land registry.                                               | t
+  2 | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | t
 (2 rows)
 
 -- check_AREA_DOMAIN_CATEGORY
@@ -1652,23 +1653,23 @@ select id, area_domain, label, description, label_en, description_en from nfiest
 (6 rows)
 
 -- get_SUB_POPULATIONS
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_populations(1);
- id | etl_id |          label          |       description        |        label_en         |      description_en      
-----+--------+-------------------------+--------------------------+-------------------------+--------------------------
-  1 |      1 | coniferous or deciduous | Coniferous or deciduous. | coniferous or deciduous | Coniferous or deciduous.
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_get_sub_populations(1);
+ id | etl_id |          label          |       description        |        label_en         |      description_en      | atomic 
+----+--------+-------------------------+--------------------------+-------------------------+--------------------------+--------
+  1 |      1 | coniferous or deciduous | Coniferous or deciduous. | coniferous or deciduous | Coniferous or deciduous. | t
 (1 row)
 
 -- check_SUB_POPULATION
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
- id | etl_id |          label          |       description        |        label_en         |      description_en      
-----+--------+-------------------------+--------------------------+-------------------------+--------------------------
- 20 |      1 | coniferous or deciduous | Coniferous or deciduous. | coniferous or deciduous | Coniferous or deciduous.
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
+ id | etl_id |          label          |       description        |        label_en         |      description_en      | atomic 
+----+--------+-------------------------+--------------------------+-------------------------+--------------------------+--------
+ 20 |      1 | coniferous or deciduous | Coniferous or deciduous. | coniferous or deciduous | Coniferous or deciduous. | t
 (1 row)
 
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
- id | etl_id | label | description | label_en | description_en 
-----+--------+-------+-------------+----------+----------------
- 20 |        |       |             |          | 
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
+ id | etl_id | label | description | label_en | description_en | atomic 
+----+--------+-------+-------------+----------+----------------+--------
+ 20 |        |       |             |          |                | 
 (1 row)
 
 -- import_SUB_POPULATION
@@ -1678,7 +1679,8 @@ select * from nfiesta_test.fn_etl_import_sub_population
 	'group of 14 woody species (according to Annex to Decree 84/1996 Coll.)'::varchar,
 	'The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).'::text,
 	'group of 14 woody species (according to Annex to Decree 84/1996 Coll.)'::varchar,
-	'The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).'::text
+	'The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).'::text,
+	true
 	);
  id | etl_id 
 ----+--------
@@ -1686,11 +1688,11 @@ select * from nfiesta_test.fn_etl_import_sub_population
 (1 row)
 
 -- check_c_sub_population
-select id, label, description, label_en, description_en from nfiesta_test.c_sub_population order by id;
- id |                                 label                                  |                                 description                                 |                                label_en                                |                               description_en                                
-----+------------------------------------------------------------------------+-----------------------------------------------------------------------------+------------------------------------------------------------------------+-----------------------------------------------------------------------------
-  1 | coniferous or deciduous                                                | Coniferous or deciduous.                                                    | coniferous or deciduous                                                | Coniferous or deciduous.
-  2 | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).
+select id, label, description, label_en, description_en, atomic from nfiesta_test.c_sub_population order by id;
+ id |                                 label                                  |                                 description                                 |                                label_en                                |                               description_en                                | atomic 
+----+------------------------------------------------------------------------+-----------------------------------------------------------------------------+------------------------------------------------------------------------+-----------------------------------------------------------------------------+--------
+  1 | coniferous or deciduous                                                | Coniferous or deciduous.                                                    | coniferous or deciduous                                                | Coniferous or deciduous.                                                    | t
+  2 | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | t
 (2 rows)
 
 -- get_SUB_POPULATION_CATEGORIES
@@ -25688,5 +25690,103 @@ NOTICE:  INSERT is allowed
                                        fn_etl_insert_target_variable_metadata                                       
 --------------------------------------------------------------------------------------------------------------------
  The metadata of target variable [c_target_variable.id = 5] was changed. Added metadata for national language "de".
+(1 row)
+
+-- AREA DOMAIN CATEGORY MAPPING
+select * from nfiesta_test.fn_etl_import_area_domain_category_mapping();
+                                                                            fn_etl_import_area_domain_category_mapping                                                                            
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The 0 new records were inserted into c_area_domain table. The 0 new records were inserted into c_area_domain_category table. The 0 new records were inserted into cm_area_domain_category table.
+(1 row)
+
+-- SUB POPULATION CATEGORY MAPPING
+select * from nfiesta_test.fn_etl_import_sub_population_category_mapping();
+                                                                               fn_etl_import_sub_population_category_mapping                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The 0 new records were inserted into c_sub_population table. The 0 new records were inserted into c_sub_population_category table. The 0 new records were inserted into cm_sub_population_category table.
+(1 row)
+
+-- CM_AREA_DOMAIN_CATEGORY
+select * from nfiesta_test.cm_area_domain_category order by id;
+ id | area_domain_category | atomic_category 
+----+----------------------+-----------------
+(0 rows)
+
+-- CM_SUB_POPULATION_CATEGORY
+select * from nfiesta_test.cm_sub_population_category order by id;
+ id | sub_population_category | atomic_category 
+----+-------------------------+-----------------
+(0 rows)
+
+-- ADDING NON-ATOMIC DATA INTO C_SUB_POPULATION AND C_SUB_POPULATION_CATEGORY
+insert into nfiesta_test.c_sub_population(label,description,label_en,description_en,atomic) values
+(
+'coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)',
+'Coniferous or deciduous.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).',
+'coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)',
+'Coniferous or deciduous.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).',
+false
+);
+insert into nfiesta_test.c_sub_population_category(sub_population,label,description,label_en,description_en) values
+(3,'coniferous;norway spruce','Coniferous.;Norway spruce.','coniferous;norway spruce','Coniferous.;Norway spruce.'),
+(3,'coniferous;european silver fir','Coniferous.;European silver fir.','coniferous;european silver fir','Coniferous.;European silver fir.'),
+(3,'coniferous;scots pine','Coniferous.;Scots pine.','coniferous;scots pine','Coniferous.;Scots pine.'),
+(3,'coniferous;european larch','Coniferous.;European larch.','coniferous;european larch','Coniferous.;European larch.'),
+(3,'coniferous;other coniferous','Coniferous.;Other coniferous.','coniferous;other coniferous','Coniferous.;Other coniferous.'),
+(3,'deciduous;european beech','Deciduous.;European beech.','deciduous;european beech','Deciduous.;European beech.'),
+(3,'deciduous;oak species','Deciduous.;Oak species.','deciduous;oak species','Deciduous.;Oak species.'),
+(3,'deciduous;uropean hornbeam','Deciduous.;European hornbeam.','deciduous;european hornbeam','Deciduous.;European hornbeam.'),
+(3,'deciduous;maple species','Deciduous.;Maple species.','deciduous;maple species','Deciduous.;Maple species.'),
+(3,'deciduous;ash species','Deciduous.;Ash species.','deciduous;ash species','Deciduous.;Ash species.'),
+(3,'deciduous;alder species','Deciduous.;Alder species.','deciduous;alder species','Deciduous.;Alder species.'),
+(3,'deciduous;birch species','Deciduous.;Birch species.','deciduous;birch species','Deciduous.;Birch species.'),
+(3,'deciduous;other hardwood broad','Deciduous.;Other hardwood broad.','deciduous;other hardwood broad','Deciduous.;Other hardwood broad.'),
+(3,'deciduous;other softwood broad','Deciduous.;Other softwood broad.','deciduous;other softwood broad','Deciduous.;Other softwood broad.');
+-- SUB POPULATION CATEGORY MAPPING
+select * from nfiesta_test.fn_etl_import_sub_population_category_mapping();
+                                                                               fn_etl_import_sub_population_category_mapping                                                                                
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The 0 new records were inserted into c_sub_population table. The 0 new records were inserted into c_sub_population_category table. The 28 new records were inserted into cm_sub_population_category table.
+(1 row)
+
+-- CM_SUB_POPULATION_CATEGORY
+select * from nfiesta_test.cm_sub_population_category order by id;
+ id | sub_population_category | atomic_category 
+----+-------------------------+-----------------
+  1 |                      17 |               1
+  2 |                      17 |               3
+  3 |                      18 |               1
+  4 |                      18 |               4
+  5 |                      19 |               1
+  6 |                      19 |               5
+  7 |                      20 |               1
+  8 |                      20 |               6
+  9 |                      21 |               1
+ 10 |                      21 |               7
+ 11 |                      22 |               2
+ 12 |                      22 |               8
+ 13 |                      23 |               2
+ 14 |                      23 |               9
+ 15 |                      24 |               2
+ 16 |                      24 |              10
+ 17 |                      25 |               2
+ 18 |                      25 |              11
+ 19 |                      26 |               2
+ 20 |                      26 |              12
+ 21 |                      27 |               2
+ 22 |                      27 |              13
+ 23 |                      28 |               2
+ 24 |                      28 |              14
+ 25 |                      29 |               2
+ 26 |                      29 |              15
+ 27 |                      30 |               2
+ 28 |                      30 |              16
+(28 rows)
+
+-- SUB POPULATION CATEGORY MAPPING
+select * from nfiesta_test.fn_etl_import_sub_population_category_mapping();
+                                                                               fn_etl_import_sub_population_category_mapping                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The 0 new records were inserted into c_sub_population table. The 0 new records were inserted into c_sub_population_category table. The 0 new records were inserted into cm_sub_population_category table.
 (1 row)
 

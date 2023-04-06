@@ -28,7 +28,8 @@ returns table
 	label			varchar,
 	description		text,
 	label_en		varchar,
-	description_en	text
+	description_en	text,
+	atomic			boolean
 )
 as
 $$
@@ -48,7 +49,8 @@ begin
 					sp.label,
 					sp.description,
 					sp.label_en,
-					sp.description_en
+					sp.description_en,
+					sp.atomic
 			from
 					@extschema@.c_sub_population as sp
 			order
@@ -61,7 +63,8 @@ begin
 					sp.label,
 					sp.description,
 					sp.label_en,
-					sp.description_en
+					sp.description_en,
+					sp.atomic
 			from
 					@extschema@.c_sub_population as sp
 			where
