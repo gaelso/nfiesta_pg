@@ -89,7 +89,7 @@ begin
 					)
 			,w3 as	(
 					select w2.*, cad.id as atomic_id from w2
-					left join (select * from nfi@extschema@esta.c_area_domain where atomic = true) as cad
+					left join (select * from @extschema@.c_area_domain where atomic = true) as cad
 					on w2.label_en_i = cad.label_en
 					)
 			,w4 as	(
@@ -140,7 +140,7 @@ begin
 									w5
 							) as t
 					order by t.id
-					returnig c_area_domain.id, c_area_domain.label_en
+					returning c_area_domain.id, c_area_domain.label_en
 					)
 			insert into @extschema@.c_area_domain_category(area_domain,label,description,label_en,description_en)
 			select

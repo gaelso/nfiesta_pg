@@ -89,7 +89,7 @@ begin
 					)
 			,w3 as	(
 					select w2.*, csp.id as atomic_id from w2
-					left join (select * from nfi@extschema@esta.c_sub_population where atomic = true) as csp
+					left join (select * from @extschema@.c_sub_population where atomic = true) as csp
 					on w2.label_en_i = csp.label_en
 					)
 			,w4 as	(
@@ -140,7 +140,7 @@ begin
 									w5
 							) as t
 					order by t.id
-					returnig c_sub_population.id, c_sub_population.label_en
+					returning c_sub_population.id, c_sub_population.label_en
 					)
 			insert into @extschema@.c_sub_population_category(sub_population,label,description,label_en,description_en)
 			select
