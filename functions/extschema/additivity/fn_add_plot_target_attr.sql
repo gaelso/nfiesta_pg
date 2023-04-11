@@ -48,19 +48,18 @@ BEGIN
 	_array_text_v_sup := concat(var_sup::text, '::integer');
 	_array_text_v_inf := concat(quote_literal(var_inf::text), '::integer[]');
 	if panel is not null then
-		_array_text_p := concat(' AND t_available_datasets.panel = ANY (', quote_literal(panel::text), '::integer[])');
+		_array_text_p := concat(' AND t_available_datasets.panel = ', panel::text);
 	else
 		_array_text_p := '';
 	end if;
 
 	if refyearsets is not null then
-		_array_text_r := concat(' AND t_available_datasets.reference_year_set = ANY (', quote_literal(refyearsets::text), '::integer[])');
+		_array_text_r := concat(' AND t_available_datasets.reference_year_set = ', refyearsets::text);
 	else
 		_array_text_r := '';
 	end if;
 
 	--raise notice 'variables: %',  _array_text_v;
-	--raise notice 'plots: %',  _array_text_p;
 	_complete_query := '
 with w_plot_var as materialized (
 	with w_plot_panel as (
@@ -149,12 +148,12 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_target_attr(integer, integer[], integer[], integer[], double precision, boolean) is
+comment on function @extschema@.fn_add_plot_target_attr(integer, integer[], integer, integer, double precision, boolean) is
 'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_plot.
 Function input argument is:
  * Superior attribute -- variables (FKEY to t_variable.id). Aggregated class.
  * Array of inferior attributes -- variables (FKEY to t_variable.id). Sub-classes.
- * Array of plots -- plots (FKEY to f_p_plot.gid). If NULL all available plots are checked.
+ * Array of panels -- panels (FKEY to t_panel.id).
  * Array of reference year sets -- reference year sets (FKEY to t_reference_year_set.id). If NULL all available reference year sets are checked.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
@@ -168,4 +167,4 @@ Resulting table has following columns:
  * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
  * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
-GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_target_attr(integer, integer[], integer[], integer[], double precision, boolean) TO PUBLIC;
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_target_attr(integer, integer[], integer, integer, double precision, boolean) TO PUBLIC;

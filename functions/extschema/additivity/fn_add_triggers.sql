@@ -335,8 +335,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
 DECLARE
 		_var_sup int;
 		_var_inf int[];
-		_plots int[];
-		_refyearsets int[];
+		_panel int;
+		_refyearsets int;
 		_treshold double precision;
 		_errp json;
 		_dbg_data jsonb;
@@ -357,18 +357,12 @@ BEGIN
 			;
 		------------------ _plots
 			select
-				array_agg(distinct f_p_plot.gid)	into _plots
+				t_available_datasets.panel	into _panel
 			from @extschema@.t_available_datasets
-			join sdesign.t_panel				on (t_available_datasets.panel = t_panel.id)
-			join sdesign.cm_cluster2panel_mapping 		on (t_panel.id = cm_cluster2panel_mapping.panel)
-			join sdesign.t_cluster 				on (t_cluster.id = cm_cluster2panel_mapping.cluster)
-			join sdesign.t_cluster_configuration 		on (t_panel.cluster_configuration = t_cluster_configuration.id)
-			join sdesign.cm_plot2cluster_config_mapping 	on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
-			join sdesign.f_p_plot 				on (f_p_plot.cluster = t_cluster.id and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
 			where t_available_datasets.id = new.available_datasets;
 			------------------ _refyearsets
 			select
-				array_agg(t_available_datasets.reference_year_set) into _refyearsets
+				t_available_datasets.reference_year_set into _refyearsets
 			from @extschema@.t_available_datasets
 			where t_available_datasets.id = new.available_datasets;
 			----------------------------------------------------------------------------------------------
@@ -380,7 +374,7 @@ BEGIN
 						);
 				--!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!TARGET OR AUX!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 				with w_err as (
-					select @extschema@.fn_add_plot_target_attr(_var_sup, _var_inf, _plots, _refyearsets, 1e-6, true) as fn_err
+					select @extschema@.fn_add_plot_target_attr(_var_sup, _var_inf, _panel, _refyearsets, 1e-6, true) as fn_err
 				)
 				, w_err_t as (
 					select (fn_err).* from w_err

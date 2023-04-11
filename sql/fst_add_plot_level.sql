@@ -21,9 +21,9 @@ alter table nfiesta_test.t_variable_hierarchy disable trigger trg__t_variable_hi
 
 with w_fnres as (
 	select
-        	nfiesta_test.fn_add_plot_target_attr(node, edges) as res
+        	nfiesta_test.fn_add_plot_target_attr(node, edges, panel, reference_year_set) as res
 	from
-        	(select distinct node, edges from nfiesta_test.v_variable_hierarchy_plot_deprecated) as foo
+        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_deprecated) as foo
 )
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -45,9 +45,9 @@ from w_data where t_target_data.id = w_data.id;
 
 with w_fnres as (
 	select
-        	nfiesta_test.fn_add_plot_target_attr(node, edges) as res
+        	nfiesta_test.fn_add_plot_target_attr(node, edges, panel, reference_year_set) as res
 	from
-        	(select distinct node, edges from nfiesta_test.v_variable_hierarchy_plot_deprecated) as foo
+        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_deprecated) as foo
 )
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -116,9 +116,9 @@ delete from nfiesta_test.t_target_data where value = 0;
 
 with w_fnres as (
 	select
-        	nfiesta_test.fn_add_plot_aux_attr(node, edges) as res
+        	nfiesta_test.fn_add_plot_aux_attr(node, edges, panel, reference_year_set) as res
 	from
-        	(select distinct node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
+        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
 )
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -197,9 +197,9 @@ from w_data where t_auxiliary_data.id = w_data.id;
 
 with w_fnres as (
 	select
-        	nfiesta_test.fn_add_plot_aux_attr(node, edges) as res
+        	nfiesta_test.fn_add_plot_aux_attr(node, edges, panel, reference_year_set) as res
 	from
-        	(select distinct node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
+        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
 )
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -327,9 +327,9 @@ alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
 
 with w_fnres as (
 	select
-        	nfiesta_test.fn_add_plot_target_attr(node, edges) as res
+        	nfiesta_test.fn_add_plot_target_attr(node, edges, panel, reference_year_set) as res
 	from
-        	(select distinct node, edges from nfiesta_test.v_variable_hierarchy_plot_deprecated) as foo
+        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_deprecated) as foo
 )
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,

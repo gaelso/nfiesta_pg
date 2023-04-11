@@ -387,8 +387,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS 
 DECLARE
 		_var_sup int;
 		_var_inf int[];
-		_plots int[];
-		_refyearsets int[];
+		_panel int;
+		_refyearsets int;
 		_treshold double precision;
 		_errp json;
 		_dbg_data jsonb;
@@ -409,18 +409,12 @@ BEGIN
 			;
 		------------------ _plots
 			select
-				array_agg(distinct f_p_plot.gid)	into _plots
+				t_available_datasets.panel	into _panel
 			from @extschema@.t_available_datasets
-			join sdesign.t_panel				on (t_available_datasets.panel = t_panel.id)
-			join sdesign.cm_cluster2panel_mapping 		on (t_panel.id = cm_cluster2panel_mapping.panel)
-			join sdesign.t_cluster 				on (t_cluster.id = cm_cluster2panel_mapping.cluster)
-			join sdesign.t_cluster_configuration 		on (t_panel.cluster_configuration = t_cluster_configuration.id)
-			join sdesign.cm_plot2cluster_config_mapping 	on (t_cluster_configuration.id = cm_plot2cluster_config_mapping.cluster_configuration)
-			join sdesign.f_p_plot 				on (f_p_plot.cluster = t_cluster.id and cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
 			where t_available_datasets.id = new.available_datasets;
 			------------------ _refyearsets
 			select
-				array_agg(t_available_datasets.reference_year_set) into _refyearsets
+				t_available_datasets.reference_year_set into _refyearsets
 			from @extschema@.t_available_datasets
 			where t_available_datasets.id = new.available_datasets;
 			----------------------------------------------------------------------------------------------
@@ -432,7 +426,7 @@ BEGIN
 						);
 				--!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!TARGET OR AUX!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 				with w_err as (
-					select @extschema@.fn_add_plot_target_attr(_var_sup, _var_inf, _plots, _refyearsets, 1e-6, true) as fn_err
+					select @extschema@.fn_add_plot_target_attr(_var_sup, _var_inf, _panel, _refyearsets, 1e-6, true) as fn_err
 				)
 				, w_err_t as (
 					select (fn_err).* from w_err
@@ -523,14 +517,14 @@ DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer[], integer[], integer[
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_add_plot_target_attr(integer, integer[], integer[], integer[], double precision, boolean)
+-- Function: @extschema@.fn_add_plot_target_attr(integer, integer[], integer, integer, double precision, boolean)
 
--- DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer, integer[], integer[], integer[], double precision, boolean);
+-- DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer, integer[], integer, integer, double precision, boolean);
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_target_attr(
 	IN var_sup integer,
 	IN var_inf integer[],
-	IN plots integer[] default NULL,
-	IN refyearsets integer[] default NULL,
+	IN panel integer,
+	IN refyearsets integer,
 	IN min_diff double precision default 0.0, 
 	IN include_null_diff boolean default true
 )
@@ -558,14 +552,14 @@ BEGIN
 	_array_text_v := concat(quote_literal(array_prepend(var_sup, var_inf)::text), '::integer[]');
 	_array_text_v_sup := concat(var_sup::text, '::integer');
 	_array_text_v_inf := concat(quote_literal(var_inf::text), '::integer[]');
-	if plots is not null then
-		_array_text_p := concat(' AND w_plot_panel.plot = ANY (', quote_literal(plots::text), '::integer[])');
+	if panel is not null then
+		_array_text_p := concat(' AND t_available_datasets.panel = ', panel::text);
 	else
 		_array_text_p := '';
 	end if;
 
 	if refyearsets is not null then
-		_array_text_r := concat(' AND t_available_datasets.reference_year_set = ANY (', quote_literal(refyearsets::text), '::integer[])');
+		_array_text_r := concat(' AND t_available_datasets.reference_year_set = ', refyearsets::text);
 	else
 		_array_text_r := '';
 	end if;
@@ -660,12 +654,12 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_target_attr(integer, integer[], integer[], integer[], double precision, boolean) is
+comment on function @extschema@.fn_add_plot_target_attr(integer, integer[], integer, integer, double precision, boolean) is
 'Function showing plot level target local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of target local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_plot.
 Function input argument is:
  * Superior attribute -- variables (FKEY to t_variable.id). Aggregated class.
  * Array of inferior attributes -- variables (FKEY to t_variable.id). Sub-classes.
- * Array of plots -- plots (FKEY to f_p_plot.gid). If NULL all available plots are checked.
+ * Array of panels -- panels (FKEY to t_panel.id).
  * Array of reference year sets -- reference year sets (FKEY to t_reference_year_set.id). If NULL all available reference year sets are checked.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
@@ -679,7 +673,7 @@ Resulting table has following columns:
  * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
  * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
-GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_target_attr(integer, integer[], integer[], integer[], double precision, boolean) TO PUBLIC;
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_target_attr(integer, integer[], integer, integer, double precision, boolean) TO PUBLIC;
 
 -- </function>
 
