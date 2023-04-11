@@ -12,14 +12,14 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_add_plot_target_attr(integer)
+-- Function: @extschema@.fn_add_plot_target_attr(integer, integer[], integer, integer, double precision, boolean)
 
--- DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer, integer[], integer[], integer[], double precision, boolean);
+-- DROP FUNCTION @extschema@.fn_add_plot_target_attr(integer, integer[], integer, integer, double precision, boolean);
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_target_attr(
 	IN var_sup integer,
 	IN var_inf integer[],
-	IN plots integer[] default NULL,
-	IN refyearsets integer[] default NULL,
+	IN panel integer,
+	IN refyearsets integer,
 	IN min_diff double precision default 0.0, 
 	IN include_null_diff boolean default true
 )
@@ -47,8 +47,8 @@ BEGIN
 	_array_text_v := concat(quote_literal(array_prepend(var_sup, var_inf)::text), '::integer[]');
 	_array_text_v_sup := concat(var_sup::text, '::integer');
 	_array_text_v_inf := concat(quote_literal(var_inf::text), '::integer[]');
-	if plots is not null then
-		_array_text_p := concat(' AND w_plot_panel.plot = ANY (', quote_literal(plots::text), '::integer[])');
+	if panel is not null then
+		_array_text_p := concat(' AND t_available_datasets.panel = ANY (', quote_literal(panel::text), '::integer[])');
 	else
 		_array_text_p := '';
 	end if;
@@ -76,7 +76,6 @@ with w_plot_var as materialized (
 	)
 	select 
 		w_plot_panel.plot,
-		t_available_datasets.id as t_available_datasets__id, 
 		t_available_datasets.panel, t_available_datasets.reference_year_set, t_available_datasets.variable,
 		coalesce(t_target_data.value, 0) as value
 	from w_plot_panel

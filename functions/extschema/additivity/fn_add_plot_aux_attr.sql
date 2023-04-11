@@ -12,13 +12,16 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_add_plot_aux_attr(integer)
+-- Function: @extschema@.fn_add_plot_aux_attr(integer, integer[], integer[], double precision, boolean)
 
--- DROP FUNCTION @extschema@.fn_add_plot_aux_attr(integer);
+-- DROP FUNCTION @extschema@.fn_add_plot_aux_attr(integer, integer[], integer[], double precision, boolean);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_aux_attr(
-	IN variables integer[],
-	IN min_diff double precision default 0.0, IN include_null_diff boolean default true
+	IN var_sup integer,
+	IN var_inf integer[],
+	IN plots integer[] default NULL,
+	IN min_diff double precision default 0.0,
+	IN include_null_diff boolean default true
 )
   RETURNS TABLE(
 	plot			integer,
@@ -33,9 +36,19 @@ $BODY$
 DECLARE
 	_complete_query text;
 	_array_text_v text;
+	_array_text_v_sup text;
+	_array_text_v_inf text;
+	_array_text_p text;
 BEGIN
 	--------------------------------QUERY--------------------------------
-	_array_text_v := concat(quote_literal(variables::text), '::integer[]');
+	_array_text_v := concat(quote_literal(array_prepend(var_sup, var_inf)::text), '::integer[]');
+	_array_text_v_sup := concat(var_sup::text, '::integer');
+	_array_text_v_inf := concat(quote_literal(var_inf::text), '::integer[]');
+	if plots is not null then
+		_array_text_p := concat(' AND w_plot_panel.plot = ANY (', quote_literal(plots::text), '::integer[])');
+	else
+		_array_text_p := '';
+	end if;
 	--raise notice 'variables: %',  _array_text;
 	_complete_query := '
 
@@ -52,8 +65,8 @@ with w_plot_var as materialized (
 									and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
 	)
 	select 
-		w_plot_panel.plot, w_plot_panel.panel,
-		t_available_datasets.reference_year_set, t_available_datasets.variable,
+		w_plot_panel.plot, 
+		t_available_datasets.panel, t_available_datasets.reference_year_set, t_available_datasets.variable,
 		coalesce(t_auxiliary_data.value, 0) as value
 	from w_plot_panel
 	join @extschema@.t_available_datasets	on (t_available_datasets.panel = w_plot_panel.panel)
@@ -61,20 +74,19 @@ with w_plot_var as materialized (
 						and t_auxiliary_data.available_datasets = t_available_datasets.id
 						and t_auxiliary_data.is_latest)
 	where 	t_available_datasets.variable = any (' || _array_text_v || ')
+                        ' || _array_text_p || '
 
-
-), w_node_sum as (
+)
+, w_node_sum as (
 	select
-		plot,
+		w_plot_var.plot,
 		w_plot_var.panel,
 
-		w_plot_var.variable,
-		value as node_sum,
-		v_variable_hierarchy_plot_aux.node,
-		v_variable_hierarchy_plot_aux.edges as edges_def
+		w_plot_var.variable as node,
+		w_plot_var.value as node_sum,
+		' || _array_text_v_inf || ' as edges_def
 	from w_plot_var
-	inner join @extschema@.v_variable_hierarchy_plot_aux on (v_variable_hierarchy_plot_aux.node = w_plot_var.variable and
-							v_variable_hierarchy_plot_aux.panel = w_plot_var.panel)
+	where w_plot_var.variable = ' || _array_text_v_sup || '
 )
 , w_edge_sum as (
 	select
@@ -127,10 +139,12 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_aux_attr(integer[], double precision, boolean) is
+comment on function @extschema@.fn_add_plot_aux_attr(integer, integer[], integer[], double precision, boolean) is
 'Function showing plot level auxiliary local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of auxiliary local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_plot.
 Function input argument is:
- * Array of attributes -- variables (FKEY to t_variable.id). All variables to be checked (aggregated class together with sub-classes) need to be passed.
+ * Superior attribute -- variables (FKEY to t_variable.id). Aggregated class.
+ * Array of inferior attributes -- variables (FKEY to t_variable.id). Sub-classes.
+ * Array of plots -- plots (FKEY to f_p_plot.gid). If NULL all available plots are checked.
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
@@ -142,4 +156,4 @@ Resulting table has following columns:
  * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
  * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
-GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_aux_attr TO PUBLIC;
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_aux_attr(integer, integer[], integer[], double precision, boolean) TO PUBLIC;
