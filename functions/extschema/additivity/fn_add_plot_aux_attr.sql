@@ -45,7 +45,7 @@ BEGIN
 	_array_text_v_sup := concat(var_sup::text, '::integer');
 	_array_text_v_inf := concat(quote_literal(var_inf::text), '::integer[]');
 	if panel is not null then
-		_array_text_p := concat(' AND t_available_datasets.plot = ', panel::text);
+		_array_text_p := concat(' AND t_available_datasets.panel = ', panel::text);
 	else
 		_array_text_p := '';
 	end if;

@@ -116,9 +116,9 @@ delete from nfiesta_test.t_target_data where value = 0;
 
 with w_fnres as (
 	select
-        	nfiesta_test.fn_add_plot_aux_attr(node, edges, panel, reference_year_set) as res
+        	nfiesta_test.fn_add_plot_aux_attr(node, edges, panel) as res
 	from
-        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
+        	(select distinct panel, node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
 )
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -197,9 +197,9 @@ from w_data where t_auxiliary_data.id = w_data.id;
 
 with w_fnres as (
 	select
-        	nfiesta_test.fn_add_plot_aux_attr(node, edges, panel, reference_year_set) as res
+        	nfiesta_test.fn_add_plot_aux_attr(node, edges, panel) as res
 	from
-        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
+        	(select distinct panel, node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
 )
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,

@@ -460,16 +460,16 @@ BEGIN
 				IF
 					(json_array_length(_errp) > 0)
 					THEN RAISE EXCEPTION 'fn_launch_add_check -- % -- % -- plot level local densities are not additive:
-						variables in additivity set: sup: %, inf: % , checked plots: %, refyearsets: %,
+						variables in additivity set: sup: %, inf: % , checked panels: %, refyearsets: %,
 						found err plots: 
-						%', TG_TABLE_NAME, TG_OP, _var_sup, _var_inf, _plots, _refyearsets, 
+						%', TG_TABLE_NAME, TG_OP, _var_sup, _var_inf, _panel, _refyearsets, 
 						jsonb_pretty(_errp::jsonb);
 				END IF;
 			else
 				RAISE WARNING 'fn_launch_add_check -- % -- % -- additivity check was skiped (no variables found in hierarchy):
-						variables in additivity set: %, checked plots: %, refyearsets: %'
+						variables in additivity set: %, checked panels: %, refyearsets: %'
 						, TG_TABLE_NAME, TG_OP, 
-						_vars_add_set, _plots, _refyearsets;
+						_vars_add_set, _panel, _refyearsets;
 			end if;
 		ELSE
 			RAISE EXCEPTION 'fn_launch_add_check -- trigger operation not known: %', TG_OP;
@@ -565,7 +565,6 @@ BEGIN
 	end if;
 
 	--raise notice 'variables: %',  _array_text_v;
-	--raise notice 'plots: %',  _array_text_p;
 	_complete_query := '
 with w_plot_var as materialized (
 	with w_plot_panel as (
@@ -693,14 +692,14 @@ DROP FUNCTION @extschema@.fn_add_plot_aux_attr(integer[], double precision, bool
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_add_plot_aux_attr(integer, integer[], integer[], double precision, boolean)
+-- Function: @extschema@.fn_add_plot_aux_attr(integer, integer[], integer, double precision, boolean)
 
--- DROP FUNCTION @extschema@.fn_add_plot_aux_attr(integer, integer[], integer[], double precision, boolean);
+-- DROP FUNCTION @extschema@.fn_add_plot_aux_attr(integer, integer[], integer, double precision, boolean);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_add_plot_aux_attr(
 	IN var_sup integer,
 	IN var_inf integer[],
-	IN plots integer[] default NULL,
+	IN panel integer,
 	IN min_diff double precision default 0.0,
 	IN include_null_diff boolean default true
 )
@@ -725,8 +724,8 @@ BEGIN
 	_array_text_v := concat(quote_literal(array_prepend(var_sup, var_inf)::text), '::integer[]');
 	_array_text_v_sup := concat(var_sup::text, '::integer');
 	_array_text_v_inf := concat(quote_literal(var_inf::text), '::integer[]');
-	if plots is not null then
-		_array_text_p := concat(' AND w_plot_panel.plot = ANY (', quote_literal(plots::text), '::integer[])');
+	if panel is not null then
+		_array_text_p := concat(' AND t_available_datasets.panel = ', panel::text);
 	else
 		_array_text_p := '';
 	end if;
@@ -820,12 +819,12 @@ $BODY$
   COST 100
   ROWS 100000;
 
-comment on function @extschema@.fn_add_plot_aux_attr(integer, integer[], integer[], double precision, boolean) is
+comment on function @extschema@.fn_add_plot_aux_attr(integer, integer[], integer, double precision, boolean) is
 'Function showing plot level auxiliary local density attribute additivity (aggregated class estimate should be equal to sum of sub-classes estimates) of auxiliary local densities. Hierarchy between aggregated classes and its sub-classes is defined in v_variable_hierarchy_plot.
 Function input argument is:
  * Superior attribute -- variables (FKEY to t_variable.id). Aggregated class.
  * Array of inferior attributes -- variables (FKEY to t_variable.id). Sub-classes.
- * Array of plots -- plots (FKEY to f_p_plot.gid). If NULL all available plots are checked.
+ * Array of panels -- panels (FKEY to t_panel.id).
  * Minimal amount of difference [%].
  * Whether include NULL difference -- indicating defined sub-classes missing in data.
 Resulting table has following columns:
@@ -837,6 +836,6 @@ Resulting table has following columns:
  * Attributes -- variables found in data (t_auxiliary_data). Array of FKEYs to t_variable.id.
  * Relative difference between aggregated class local densities and sum of sub-classes local densities.';
 
-GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_aux_attr(integer, integer[], integer[], double precision, boolean) TO PUBLIC;
+GRANT EXECUTE ON FUNCTION @extschema@.fn_add_plot_aux_attr(integer, integer[], integer, double precision, boolean) TO PUBLIC;
 
 -- </function>

@@ -408,16 +408,16 @@ BEGIN
 				IF
 					(json_array_length(_errp) > 0)
 					THEN RAISE EXCEPTION 'fn_launch_add_check -- % -- % -- plot level local densities are not additive:
-						variables in additivity set: sup: %, inf: % , checked plots: %, refyearsets: %,
+						variables in additivity set: sup: %, inf: % , checked panels: %, refyearsets: %,
 						found err plots: 
-						%', TG_TABLE_NAME, TG_OP, _var_sup, _var_inf, _plots, _refyearsets, 
+						%', TG_TABLE_NAME, TG_OP, _var_sup, _var_inf, _panel, _refyearsets, 
 						jsonb_pretty(_errp::jsonb);
 				END IF;
 			else
 				RAISE WARNING 'fn_launch_add_check -- % -- % -- additivity check was skiped (no variables found in hierarchy):
-						variables in additivity set: %, checked plots: %, refyearsets: %'
+						variables in additivity set: %, checked panels: %, refyearsets: %'
 						, TG_TABLE_NAME, TG_OP, 
-						_vars_add_set, _plots, _refyearsets;
+						_vars_add_set, _panel, _refyearsets;
 			end if;
 		ELSE
 			RAISE EXCEPTION 'fn_launch_add_check -- trigger operation not known: %', TG_OP;
