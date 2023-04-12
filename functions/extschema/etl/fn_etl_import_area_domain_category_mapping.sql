@@ -21,18 +21,11 @@ returns text
 as
 $$
 declare
-		_max_id_c_area_domain			integer;
-		_max_id_c_area_domain_category	integer;
-		_max_id_cm_area_domain_category	integer;
-		_check_atomic_id				integer;
-		_res_cad						text;
-		_res_cadc						text;
-		_res_cmadc						text;
-		_res							text;
+		_max_id_cm_area_domain_category		integer;
+		_check_atomic_id					integer;
+		_res								text;
 begin
 		-------------------------------------------------------------
-		_max_id_c_area_domain := (select coalesce(max(id),0) from @extschema@.c_area_domain);
-		_max_id_c_area_domain_category := (select coalesce(max(id),0) from @extschema@.c_area_domain_category);
 		_max_id_cm_area_domain_category := (select coalesce(max(id),0) from @extschema@.cm_area_domain_category);
 		-------------------------------------------------------------
 		with
@@ -59,109 +52,7 @@ begin
 		-------------------------------------------------------------
 		if _check_atomic_id > 0
 		then
-			-- adding atomic area domains into c_area_domain and c_area_domain_category
-			with
-			w1 as	(
-					select
-							id,
-							label_en,
-							string_to_array(label,';') as label_array,
-							string_to_array(description,';') as description_array,
-							string_to_array(label_en,';') as label_en_array,
-							string_to_array(description_en,';') as description_en_array,
-							(select array_agg(t.res) from (select generate_series(1,array_length(string_to_array(label_en,';'),1)) res) as t) as poradi
-					from
-							@extschema@.c_area_domain
-					where
-							atomic = false
-					)		
-			,w2 as	(
-					select
-							id,
-							label_en,
-							label_array,
-							description_array,
-							label_en_array,
-							description_en_array,
-							unnest(label_en_array) as label_en_i,
-							unnest(poradi) as poradi
-					from w1
-					)
-			,w3 as	(
-					select w2.*, cad.id as atomic_id from w2
-					left join (select * from @extschema@.c_area_domain where atomic = true) as cad
-					on w2.label_en_i = cad.label_en
-					)
-			,w4 as	(
-					select
-							w3.id,
-							w3.atomic_id,
-							w3.label_en,
-							w3.poradi,
-							w3.label_array[w3.poradi] as type_label4insert,
-							w3.description_array[w3.poradi] as type_description4insert,
-							w3.label_en_array[w3.poradi] as type_label_en4insert,
-							w3.description_en_array[w3.poradi] as type_description_en4insert,
-							true as atomic
-					from
-							w3 where atomic_id is null
-					)
-			,w5 as	(
-					select
-							w4.*,
-							cadc.id as category_id,
-							(string_to_array(cadc.label,';'))[w4.poradi] as category_label4insert,
-							(string_to_array(cadc.description,';'))[w4.poradi] as category_description4insert,
-							(string_to_array(cadc.label_en,';'))[w4.poradi] as category_label_en4insert,
-							(string_to_array(cadc.description_en,';'))[w4.poradi] as category_description_en4insert
-					from
-							w4
-							inner join (select * from @extschema@.c_area_domain_category where area_domain in (select w4.id from w4)) as cadc
-							on w4.id = cadc.area_domain
-					)
-			,w6 as	(
-					insert into @extschema@.c_area_domain(label,description,label_en,description_en,atomic)
-					select
-							t.type_label4insert,
-							t.type_description4insert,
-							t.type_label_en4insert,
-							t.type_description_en4insert,
-							t.atomic
-					from	(
-							select
-									distinct
-									w5.id,
-									w5.type_label4insert,
-									w5.type_description4insert,
-									w5.type_label_en4insert,
-									w5.type_description_en4insert,
-									w5.atomic
-							from
-									w5
-							) as t
-					order by t.id
-					returning c_area_domain.id, c_area_domain.label_en
-					)
-			insert into @extschema@.c_area_domain_category(area_domain,label,description,label_en,description_en)
-			select
-					t2.area_domain4insert,
-					t2.category_label4insert,
-					t2.category_description4insert,
-					t2.category_label_en4insert,
-					t2.category_description_en4insert
-			from
-					(
-					select
-							w6.id as area_domain4insert,
-							w5.category_id,
-							w5.category_label4insert,
-							w5.category_description4insert,
-							w5.category_label_en4insert,
-							w5.category_description_en4insert
-					from w5
-					inner join w6 on w5.type_label_en4insert = w6.label_en
-					) as t2
-			order by t2.area_domain4insert, t2.category_id;
+			raise exception 'Error 01: fn_etl_import_area_domain_category_mapping: For some of non atomic type in c_area_domain table not exists their atomic type in c_area_domain table!';
 		end if;
 		-------------------------------------------------------------
 		-- adding data into cm_area_domain_category
@@ -270,12 +161,8 @@ begin
 		select w11.area_domain_category, w11.atomic_category from w11
 		order by w11.area_domain_category, w11.atomic_category;
 		-------------------------------------------------------------
-		_res_cad := concat('The ',(select count(*) from @extschema@.c_area_domain where id > _max_id_c_area_domain),' new records were inserted into c_area_domain table.');
-		_res_cadc := concat('The ',(select count(*) from @extschema@.c_area_domain_category where id > _max_id_c_area_domain_category),' new records were inserted into c_area_domain_category table.');
-		_res_cmadc := concat('The ',(select count(*) from @extschema@.cm_area_domain_category where id > _max_id_cm_area_domain_category),' new records were inserted into cm_area_domain_category table.');
+		_res := concat('The ',(select count(*) from @extschema@.cm_area_domain_category where id > _max_id_cm_area_domain_category),' new records were inserted into cm_area_domain_category table.');
 		-------------------------------------------------------------
-		_res := _res_cad || ' ' || _res_cadc || ' ' || _res_cmadc;
-
 		return _res;
 end;
 $$

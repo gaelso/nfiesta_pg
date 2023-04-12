@@ -21,18 +21,11 @@ returns text
 as
 $$
 declare
-		_max_id_c_sub_population			integer;
-		_max_id_c_sub_population_category	integer;
 		_max_id_cm_sub_population_category	integer;
 		_check_atomic_id					integer;
-		_res_csp							text;
-		_res_cspc							text;
-		_res_cmspc							text;
 		_res								text;
 begin
 		-------------------------------------------------------------
-		_max_id_c_sub_population := (select coalesce(max(id),0) from @extschema@.c_sub_population);
-		_max_id_c_sub_population_category := (select coalesce(max(id),0) from @extschema@.c_sub_population_category);
 		_max_id_cm_sub_population_category := (select coalesce(max(id),0) from @extschema@.cm_sub_population_category);
 		-------------------------------------------------------------
 		with
@@ -59,109 +52,7 @@ begin
 		-------------------------------------------------------------
 		if _check_atomic_id > 0
 		then
-			-- adding atomic sub populations into c_sub_population and c_sub_population_category
-			with
-			w1 as	(
-					select
-							id,
-							label_en,
-							string_to_array(label,';') as label_array,
-							string_to_array(description,';') as description_array,
-							string_to_array(label_en,';') as label_en_array,
-							string_to_array(description_en,';') as description_en_array,
-							(select array_agg(t.res) from (select generate_series(1,array_length(string_to_array(label_en,';'),1)) res) as t) as poradi
-					from
-							@extschema@.c_sub_population
-					where
-							atomic = false
-					)		
-			,w2 as	(
-					select
-							id,
-							label_en,
-							label_array,
-							description_array,
-							label_en_array,
-							description_en_array,
-							unnest(label_en_array) as label_en_i,
-							unnest(poradi) as poradi
-					from w1
-					)
-			,w3 as	(
-					select w2.*, csp.id as atomic_id from w2
-					left join (select * from @extschema@.c_sub_population where atomic = true) as csp
-					on w2.label_en_i = csp.label_en
-					)
-			,w4 as	(
-					select
-							w3.id,
-							w3.atomic_id,
-							w3.label_en,
-							w3.poradi,
-							w3.label_array[w3.poradi] as type_label4insert,
-							w3.description_array[w3.poradi] as type_description4insert,
-							w3.label_en_array[w3.poradi] as type_label_en4insert,
-							w3.description_en_array[w3.poradi] as type_description_en4insert,
-							true as atomic
-					from
-							w3 where atomic_id is null
-					)
-			,w5 as	(
-					select
-							w4.*,
-							cspc.id as category_id,
-							(string_to_array(cspc.label,';'))[w4.poradi] as category_label4insert,
-							(string_to_array(cspc.description,';'))[w4.poradi] as category_description4insert,
-							(string_to_array(cspc.label_en,';'))[w4.poradi] as category_label_en4insert,
-							(string_to_array(cspc.description_en,';'))[w4.poradi] as category_description_en4insert
-					from
-							w4
-							inner join (select * from @extschema@.c_sub_population_category where sub_population in (select w4.id from w4)) as cspc
-							on w4.id = cspc.sub_population
-					)
-			,w6 as	(
-					insert into @extschema@.c_sub_population(label,description,label_en,description_en,atomic)
-					select
-							t.type_label4insert,
-							t.type_description4insert,
-							t.type_label_en4insert,
-							t.type_description_en4insert,
-							t.atomic
-					from	(
-							select
-									distinct
-									w5.id,
-									w5.type_label4insert,
-									w5.type_description4insert,
-									w5.type_label_en4insert,
-									w5.type_description_en4insert,
-									w5.atomic
-							from
-									w5
-							) as t
-					order by t.id
-					returning c_sub_population.id, c_sub_population.label_en
-					)
-			insert into @extschema@.c_sub_population_category(sub_population,label,description,label_en,description_en)
-			select
-					t2.sub_population4insert,
-					t2.category_label4insert,
-					t2.category_description4insert,
-					t2.category_label_en4insert,
-					t2.category_description_en4insert
-			from
-					(
-					select
-							w6.id as sub_population4insert,
-							w5.category_id,
-							w5.category_label4insert,
-							w5.category_description4insert,
-							w5.category_label_en4insert,
-							w5.category_description_en4insert
-					from w5
-					inner join w6 on w5.type_label_en4insert = w6.label_en
-					) as t2
-			order by t2.sub_population4insert, t2.category_id;
+			raise exception 'Error 01: fn_etl_import_sub_population_category_mapping: For some of non atomic type in c_sub_population table not exists their atomic type in c_sub_population table!';
 		end if;
 		-------------------------------------------------------------
 		-- adding data into cm_sub_population_category
@@ -270,12 +161,8 @@ begin
 		select w11.sub_population_category, w11.atomic_category from w11
 		order by w11.sub_population_category, w11.atomic_category;
 		-------------------------------------------------------------
-		_res_csp := concat('The ',(select count(*) from @extschema@.c_sub_population where id > _max_id_c_sub_population),' new records were inserted into c_sub_population table.');
-		_res_cspc := concat('The ',(select count(*) from @extschema@.c_sub_population_category where id > _max_id_c_sub_population_category),' new records were inserted into c_sub_population_category table.');
-		_res_cmspc := concat('The ',(select count(*) from @extschema@.cm_sub_population_category where id > _max_id_cm_sub_population_category),' new records were inserted into cm_sub_population_category table.');
+		_res := concat('The ',(select count(*) from @extschema@.cm_sub_population_category where id > _max_id_cm_sub_population_category),' new records were inserted into cm_sub_population_category table.');
 		-------------------------------------------------------------
-		_res := _res_csp || ' ' || _res_cspc || ' ' || _res_cmspc;
-
 		return _res;
 end;
 $$

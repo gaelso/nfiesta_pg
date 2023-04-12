@@ -25694,16 +25694,16 @@ NOTICE:  INSERT is allowed
 
 -- AREA DOMAIN CATEGORY MAPPING
 select * from nfiesta_test.fn_etl_import_area_domain_category_mapping();
-                                                                            fn_etl_import_area_domain_category_mapping                                                                            
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- The 0 new records were inserted into c_area_domain table. The 0 new records were inserted into c_area_domain_category table. The 0 new records were inserted into cm_area_domain_category table.
+             fn_etl_import_area_domain_category_mapping              
+---------------------------------------------------------------------
+ The 0 new records were inserted into cm_area_domain_category table.
 (1 row)
 
 -- SUB POPULATION CATEGORY MAPPING
 select * from nfiesta_test.fn_etl_import_sub_population_category_mapping();
-                                                                               fn_etl_import_sub_population_category_mapping                                                                               
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- The 0 new records were inserted into c_sub_population table. The 0 new records were inserted into c_sub_population_category table. The 0 new records were inserted into cm_sub_population_category table.
+             fn_etl_import_sub_population_category_mapping              
+------------------------------------------------------------------------
+ The 0 new records were inserted into cm_sub_population_category table.
 (1 row)
 
 -- CM_AREA_DOMAIN_CATEGORY
@@ -25744,9 +25744,9 @@ insert into nfiesta_test.c_sub_population_category(sub_population,label,descript
 (3,'deciduous;other softwood broad','Deciduous.;Other softwood broad.','deciduous;other softwood broad','Deciduous.;Other softwood broad.');
 -- SUB POPULATION CATEGORY MAPPING
 select * from nfiesta_test.fn_etl_import_sub_population_category_mapping();
-                                                                               fn_etl_import_sub_population_category_mapping                                                                                
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- The 0 new records were inserted into c_sub_population table. The 0 new records were inserted into c_sub_population_category table. The 28 new records were inserted into cm_sub_population_category table.
+              fn_etl_import_sub_population_category_mapping              
+-------------------------------------------------------------------------
+ The 28 new records were inserted into cm_sub_population_category table.
 (1 row)
 
 -- CM_SUB_POPULATION_CATEGORY
@@ -25785,8 +25785,8 @@ select * from nfiesta_test.cm_sub_population_category order by id;
 
 -- SUB POPULATION CATEGORY MAPPING
 select * from nfiesta_test.fn_etl_import_sub_population_category_mapping();
-                                                                               fn_etl_import_sub_population_category_mapping                                                                               
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- The 0 new records were inserted into c_sub_population table. The 0 new records were inserted into c_sub_population_category table. The 0 new records were inserted into cm_sub_population_category table.
+             fn_etl_import_sub_population_category_mapping              
+------------------------------------------------------------------------
+ The 0 new records were inserted into cm_sub_population_category table.
 (1 row)
 
