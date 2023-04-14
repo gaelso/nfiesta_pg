@@ -41,14 +41,14 @@ THEN
 	RAISE EXCEPTION 'Specified numerator target variable (%) does not exist in table c_target_variable!', _numerator_target_variable;
 END IF;
 
-IF _numerator_area_domain IS NOT NULL
+IF _numerator_area_domain IS NOT NULL AND _numerator_area_domain != 0
 THEN
 	IF NOT EXISTS (SELECT * FROM @extschema@.c_area_domain WHERE id = _numerator_area_domain)
 	THEN RAISE EXCEPTION 'Given numerator area domain (%) does not exist in table c_area_domain!', _numerator_area_domain;
 	END IF;
 END IF;
 
-IF _numerator_sub_population IS NOT NULL
+IF _numerator_sub_population IS NOT NULL AND _numerator_sub_population != 0
 THEN
 	IF NOT EXISTS (SELECT * FROM @extschema@.c_sub_population WHERE id = _numerator_sub_population)
 	THEN RAISE EXCEPTION 'Given numerator sub population (%) does not exist in table c_sub_population!', _numerator_sub_population;
@@ -62,14 +62,14 @@ THEN
 	END IF;
 END IF;
 
-IF _denominator_area_domain IS NOT NULL
+IF _denominator_area_domain IS NOT NULL AND _denominator_area_domain != 0
 THEN
 	IF NOT EXISTS (SELECT * FROM @extschema@.c_area_domain WHERE id = _denominator_area_domain)
 	THEN RAISE EXCEPTION 'Given denominator area domain (%) does not exist in table c_area_domain!', _denominator_area_domain;
 	END IF;
 END IF;
 
-IF _denominator_sub_population IS NOT NULL
+IF _denominator_sub_population IS NOT NULL AND _denominator_sub_population != 0
 THEN
 	IF NOT EXISTS (SELECT * FROM @extschema@.c_sub_population WHERE id = _denominator_sub_population)
 	THEN RAISE EXCEPTION 'Given denominator sub population (%) does not exist in table c_sub_population!', _denominator_sub_population;
@@ -120,13 +120,25 @@ RETURN QUERY
 			t1.variable_numerator,
 			t1.variable_denominator,
 			coalesce(nullif(concat_ws(' - ', t2.adc_label, t2.spc_label),''),'bez rozlišení')::varchar AS label_num, 
-			coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar AS label_denom,
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar 
+			ELSE NULL::varchar
+			END AS label_denom,
 			coalesce(nullif(concat_ws(' - ', t2.adc_description, t2.spc_description),''),'Bez rozlišení.')::text AS description_num, 
-			coalesce(nullif(concat_ws(' - ', t3.adc_description, t3.spc_description),''),'Bez rozlišení.')::text AS description_denom,
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description, t3.spc_description),''),'Bez rozlišení.')::text
+			ELSE NULL::text
+			END AS description_denom,
 			coalesce(nullif(concat_ws(' - ', t2.adc_label_en, t2.spc_label_en),''),'altogether')::varchar AS label_en_num, 
-			coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar AS label_en_denom,
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar 
+			ELSE NULL::varchar
+			END AS label_en_denom,
 			coalesce(nullif(concat_ws(' - ', t2.adc_description_en, t2.spc_description_en),''),'Altogether.')::text AS description_en_num, 
-			coalesce(nullif(concat_ws(' - ', t3.adc_description_en, t3.spc_description_en),''),'Altogether.')::text AS description_en_denom
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description_en, t3.spc_description_en),''),'Altogether.')::text
+			ELSE NULL::text
+			END AS description_en_denom
 		FROM
 			w_num_denom AS t1
 		INNER JOIN 

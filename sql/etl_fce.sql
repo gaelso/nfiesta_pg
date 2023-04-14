@@ -455,11 +455,33 @@ select * from nfiesta_test.fn_etl_get_topics();
 
 
 -- save_TOPIC
-select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1)','Forest resources (FE/C1).','forest resources (FE/C1)','Forest resources (FE/C1).');
+select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1)','Forest resources (FE/C1).','forest resources (FE/C1)','Forest resources (FE/C1).'); -- 3
+select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1) - test FOR update','Forest resources (FE/C1).','forest resources (FE/C1) - test FOR update','Forest resources (FE/C1).'); -- 4
+select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1) - test FOR DELETE','Forest resources (FE/C1).','forest resources (FE/C1) - test FOR DELETE','Forest resources (FE/C1).'); -- 5
 
 
 -- get_TOPICS
-select * from nfiesta_test.fn_etl_get_topics();
+select * from nfiesta_test.fn_etl_get_topics() order by id;
+
+
+-- update_TOPIC
+select * from nfiesta_test.fn_etl_update_topic(4,'forest resources (FE/C1) - test FOR UPDATE',null::text,'forest resources (FE/C1) - test FOR UPDATE',null::text);
+
+
+-- get_TOPICS
+select * from nfiesta_test.fn_etl_get_topics() order by id;
+
+
+-- try_delete_TOPIC
+select * from nfiesta_test.fn_etl_try_delete_topic(5);
+
+
+-- delete_TOPIC
+select * from nfiesta_test.fn_etl_delete_topic(5);
+
+
+-- get_TOPICS
+select * from nfiesta_test.fn_etl_get_topics() order by id;
 
 
 -- get_TARGET_VARIABLE2TOPIC
@@ -468,6 +490,15 @@ select * from nfiesta_test.fn_etl_get_target_variable2topic(1);
 
 -- save_TARGET_VARIABLE2TOPIC
 select * from nfiesta_test.fn_etl_save_target_variable2topic(1,3);
+select * from nfiesta_test.fn_etl_save_target_variable2topic(1,4);
+
+
+-- get_TARGET_VARIABLE2TOPIC
+select * from nfiesta_test.fn_etl_get_target_variable2topic(1);
+
+
+-- delete_TARGET_VARIABLE2TOPIC
+select * from nfiesta_test.fn_etl_delete_target_variable2topic(1,array[4]);
 
 
 -- get_TARGET_VARIABLE2TOPIC
