@@ -470,8 +470,6 @@ CREATE FOREIGN TABLE csv.available_datasets (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
-alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
-
 INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, last_change)
 SELECT
 	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
@@ -495,8 +493,6 @@ SELECT
 	now() as last_change
 FROM csv.available_datasets;
 
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
-
 --
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -515,8 +511,6 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	comment				text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
-
-alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
 
 with w_data as (
 	select
@@ -543,8 +537,6 @@ select
 	value
 from w_data;
 
-alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
-
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
@@ -567,8 +559,6 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	comment				text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
-
-alter table nfiesta_test.t_target_data disable trigger trg__target_data__ins;
 
 with w_data as (
 	select
@@ -602,8 +592,6 @@ select
 	), 
 	value
 from w_data;
-
-alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
 
 --
 -- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant

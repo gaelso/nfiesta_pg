@@ -41,9 +41,6 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
-alter table nfiesta_test.t_target_data disable trigger trg__target_data__upd;
-alter table nfiesta_test.t_target_data disable trigger trg__target_data__ins;
-
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included
 	SELECT
@@ -144,10 +141,6 @@ ON
 	t1.available_datasets = t2.available_datasets
 ;
 
-
-alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
-alter table nfiesta_test.t_target_data enable trigger trg__target_data__ins;
-
 select
 	plot, value, available_datasets, is_latest
 from nfiesta_test.t_target_data
@@ -191,9 +184,6 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	comment				text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
-
-alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__upd;
-alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
 
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included
@@ -287,9 +277,6 @@ ON
 	t1.plot = t2.plot AND
 	t1.available_datasets = t2.available_datasets
 ;
-
-alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__upd;
-alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
 
 select
 	plot, value, available_datasets, is_latest
