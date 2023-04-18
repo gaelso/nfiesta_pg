@@ -939,29 +939,46 @@ begin
 		-------------------------------------------------------------
 		with
 		w1 as	(
-				select
-						id,
-						label_en,
-						string_to_array(label_en,';') as label_en_array
-				from
-						  @extschema@.c_area_domain
-				where
-						atomic = false
-				)		
+				select json_array_elements(_adc_mapping) as s
+				)
 		,w2 as	(
-				select id, label_en, unnest(label_en_array) as label_en_i from w1
+				select
+						(s->>'area_domain_category_non_atomic')::integer	as area_domain_category_non_atomic,
+						(s->>'area_domain_category_atomic')::integer		as area_domain_category_atomic
+				from w1
 				)
-		,w3 as	(
-				select w2.*, cad.id as atomic_id from w2
-				left join (select * from  @extschema@.c_area_domain where atomic = true) as cad
-				on w2.label_en_i = cad.label_en
+		,w3 as	(-- NON ATOMIC TYPE for inserting non atomic category
+				select distinct cadc1.area_domain from @extschema@.c_area_domain_category as cadc1
+				where cadc1.id in (select w2.area_domain_category_non_atomic from w2)
 				)
-		select count(*) from w3 where atomic_id is null
+		,w4 as	(-- ATOMIC TYPE for inserting atomic category
+				select distinct cadc2.area_domain from @extschema@.c_area_domain_category as cadc2
+				where cadc2.id in (select w2.area_domain_category_atomic from w2)
+				)
+		,w5 as	(
+				select
+						cad1.id,
+						cad1.label_en,
+						string_to_array(cad1.label_en,';') as label_en_array
+				from
+						@extschema@.c_area_domain as cad1
+				where
+						cad1.id in (select w3.area_domain from w3)
+				)		
+		,w6 as	(
+				select w5.id, w5.label_en, unnest(w5.label_en_array) as label_en_i from w5
+				)
+		,w7 as	(
+				select w6.*, cad3.id as atomic_id from w6
+				left join (select cad2.* from @extschema@.c_area_domain as cad2 where cad2.id in (select w4.area_domain from w4)) as cad3
+				on w6.label_en_i = cad3.label_en
+				)
+		select count(w7.*) from w7 where w7.atomic_id is null
 		into _check_atomic_id;
 		-------------------------------------------------------------
 		if _check_atomic_id > 0
 		then
-			raise exception 'Error 01: fn_etl_import_area_domain_category_mapping: For some of non atomic type in c_area_domain table not exists their atomic type in c_area_domain table!';
+			raise exception 'Error 01: fn_etl_import_area_domain_category_mapping: For some of inserting non atomic category into cm_area_domain_category table not exists their atomic type in c_area_domain table!';
 		end if;
 		-------------------------------------------------------------
 		-- adding data into cm_area_domain_category
@@ -1038,29 +1055,46 @@ begin
 		-------------------------------------------------------------
 		with
 		w1 as	(
-				select
-						id,
-						label_en,
-						string_to_array(label_en,';') as label_en_array
-				from
-						  @extschema@.c_sub_population
-				where
-						atomic = false
-				)		
+				select json_array_elements(_spc_mapping) as s
+				)
 		,w2 as	(
-				select id, label_en, unnest(label_en_array) as label_en_i from w1
+				select
+						(s->>'sub_population_category_non_atomic')::integer	as sub_population_category_non_atomic,
+						(s->>'sub_population_category_atomic')::integer		as sub_population_category_atomic
+				from w1
 				)
-		,w3 as	(
-				select w2.*, csp.id as atomic_id from w2
-				left join (select * from  @extschema@.c_sub_population where atomic = true) as csp
-				on w2.label_en_i = csp.label_en
+		,w3 as	(-- NON ATOMIC TYPE for inserting non atomic category
+				select distinct cspc1.sub_population from @extschema@.c_sub_population_category as cspc1
+				where cspc1.id in (select w2.sub_population_category_non_atomic from w2)
 				)
-		select count(*) from w3 where atomic_id is null
+		,w4 as	(-- ATOMIC TYPE for inserting atomic category
+				select distinct cspc2.sub_population from @extschema@.c_sub_population_category as cspc2
+				where cspc2.id in (select w2.sub_population_category_atomic from w2)
+				)
+		,w5 as	(
+				select
+						csp1.id,
+						csp1.label_en,
+						string_to_array(csp1.label_en,';') as label_en_array
+				from
+						@extschema@.c_sub_population as csp1
+				where
+						csp1.id in (select w3.sub_population from w3)
+				)		
+		,w6 as	(
+				select w5.id, w5.label_en, unnest(w5.label_en_array) as label_en_i from w5
+				)
+		,w7 as	(
+				select w6.*, csp3.id as atomic_id from w6
+				left join (select csp2.* from @extschema@.c_sub_population as csp2 where csp2.id in (select w4.sub_population from w4)) as csp3
+				on w6.label_en_i = csp3.label_en
+				)
+		select count(w7.*) from w7 where w7.atomic_id is null
 		into _check_atomic_id;
 		-------------------------------------------------------------
 		if _check_atomic_id > 0
 		then
-			raise exception 'Error 01: fn_etl_import_sub_population_category_mapping: For some of non atomic type in c_sub_population table not exists their atomic type in c_sub_population table!';
+			raise exception 'Error 01: fn_etl_import_sub_population_category_mapping: For some of inserting non atomic category into cm_sub_population_category table not exists their atomic type in c_sub_population table!';
 		end if;
 		-------------------------------------------------------------
 		-- adding data into cm_sub_population_category
