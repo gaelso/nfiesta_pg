@@ -28,7 +28,8 @@ returns table
 	label			varchar,
 	description		text,
 	label_en		varchar,
-	description_en	text
+	description_en	text,
+	atomic			boolean
 )
 as
 $$
@@ -48,7 +49,8 @@ begin
 					ad.label,
 					ad.description,
 					ad.label_en,
-					ad.description_en
+					ad.description_en,
+					ad.atomic
 			from
 					@extschema@.c_area_domain as ad
 			order
@@ -61,7 +63,8 @@ begin
 					ad.label,
 					ad.description,
 					ad.label_en,
-					ad.description_en
+					ad.description_en,
+					ad.atomic
 			from
 					@extschema@.c_area_domain as ad
 			where

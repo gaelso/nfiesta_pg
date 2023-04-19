@@ -28,7 +28,8 @@ returns table
 	label			character varying,
 	description		text,
 	label_en		character varying,
-	description_en	text	
+	description_en	text,
+	atomic			boolean
 )
 as
 $$
@@ -38,6 +39,7 @@ declare
 		_res_description		text;
 		_res_label_en			character varying;
 		_res_description_en		text;
+		_res_atomic				boolean;
 begin
 		if _id is null
 		then
@@ -54,7 +56,8 @@ begin
 				csp.label,
 				csp.description,
 				csp.label_en,
-				csp.description_en
+				csp.description_en,
+				csp.atomic
 		from
 				@extschema@.c_sub_population as csp
 		where
@@ -68,9 +71,10 @@ begin
 				_res_label,
 				_res_description,
 				_res_label_en,
-				_res_description_en;
+				_res_description_en,
+				_res_atomic;
 
-		return query select _id, _res_etl_id, _res_label, _res_description, _res_label_en, _res_description_en;
+		return query select _id, _res_etl_id, _res_label, _res_description, _res_label_en, _res_description_en, _res_atomic;
 end;
 $$
 language plpgsql

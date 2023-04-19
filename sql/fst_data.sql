@@ -176,7 +176,7 @@ COPY nfiesta_test.cm_tvariable2topic  FROM stdin;
 --
 
 COPY nfiesta_test.c_sub_population  FROM stdin;
-1	coniferous or deciduous	Coniferous or deciduous.	coniferous or deciduous	Coniferous or deciduous.
+1	coniferous or deciduous	Coniferous or deciduous.	coniferous or deciduous	Coniferous or deciduous.	true
 \.
 
 --
@@ -193,7 +193,7 @@ COPY nfiesta_test.c_sub_population_category  FROM stdin;
 --
 
 COPY nfiesta_test.c_area_domain  FROM stdin;
-1	land registry	Land use indicated by land registry.	land registry	Land use indicated by land registry.
+1	land registry	Land use indicated by land registry.	land registry	Land use indicated by land registry.	true
 \.
 
 --
