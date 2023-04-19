@@ -57,8 +57,8 @@ from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
-insert into nfiesta_test.c_area_domain values (2, 'land owner', 'Land owner.');
-insert into nfiesta_test.c_area_domain values (3, 'land registry & land owner', 'Combination of: Land use indicated by land registry. & Land owner.');
+insert into nfiesta_test.c_area_domain values (2, 'land owner', 'Land owner.', null::varchar, null::text, true);
+insert into nfiesta_test.c_area_domain values (3, 'land registry & land owner', 'Combination of: Land use indicated by land registry. & Land owner.', null::varchar, null::text, true);
 
 insert into nfiesta_test.c_area_domain_category values (3, 3, 'forest & LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by LČR.');
 insert into nfiesta_test.c_area_domain_category values (4, 3, 'forest & non-LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by non-LČR.');

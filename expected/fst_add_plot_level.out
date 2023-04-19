@@ -58,8 +58,8 @@ order by plot, reference_year_set, variable;
  8994 |                  3 |        3 | 1.0000000000 | {1,2}         | {1,2}           | 1.1300000000 | 0.1300000000
 (1 row)
 
-insert into nfiesta_test.c_area_domain values (2, 'land owner', 'Land owner.');
-insert into nfiesta_test.c_area_domain values (3, 'land registry & land owner', 'Combination of: Land use indicated by land registry. & Land owner.');
+insert into nfiesta_test.c_area_domain values (2, 'land owner', 'Land owner.', null::varchar, null::text, true);
+insert into nfiesta_test.c_area_domain values (3, 'land registry & land owner', 'Combination of: Land use indicated by land registry. & Land owner.', null::varchar, null::text, true);
 insert into nfiesta_test.c_area_domain_category values (3, 3, 'forest & LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by LČR.');
 insert into nfiesta_test.c_area_domain_category values (4, 3, 'forest & non-LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by non-LČR.');
 insert into nfiesta_test.t_variable values (7,1,NULL,3,NULL),	(8,1,NULL,4,NULL);

@@ -1132,3 +1132,18 @@ comment on function @extschema@.fn_etl_import_sub_population_category_mapping(js
 
 grant execute on function @extschema@.fn_etl_import_sub_population_category_mapping(json) to public;
 -- </function>
+
+
+
+---------------------------------------------------------------------------------------------------
+-- c_area_domain and c_sub_population => update column atomic and set not null
+---------------------------------------------------------------------------------------------------
+update @extschema@.c_area_domain set atomic = true where array_length(string_to_array(label_en,';'),1) = 1;
+update @extschema@.c_area_domain set atomic = false where atomic is null;
+
+update @extschema@.c_sub_population set atomic = true where array_length(string_to_array(label_en,';'),1) = 1;
+update @extschema@.c_sub_population set atomic = false where atomic is null;
+
+alter table @extschema@.c_area_domain alter column atomic set not null;
+alter table @extschema@.c_sub_population alter column atomic set not null;
+---------------------------------------------------------------------------------------------------
