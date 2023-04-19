@@ -255,6 +255,24 @@ insert into nfiesta_test.t_target_data (plot, value, available_datasets, value_i
 values (8155, 0.5, 36, now(), true), 
 (8155, 0.5, 35, now(), true);
 
+---
+
+alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__del;
+delete from nfiesta_test.t_auxiliary_data
+where plot = 8995 
+and available_datasets in (select id from nfiesta_test.t_available_datasets where panel = 3 and reference_year_set is null and variable in (13, 14));
+alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__del;
+
+insert into nfiesta_test.t_auxiliary_data (plot, value, available_datasets, value_inserted, is_latest) 
+values (8995, 0.7, 41, now(), true), 
+(8995, 0.31, 42, now(), true);
+
+alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
+insert into nfiesta_test.t_auxiliary_data (plot, value, available_datasets, value_inserted, is_latest) 
+values (8995, 0.5, 41, now(), true), 
+(8995, 0.5, 42, now(), true);
+alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
+
 ----------------
 
 with w_plot_data as (

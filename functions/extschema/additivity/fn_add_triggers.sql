@@ -185,8 +185,17 @@ BEGIN
 				LEFT JOIN @extschema@.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
 				LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
 				WHERE
-					node_ads.panel = edge_ads.panel				AND node_ads.reference_year_set = edge_ads.reference_year_set
-					AND node_var.auxiliary_variable_category IS NULL	AND edge_var.auxiliary_variable_category IS NULL
+					node_ads.panel = edge_ads.panel
+					AND
+					(
+							(node_ads.reference_year_set = edge_ads.reference_year_set
+							AND node_var.auxiliary_variable_category IS NULL
+							AND edge_var.auxiliary_variable_category IS NULL)
+						OR
+							(node_ads.reference_year_set IS NULL and edge_ads.reference_year_set IS NULL
+							AND node_var.auxiliary_variable_category IS NOT NULL
+							AND edge_var.auxiliary_variable_category IS NOT NULL)
+					)
 				GROUP BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
 				ORDER BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
@@ -234,8 +243,17 @@ BEGIN
 				LEFT JOIN @extschema@.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
 				LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
 				WHERE
-					node_ads.panel = edge_ads.panel				AND node_ads.reference_year_set = edge_ads.reference_year_set
-					AND node_var.auxiliary_variable_category IS NULL	AND edge_var.auxiliary_variable_category IS NULL
+					node_ads.panel = edge_ads.panel
+					AND
+					(
+							(node_ads.reference_year_set = edge_ads.reference_year_set
+							AND node_var.auxiliary_variable_category IS NULL
+							AND edge_var.auxiliary_variable_category IS NULL)
+						OR
+							(node_ads.reference_year_set IS NULL and edge_ads.reference_year_set IS NULL
+							AND node_var.auxiliary_variable_category IS NOT NULL
+							AND edge_var.auxiliary_variable_category IS NOT NULL)
+					)
 				GROUP BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
 				ORDER BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
@@ -355,7 +373,7 @@ BEGIN
 			select
 				new.edges			into _var_inf
 			;
-		------------------ _plots
+			------------------ _plots
 			select
 				t_available_datasets.panel	into _panel
 			from @extschema@.t_available_datasets
@@ -367,35 +385,57 @@ BEGIN
 			where t_available_datasets.id = new.available_datasets;
 			----------------------------------------------------------------------------------------------
 			if array_prepend(_var_sup, _var_inf) is not null then
-				/*raise notice '%		fn_launch_add_check -- % -- % -- CHECK START -- select target_data.fn_add_plot_target_attr(%, %, %, %, %);', 
-					clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP, _vars_add_set, _plots, _refyearsets, 1e-6, true;*/
 				_dbg_data = jsonb_build_object(
 							'add_check_start', (clock_timestamp()::timestamp with time zone)::text
 						);
-				--!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!TARGET OR AUX!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-				with w_err as (
-					select @extschema@.fn_add_plot_target_attr(_var_sup, _var_inf, _panel, _refyearsets, 1e-6, true) as fn_err
-				)
-				, w_err_t as (
-					select (fn_err).* from w_err
-				)
-				, w_err_json as (
-					select 
-						json_build_object(
-							'plot'				, plot,
-							'reference_year_set'		, reference_year_set,
-							'variable'			, variable,
-							'ldsity'			, ldsity,
-							'ldsity_sum'			, ldsity_sum,
-							'variables_def'			, variables_def,
-							'variables_found'		, variables_found,
-							'diff'				, diff
-						) as errj
-					from w_err_t
-				)
-				select json_agg(errj) into _errp from w_err_json;
-				/*raise notice '%		fn_launch_add_check -- % -- % -- CHECK STOP', 
-					clock_timestamp()::timestamp with time zone at time zone 'Europe/Prague', TG_TABLE_NAME, TG_OP;*/
+				if (	select 
+						(target_variable is not null) and (auxiliary_variable_category is null) as is_target
+					from @extschema@.t_variable 
+					where id = _var_sup) 
+				then 
+					with w_err as (
+						select @extschema@.fn_add_plot_target_attr(_var_sup, _var_inf, _panel, _refyearsets, 1e-6, true) as fn_err
+					)
+					, w_err_t as (
+						select (fn_err).* from w_err
+					)
+					, w_err_json as (
+						select 
+							json_build_object(
+								'plot'				, plot,
+								'reference_year_set'		, reference_year_set,
+								'variable'			, variable,
+								'ldsity'			, ldsity,
+								'ldsity_sum'			, ldsity_sum,
+								'variables_def'			, variables_def,
+								'variables_found'		, variables_found,
+								'diff'				, diff
+							) as errj
+						from w_err_t
+					)
+					select json_agg(errj) into _errp from w_err_json;
+				else
+					with w_err as (
+						select @extschema@.fn_add_plot_aux_attr(_var_sup, _var_inf, _panel, 1e-6, true) as fn_err
+					)
+					, w_err_t as (
+						select (fn_err).* from w_err
+					)
+					, w_err_json as (
+						select 
+							json_build_object(
+								'plot'				, plot,
+								'variable'			, variable,
+								'ldsity'			, ldsity,
+								'ldsity_sum'			, ldsity_sum,
+								'variables_def'			, variables_def,
+								'variables_found'		, variables_found,
+								'diff'				, diff
+							) as errj
+						from w_err_t
+					)
+					select json_agg(errj) into _errp from w_err_json;
+				end if;
 
 				_dbg_data = jsonb_set(_dbg_data,
 						'{add_check_stop}', to_jsonb((clock_timestamp()::timestamp with time zone)::text)
