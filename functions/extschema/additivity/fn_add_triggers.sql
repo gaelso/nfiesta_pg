@@ -185,8 +185,17 @@ BEGIN
 				LEFT JOIN @extschema@.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
 				LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
 				WHERE
-					node_ads.panel = edge_ads.panel				AND node_ads.reference_year_set = edge_ads.reference_year_set
-					AND node_var.auxiliary_variable_category IS NULL	AND edge_var.auxiliary_variable_category IS NULL
+					node_ads.panel = edge_ads.panel
+					AND
+					(
+							(node_ads.reference_year_set = edge_ads.reference_year_set
+							AND node_var.auxiliary_variable_category IS NULL
+							AND edge_var.auxiliary_variable_category IS NULL)
+						OR
+							(node_ads.reference_year_set IS NULL and edge_ads.reference_year_set IS NULL
+							AND node_var.auxiliary_variable_category IS NOT NULL
+							AND edge_var.auxiliary_variable_category IS NOT NULL)
+					)
 				GROUP BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
 				ORDER BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
@@ -234,8 +243,17 @@ BEGIN
 				LEFT JOIN @extschema@.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
 				LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
 				WHERE
-					node_ads.panel = edge_ads.panel				AND node_ads.reference_year_set = edge_ads.reference_year_set
-					AND node_var.auxiliary_variable_category IS NULL	AND edge_var.auxiliary_variable_category IS NULL
+					node_ads.panel = edge_ads.panel
+					AND
+					(
+							(node_ads.reference_year_set = edge_ads.reference_year_set
+							AND node_var.auxiliary_variable_category IS NULL
+							AND edge_var.auxiliary_variable_category IS NULL)
+						OR
+							(node_ads.reference_year_set IS NULL and edge_ads.reference_year_set IS NULL
+							AND node_var.auxiliary_variable_category IS NOT NULL
+							AND edge_var.auxiliary_variable_category IS NOT NULL)
+					)
 				GROUP BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
 				ORDER BY 	node_ads.id, node_ads.panel, node_ads.reference_year_set, t_variable_hierarchy.variable_superior,
@@ -398,7 +416,7 @@ BEGIN
 					select json_agg(errj) into _errp from w_err_json;
 				else
 					with w_err as (
-						select @extschema@.fn_add_plot_auxtarget_attr(_var_sup, _var_inf, _panel, 1e-6, true) as fn_err
+						select @extschema@.fn_add_plot_aux_attr(_var_sup, _var_inf, _panel, 1e-6, true) as fn_err
 					)
 					, w_err_t as (
 						select (fn_err).* from w_err
