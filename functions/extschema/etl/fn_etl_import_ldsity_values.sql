@@ -743,6 +743,11 @@ begin
 						count(w6.ldsity_threshold) as count_ldsity_threshold
 				from
 						w6
+				group by
+						w6.target_variable,
+						w6.panel,
+						w6.reference_year_set,
+						w6.variable
 				)
 		select count(w7.*) from w7 where w7.count_ldsity_threshold > 1
 		into _check_ldsity_threshold_unique;
@@ -961,7 +966,7 @@ begin
 		,w8 as	(-- recods for update without ldsity_threshold
 				select w6.panel, w6.reference_year_set, w6.variable from w6
 				except
-				select w7.panel, w7.reference_year_set, w7.variable from w4
+				select w7.panel, w7.reference_year_set, w7.variable from w7
 				)
 		,w9 as	(
 				-- new records for insert with ldsity_threshold

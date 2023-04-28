@@ -2143,7 +2143,8 @@ w1 as	(
 				'100722' as plot,
 				0 as sub_population_category,
 				0 as area_domain_category,
-				2936.547670750836 as value
+				2936.547670750836 as value,
+				0.0000000001 as ldsity_threshold
 		union all
 		select
 				5 as target_variable,
@@ -2158,7 +2159,8 @@ w1 as	(
 				'100722' as plot,
 				1 as sub_population_category,
 				0 as area_domain_category,
-				2936.547670750836 as value
+				2936.547670750836 as value,
+				0.0000000001 as ldsity_threshold
 		union all
 		select
 				5 as target_variable,
@@ -2173,12 +2175,13 @@ w1 as	(
 				'100722' as plot,
 				2 as sub_population_category,
 				0 as area_domain_category,
-				0.0 as value
+				0.0 as value,
+				0.0000000001 as ldsity_threshold
 		)
 ,w2 as	(
 		select distinct w1.target_variable, w1.country, w1.strata_set, w1.stratum,
 		w1.reference_year_set, w1.panel, w1.cluster_configuration, w1.inventory_campaign,
-		w1.sub_population_category, w1.area_domain_category
+		w1.sub_population_category, w1.area_domain_category, w1.ldsity_threshold
 		from w1
 		)
 ,w3 as	(
@@ -2196,7 +2199,8 @@ w1 as	(
 								'cluster_configuration', w2.cluster_configuration,
 								'inventory_campaign', w2.inventory_campaign,
 								'sub_population_category', w2.sub_population_category,
-								'area_domain_category', w2.area_domain_category
+								'area_domain_category', w2.area_domain_category,
+								'ldsity_threshold',w2.ldsity_threshold
 							)
 				) as res_available_datasets
 		from w2
@@ -2245,46 +2249,46 @@ select (nfiesta_test.fn_etl_import_ldsity_values(w6.res)) from w6;
 	
 	
 -- check_t_available_datasets
-select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
- id | panel | reference_year_set | variable 
-----+-------+--------------------+----------
-  1 |     1 |                  2 |        1
-  2 |     1 |                  2 |        2
-  3 |     1 |                  2 |        3
-  4 |     1 |                  2 |        4
-  5 |     1 |                    |        5
-  6 |     1 |                    |        6
-  7 |     2 |                  2 |        1
-  8 |     2 |                  2 |        2
-  9 |     2 |                  2 |        3
- 10 |     2 |                  2 |        4
- 11 |     2 |                    |        5
- 12 |     2 |                    |        6
- 13 |     3 |                  3 |        1
- 14 |     3 |                  3 |        2
- 15 |     3 |                  3 |        3
- 16 |     3 |                  3 |        4
- 35 |     3 |                  3 |        7
- 36 |     3 |                  3 |        8
- 37 |     3 |                  3 |        9
- 17 |     3 |                    |        5
- 18 |     3 |                    |        6
- 19 |     4 |                    |        5
- 20 |     4 |                    |        6
- 21 |     5 |                  3 |        1
- 22 |     5 |                  3 |        2
- 23 |     5 |                  3 |        3
- 24 |     5 |                  3 |        4
- 25 |     5 |                    |        5
- 26 |     5 |                    |        6
- 27 |     6 |                    |        5
- 28 |     6 |                    |        6
- 29 |     7 |                  3 |        1
- 30 |     7 |                  3 |        2
- 31 |     7 |                  3 |        3
- 32 |     7 |                  3 |        4
- 33 |     7 |                    |        5
- 34 |     7 |                    |        6
+select id, panel, reference_year_set, variable, ldsity_threshold from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
+ id | panel | reference_year_set | variable | ldsity_threshold 
+----+-------+--------------------+----------+------------------
+  1 |     1 |                  2 |        1 |            1e-10
+  2 |     1 |                  2 |        2 |            1e-10
+  3 |     1 |                  2 |        3 |            1e-10
+  4 |     1 |                  2 |        4 |            1e-10
+  5 |     1 |                    |        5 |            1e-10
+  6 |     1 |                    |        6 |            1e-10
+  7 |     2 |                  2 |        1 |            1e-10
+  8 |     2 |                  2 |        2 |            1e-10
+  9 |     2 |                  2 |        3 |            1e-10
+ 10 |     2 |                  2 |        4 |            1e-10
+ 11 |     2 |                    |        5 |            1e-10
+ 12 |     2 |                    |        6 |            1e-10
+ 13 |     3 |                  3 |        1 |            1e-10
+ 14 |     3 |                  3 |        2 |            1e-10
+ 15 |     3 |                  3 |        3 |            1e-10
+ 16 |     3 |                  3 |        4 |            1e-10
+ 35 |     3 |                  3 |        7 |            1e-10
+ 36 |     3 |                  3 |        8 |            1e-10
+ 37 |     3 |                  3 |        9 |            1e-10
+ 17 |     3 |                    |        5 |            1e-10
+ 18 |     3 |                    |        6 |            1e-10
+ 19 |     4 |                    |        5 |            1e-10
+ 20 |     4 |                    |        6 |            1e-10
+ 21 |     5 |                  3 |        1 |            1e-10
+ 22 |     5 |                  3 |        2 |            1e-10
+ 23 |     5 |                  3 |        3 |            1e-10
+ 24 |     5 |                  3 |        4 |            1e-10
+ 25 |     5 |                    |        5 |            1e-10
+ 26 |     5 |                    |        6 |            1e-10
+ 27 |     6 |                    |        5 |            1e-10
+ 28 |     6 |                    |        6 |            1e-10
+ 29 |     7 |                  3 |        1 |            1e-10
+ 30 |     7 |                  3 |        2 |            1e-10
+ 31 |     7 |                  3 |        3 |            1e-10
+ 32 |     7 |                  3 |        4 |            1e-10
+ 33 |     7 |                    |        5 |            1e-10
+ 34 |     7 |                    |        6 |            1e-10
 (37 rows)
 
 -- check_t_target_data 

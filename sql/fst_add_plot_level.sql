@@ -75,9 +75,9 @@ insert into nfiesta_test.c_area_domain_category values (8, 2, 'non-LČR', 'Owned
 insert into nfiesta_test.t_variable values (11,1,NULL,7,NULL),	(12,1,NULL,8,NULL);
 insert into nfiesta_test.t_variable_hierarchy values (7,11,3),(8,12,3);
 
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 7, now()), (3, 3, 8, now());
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 9, now()), (3, 3, 10, now());
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 11, now()), (3, 3, 12, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) values (3, 3, 7, 0.0000000001, now()), (3, 3, 8, 0.0000000001, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) values (3, 3, 9, 0.0000000001, now()), (3, 3, 10, 0.0000000001, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) values (3, 3, 11, 0.0000000001, now()), (3, 3, 12, 0.0000000001, now());
 
 with w_new_noads as (
         select
@@ -135,7 +135,7 @@ insert into nfiesta_test.c_auxiliary_variable_category values (5, 2, 'forest-all
 insert into nfiesta_test.t_variable values (13,NULL,NULL,NULL,3), (14,NULL,NULL,NULL,4), (15,NULL,NULL,NULL,5);
 insert into nfiesta_test.t_variable_hierarchy values (9, 13, 5),(10, 14, 5); -- compare against category from different variable
 insert into nfiesta_test.t_variable_hierarchy values (11, 13, 15),(12, 14, 15); -- compare against explicit category "without distinction"
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, NULL, 13, now()), (3, NULL, 14, now()), (3, NULL, 15, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) values (3, NULL, 13, 0.0000000001, now()), (3, NULL, 14, 0.0000000001, now()), (3, NULL, 15, 0.0000000001, now());
 
 with w_new_noads as (
 	select
@@ -313,8 +313,8 @@ values
 (14, 17, 10);
 
 --select * from nfiesta_test.t_available_datasets order by variable;
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) 
-values (3,3,16, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) 
+values (3,3,16, 0.0000000001, now());
 
 -------------------------------------------------PLOT 9120
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__pr_upd;

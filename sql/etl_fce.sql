@@ -614,7 +614,8 @@ w1 as	(
 				'100722' as plot,
 				0 as sub_population_category,
 				0 as area_domain_category,
-				2936.547670750836 as value
+				2936.547670750836 as value,
+				0.0000000001 as ldsity_threshold
 		union all
 		select
 				5 as target_variable,
@@ -629,7 +630,8 @@ w1 as	(
 				'100722' as plot,
 				1 as sub_population_category,
 				0 as area_domain_category,
-				2936.547670750836 as value
+				2936.547670750836 as value,
+				0.0000000001 as ldsity_threshold
 		union all
 		select
 				5 as target_variable,
@@ -644,12 +646,13 @@ w1 as	(
 				'100722' as plot,
 				2 as sub_population_category,
 				0 as area_domain_category,
-				0.0 as value
+				0.0 as value,
+				0.0000000001 as ldsity_threshold
 		)
 ,w2 as	(
 		select distinct w1.target_variable, w1.country, w1.strata_set, w1.stratum,
 		w1.reference_year_set, w1.panel, w1.cluster_configuration, w1.inventory_campaign,
-		w1.sub_population_category, w1.area_domain_category
+		w1.sub_population_category, w1.area_domain_category, w1.ldsity_threshold
 		from w1
 		)
 ,w3 as	(
@@ -667,7 +670,8 @@ w1 as	(
 								'cluster_configuration', w2.cluster_configuration,
 								'inventory_campaign', w2.inventory_campaign,
 								'sub_population_category', w2.sub_population_category,
-								'area_domain_category', w2.area_domain_category
+								'area_domain_category', w2.area_domain_category,
+								'ldsity_threshold',w2.ldsity_threshold
 							)
 				) as res_available_datasets
 		from w2
@@ -711,7 +715,7 @@ select (nfiesta_test.fn_etl_import_ldsity_values(w6.res)) from w6;
 	
 	
 -- check_t_available_datasets
-select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
+select id, panel, reference_year_set, variable, ldsity_threshold from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
 
 
 -- check_t_target_data 
