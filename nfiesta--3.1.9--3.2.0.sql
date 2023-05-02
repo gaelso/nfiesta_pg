@@ -1637,9 +1637,9 @@ DECLARE
 BEGIN
 	IF (TG_TABLE_NAME = 't_additivity_set_plot') THEN
 		IF (TG_OP = 'DELETE') THEN
-			RAISE EXCEPTION 'fn_launch_add_check -- DELETE on table fn_launch_add_check not permited';
+			RAISE EXCEPTION 'fn_launch_add_check -- DELETE on table t_additivity_set_plot not permited';
 		ELSIF (TG_OP = 'UPDATE') THEN
-			RETURN NULL; -- result is ignored since this is an AFTER trigger
+			RAISE EXCEPTION 'fn_launch_add_check -- UPDATE on table t_additivity_set_plot not permited';
 		ELSIF (TG_OP = 'INSERT') THEN
 			------------------ _vars_add_set
 			select
@@ -1762,5 +1762,58 @@ CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__del
     AFTER DELETE ON @extschema@.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
+
+--------------------------------------------------------------------------------------------------------------------------------
+
+--drop function @extschema@.fn_check_threshold() cascade;
+CREATE OR REPLACE FUNCTION @extschema@.fn_check_threshold() RETURNS TRIGGER AS $src$
+DECLARE
+		_node_threshold int;
+		_edges_threshold int;
+BEGIN
+	IF (TG_TABLE_NAME = 't_additivity_set_plot') THEN
+		IF (TG_OP = 'DELETE') THEN
+			RAISE EXCEPTION 'fn_check_threshold -- DELETE on table t_additivity_set_plot not permited';
+		ELSIF (TG_OP = 'UPDATE') THEN
+			RAISE EXCEPTION 'fn_check_threshold -- UPDATE on table t_additivity_set_plot not permited';
+		ELSIF (TG_OP = 'INSERT') THEN
+			select ldsity_threshold into _node_threshold
+			from @extschema@.t_available_datasets
+			where id = new.available_datasets;
+
+			select distinct ldsity_threshold into _edges_threshold
+			from nfiesta_test.t_available_datasets 
+			where id in (select unnest(new.edges));
+
+			IF (_node_threshold != edges_threshold)
+					THEN RAISE EXCEPTION 'fn_check_threshold -- % -- % -- threshold for aditivity set are not the same: %, %', TG_TABLE_NAME, TG_OP, _node_threshold, edges_threshold);
+			END IF;
+		ELSE
+			RAISE EXCEPTION 'fn_check_threshold -- trigger operation not known: %', TG_OP;
+		END IF;
+	ELSE
+		RAISE EXCEPTION 'fn_check_threshold -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
+	END IF;
+RETURN NULL; -- result is ignored since this is an AFTER trigger
+END;
+$src$ LANGUAGE plpgsql;
+
+drop trigger if exists trg__additivity_set_plot__check_threshold__ins on @extschema@.t_additivity_set_plot;
+CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__check_threshold__ins
+    AFTER INSERT ON @extschema@.t_additivity_set_plot
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_check_threshold();
+
+drop trigger if exists trg__additivity_set_plot__check_threshold__upd on @extschema@.t_additivity_set_plot;
+CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__check_threshold__upd
+    AFTER UPDATE ON @extschema@.t_additivity_set_plot
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_check_threshold();
+
+drop trigger if exists trg__additivity_set_plot__check_threshold__del on @extschema@.t_additivity_set_plot;
+CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__check_threshold__del
+    AFTER DELETE ON @extschema@.t_additivity_set_plot
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_check_threshold();
 
 -- </function>
