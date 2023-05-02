@@ -505,7 +505,7 @@ BEGIN
 			where id = new.available_datasets;
 
 			select distinct ldsity_threshold into _edges_threshold
-			from nfiesta_test.t_available_datasets 
+			from @extschema@.t_available_datasets 
 			where id in (select unnest(new.edges));
 
 			IF (_node_threshold != _edges_threshold)

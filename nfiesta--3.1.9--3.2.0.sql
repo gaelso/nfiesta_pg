@@ -1271,7 +1271,7 @@ grant execute on function @extschema@.fn_etl_import_ldsity_values(json) to publi
 
 -- </function>
 
-alter table nfiesta_test.t_additivity_set_plot rename column add_check_treshold TO add_check_threshold;
+alter table @extschema@.t_additivity_set_plot rename column add_check_treshold TO add_check_threshold;
 
 -- <function name="fn_add_triggers" schema="extschema" src="functions/extschema/additivity/fn_add_triggers.sql">
 --
@@ -1781,7 +1781,7 @@ BEGIN
 			where id = new.available_datasets;
 
 			select distinct ldsity_threshold into _edges_threshold
-			from nfiesta_test.t_available_datasets 
+			from @extschema@.t_available_datasets 
 			where id in (select unnest(new.edges));
 
 			IF (_node_threshold != _edges_threshold)
