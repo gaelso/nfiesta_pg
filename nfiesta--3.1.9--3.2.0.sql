@@ -1639,7 +1639,7 @@ BEGIN
 		IF (TG_OP = 'DELETE') THEN
 			RAISE EXCEPTION 'fn_launch_add_check -- DELETE on table t_additivity_set_plot not permited';
 		ELSIF (TG_OP = 'UPDATE') THEN
-			RAISE EXCEPTION 'fn_launch_add_check -- UPDATE on table t_additivity_set_plot not permited';
+			RETURN NULL;
 		ELSIF (TG_OP = 'INSERT') THEN
 			------------------ _vars_add_set
 			select
@@ -1775,7 +1775,7 @@ BEGIN
 		IF (TG_OP = 'DELETE') THEN
 			RAISE EXCEPTION 'fn_check_threshold -- DELETE on table t_additivity_set_plot not permited';
 		ELSIF (TG_OP = 'UPDATE') THEN
-			RAISE EXCEPTION 'fn_check_threshold -- UPDATE on table t_additivity_set_plot not permited';
+			RETURN NULL;
 		ELSIF (TG_OP = 'INSERT') THEN
 			select ldsity_threshold into _node_threshold
 			from @extschema@.t_available_datasets
@@ -1785,8 +1785,8 @@ BEGIN
 			from nfiesta_test.t_available_datasets 
 			where id in (select unnest(new.edges));
 
-			IF (_node_threshold != edges_threshold)
-					THEN RAISE EXCEPTION 'fn_check_threshold -- % -- % -- threshold for aditivity set are not the same: %, %', TG_TABLE_NAME, TG_OP, _node_threshold, edges_threshold);
+			IF (_node_threshold != _edges_threshold)
+					THEN RAISE EXCEPTION 'fn_check_threshold -- % -- % -- threshold for aditivity set are not the same: %, %', TG_TABLE_NAME, TG_OP, _node_threshold, edges_threshold;
 			END IF;
 		ELSE
 			RAISE EXCEPTION 'fn_check_threshold -- trigger operation not known: %', TG_OP;
