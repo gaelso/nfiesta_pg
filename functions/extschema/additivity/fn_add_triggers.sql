@@ -175,7 +175,7 @@ BEGIN
 					t_variable_hierarchy.variable_superior AS node,
 					array_agg(edge_ads.id) as edge_ads_id,
 					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
-					10e-6 as add_check_treshold
+					node_ads.ldsity_threshold * 100 as add_check_treshold
 				FROM @extschema@.t_variable_hierarchy
 				JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
 				JOIN @extschema@.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
@@ -233,7 +233,7 @@ BEGIN
 				SELECT 	node_ads.id as node_ads_id,
 					array_agg(edge_ads.id) as edge_ads_id,
 					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
-					10e-6 as add_check_treshold
+					node_ads.ldsity_threshold * 100 as add_check_treshold
 				FROM @extschema@.t_variable_hierarchy
 				JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
 				JOIN @extschema@.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
