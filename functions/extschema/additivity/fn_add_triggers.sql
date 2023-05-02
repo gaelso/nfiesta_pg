@@ -175,7 +175,7 @@ BEGIN
 					t_variable_hierarchy.variable_superior AS node,
 					array_agg(edge_ads.id) as edge_ads_id,
 					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
-					10e-6 as add_check_treshold
+					node_ads.ldsity_threshold * 100 as add_check_threshold
 				FROM @extschema@.t_variable_hierarchy
 				JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
 				JOIN @extschema@.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
@@ -202,7 +202,7 @@ BEGIN
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
 			),
 			w_distinct_selection as (
-				select distinct w_data.node_ads_id, w_data.edges, w_data.add_check_treshold
+				select distinct w_data.node_ads_id, w_data.edges, w_data.add_check_threshold
 				from w_data join trans_table on
 				(
 					trans_table.variable_superior = w_data.node
@@ -210,9 +210,9 @@ BEGIN
 					trans_table.variable = any (w_data.edges)
 				)
 			)
-			INSERT INTO @extschema@.t_additivity_set_plot(available_datasets, edges, add_check_treshold, dbg_data)
+			INSERT INTO @extschema@.t_additivity_set_plot(available_datasets, edges, add_check_threshold, dbg_data)
 			select
-				node_ads_id, edges, add_check_treshold,
+				node_ads_id, edges, add_check_threshold,
 				json_build_object(
 					'fn_refresh_t_additivity_set_plot', json_build_object(
 						'TG_TABLE_NAME', TG_TABLE_NAME, 
@@ -233,7 +233,7 @@ BEGIN
 				SELECT 	node_ads.id as node_ads_id,
 					array_agg(edge_ads.id) as edge_ads_id,
 					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
-					10e-6 as add_check_treshold
+					node_ads.ldsity_threshold * 100 as add_check_threshold
 				FROM @extschema@.t_variable_hierarchy
 				JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
 				JOIN @extschema@.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
@@ -260,7 +260,7 @@ BEGIN
 						c_sub_population_category.sub_population, c_area_domain_category.area_domain, c_auxiliary_variable_category.auxiliary_variable
 			),
 			w_distinct_selection as (
-				select distinct w_data.node_ads_id, w_data.edges, w_data.add_check_treshold
+				select distinct w_data.node_ads_id, w_data.edges, w_data.add_check_threshold
 				from w_data join trans_table on
 				(
 					trans_table.id = w_data.node_ads_id
@@ -268,9 +268,9 @@ BEGIN
 					trans_table.id = any (w_data.edge_ads_id)
 				)
 			)
-			INSERT INTO @extschema@.t_additivity_set_plot(available_datasets, edges, add_check_treshold, dbg_data)
+			INSERT INTO @extschema@.t_additivity_set_plot(available_datasets, edges, add_check_threshold, dbg_data)
 			select
-				node_ads_id, edges, add_check_treshold,
+				node_ads_id, edges, add_check_threshold,
 				json_build_object(
 					'fn_refresh_t_additivity_set_plot', json_build_object(
 						'TG_TABLE_NAME', TG_TABLE_NAME, 
@@ -355,15 +355,14 @@ DECLARE
 		_var_inf int[];
 		_panel int;
 		_refyearsets int;
-		_treshold double precision;
 		_errp json;
 		_dbg_data jsonb;
 BEGIN
 	IF (TG_TABLE_NAME = 't_additivity_set_plot') THEN
 		IF (TG_OP = 'DELETE') THEN
-			RAISE EXCEPTION 'fn_launch_add_check -- DELETE on table fn_launch_add_check not permited';
+			RAISE EXCEPTION 'fn_launch_add_check -- DELETE on table t_additivity_set_plot not permited';
 		ELSIF (TG_OP = 'UPDATE') THEN
-			RETURN NULL; -- result is ignored since this is an AFTER trigger
+			RETURN NULL;
 		ELSIF (TG_OP = 'INSERT') THEN
 			------------------ _vars_add_set
 			select
@@ -486,3 +485,56 @@ CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__del
     AFTER DELETE ON @extschema@.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
+
+--------------------------------------------------------------------------------------------------------------------------------
+
+--drop function @extschema@.fn_check_threshold() cascade;
+CREATE OR REPLACE FUNCTION @extschema@.fn_check_threshold() RETURNS TRIGGER AS $src$
+DECLARE
+		_node_threshold int;
+		_edges_threshold int;
+BEGIN
+	IF (TG_TABLE_NAME = 't_additivity_set_plot') THEN
+		IF (TG_OP = 'DELETE') THEN
+			RAISE EXCEPTION 'fn_check_threshold -- DELETE on table t_additivity_set_plot not permited';
+		ELSIF (TG_OP = 'UPDATE') THEN
+			RETURN NULL;
+		ELSIF (TG_OP = 'INSERT') THEN
+			select ldsity_threshold into _node_threshold
+			from @extschema@.t_available_datasets
+			where id = new.available_datasets;
+
+			select distinct ldsity_threshold into _edges_threshold
+			from nfiesta_test.t_available_datasets 
+			where id in (select unnest(new.edges));
+
+			IF (_node_threshold != _edges_threshold)
+					THEN RAISE EXCEPTION 'fn_check_threshold -- % -- % -- threshold for aditivity set are not the same: %, %', TG_TABLE_NAME, TG_OP, _node_threshold, edges_threshold;
+			END IF;
+		ELSE
+			RAISE EXCEPTION 'fn_check_threshold -- trigger operation not known: %', TG_OP;
+		END IF;
+	ELSE
+		RAISE EXCEPTION 'fn_check_threshold -- % -- table name not known: %', TG_OP, TG_TABLE_NAME;
+	END IF;
+RETURN NULL; -- result is ignored since this is an AFTER trigger
+END;
+$src$ LANGUAGE plpgsql;
+
+drop trigger if exists trg__additivity_set_plot__check_threshold__ins on @extschema@.t_additivity_set_plot;
+CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__check_threshold__ins
+    AFTER INSERT ON @extschema@.t_additivity_set_plot
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_check_threshold();
+
+drop trigger if exists trg__additivity_set_plot__check_threshold__upd on @extschema@.t_additivity_set_plot;
+CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__check_threshold__upd
+    AFTER UPDATE ON @extschema@.t_additivity_set_plot
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_check_threshold();
+
+drop trigger if exists trg__additivity_set_plot__check_threshold__del on @extschema@.t_additivity_set_plot;
+CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__check_threshold__del
+    AFTER DELETE ON @extschema@.t_additivity_set_plot
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_check_threshold();

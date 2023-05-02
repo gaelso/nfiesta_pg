@@ -470,7 +470,7 @@ CREATE FOREIGN TABLE csv.available_datasets (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', filename :'afile' );
 
-INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, last_change)
+INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, ldsity_threshold, last_change)
 SELECT
 	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
 	(SELECT id FROM sdesign.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
@@ -490,6 +490,7 @@ SELECT
 			ELSE available_datasets.auxiliary_variable_category IS NULL END
 			)
 	),
+	0.0000000001,
 	now() as last_change
 FROM csv.available_datasets;
 

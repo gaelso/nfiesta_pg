@@ -12,14 +12,13 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_import_ldsity_values(json, double precision)
+-- Function: @extschema@.fn_etl_import_ldsity_values(json)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_import_ldsity_values(json, double precision) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_import_ldsity_values(json) CASCADE;
 
 create or replace function @extschema@.fn_etl_import_ldsity_values
 (
-	_available_datasets_and_ldsity_values json,
-	_threshold double precision default 0.000001
+	_available_datasets_and_ldsity_values json
 )
 returns text
 as
@@ -63,6 +62,8 @@ declare
 		_res_ttd								text;
 		_res_tad								text;
 		_res									text;
+		_check_ldsity_threshold					integer;
+		_check_ldsity_threshold_unique			integer;
 begin
 		if _available_datasets_and_ldsity_values is null
 		then
@@ -617,6 +618,145 @@ begin
 			end if;
 		end loop;
 		---------------------------------------------------------------------------------
+		-- check NOT NULL of ldsity_threshold [element "available_datasets"] --
+		with
+		w1 as	(
+				select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s
+				)
+		,w2 as	(
+				select
+						(s->>'ldsity_threshold')::double precision as ldsity_threshold
+				from w1
+				)
+		select count(w2.*) from w2 where w2.ldsity_threshold is null
+		into _check_ldsity_threshold;
+
+		if _check_ldsity_threshold > 0
+		then
+			raise exception 'Error 13: fn_etl_import_ldsity_values: In element "available_datasets->>ldsity_threshold" is NULL"!';
+		end if;
+		---------------------------------------------------------------------------------
+		-- check if inserting value ldsity_threshold is unique for combination panel,
+		-- reference_year_set and variable [element "available_datasets"] --
+		with
+		w1 as	(
+				select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s
+				)
+		,w2 as	(
+				select
+						(s->>'target_variable')::integer			as target_variable,
+						(s->>'country')::varchar					as country,
+						(s->>'strata_set')::varchar					as strata_set,
+						(s->>'stratum')::varchar					as stratum,
+						(s->>'reference_year_set')::varchar			as reference_year_set,
+						(s->>'panel')::varchar						as panel,
+						(s->>'cluster_configuration')::varchar		as cluster_configuration,
+						(s->>'inventory_campaign')::varchar			as inventory_campaign,
+						(s->>'sub_population_category')::integer	as sub_population_category,
+						(s->>'area_domain_category')::integer		as area_domain_category,
+						(s->>'ldsity_threshold')::double precision	as ldsity_threshold
+				from w1
+				)
+		,w3 as	(
+				select distinct t.t_panel__id, t.t_panel__panel, t.t_cluster_configuration__id, t.t_cluster_configuration__cluster_configuration,
+				t.t_stratum__id, t.t_stratum__stratum, t.t_strata_set__id, t.t_strata_set__strata_set, t.c_country__id, t.c_country__label,
+				t.t_reference_year_set__id, t.t_reference_year_set__reference_year_set, t.t_inventory_campaign__id, t.t_inventory_campaign__inventory
+				from
+						(
+						select		
+								t_panel.id as t_panel__id,
+								t_panel.panel as t_panel__panel,
+								t_cluster.id as t_cluster__id,
+								t_cluster.cluster as t_cluster__cluster,
+								f_p_plot.gid as f_p_plot__gid,
+								f_p_plot.plot as f_p_plot__plot,
+								t_cluster_configuration.id as t_cluster_configuration__id,
+								t_cluster_configuration.cluster_configuration as t_cluster_configuration__cluster_configuration,
+								t_stratum.id as t_stratum__id,
+								t_stratum.stratum as t_stratum__stratum,
+								t_strata_set.id as t_strata_set__id,
+								t_strata_set.strata_set as t_strata_set__strata_set,
+								c_country.id as c_country__id,
+								c_country.label as c_country__label,
+								t_reference_year_set.id as t_reference_year_set__id,
+								t_reference_year_set.reference_year_set as t_reference_year_set__reference_year_set,
+								t_inventory_campaign.id as t_inventory_campaign__id,
+								t_inventory_campaign.inventory as t_inventory_campaign__inventory
+						from
+									sdesign.cm_refyearset2panel_mapping
+						inner join	sdesign.t_panel on t_panel.id = cm_refyearset2panel_mapping.panel
+						inner join	sdesign.cm_cluster2panel_mapping on cm_cluster2panel_mapping.panel = t_panel.id
+						inner join	sdesign.t_cluster on t_cluster.id = cm_cluster2panel_mapping."cluster"
+						inner join	sdesign.f_p_plot on f_p_plot."cluster" = t_cluster.id
+						inner join	sdesign.cm_plot2cluster_config_mapping on f_p_plot.gid = cm_plot2cluster_config_mapping.plot
+						inner join	sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
+						inner join	sdesign.t_stratum on t_panel.stratum = t_stratum.id
+						inner join	sdesign.t_strata_set on t_stratum.strata_set = t_strata_set.id
+						inner join	sdesign.c_country on t_strata_set.country = c_country.id
+						inner join	sdesign.t_reference_year_set on cm_refyearset2panel_mapping.reference_year_set = t_reference_year_set.id
+						inner join	sdesign.t_inventory_campaign on t_reference_year_set.inventory_campaign = t_inventory_campaign.id
+						where
+								cm_refyearset2panel_mapping.id in (select unnest(_array_cmrys2pm_ad))
+						) as t
+				)
+		,w4 as	(
+				select
+						w2.*,
+						w3.t_panel__id,
+						w3.t_reference_year_set__id
+				from
+						w2 inner join w3
+						on w2.panel = w3.t_panel__panel
+						and w2.stratum = w3.t_stratum__stratum
+						and w2.reference_year_set = w3.t_reference_year_set__reference_year_set
+						and w2.inventory_campaign = w3.t_inventory_campaign__inventory
+						and w2.cluster_configuration = w3.t_cluster_configuration__cluster_configuration
+						and w2.strata_set = w3.t_strata_set__strata_set
+						and w2.country = w3.c_country__label
+				)
+		,w5 as	(
+				select
+						id,
+						target_variable,
+						case when sub_population_category is null then 0 else sub_population_category end as sub_population_category,
+						case when area_domain_category is null then 0 else area_domain_category end as area_domain_category
+				from
+						@extschema@.t_variable 
+				where target_variable = (select distinct w2.target_variable from w2)
+				)
+		,w6 as	(
+				select
+						w4.target_variable,
+						w4.t_panel__id as panel,
+						w4.t_reference_year_set__id as reference_year_set,
+						w5.id as variable,
+						w4.ldsity_threshold
+				from
+						w4 inner join w5 on (w4.sub_population_category = w5.sub_population_category and w4.area_domain_category = w5.area_domain_category)
+				)
+		,w7 as	(
+				select
+						w6.target_variable,
+						w6.panel,
+						w6.reference_year_set,
+						w6.variable,
+						count(w6.ldsity_threshold) as count_ldsity_threshold
+				from
+						w6
+				group by
+						w6.target_variable,
+						w6.panel,
+						w6.reference_year_set,
+						w6.variable
+				)
+		select count(w7.*) from w7 where w7.count_ldsity_threshold > 1
+		into _check_ldsity_threshold_unique;
+
+		if _check_ldsity_threshold_unique > 0
+		then
+			raise exception 'Error 14: fn_etl_import_ldsity_values: For insert vaules in element "available_datasets" not exists unique values for combination panel, reference_year_set, variable and ldsity_threshold"!';
+		end if;
+		---------------------------------------------------------------------------------
 		---------------------------------------------------------------------------------
 		-- get count of records in input JSON in part ldsity_values
 		with
@@ -716,7 +856,7 @@ begin
 		-- check records
 		if _check_count_records_input_json is distinct from _check_count_records_after_inner_join
 		then
-				raise exception 'Error 13: fn_etl_import_ldsity_values: Composite key in input JSON elements is not compatible with SDESIGN on target DB!';
+				raise exception 'Error 15: fn_etl_import_ldsity_values: Composite key in input JSON elements is not compatible with SDESIGN on target DB!';
 		end if;
 		---------------------------------------------------------------------------------
 		---------------------------------------------------------------------------------
@@ -736,7 +876,8 @@ begin
 						(s->>'cluster_configuration')::varchar		as cluster_configuration,
 						(s->>'inventory_campaign')::varchar			as inventory_campaign,
 						(s->>'sub_population_category')::integer	as sub_population_category,
-						(s->>'area_domain_category')::integer		as area_domain_category
+						(s->>'area_domain_category')::integer		as area_domain_category,
+						(s->>'ldsity_threshold')::double precision	as ldsity_threshold
 				from w1
 				)
 		,w3 as	(
@@ -811,18 +952,52 @@ begin
 						w4.target_variable,
 						w4.t_panel__id as panel,
 						w4.t_reference_year_set__id as reference_year_set,
-						w5.id as variable
+						w5.id as variable,
+						w4.ldsity_threshold
 				from
 						w4 inner join w5 on (w4.sub_population_category = w5.sub_population_category and w4.area_domain_category = w5.area_domain_category)
 				)
-		,w7 as	(
-				select distinct w6.panel, w6.reference_year_set, w6.variable from w6
+		,w7 as	(-- new records for insert without ldsity_threshold
+				select w6.panel, w6.reference_year_set, w6.variable from w6
 				except
 				select panel, reference_year_set, variable from @extschema@.t_available_datasets
+				--where variable in (select w6.variable from w6))
 				)
-		insert into @extschema@.t_available_datasets(panel,reference_year_set,variable,last_change)
-		select w7.panel, w7.reference_year_set, w7.variable, now() from w7
-		order by w7.panel, w7.reference_year_set, w7.variable;
+		,w8 as	(-- recods for update without ldsity_threshold
+				select w6.panel, w6.reference_year_set, w6.variable from w6
+				except
+				select w7.panel, w7.reference_year_set, w7.variable from w7
+				)
+		,w9 as	(
+				-- new records for insert with ldsity_threshold
+				select w6.* from w6 inner join w7
+				on w6.panel = w7.panel
+				and w6.reference_year_set = w7.reference_year_set
+				and w6.variable = w7.variable
+				)
+		,w10 as	(
+				-- records for update with ldsity_threshold
+				select w6.* from w6 inner join w8
+				on w6.panel = w8.panel
+				and w6.reference_year_set = w8.reference_year_set
+				and w6.variable = w8.variable
+				)
+		,w11 as	(
+				update @extschema@.t_available_datasets
+				set
+					ldsity_threshold = w10.ldsity_threshold
+				from
+					w10
+				where
+					w10.panel = t_available_datasets.panel
+				and
+					w10.reference_year_set = t_available_datasets.reference_year_set
+				and
+					w10.variable = t_available_datasets.variable
+				)
+		insert into @extschema@.t_available_datasets(panel,reference_year_set,variable,ldsity_threshold,last_change)
+		select w9.panel, w9.reference_year_set, w9.variable, w9.ldsity_threshold, now() from w9
+		order by w9.panel, w9.reference_year_set, w9.variable;
 		---------------------------------------------------------------------------------
 		---------------------------------------------------------------------------------
 		-- INSERT ldsity values INTO t_target_data table
@@ -926,8 +1101,13 @@ begin
 				select distinct w6.target_variable, w6.plot, w6.panel, w6.value, w6.reference_year_set, w6.variable from w6
 				)
 		,w10 as	(
-				select w7.*, tad.id as available_datasets
-				from w7 inner join @extschema@.t_available_datasets as tad
+				select
+						w7.*,
+						tad.id as available_datasets,
+						tad.ldsity_threshold
+				from
+						w7
+						inner join @extschema@.t_available_datasets as tad
 				on	(
 					w7.panel = tad.panel and
 					w7.reference_year_set = tad.reference_year_set and
@@ -968,18 +1148,18 @@ begin
 										when ttd.value = 0.0 and w10.value is distinct from 0.0
 												then
 													case
-														when (abs(1 - (ttd.value / w10.value)) * 100.0) <= _threshold then true
+														when (abs(1 - (ttd.value / w10.value)) * 100.0) <= w10.ldsity_threshold then true
 														else false
 													end
 										when ttd.value is distinct from 0.0 and w10.value = 0.0
 												then
 													case
-														when (abs(1 - (w10.value / ttd.value)) * 100.0) <= _threshold then true
+														when (abs(1 - (w10.value / ttd.value)) * 100.0) <= w10.ldsity_threshold then true
 														else false
 													end
 										else
 											case
-												when (abs(1 - (ttd.value / w10.value)) * 100.0) <= _threshold then true
+												when (abs(1 - (ttd.value / w10.value)) * 100.0) <= w10.ldsity_threshold then true
 												else false
 											end
 									end									
@@ -1035,7 +1215,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_import_ldsity_values(json, double precision) IS
+comment on function @extschema@.fn_etl_import_ldsity_values(json) IS
 'The function for the specified list of input arguments inserts data into the t_available_datasets table and inserts data into the t_target_data table (aggregated local density at the plot level).';
 
-grant execute on function @extschema@.fn_etl_import_ldsity_values(json, double precision) to public;
+grant execute on function @extschema@.fn_etl_import_ldsity_values(json) to public;
