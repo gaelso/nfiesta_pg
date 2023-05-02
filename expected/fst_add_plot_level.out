@@ -250,7 +250,7 @@ ERROR:  fn_launch_add_check -- t_additivity_set_plot -- INSERT -- plot level loc
         "reference_year_set": 3
     }
 ]
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_launch_add_check() line 99 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_launch_add_check() line 98 at RAISE
 ----------------
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__del;
 delete from nfiesta_test.t_target_data
@@ -281,7 +281,7 @@ ERROR:  fn_launch_add_check -- t_additivity_set_plot -- INSERT -- plot level loc
         "reference_year_set": 3
     }
 ]
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_launch_add_check() line 99 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_launch_add_check() line 98 at RAISE
 insert into nfiesta_test.t_target_data (plot, value, available_datasets, value_inserted, is_latest) 
 values (8155, 0.5, 36, now(), true), 
 (8155, 0.5, 35, now(), true);
@@ -329,7 +329,7 @@ ERROR:  fn_launch_add_check -- t_additivity_set_plot -- INSERT -- plot level loc
         ]
     }
 ]
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_launch_add_check() line 99 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_launch_add_check() line 98 at RAISE
 alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
 insert into nfiesta_test.t_auxiliary_data (plot, value, available_datasets, value_inserted, is_latest) 
 values (8995, 0.5, 41, now(), true), 
@@ -808,7 +808,7 @@ ERROR:  fn_launch_add_check -- t_additivity_set_plot -- INSERT -- plot level loc
         "reference_year_set": 3
     }
 ]
-CONTEXT:  PL/pgSQL function nfiesta_test.fn_launch_add_check() line 99 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta_test.fn_launch_add_check() line 98 at RAISE
 -------------------------------------------------PLOT 9120
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__pr_upd;
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__ch_upd;
