@@ -361,11 +361,11 @@ COPY nfiesta_test.c_estimation_cell  FROM stdin;
 120	4	25kmE4925N3000	25kmE4925N3000	\N	\N
 121	4	25kmE4950N2950	25kmE4950N2950	\N	\N
 122	4	25kmE4950N2975	25kmE4950N2975	\N	\N
-123	1	NFRD7	NFRD7 - Českomoravské vrchoviny	\N	\N
-124	1	NFRD11	NFRD11 - Východosudetský	\N	\N
-125	1	NFRD12	NFRD12 - Moravského podhůří	\N	\N
-126	1	NFRD13	NFRD13 - Moravských úvalů	\N	\N
-127	1	NFRD14	NFRD14 - Karpatský	\N	\N
+123	2	NFRD7	NFRD7 - Českomoravské vrchoviny	\N	\N
+124	2	NFRD11	NFRD11 - Východosudetský	\N	\N
+125	2	NFRD12	NFRD12 - Moravského podhůří	\N	\N
+126	2	NFRD13	NFRD13 - Moravských úvalů	\N	\N
+127	2	NFRD14	NFRD14 - Karpatský	\N	\N
 \.
 
 --
