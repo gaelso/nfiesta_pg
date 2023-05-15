@@ -12,9 +12,9 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_import_sub_population(integer, varchar, text, varchar, text)
+-- Function: @extschema@.fn_etl_import_sub_population(integer, varchar, text, varchar, text, boolean)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_import_sub_population(integer, varchar, text, varchar, text) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_import_sub_population(integer, varchar, text, varchar, text, boolean) CASCADE;
 
 create or replace function @extschema@.fn_etl_import_sub_population
 (
@@ -22,7 +22,8 @@ create or replace function @extschema@.fn_etl_import_sub_population
 	_label				varchar,
 	_description		text,
 	_label_en			varchar,
-	_description_en		text
+	_description_en		text,
+	_atomic				boolean
 )
 returns table
 (
@@ -36,31 +37,36 @@ declare
 begin
 	if _id is null
 	then
-		raise exception 'Error 01: fn_etl_import_sub_population: Input argument _id must not by NULL!';
+		raise exception 'Error 01: fn_etl_import_sub_population: Input argument _id must not be NULL!';
 	end if;
 
 	if _label is null
 	then
-		raise exception 'Error 02: fn_etl_import_sub_population: Input argument _label must not by NULL!';
+		raise exception 'Error 02: fn_etl_import_sub_population: Input argument _label must not be NULL!';
 	end if;
 
 	if _description is null
 	then
-		raise exception 'Error 03: fn_etl_import_sub_population: Input argument _description must not by NULL!';
+		raise exception 'Error 03: fn_etl_import_sub_population: Input argument _description must not be NULL!';
 	end if;
 
 	if _label_en is null
 	then
-		raise exception 'Error 04: fn_etl_import_sub_population: Input argument _label_en must not by NULL!';
+		raise exception 'Error 04: fn_etl_import_sub_population: Input argument _label_en must not be NULL!';
 	end if;
 
 	if _description_en is null
 	then
-		raise exception 'Error 05: fn_etl_import_sub_population: Input argument _description_en must not by NULL!';
-	end if;  
+		raise exception 'Error 05: fn_etl_import_sub_population: Input argument _description_en must not be NULL!';
+	end if;
 
-	insert into @extschema@.c_sub_population(label, description, label_en, description_en)
-	select _label, _description, _label_en, _description_en
+	if _atomic is null
+	then
+		raise exception 'Error 06: fn_etl_import_sub_population: Input argument _atomic must not be NULL!';
+	end if;  	  
+
+	insert into @extschema@.c_sub_population(label, description, label_en, description_en, atomic)
+	select _label, _description, _label_en, _description_en, _atomic
 	returning c_sub_population.id
 	into _etl_id;
 
@@ -72,7 +78,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_import_sub_population(integer, varchar, text, varchar, text) is
+comment on function @extschema@.fn_etl_import_sub_population(integer, varchar, text, varchar, text, boolean) is
 'Function inserts a record into table c_sub_population based on given parameters.';
 
-grant execute on function @extschema@.fn_etl_import_sub_population(integer, varchar, text, varchar, text) to public;
+grant execute on function @extschema@.fn_etl_import_sub_population(integer, varchar, text, varchar, text, boolean) to public;

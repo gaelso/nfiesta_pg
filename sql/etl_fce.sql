@@ -305,12 +305,12 @@ select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w7.res))::jsonb) from w
 
 
 -- get_AREA_DOMAINS
-select id, etl_id, label, description, label_en, description from nfiesta_test.fn_etl_get_area_domains(1);
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_get_area_domains(1);
 	
 
 -- check_AREA_DOMAIN
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
 
 	
 -- import_AREA_DOMAIN
@@ -320,12 +320,13 @@ select * from nfiesta_test.fn_etl_import_area_domain
 	'land tenure (4 categories)'::varchar,
 	'The land tenure (according to the Land Use Registry) aggregated into 4 categories.'::text,
 	'land tenure (4 categories)'::varchar,
-	'The land tenure (according to the Land Use Registry) aggregated into 4 categories.'::text
+	'The land tenure (according to the Land Use Registry) aggregated into 4 categories.'::text,
+	true
 	);
 
 
 -- check_c_area_domain
-select id, label, description, label_en, description_en from nfiesta_test.c_area_domain order by id;
+select id, label, description, label_en, description_en, atomic from nfiesta_test.c_area_domain order by id;
 
 
 -- check_AREA_DOMAIN_CATEGORY
@@ -358,12 +359,12 @@ select id, area_domain, label, description, label_en, description_en from nfiest
 
 
 -- get_SUB_POPULATIONS
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_populations(1);
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_get_sub_populations(1);
 
 
 -- check_SUB_POPULATION
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
 
 
 -- import_SUB_POPULATION
@@ -373,12 +374,13 @@ select * from nfiesta_test.fn_etl_import_sub_population
 	'group of 14 woody species (according to Annex to Decree 84/1996 Coll.)'::varchar,
 	'The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).'::text,
 	'group of 14 woody species (according to Annex to Decree 84/1996 Coll.)'::varchar,
-	'The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).'::text
+	'The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).'::text,
+	true
 	);
 
 
 -- check_c_sub_population
-select id, label, description, label_en, description_en from nfiesta_test.c_sub_population order by id;
+select id, label, description, label_en, description_en, atomic from nfiesta_test.c_sub_population order by id;
 
 
 -- get_SUB_POPULATION_CATEGORIES
@@ -455,11 +457,33 @@ select * from nfiesta_test.fn_etl_get_topics();
 
 
 -- save_TOPIC
-select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1)','Forest resources (FE/C1).','forest resources (FE/C1)','Forest resources (FE/C1).');
+select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1)','Forest resources (FE/C1).','forest resources (FE/C1)','Forest resources (FE/C1).'); -- 3
+select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1) - test FOR update','Forest resources (FE/C1).','forest resources (FE/C1) - test FOR update','Forest resources (FE/C1).'); -- 4
+select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1) - test FOR DELETE','Forest resources (FE/C1).','forest resources (FE/C1) - test FOR DELETE','Forest resources (FE/C1).'); -- 5
 
 
 -- get_TOPICS
-select * from nfiesta_test.fn_etl_get_topics();
+select * from nfiesta_test.fn_etl_get_topics() order by id;
+
+
+-- update_TOPIC
+select * from nfiesta_test.fn_etl_update_topic(4,'forest resources (FE/C1) - test FOR UPDATE',null::text,'forest resources (FE/C1) - test FOR UPDATE',null::text);
+
+
+-- get_TOPICS
+select * from nfiesta_test.fn_etl_get_topics() order by id;
+
+
+-- try_delete_TOPIC
+select * from nfiesta_test.fn_etl_try_delete_topic(5);
+
+
+-- delete_TOPIC
+select * from nfiesta_test.fn_etl_delete_topic(5);
+
+
+-- get_TOPICS
+select * from nfiesta_test.fn_etl_get_topics() order by id;
 
 
 -- get_TARGET_VARIABLE2TOPIC
@@ -468,6 +492,15 @@ select * from nfiesta_test.fn_etl_get_target_variable2topic(1);
 
 -- save_TARGET_VARIABLE2TOPIC
 select * from nfiesta_test.fn_etl_save_target_variable2topic(1,3);
+select * from nfiesta_test.fn_etl_save_target_variable2topic(1,4);
+
+
+-- get_TARGET_VARIABLE2TOPIC
+select * from nfiesta_test.fn_etl_get_target_variable2topic(1);
+
+
+-- delete_TARGET_VARIABLE2TOPIC
+select * from nfiesta_test.fn_etl_delete_target_variable2topic(1,array[4]);
 
 
 -- get_TARGET_VARIABLE2TOPIC
@@ -581,7 +614,8 @@ w1 as	(
 				'100722' as plot,
 				0 as sub_population_category,
 				0 as area_domain_category,
-				2936.547670750836 as value
+				2936.547670750836 as value,
+				0.0000000001 as ldsity_threshold
 		union all
 		select
 				5 as target_variable,
@@ -596,7 +630,8 @@ w1 as	(
 				'100722' as plot,
 				1 as sub_population_category,
 				0 as area_domain_category,
-				2936.547670750836 as value
+				2936.547670750836 as value,
+				0.0000000001 as ldsity_threshold
 		union all
 		select
 				5 as target_variable,
@@ -611,12 +646,13 @@ w1 as	(
 				'100722' as plot,
 				2 as sub_population_category,
 				0 as area_domain_category,
-				0.0 as value
+				0.0 as value,
+				0.0000000001 as ldsity_threshold
 		)
 ,w2 as	(
 		select distinct w1.target_variable, w1.country, w1.strata_set, w1.stratum,
 		w1.reference_year_set, w1.panel, w1.cluster_configuration, w1.inventory_campaign,
-		w1.sub_population_category, w1.area_domain_category
+		w1.sub_population_category, w1.area_domain_category, w1.ldsity_threshold
 		from w1
 		)
 ,w3 as	(
@@ -634,7 +670,8 @@ w1 as	(
 								'cluster_configuration', w2.cluster_configuration,
 								'inventory_campaign', w2.inventory_campaign,
 								'sub_population_category', w2.sub_population_category,
-								'area_domain_category', w2.area_domain_category
+								'area_domain_category', w2.area_domain_category,
+								'ldsity_threshold',w2.ldsity_threshold
 							)
 				) as res_available_datasets
 		from w2
@@ -678,7 +715,7 @@ select (nfiesta_test.fn_etl_import_ldsity_values(w6.res)) from w6;
 	
 	
 -- check_t_available_datasets
-select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
+select id, panel, reference_year_set, variable, ldsity_threshold from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
 
 
 -- check_t_target_data 
@@ -929,3 +966,146 @@ select nfiesta_test.fn_etl_insert_target_variable_metadata
 	)
 from
 	w0;
+
+
+-- ADDING NON-ATOMIC DATA INTO C_SUB_POPULATION AND C_SUB_POPULATION_CATEGORY
+insert into nfiesta_test.c_sub_population(label,description,label_en,description_en,atomic) values
+(
+'coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)',
+'Coniferous or deciduous.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).',
+'coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)',
+'Coniferous or deciduous.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).',
+false
+);
+
+insert into nfiesta_test.c_sub_population_category(sub_population,label,description,label_en,description_en) values
+(3,'coniferous;norway spruce','Coniferous.;Norway spruce.','coniferous;norway spruce','Coniferous.;Norway spruce.'),
+(3,'coniferous;european silver fir','Coniferous.;European silver fir.','coniferous;european silver fir','Coniferous.;European silver fir.'),
+(3,'coniferous;scots pine','Coniferous.;Scots pine.','coniferous;scots pine','Coniferous.;Scots pine.'),
+(3,'coniferous;european larch','Coniferous.;European larch.','coniferous;european larch','Coniferous.;European larch.'),
+(3,'coniferous;other coniferous','Coniferous.;Other coniferous.','coniferous;other coniferous','Coniferous.;Other coniferous.'),
+(3,'deciduous;european beech','Deciduous.;European beech.','deciduous;european beech','Deciduous.;European beech.'),
+(3,'deciduous;oak species','Deciduous.;Oak species.','deciduous;oak species','Deciduous.;Oak species.'),
+(3,'deciduous;uropean hornbeam','Deciduous.;European hornbeam.','deciduous;european hornbeam','Deciduous.;European hornbeam.'),
+(3,'deciduous;maple species','Deciduous.;Maple species.','deciduous;maple species','Deciduous.;Maple species.'),
+(3,'deciduous;ash species','Deciduous.;Ash species.','deciduous;ash species','Deciduous.;Ash species.'),
+(3,'deciduous;alder species','Deciduous.;Alder species.','deciduous;alder species','Deciduous.;Alder species.'),
+(3,'deciduous;birch species','Deciduous.;Birch species.','deciduous;birch species','Deciduous.;Birch species.'),
+(3,'deciduous;other hardwood broad','Deciduous.;Other hardwood broad.','deciduous;other hardwood broad','Deciduous.;Other hardwood broad.'),
+(3,'deciduous;other softwood broad','Deciduous.;Other softwood broad.','deciduous;other softwood broad','Deciduous.;Other softwood broad.');
+
+
+-- SUB POPULATION CATEGORY MAPPING
+with
+w1 as	(
+		select
+				id as type_id_non_atomic,
+				label_en as type_label_en_non_atomic,
+				string_to_array(label_en,';') as type_label_en_array_non_atomic,
+				(select array_agg(t.res) from (select generate_series(1,array_length(string_to_array(label_en,';'),1)) res) as t) as type_poradi_non_atomic
+		from
+				nfiesta_test.c_sub_population where "atomic" = false
+		)
+,w2 as	(
+		select
+				w1.type_id_non_atomic,
+				w1.type_label_en_non_atomic,
+				unnest(w1.type_label_en_array_non_atomic) as type_label_en_i_non_atomic,
+				unnest(w1.type_poradi_non_atomic) as type_poradi_non_atomic
+		from
+				w1
+		)
+,w3 as	(
+		select
+				w2.type_id_non_atomic,
+				w2.type_label_en_i_non_atomic,
+				w2.type_poradi_non_atomic,
+				t1.id as type_id_atomic				
+		from
+				w2
+				inner join (select * from nfiesta_test.c_sub_population where "atomic" = true) as t1
+				on w2.type_label_en_i_non_atomic = t1.label_en
+		)
+,w4 as	(
+		select
+				w3.*,
+				t1.id as category_id_atomic,
+				t1.label_en as category_label_en_atomic
+		from
+				w3
+				inner join	(
+							select * from nfiesta_test.c_sub_population_category
+							where sub_population in (select w3.type_id_atomic from w3)
+							) as t1
+				on w3.type_id_atomic = t1.sub_population
+		)
+---------
+,w5 as	(
+		select
+				id as category_id_non_atomic,
+				sub_population as category_sub_population_non_atomic,
+				string_to_array(label_en,';') as category_label_en_array_non_atomic,
+				(select array_agg(t.res) from (select generate_series(1,array_length(string_to_array(label_en,';'),1)) res) as t) as category_poradi_non_atomic
+		from
+				nfiesta_test.c_sub_population_category
+		where
+				sub_population in (select id from nfiesta_test.c_sub_population where "atomic" = false)
+		)
+,w6 as	(		
+		select * from nfiesta_test.c_sub_population where "atomic" = false
+		)
+,w7 as (
+		select
+				w5.*,
+				string_to_array(w6.label_en,';') as type_label_en_non_atomic
+		from
+				w5
+				inner join w6 on w5.category_sub_population_non_atomic = w6.id
+		)
+,w8 as	(
+		select
+				w7.category_id_non_atomic,
+				w7.category_sub_population_non_atomic,
+				unnest(w7.category_label_en_array_non_atomic) as category_label_en_i_non_atomic,
+				unnest(w7.category_poradi_non_atomic) as category_poradi_non_atomic,
+				unnest(w7.type_label_en_non_atomic) as type_label_non_atomic
+		from
+				w7
+		)
+,w9 as	(
+		select
+				w8.category_id_non_atomic,
+				w8.category_sub_population_non_atomic,
+				w8.category_label_en_i_non_atomic,
+				w8.category_poradi_non_atomic,
+				w8.type_label_non_atomic,
+				csp.id as type_id_atomic
+		from
+				w8
+				inner join (select * from nfiesta_test.c_sub_population where "atomic" = true) as csp
+				on w8.type_label_non_atomic = csp.label_en
+		)
+---------
+,w10 as	(
+		select w9.*, w4.* from w9 inner join w4
+		on w9.category_sub_population_non_atomic = w4.type_id_non_atomic
+		and w9.category_label_en_i_non_atomic = w4.category_label_en_atomic
+		and w9.category_poradi_non_atomic = w4.type_poradi_non_atomic
+		and w9.type_id_atomic = w4.type_id_atomic
+		)
+,w11 as (
+		select w10.category_id_non_atomic as sub_population_category, w10.category_id_atomic as atomic_category from w10 except
+		select sub_population_category, atomic_category from nfiesta_test.cm_sub_population_category
+		)
+,w12 as	(
+		select json_agg(json_build_object(
+				'sub_population_category_non_atomic',w11.sub_population_category,
+				'sub_population_category_atomic',w11.atomic_category)) as res
+		from
+				w11
+		)
+select nfiesta_test.fn_etl_import_sub_population_category_mapping(w12.res) from w12;
+
+
+-- CM_SUB_POPULATION_CATEGORY
+select * from nfiesta_test.cm_sub_population_category order by id;

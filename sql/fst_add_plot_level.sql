@@ -10,14 +10,20 @@ alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__d
 alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
 alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__upd;
 
-alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__del;
-alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__ins;
-alter table nfiesta_test.t_available_datasets disable trigger trg__available_datasets__upd;
+alter table nfiesta_test.t_available_datasets disable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__del;
+alter table nfiesta_test.t_available_datasets disable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__ins;
+alter table nfiesta_test.t_available_datasets disable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__upd;
+alter table nfiesta_test.t_variable_hierarchy disable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del;
+alter table nfiesta_test.t_variable_hierarchy disable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins;
+alter table nfiesta_test.t_variable_hierarchy disable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd;
 
 -------------------------------------------------------------------------TARGET LOCAL DENSITY
 
 with w_fnres as (
-	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+	select
+        	nfiesta_test.fn_add_plot_target_attr(node, edges, panel, reference_year_set) as res
+	from
+        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_deprecated) as foo
 )
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -38,7 +44,10 @@ update nfiesta_test.t_target_data SET value = 1.13
 from w_data where t_target_data.id = w_data.id;
 
 with w_fnres as (
-	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+	select
+        	nfiesta_test.fn_add_plot_target_attr(node, edges, panel, reference_year_set) as res
+	from
+        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_deprecated) as foo
 )
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -48,8 +57,8 @@ from (select (res).* from w_fnres) as foo
 where diff > 0.0001 or diff is null
 order by plot, reference_year_set, variable;
 
-insert into nfiesta_test.c_area_domain values (2, 'land owner', 'Land owner.');
-insert into nfiesta_test.c_area_domain values (3, 'land registry & land owner', 'Combination of: Land use indicated by land registry. & Land owner.');
+insert into nfiesta_test.c_area_domain values (2, 'land owner', 'Land owner.', null::varchar, null::text, true);
+insert into nfiesta_test.c_area_domain values (3, 'land registry & land owner', 'Combination of: Land use indicated by land registry. & Land owner.', null::varchar, null::text, true);
 
 insert into nfiesta_test.c_area_domain_category values (3, 3, 'forest & LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by LČR.');
 insert into nfiesta_test.c_area_domain_category values (4, 3, 'forest & non-LČR', 'Combination of: Forest area indicated by land registry. (CZ. PUPFL). & Owned by non-LČR.');
@@ -66,9 +75,9 @@ insert into nfiesta_test.c_area_domain_category values (8, 2, 'non-LČR', 'Owned
 insert into nfiesta_test.t_variable values (11,1,NULL,7,NULL),	(12,1,NULL,8,NULL);
 insert into nfiesta_test.t_variable_hierarchy values (7,11,3),(8,12,3);
 
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 7, now()), (3, 3, 8, now());
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 9, now()), (3, 3, 10, now());
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, 3, 11, now()), (3, 3, 12, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) values (3, 3, 7, 0.0000000001, now()), (3, 3, 8, 0.0000000001, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) values (3, 3, 9, 0.0000000001, now()), (3, 3, 10, 0.0000000001, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) values (3, 3, 11, 0.0000000001, now()), (3, 3, 12, 0.0000000001, now());
 
 with w_new_noads as (
         select
@@ -106,7 +115,10 @@ delete from nfiesta_test.t_target_data where value = 0;
 -------------------------------------------------------------------------AUXILIARY LOCAL DENSITY
 
 with w_fnres as (
-	select nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+	select
+        	nfiesta_test.fn_add_plot_aux_attr(node, edges, panel) as res
+	from
+        	(select distinct panel, node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
 )
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -123,7 +135,7 @@ insert into nfiesta_test.c_auxiliary_variable_category values (5, 2, 'forest-all
 insert into nfiesta_test.t_variable values (13,NULL,NULL,NULL,3), (14,NULL,NULL,NULL,4), (15,NULL,NULL,NULL,5);
 insert into nfiesta_test.t_variable_hierarchy values (9, 13, 5),(10, 14, 5); -- compare against category from different variable
 insert into nfiesta_test.t_variable_hierarchy values (11, 13, 15),(12, 14, 15); -- compare against explicit category "without distinction"
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) values (3, NULL, 13, now()), (3, NULL, 14, now()), (3, NULL, 15, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) values (3, NULL, 13, 0.0000000001, now()), (3, NULL, 14, 0.0000000001, now()), (3, NULL, 15, 0.0000000001, now());
 
 with w_new_noads as (
 	select
@@ -184,7 +196,10 @@ update nfiesta_test.t_auxiliary_data SET value = 1.1
 from w_data where t_auxiliary_data.id = w_data.id;
 
 with w_fnres as (
-	select nfiesta_test.fn_add_plot_aux_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+	select
+        	nfiesta_test.fn_add_plot_aux_attr(node, edges, panel) as res
+	from
+        	(select distinct panel, node, edges from nfiesta_test.v_variable_hierarchy_plot_aux_deprecated) as foo
 )
 select plot,
 	variable, round(ldsity::numeric, 10) as ldsity,
@@ -203,10 +218,13 @@ alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
 alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__del;
 alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
 alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__upd;
-alter table nfiesta_test.t_target_data enable trigger trg__target_data__del;
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__del;
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__ins;
-alter table nfiesta_test.t_available_datasets enable trigger trg__available_datasets__upd;
+
+alter table nfiesta_test.t_available_datasets enable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__del;
+alter table nfiesta_test.t_available_datasets enable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__ins;
+alter table nfiesta_test.t_available_datasets enable trigger trg__t_available_datasets__refresh_t_additivity_set_plot__upd;
+alter table nfiesta_test.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del;
+alter table nfiesta_test.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins;
+alter table nfiesta_test.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd;
 
 -------------------------------------------------------------------------TEST DATA MANIPULATION--------------------------------------------------------
 delete from nfiesta_test.t_target_data where id = 3;
@@ -236,6 +254,24 @@ values (8155, 0.5, 36, now(), true),
 insert into nfiesta_test.t_target_data (plot, value, available_datasets, value_inserted, is_latest) 
 values (8155, 0.5, 36, now(), true), 
 (8155, 0.5, 35, now(), true);
+
+---
+
+alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__del;
+delete from nfiesta_test.t_auxiliary_data
+where plot = 8995 
+and available_datasets in (select id from nfiesta_test.t_available_datasets where panel = 3 and reference_year_set is null and variable in (13, 14));
+alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__del;
+
+insert into nfiesta_test.t_auxiliary_data (plot, value, available_datasets, value_inserted, is_latest) 
+values (8995, 0.7, 41, now(), true), 
+(8995, 0.31, 42, now(), true);
+
+alter table nfiesta_test.t_auxiliary_data disable trigger trg__auxiliary_data__ins;
+insert into nfiesta_test.t_auxiliary_data (plot, value, available_datasets, value_inserted, is_latest) 
+values (8995, 0.5, 41, now(), true), 
+(8995, 0.5, 42, now(), true);
+alter table nfiesta_test.t_auxiliary_data enable trigger trg__auxiliary_data__ins;
 
 ----------------
 
@@ -277,8 +313,8 @@ values
 (14, 17, 10);
 
 --select * from nfiesta_test.t_available_datasets order by variable;
-insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, last_change) 
-values (3,3,16, now());
+insert into nfiesta_test.t_available_datasets (panel, reference_year_set, variable, ldsity_threshold, last_change) 
+values (3,3,16, 0.0000000001, now());
 
 -------------------------------------------------PLOT 9120
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__pr_upd;
@@ -308,7 +344,10 @@ alter table nfiesta_test.t_target_data enable trigger trg__target_data__ch_upd;
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__upd;
 
 with w_fnres as (
-	select nfiesta_test.fn_add_plot_target_attr((select array_agg(id order by id) from nfiesta_test.t_variable)) as res
+	select
+        	nfiesta_test.fn_add_plot_target_attr(node, edges, panel, reference_year_set) as res
+	from
+        	(select distinct panel, reference_year_set, node, edges from nfiesta_test.v_variable_hierarchy_plot_deprecated) as foo
 )
 select plot, reference_year_set,
 	variable, round(ldsity::numeric, 10) as ldsity,

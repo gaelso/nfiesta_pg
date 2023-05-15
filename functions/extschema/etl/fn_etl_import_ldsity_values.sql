@@ -12,14 +12,13 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_import_ldsity_values(json, double precision)
+-- Function: @extschema@.fn_etl_import_ldsity_values(json)
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_import_ldsity_values(json, double precision) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_import_ldsity_values(json) CASCADE;
 
 create or replace function @extschema@.fn_etl_import_ldsity_values
 (
-	_available_datasets_and_ldsity_values json,
-	_threshold double precision default 0.000001
+	_available_datasets_and_ldsity_values json
 )
 returns text
 as
@@ -63,6 +62,8 @@ declare
 		_res_ttd								text;
 		_res_tad								text;
 		_res									text;
+		_check_ldsity_threshold					integer;
+		_check_ldsity_threshold_unique			integer;
 begin
 		if _available_datasets_and_ldsity_values is null
 		then
@@ -617,6 +618,24 @@ begin
 			end if;
 		end loop;
 		---------------------------------------------------------------------------------
+		-- check NOT NULL of ldsity_threshold [element "available_datasets"] --
+		with
+		w1 as	(
+				select json_array_elements((_available_datasets_and_ldsity_values->>'available_datasets')::json) as s
+				)
+		,w2 as	(
+				select
+						(s->>'ldsity_threshold')::double precision as ldsity_threshold
+				from w1
+				)
+		select count(w2.*) from w2 where w2.ldsity_threshold is null
+		into _check_ldsity_threshold;
+
+		if _check_ldsity_threshold > 0
+		then
+			raise exception 'Error 13: fn_etl_import_ldsity_values: In element "available_datasets->>ldsity_threshold" is NULL"!';
+		end if;
+		---------------------------------------------------------------------------------
 		---------------------------------------------------------------------------------
 		-- get count of records in input JSON in part ldsity_values
 		with
@@ -716,7 +735,7 @@ begin
 		-- check records
 		if _check_count_records_input_json is distinct from _check_count_records_after_inner_join
 		then
-				raise exception 'Error 13: fn_etl_import_ldsity_values: Composite key in input JSON elements is not compatible with SDESIGN on target DB!';
+				raise exception 'Error 14: fn_etl_import_ldsity_values: Composite key in input JSON elements is not compatible with SDESIGN on target DB!';
 		end if;
 		---------------------------------------------------------------------------------
 		---------------------------------------------------------------------------------
@@ -736,7 +755,8 @@ begin
 						(s->>'cluster_configuration')::varchar		as cluster_configuration,
 						(s->>'inventory_campaign')::varchar			as inventory_campaign,
 						(s->>'sub_population_category')::integer	as sub_population_category,
-						(s->>'area_domain_category')::integer		as area_domain_category
+						(s->>'area_domain_category')::integer		as area_domain_category,
+						(s->>'ldsity_threshold')::double precision	as ldsity_threshold
 				from w1
 				)
 		,w3 as	(
@@ -811,18 +831,52 @@ begin
 						w4.target_variable,
 						w4.t_panel__id as panel,
 						w4.t_reference_year_set__id as reference_year_set,
-						w5.id as variable
+						w5.id as variable,
+						w4.ldsity_threshold
 				from
 						w4 inner join w5 on (w4.sub_population_category = w5.sub_population_category and w4.area_domain_category = w5.area_domain_category)
 				)
-		,w7 as	(
-				select distinct w6.panel, w6.reference_year_set, w6.variable from w6
+		,w7 as	(-- new records for insert without ldsity_threshold
+				select w6.panel, w6.reference_year_set, w6.variable from w6
 				except
 				select panel, reference_year_set, variable from @extschema@.t_available_datasets
+				--where variable in (select w6.variable from w6))
 				)
-		insert into @extschema@.t_available_datasets(panel,reference_year_set,variable,last_change)
-		select w7.panel, w7.reference_year_set, w7.variable, now() from w7
-		order by w7.panel, w7.reference_year_set, w7.variable;
+		,w8 as	(-- recods for update without ldsity_threshold
+				select w6.panel, w6.reference_year_set, w6.variable from w6
+				except
+				select w7.panel, w7.reference_year_set, w7.variable from w7
+				)
+		,w9 as	(
+				-- new records for insert with ldsity_threshold
+				select w6.* from w6 inner join w7
+				on w6.panel = w7.panel
+				and w6.reference_year_set = w7.reference_year_set
+				and w6.variable = w7.variable
+				)
+		,w10 as	(
+				-- records for update with ldsity_threshold
+				select w6.* from w6 inner join w8
+				on w6.panel = w8.panel
+				and w6.reference_year_set = w8.reference_year_set
+				and w6.variable = w8.variable
+				)
+		,w11 as	(
+				update @extschema@.t_available_datasets
+				set
+					ldsity_threshold = w10.ldsity_threshold
+				from
+					w10
+				where
+					w10.panel = t_available_datasets.panel
+				and
+					w10.reference_year_set = t_available_datasets.reference_year_set
+				and
+					w10.variable = t_available_datasets.variable
+				)
+		insert into @extschema@.t_available_datasets(panel,reference_year_set,variable,ldsity_threshold,last_change)
+		select w9.panel, w9.reference_year_set, w9.variable, w9.ldsity_threshold, now() from w9
+		order by w9.panel, w9.reference_year_set, w9.variable;
 		---------------------------------------------------------------------------------
 		---------------------------------------------------------------------------------
 		-- INSERT ldsity values INTO t_target_data table
@@ -926,8 +980,13 @@ begin
 				select distinct w6.target_variable, w6.plot, w6.panel, w6.value, w6.reference_year_set, w6.variable from w6
 				)
 		,w10 as	(
-				select w7.*, tad.id as available_datasets
-				from w7 inner join @extschema@.t_available_datasets as tad
+				select
+						w7.*,
+						tad.id as available_datasets,
+						tad.ldsity_threshold
+				from
+						w7
+						inner join @extschema@.t_available_datasets as tad
 				on	(
 					w7.panel = tad.panel and
 					w7.reference_year_set = tad.reference_year_set and
@@ -968,18 +1027,18 @@ begin
 										when ttd.value = 0.0 and w10.value is distinct from 0.0
 												then
 													case
-														when (abs(1 - (ttd.value / w10.value)) * 100.0) <= _threshold then true
+														when (abs(1 - (ttd.value / w10.value)) * 100.0) <= w10.ldsity_threshold then true
 														else false
 													end
 										when ttd.value is distinct from 0.0 and w10.value = 0.0
 												then
 													case
-														when (abs(1 - (w10.value / ttd.value)) * 100.0) <= _threshold then true
+														when (abs(1 - (w10.value / ttd.value)) * 100.0) <= w10.ldsity_threshold then true
 														else false
 													end
 										else
 											case
-												when (abs(1 - (ttd.value / w10.value)) * 100.0) <= _threshold then true
+												when (abs(1 - (ttd.value / w10.value)) * 100.0) <= w10.ldsity_threshold then true
 												else false
 											end
 									end									
@@ -1035,7 +1094,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_import_ldsity_values(json, double precision) IS
+comment on function @extschema@.fn_etl_import_ldsity_values(json) IS
 'The function for the specified list of input arguments inserts data into the t_available_datasets table and inserts data into the t_target_data table (aggregated local density at the plot level).';
 
-grant execute on function @extschema@.fn_etl_import_ldsity_values(json, double precision) to public;
+grant execute on function @extschema@.fn_etl_import_ldsity_values(json) to public;
