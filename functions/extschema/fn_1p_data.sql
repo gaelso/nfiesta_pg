@@ -37,8 +37,8 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_1p_data(
 	pix double precision,
 	sweight double precision,
 	DELTA_T__G_beta double precision,
-	nb_sampling_units integer, 
-	sweight_strata_sum double precision, 
+	nb_sampling_units integer,
+	sweight_strata_sum double precision,
 	lambda_d_plus double precision
 ) AS
 $BODY$
@@ -59,7 +59,7 @@ w_ldsity_plot AS MATERIALIZED (
 		t_cluster.id as cluster,
 		t_panel_refyearset_group.reference_year_set,
 		t_panel_refyearset_group.panel,
-		cm_cluster2panel_mapping.sampling_weight,
+		cm_cluster2panel_mapping.sampling_weight_ha as sampling_weight,
 		t_total_estimate_conf.variable as attribute,
 		plots_per_cluster,
 		true AS plot_is_in_cell,
@@ -76,11 +76,11 @@ w_ldsity_plot AS MATERIALIZED (
 	inner join sdesign.t_cluster_configuration ON (t_panel.cluster_configuration = t_cluster_configuration.id
 											and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
 	inner join sdesign.t_stratum ON t_panel.stratum = t_stratum.id
-	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell 
+	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell
 											and cm_plot2cell_mapping.plot = f_p_plot.gid)
 	left join (	select 
-				plot, reference_year_set, variable, value, is_latest 
-			from @extschema@.t_target_data 
+				plot, reference_year_set, variable, value, is_latest
+			from @extschema@.t_target_data
 			inner join @extschema@.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
 		) as tdads on (
 			f_p_plot.gid = tdads.plot and
@@ -114,9 +114,9 @@ w_ldsity_plot AS MATERIALIZED (
 		t.conf_id,
 		t_panel.stratum,
 		case when t_cluster_configuration.cluster_design then
-			t_stratum.buffered_area_m2/10000
+			t_stratum.frame_area_ha
 		else
-			t_stratum.area_m2/10000
+			t_stratum.area_ha
 		end as lambda_d_plus,
 		sum(t_panel.cluster_count) as nb_sampling_units,
 		sum(t_panel.sweight_panel_sum) as sweight_strata_sum

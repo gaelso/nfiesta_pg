@@ -53,7 +53,7 @@ BEGIN
 			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 			array_agg(cluster order by cluster) as cids,
 			array_agg(ldsity_d order by cluster) as ldsitys,
-			array_agg(sweight order by cluster) as sweights
+			array_agg(sweight * (lambda_d_plus / sweight_strata_sum) order by cluster) as sweights
 		FROM
 			w_data__nom
 			where ldsity_d != 0.0
@@ -83,7 +83,7 @@ BEGIN
 			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 			array_agg(cluster order by cluster) as cids,
 			array_agg(ldsity_d order by cluster) as ldsitys,
-			array_agg(sweight order by cluster) as sweights
+			array_agg(sweight * (lambda_d_plus / sweight_strata_sum) order by cluster) as sweights
 		FROM
 			w_data__denom
 			where ldsity_d != 0.0

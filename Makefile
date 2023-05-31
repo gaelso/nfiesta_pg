@@ -123,7 +123,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.1.7--3.1.8.sql \
 	nfiesta--3.1.8--3.1.9.sql \
 	nfiesta--3.1.9--3.2.0.sql \
-	nfiesta--3.2.0--3.2.1.sql
+	nfiesta--3.2.0--3.2.1.sql \
+	nfiesta--3.2.1--3.2.2.sql
 
 REGRESS = install_test so_version fn_inverse
 
@@ -200,7 +201,7 @@ purge-db:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;"
 
 purge:
-	rm -rf /usr/share/postgresql/12/extension/nfiesta.control /usr/share/postgresql/12/nfiesta_pg_dir 
+	rm -rf /usr/share/postgresql/12/extension/nfiesta.control /usr/share/postgresql/12/nfiesta_pg_dir
 
 # postgres build stuff
 PG_CONFIG = pg_config
