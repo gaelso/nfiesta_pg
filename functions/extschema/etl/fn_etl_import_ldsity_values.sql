@@ -314,7 +314,7 @@ begin
 				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
 				(select tss.id from sdesign.t_strata_set as tss where tss.country = 
 				(select cc.id from sdesign.c_country as cc where cc.label = _country_ad))))))
-				and tic.inventory = _inventory_campaigns_ad[i]
+				and tic.inventory_campaign = _inventory_campaigns_ad[i]
 				)
 			then
 				raise exception 'Error 08a: fn_etl_import_ldsity_values: Some of input JSON element "inventory_campaign = %" in element "available_datasets" is not present in table sdesign.t_inventory_campaign for input JSON element "country = %"!',_inventory_campaigns_ad[i], _country_ad;
@@ -339,7 +339,7 @@ begin
 				(select ts.id from sdesign.t_stratum as ts where ts.strata_set in
 				(select tss.id from sdesign.t_strata_set as tss where tss.country = 
 				(select cc.id from sdesign.c_country as cc where cc.label = _country))))))
-				and tic.inventory = _inventory_campaigns[i]
+				and tic.inventory_campaign = _inventory_campaigns[i]
 				)
 			then
 				raise exception 'Error 08b: fn_etl_import_ldsity_values: Some of input JSON element "inventory_campaign = %" in element "ldsity_values" is not present in table sdesign.t_inventory_campaign for input JSON element "country = %"!',_inventory_campaigns[i], _country;
@@ -697,7 +697,7 @@ begin
 						t_reference_year_set.id as t_reference_year_set__id,
 						t_reference_year_set.reference_year_set as t_reference_year_set__reference_year_set,
 						t_inventory_campaign.id as t_inventory_campaign__id,
-						t_inventory_campaign.inventory as t_inventory_campaign__inventory
+						t_inventory_campaign.inventory_campaign as t_inventory_campaign__inventory
 				from
 							sdesign.cm_refyearset2panel_mapping
 				inner join	sdesign.t_panel on t_panel.id = cm_refyearset2panel_mapping.panel
@@ -783,7 +783,7 @@ begin
 								t_reference_year_set.id as t_reference_year_set__id,
 								t_reference_year_set.reference_year_set as t_reference_year_set__reference_year_set,
 								t_inventory_campaign.id as t_inventory_campaign__id,
-								t_inventory_campaign.inventory as t_inventory_campaign__inventory
+								t_inventory_campaign.inventory_campaign as t_inventory_campaign__inventory
 						from
 									sdesign.cm_refyearset2panel_mapping
 						inner join	sdesign.t_panel on t_panel.id = cm_refyearset2panel_mapping.panel
@@ -920,7 +920,7 @@ begin
 						t_reference_year_set.id as t_reference_year_set__id,
 						t_reference_year_set.reference_year_set as t_reference_year_set__reference_year_set,
 						t_inventory_campaign.id as t_inventory_campaign__id,
-						t_inventory_campaign.inventory as t_inventory_campaign__inventory
+						t_inventory_campaign.inventory_campaign as t_inventory_campaign__inventory
 				from
 							sdesign.cm_refyearset2panel_mapping
 				inner join	sdesign.t_panel on t_panel.id = cm_refyearset2panel_mapping.panel
