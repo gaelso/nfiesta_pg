@@ -8,6 +8,8 @@ test1:
   script:
     # run provision script
     - git config --global --add safe.directory $(pwd)
+    - git config --global --add safe.directory /builds/nfiesta/nfiesta_pg/deps/nfiesta_htc
+    - git config --global --add safe.directory /builds/nfiesta/nfiesta_pg/deps/nfiesta_sdesign
     - bash provision.sh
   artifacts:
     when: on_failure
