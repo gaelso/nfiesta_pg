@@ -40,7 +40,7 @@ CREATE FOREIGN TABLE csv.estimation_cell (
 	estimation_cell		integer				not null,
 	stratum_geometry	text				not null
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 insert into nfiesta_test.f_a_cell(estimation_cell, geom)
 select
@@ -100,7 +100,7 @@ CREATE FOREIGN TABLE csv.estimation_cell_hierarchy (
 	cell		integer		not null,
 	cell_superior	integer		not null
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_superior)
 select
