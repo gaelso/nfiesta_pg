@@ -384,7 +384,7 @@ CREATE FOREIGN TABLE csv.plot_cell_associations (
 	estimation_cell			character varying(20)		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta_test.cm_plot2cell_mapping (plot, estimation_cell);
 ALTER TABLE nfiesta_test.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
@@ -427,7 +427,7 @@ CREATE FOREIGN TABLE csv.variable_hierarchy (
 	area_domain_category		integer,
 	sub_population_category		integer
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 with w_data as (
 	select
@@ -468,7 +468,7 @@ CREATE FOREIGN TABLE csv.available_datasets (
 	auxiliary_variable_category	integer,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, ldsity_threshold, last_change)
 SELECT
@@ -511,7 +511,7 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 with w_data as (
 	select
@@ -559,7 +559,7 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 with w_data as (
 	select

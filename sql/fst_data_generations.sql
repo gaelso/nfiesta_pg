@@ -39,7 +39,7 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included
@@ -183,7 +183,7 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included
