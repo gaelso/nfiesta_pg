@@ -16,12 +16,12 @@ plot_target_data.csv
 variable_hierarchy.csv*/
 
 CREATE OR REPLACE TEMPORARY VIEW v_estimation_cell AS (
-	select 
+	select
 		estimation_cell,
 		st_asewkt(geom) as estimation_cell_geometry
-	from nfiesta_test.f_a_cell 
+	from nfiesta_test.f_a_cell
 	order by gid
-); 
+);
 
 \set afile :srcdir '/sql/csv/estimation_cell.csv'
 COPY (SELECT * FROM v_estimation_cell) TO STDOUT DELIMITER ',' CSV HEADER \g :afile
@@ -47,7 +47,7 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 	inner join nfiesta_test.cm_plot2cell_mapping ON cm_plot2cell_mapping.plot = f_p_plot.gid
 	inner join nfiesta_test.c_estimation_cell ON c_estimation_cell.id = cm_plot2cell_mapping.estimation_cell
 	inner join nfiesta_test.c_estimation_cell_collection ON c_estimation_cell_collection.id = c_estimation_cell.estimation_cell_collection
-	order by c_country.id, strata_set, stratum, panel, t_cluster.cluster, f_p_plot.plot, c_estimation_cell_collection.id, c_estimation_cell.id); 
+	order by c_country.id, strata_set, stratum, panel, t_cluster.cluster, f_p_plot.plot, c_estimation_cell_collection.id, c_estimation_cell.id);
 
 \set afile :srcdir '/sql/csv/plot_cell_associations.csv'
 COPY (SELECT * FROM v_plot_cell_associations) TO STDOUT DELIMITER ',' CSV HEADER \g :afile
@@ -57,14 +57,14 @@ CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 		c_country.id AS country,
 		t_strata_set.strata_set,
 		t_stratum.stratum,
-		t2.panel, 
-		t4.reference_year_set, 
-		t3.target_variable, 
+		t2.panel,
+		t4.reference_year_set,
+		t3.target_variable,
 		t5.sub_population,
-		t3.sub_population_category, 
+		t3.sub_population_category,
 		t6.area_domain,
 		t3.area_domain_category,
-		t7.auxiliary_variable, 
+		t7.auxiliary_variable,
 		t3.auxiliary_variable_category,
 		NULL::text AS comment	
 	FROM
@@ -85,7 +85,7 @@ CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 	INNER JOIN sdesign.t_strata_set ON t_strata_set.id = t_stratum.strata_set
 	INNER JOIN sdesign.c_country ON c_country.id = t_strata_set.country
 	ORDER BY
-		c_country.id, t_strata_set.strata_set, t_stratum.stratum, t2.panel, t4.reference_year_set, t3.target_variable, t5.sub_population, 
+		c_country.id, t_strata_set.strata_set, t_stratum.stratum, t2.panel, t4.reference_year_set, t3.target_variable, t5.sub_population,
 		t3.sub_population_category, t6.area_domain, t3.area_domain_category, t7.auxiliary_variable, t3.auxiliary_variable_category
 );
 
@@ -140,8 +140,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 		inner join 	nfiesta_test.t_available_datasets as t2 on (t1.available_datasets = t2.id)
 		WHERE 	is_latest
 	)
-	SELECT	t7.country, t7.strata_set, t6.stratum, t5.panel, t3.cluster, t2.plot, 
-		t10.target_variable, t9.reference_year_set, t11.sub_population, t11.id AS sub_population_category, t12.area_domain, t12.id AS area_domain_category, 
+	SELECT	t7.country, t7.strata_set, t6.stratum, t5.panel, t3.cluster, t2.plot,
+		t10.target_variable, t9.reference_year_set, t11.sub_population, t11.id AS sub_population_category, t12.area_domain, t12.id AS area_domain_category,
 		coalesce(t1.value,0) AS value, NULL::text AS comment
 	FROM	sdesign.f_p_plot AS t2
 	INNER JOIN
@@ -179,7 +179,7 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 	LEFT JOIN
 		nfiesta_test.c_area_domain_category AS t12
 	ON	t10.area_domain_category = t12.id
-	ORDER BY country, strata_set, stratum, panel, 
+	ORDER BY country, strata_set, stratum, panel,
 		cluster, plot, target_variable, reference_year_set, sub_population_category, area_domain_category);
 
 \set afile :srcdir '/sql/csv/plot_target_data.csv'
@@ -191,10 +191,10 @@ COPY (SELECT * FROM v_plot_target_data) TO STDOUT DELIMITER ',' CSV HEADER \g :a
 
 CREATE OR REPLACE TEMPORARY VIEW v_variable_hierarchy AS (
 SELECT
-	t2.target_variable, 
-	t2.area_domain_category AS area_domain_category_sup, 
-	t2.sub_population_category AS sub_population_category_sup, 
-	t3.area_domain_category, 
+	t2.target_variable,
+	t2.area_domain_category AS area_domain_category_sup,
+	t2.sub_population_category AS sub_population_category_sup,
+	t3.area_domain_category,
 	t3.sub_population_category
 FROM
 	nfiesta_test.t_variable_hierarchy AS t1
