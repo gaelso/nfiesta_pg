@@ -34,8 +34,8 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 		t_panel.panel,
 		t_cluster.cluster,
 		f_p_plot.plot,
-		c_estimation_cell_collection.label as estimation_cell_collection,
-		c_estimation_cell.label as estimation_cell,
+		c_estimation_cell_collection.label as cell_collection,
+		c_estimation_cell.label as cell,
 		NULL::text as comment
 	from sdesign.f_p_plot
 	inner join sdesign.t_cluster ON t_cluster.id = f_p_plot.cluster

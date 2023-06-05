@@ -1,4 +1,4 @@
-country;strata_set;stratum;panel;cluster;plot;estimation_cell_collection;estimation_cell;comment
+country;strata_set;stratum;panel;cluster;plot;cell_collection;cell;comment
 1;CM border;NFRD12;NFRD12- 2plots;1108029;11080291;NFR;NFR33;
 1;CM border;NFRD12;NFRD12- 2plots;1108029;11080291;INSPIRE 50x50km;50kmE470N285;
 1;CM border;NFRD12;NFRD12- 2plots;1108029;11080291;INSPIRE 25x25km;25kmE4700N2875;

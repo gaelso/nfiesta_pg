@@ -199,8 +199,8 @@ CREATE FOREIGN TABLE csv.plot_cell_associations (
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
-	estimation_cell_collection 	character varying(20)		not null,
-	estimation_cell			character varying(20)		not null,
+	cell_collection			character varying(20)		not null,
+	cell				character varying(20)		not null,
 	comment				text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
@@ -208,9 +208,9 @@ CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta_tes
 ALTER TABLE nfiesta_test.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
 NOTICE:  ALTER TABLE / ADD CONSTRAINT USING INDEX will rename index "cm_plot2cell_mapping_plot_estimation_cell_idx" to "cm_plot2cell_mapping__unique_estimation_cell"
 with w_dist_associations as (
-	select country, cluster, plot, estimation_cell
+	select country, cluster, plot, cell as estimation_cell
 	from csv.plot_cell_associations
-	group by country, cluster, plot, estimation_cell
+	group by country, cluster, plot, cell
 )
 insert into nfiesta_test.cm_plot2cell_mapping(plot, estimation_cell)
 select
