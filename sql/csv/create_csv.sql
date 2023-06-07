@@ -28,7 +28,7 @@ COPY (SELECT * FROM v_estimation_cell) TO STDOUT DELIMITER ';' CSV HEADER \g :af
 
 CREATE OR REPLACE TEMPORARY VIEW v_plot_cell_associations AS (
 	select
-		c_country.id as country,
+		c_country.label as country,
 		t_strata_set.strata_set,
 		t_stratum.stratum,
 		t_panel.panel,
