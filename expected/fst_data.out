@@ -307,6 +307,7 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
+	tile				character varying(20),
 	auxiliary_variable		integer				not null,
 	auxiliary_variable_category	integer				not null,
 	value				double precision		not null,
