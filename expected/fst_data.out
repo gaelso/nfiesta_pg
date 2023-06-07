@@ -343,13 +343,14 @@ from w_data;
 \set afile :srcdir '/sql/csv/plot_target_data_before.csv'
 CREATE FOREIGN TABLE csv.plot_target_data (
 	country				integer				not null,
+	inventory_campaign		character varying(20)		not null,
+	reference_year_set		character varying(20)		not null,
 	strata_set			character varying(20)		not null,
 	stratum				character varying(20)		not null,
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
 	target_variable			integer				not null,
-	reference_year_set		character varying(20)		not null,
 	sub_population			integer				not null,
 	sub_population_category		integer				not null,
 	area_domain			integer				not null,
@@ -362,7 +363,14 @@ with w_data as (
 	select
 		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
 		value,
-		(select id as reference_year_set from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
+		(	select
+				t_reference_year_set.id as reference_year_set
+			from sdesign.t_reference_year_set
+			join sdesign.t_inventory_campaign on (t_reference_year_set.inventory_campaign = t_inventory_campaign.id)
+			where
+				t_reference_year_set.reference_year_set = plot_target_data.reference_year_set and
+				t_inventory_campaign.inventory_campaign = plot_target_data.inventory_campaign
+		),
 		(select id as variable from
 			(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
 			where (
