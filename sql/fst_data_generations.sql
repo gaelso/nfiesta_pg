@@ -25,13 +25,14 @@ DROP FOREIGN TABLE csv.plot_target_data;
 \set afile :srcdir '/sql/csv/plot_target_data.csv'
 CREATE FOREIGN TABLE csv.plot_target_data (
 	country				integer				not null,
+	inventory_campaign		character varying(20)		not null,
+	reference_year_set		character varying(20)		not null,
 	strata_set			character varying(20)		not null,
 	stratum				character varying(20)		not null,
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
 	target_variable			integer				not null,
-	reference_year_set		character varying(20)		not null,
 	sub_population			integer				not null,
 	sub_population_category		integer				not null,
 	area_domain			integer				not null,
@@ -178,6 +179,7 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
+	tile				character varying(20),
 	auxiliary_variable		integer				not null,
 	auxiliary_variable_category	integer				not null,
 	value				double precision		not null,
