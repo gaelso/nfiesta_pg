@@ -102,15 +102,15 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_auxiliary_data AS (
 		WHERE 	is_latest
 	)
 	select
-		c_country.id as country,
+		c_country.label as country,
 		t_strata_set.strata_set,
 		t_stratum.stratum,
 		t_panel.panel,
 		t_cluster.cluster,
 		f_p_plot.plot,
 		NULL as tile,
-		c_auxiliary_variable.id AS auxiliary_variable,
-		c_auxiliary_variable_category.id AS auxiliary_variable_category,
+		c_auxiliary_variable.label AS auxiliary_variable,
+		c_auxiliary_variable_category.label AS auxiliary_variable_category,
 		coalesce(t_auxiliary_data.value,0) as value,
 		NULL::text as comment
 	from sdesign.f_p_plot

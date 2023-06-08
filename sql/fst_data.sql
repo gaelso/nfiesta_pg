@@ -523,15 +523,15 @@ FROM csv.available_datasets;
 
 \set afile :srcdir '/sql/csv/plot_auxiliary_data_before.csv'
 CREATE FOREIGN TABLE csv.plot_auxiliary_data (
-	country				integer				not null,
+	country				character varying(20)		not null,
 	strata_set			character varying(20)		not null,
 	stratum				character varying(20)		not null,
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
 	tile				character varying(20),
-	auxiliary_variable		integer				not null,
-	auxiliary_variable_category	integer				not null,
+	auxiliary_variable		character varying(20)		not null,
+	auxiliary_variable_category	character varying(20)		not null,
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
@@ -539,16 +539,35 @@ OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 with w_data as (
 	select
-		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
-		value,
-		(	select
-				id as variable
-			from (select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is not null) as t_variable
-			where plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category
-		),
-		(select id as panel from sdesign.t_panel where t_panel.panel= plot_auxiliary_data.panel)
-	from csv.plot_auxiliary_data
-	where value != 0
+		f_p_plot.gid	as plot,
+		t_panel.id 	as panel,
+		t_variable.id 	as variable,
+		t.value
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	join sdesign.cm_cluster2panel_mapping 		on cm_cluster2panel_mapping.panel = t_panel.id
+	join sdesign.t_cluster 				on t_cluster.id = cm_cluster2panel_mapping.cluster
+	join sdesign.f_p_plot 				on f_p_plot.cluster = t_cluster.id
+	join sdesign.t_cluster_configuration 		on t_cluster_configuration.id = t_panel.cluster_configuration
+	join sdesign.cm_plot2cluster_config_mapping 	on (
+		cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id and
+		cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+	----------------------------------------
+	join csv.plot_auxiliary_data as t		on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel and
+		t_cluster.cluster = t.cluster and
+		f_p_plot.plot = t.plot)
+	----------------------------------------
+	join nfiesta_test.c_auxiliary_variable		on (c_auxiliary_variable.label = t.auxiliary_variable)
+	join nfiesta_test.c_auxiliary_variable_category	on (
+		c_auxiliary_variable_category.auxiliary_variable = c_auxiliary_variable.id and
+		c_auxiliary_variable_category.label = t.auxiliary_variable_category)
+	join nfiesta_test.t_variable on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
 )
 insert into nfiesta_test.t_auxiliary_data(plot, available_datasets, value)
 select
@@ -560,7 +579,8 @@ select
 		and t_available_datasets.variable = w_data.variable
 	),
 	value
-from w_data;
+from w_data
+where value != 0;
 
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
