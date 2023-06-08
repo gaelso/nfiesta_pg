@@ -142,7 +142,7 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 		WHERE 	is_latest
 	)
 	SELECT
-		t7.country,
+		c_country.label			as country,
 		t_inventory_campaign.inventory_campaign,
 		t9.reference_year_set,
 		t7.strata_set,
@@ -150,12 +150,12 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 		t5.panel,
 		t3.cluster,
 		t2.plot,
-		t10.target_variable,
-		t11.sub_population,
-		t11.id AS sub_population_category,
-		t12.area_domain,
-		t12.id AS area_domain_category,
-		coalesce(t1.value,0) AS value,
+		c_target_variable.metadata->'en'->'indicator'->>'label'	as target_variable,
+		c_sub_population.label		as sub_population,
+		t11.label			AS sub_population_category,
+		c_area_domain.label		as area_domain,
+		t12.label			AS area_domain_category,
+		coalesce(t1.value,0)		AS value,
 		NULL::text AS comment
 	FROM	sdesign.f_p_plot 				AS t2
 	INNER JOIN sdesign.t_cluster 				AS t3 	ON	t2.cluster = t3.id
@@ -163,13 +163,17 @@ CREATE OR REPLACE TEMPORARY VIEW v_plot_target_data AS (
 	INNER JOIN sdesign.t_panel 				AS t5 	ON	t4.panel = t5.id
 	INNER JOIN sdesign.t_stratum 				AS t6	ON	t5.stratum = t6.id
 	INNER JOIN sdesign.t_strata_set 			AS t7	ON	t6.strata_set = t7.id
+	inner join sdesign.c_country 					ON 	c_country.id = t7.country
 	INNER JOIN nfiesta_test.t_available_datasets 		AS t8	ON	t5.id = t8.panel
 	INNER JOIN sdesign.t_reference_year_set 		AS t9	ON	t8.reference_year_set = t9.id
 	inner join sdesign.t_inventory_campaign				on	t9.inventory_campaign = t_inventory_campaign.id
 	LEFT JOIN w_indb 					AS t1	ON	t1.plot = t2.gid AND t8.variable = t1.variable AND t9.id = t1.reference_year_set
 	INNER JOIN nfiesta_test.t_variable 			AS t10	ON	t8.variable = t10.id
+	LEFT JOIN nfiesta_test.c_target_variable			ON 	t10.target_variable = c_target_variable.id
 	LEFT JOIN nfiesta_test.c_sub_population_category 	AS t11	ON 	t10.sub_population_category = t11.id
+	LEFT JOIN nfiesta_test.c_sub_population				ON 	t11.sub_population = c_sub_population.id
 	LEFT JOIN nfiesta_test.c_area_domain_category 		AS t12	ON	t10.area_domain_category = t12.id
+	LEFT JOIN nfiesta_test.c_area_domain				ON 	t12.area_domain = c_area_domain.id
 	ORDER BY country, strata_set, stratum, panel, cluster, plot, target_variable, reference_year_set, sub_population_category, area_domain_category
 );
 
