@@ -210,7 +210,7 @@ NOTICE:  ALTER TABLE / ADD CONSTRAINT USING INDEX will rename index "cm_plot2cel
 with w_data as (
 	select
 		f_p_plot.gid,
-		w_cells.id
+		c_estimation_cell.id
 	from sdesign.c_country
 	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
 	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
@@ -222,23 +222,19 @@ with w_data as (
 	join sdesign.cm_plot2cluster_config_mapping 	on (
 		cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id and
 		cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
-	join csv.plot_cell_associations 		on (
-		c_country.label = plot_cell_associations.country and
-		t_strata_set.strata_set = plot_cell_associations.strata_set and
-		t_stratum.stratum = plot_cell_associations.stratum and
-		t_panel.panel = plot_cell_associations.panel and
-		t_cluster.cluster = plot_cell_associations.cluster and
-		f_p_plot.plot = plot_cell_associations.plot
-	)
-	, lateral (
-		select
-			c_estimation_cell.id
-		from nfiesta_test.c_estimation_cell
-		join nfiesta_test.c_estimation_cell_collection on (c_estimation_cell.estimation_cell_collection = c_estimation_cell_collection.id)
-		where
-			c_estimation_cell_collection.label = plot_cell_associations.cell_collection and
-			c_estimation_cell.label = plot_cell_associations.cell
-		) as w_cells
+	----------------------------------------
+	join csv.plot_cell_associations as t		on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel and
+		t_cluster.cluster = t.cluster and
+		f_p_plot.plot = t.plot)
+	----------------------------------------
+	join nfiesta_test.c_estimation_cell		on (c_estimation_cell.label = t.cell)
+	join nfiesta_test.c_estimation_cell_collection 	on (
+		c_estimation_cell.estimation_cell_collection = c_estimation_cell_collection.id and
+		c_estimation_cell_collection.label = t.cell_collection)
 )
 insert into nfiesta_test.cm_plot2cell_mapping(plot, estimation_cell)
 select
