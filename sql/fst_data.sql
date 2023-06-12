@@ -608,10 +608,10 @@ OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
 with w_data as (
 	select
-		f_p_plot.gid	as plot,
-		t_panel.id 	as panel,
-		t_variable.id 	as variable,
-		t_reference_year_set.id as reference_year_set,
+		f_p_plot.gid		as plot,
+		t_panel.id 		as panel,
+		t_variable.id 		as variable,
+		t_reference_year_set.id	as reference_year_set,
 		t.value
 	from sdesign.c_country
 	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id

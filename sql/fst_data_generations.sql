@@ -24,7 +24,7 @@ DROP FOREIGN TABLE csv.plot_target_data;
 
 \set afile :srcdir '/sql/csv/plot_target_data.csv'
 CREATE FOREIGN TABLE csv.plot_target_data (
-	country				integer				not null,
+	country				character varying(20)		not null,
 	inventory_campaign		character varying(20)		not null,
 	reference_year_set		character varying(20)		not null,
 	strata_set			character varying(20)		not null,
@@ -32,11 +32,11 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
-	target_variable			integer				not null,
-	sub_population			integer				not null,
-	sub_population_category		integer				not null,
-	area_domain			integer				not null,
-	area_domain_category		integer				not null,
+	target_variable			character varying(20)		not null,
+	sub_population			character varying(20)		not null,
+	sub_population_category		character varying(20)		not null,
+	area_domain			character varying(20)		not null,
+	area_domain_category		character varying(20)		not null,
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
@@ -52,22 +52,49 @@ WITH w_existing AS (
 , w_data AS (
 	-- newly imported csv
 	select
-		(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot) AS plot,
-		value,
-		(select id from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set) AS reference_year_set,
-		(select id from
-			(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
-			where (
-			plot_target_data.target_variable = t_variable.target_variable and
-			case when (t_variable.sub_population_category is not null) then
-				plot_target_data.sub_population_category = t_variable.sub_population_category
-			else plot_target_data.sub_population_category is null end and
-			case when (t_variable.area_domain_category is not null) then
-				plot_target_data.area_domain_category = t_variable.area_domain_category
-			else plot_target_data.area_domain_category is null end
-			)) AS variable,
-		(select id as panel from sdesign.t_panel where t_panel.panel= plot_target_data.panel)
-	from csv.plot_target_data
+		f_p_plot.gid		as plot,
+		t_panel.id 		as panel,
+		t_variable.id 		as variable,
+		t_reference_year_set.id	as reference_year_set,
+		t.value
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	join sdesign.cm_cluster2panel_mapping 		on cm_cluster2panel_mapping.panel = t_panel.id
+	join sdesign.t_cluster 				on t_cluster.id = cm_cluster2panel_mapping.cluster
+	join sdesign.f_p_plot 				on f_p_plot.cluster = t_cluster.id
+	join sdesign.t_cluster_configuration 		on t_cluster_configuration.id = t_panel.cluster_configuration
+	join sdesign.cm_plot2cluster_config_mapping 	on (
+		cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id and
+		cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+	join sdesign.cm_refyearset2panel_mapping	on cm_refyearset2panel_mapping.panel = t_panel.id
+	join sdesign.t_reference_year_set		on t_reference_year_set.id = cm_refyearset2panel_mapping.reference_year_set
+	join sdesign.t_inventory_campaign		on t_inventory_campaign.id = t_reference_year_set.inventory_campaign
+	----------------------------------------
+	join csv.plot_target_data as t			on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel and
+		t_cluster.cluster = t.cluster and
+		f_p_plot.plot = t.plot and
+		t_reference_year_set.reference_year_set = t.reference_year_set and
+		t_inventory_campaign.inventory_campaign = t.inventory_campaign)
+	----------------------------------------
+	join nfiesta_test.c_target_variable		on (c_target_variable.metadata->'en'->'indicator'->>'label' = t.target_variable)
+	left join nfiesta_test.c_sub_population			on (c_sub_population.label = t.sub_population)
+	left join nfiesta_test.c_sub_population_category	on (
+		c_sub_population_category.sub_population = c_sub_population.id and
+		c_sub_population_category.label = t.sub_population_category)
+	left join nfiesta_test.c_area_domain			on (c_area_domain.label = t.area_domain)
+	left join nfiesta_test.c_area_domain_category		on (
+		c_area_domain_category.area_domain = c_area_domain.id and
+		c_area_domain_category.label = t.area_domain_category)
+	join nfiesta_test.t_variable 				on (
+		t_variable.target_variable = c_target_variable.id and
+		coalesce(t_variable.sub_population_category, 0) = coalesce(c_sub_population_category.id, 0) and
+		coalesce(t_variable.area_domain_category, 0) = coalesce(c_area_domain_category.id, 0))
 )
 , w_new AS (
 	select
@@ -173,15 +200,15 @@ DROP FOREIGN TABLE csv.plot_auxiliary_data;
 
 \set afile :srcdir '/sql/csv/plot_auxiliary_data.csv'
 CREATE FOREIGN TABLE csv.plot_auxiliary_data (
-	country				integer				not null,
+	country				character varying(20)		not null,
 	strata_set			character varying(20)		not null,
 	stratum				character varying(20)		not null,
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
 	tile				character varying(20),
-	auxiliary_variable		integer				not null,
-	auxiliary_variable_category	integer				not null,
+	auxiliary_variable		character varying(20)		not null,
+	auxiliary_variable_category	character varying(20)		not null,
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
@@ -197,16 +224,35 @@ WITH w_existing AS (
 w_data AS (
 	-- newly imported csv
 	select
-		(select gid from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot) AS plot,
-		value,
-		(select id from
-			(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is not null) as t_variable
-			WHERE (
-				plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category
-			)
-		) AS variable,
-		(select id as panel from sdesign.t_panel where t_panel.panel= plot_auxiliary_data.panel)
-	from csv.plot_auxiliary_data
+		f_p_plot.gid	as plot,
+		t_panel.id 	as panel,
+		t_variable.id 	as variable,
+		t.value
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	join sdesign.cm_cluster2panel_mapping 		on cm_cluster2panel_mapping.panel = t_panel.id
+	join sdesign.t_cluster 				on t_cluster.id = cm_cluster2panel_mapping.cluster
+	join sdesign.f_p_plot 				on f_p_plot.cluster = t_cluster.id
+	join sdesign.t_cluster_configuration 		on t_cluster_configuration.id = t_panel.cluster_configuration
+	join sdesign.cm_plot2cluster_config_mapping 	on (
+		cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id and
+		cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+	----------------------------------------
+	join csv.plot_auxiliary_data as t		on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel and
+		t_cluster.cluster = t.cluster and
+		f_p_plot.plot = t.plot)
+	----------------------------------------
+	join nfiesta_test.c_auxiliary_variable		on (c_auxiliary_variable.label = t.auxiliary_variable)
+	join nfiesta_test.c_auxiliary_variable_category	on (
+		c_auxiliary_variable_category.auxiliary_variable = c_auxiliary_variable.id and
+		c_auxiliary_variable_category.label = t.auxiliary_variable_category)
+	join nfiesta_test.t_variable on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
 )
 , w_new as (
 	select
