@@ -70,23 +70,23 @@ WITH w_existing AS (
 	from csv.plot_target_data
 )
 , w_new AS (
-	select 
-	plot, 
+	select
+	plot,
 	(
-		select 
-			id as available_datasets 
-		from nfiesta_test.t_available_datasets 
-		where 		t_available_datasets.panel = w_data.panel 
-			and 	t_available_datasets.reference_year_set = w_data.reference_year_set 
+		select
+			id as available_datasets
+		from nfiesta_test.t_available_datasets
+		where 		t_available_datasets.panel = w_data.panel
+			and 	t_available_datasets.reference_year_set = w_data.reference_year_set
 			and 	t_available_datasets.variable = w_data.variable
-	), 
+	),
 	value
 	from w_data
 )
 , w_compare AS(
 	SELECT
 		coalesce(t2.plot, t1.plot) AS plot,
-		coalesce(t2.available_datasets, t1.available_datasets) AS available_datasets, 
+		coalesce(t2.available_datasets, t1.available_datasets) AS available_datasets,
 		coalesce(t2.value,0) AS new_value,
 		t1.value AS old_value
 	FROM
@@ -122,7 +122,7 @@ w_update AS (
 		w_which_one AS t1
 	WHERE
 		t_target_data.plot = t1.plot AND
-		t_target_data.available_datasets = t1.available_datasets 
+		t_target_data.available_datasets = t1.available_datasets
 	RETURNING t1.plot, t1.value, t1.available_datasets
 )
 INSERT INTO nfiesta_test.t_target_data(plot, value, available_datasets)
@@ -209,22 +209,22 @@ w_data AS (
 	from csv.plot_auxiliary_data
 )
 , w_new as (
-	select 
-	plot, 
+	select
+	plot,
 	(
-		select 
-			id as available_datasets 
-		from nfiesta_test.t_available_datasets 
-		where 		t_available_datasets.panel = w_data.panel 
+		select
+			id as available_datasets
+		from nfiesta_test.t_available_datasets
+		where 		t_available_datasets.panel = w_data.panel
 			and 	t_available_datasets.variable = w_data.variable
-	), 
+	),
 	value
 	from w_data
 )
 , w_compare AS(
 	SELECT
 		coalesce(t2.plot, t1.plot) AS plot,
-		coalesce(t2.available_datasets, t1.available_datasets) AS available_datasets, 
+		coalesce(t2.available_datasets, t1.available_datasets) AS available_datasets,
 		coalesce(t2.value,0) AS new_value,
 		t1.value AS old_value
 	FROM
