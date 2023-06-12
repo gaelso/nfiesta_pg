@@ -611,6 +611,7 @@ with w_data as (
 		f_p_plot.gid	as plot,
 		t_panel.id 	as panel,
 		t_variable.id 	as variable,
+		t_reference_year_set.id as reference_year_set,
 		t.value
 	from sdesign.c_country
 	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
@@ -623,6 +624,9 @@ with w_data as (
 	join sdesign.cm_plot2cluster_config_mapping 	on (
 		cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id and
 		cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+	join sdesign.cm_refyearset2panel_mapping	on cm_refyearset2panel_mapping.panel = t_panel.id
+	join sdesign.t_reference_year_set		on t_reference_year_set.id = cm_refyearset2panel_mapping.reference_year_set
+	join sdesign.t_inventory_campaign		on t_inventory_campaign.id = t_reference_year_set.inventory_campaign
 	----------------------------------------
 	join csv.plot_target_data as t			on (
 		c_country.label = t.country and
@@ -630,7 +634,9 @@ with w_data as (
 		t_stratum.stratum = t.stratum and
 		t_panel.panel = t.panel and
 		t_cluster.cluster = t.cluster and
-		f_p_plot.plot = t.plot)
+		f_p_plot.plot = t.plot and
+		t_reference_year_set.reference_year_set = t.reference_year_set and
+		t_inventory_campaign.inventory_campaign = t.inventory_campaign)
 	----------------------------------------
 	join nfiesta_test.c_target_variable		on (c_target_variable.metadata->'en'->'indicator'->>'label' = t.target_variable)
 	left join nfiesta_test.c_sub_population			on (c_sub_population.label = t.sub_population)
@@ -654,6 +660,7 @@ select
 		from nfiesta_test.t_available_datasets
 		where t_available_datasets.panel = w_data.panel
 		and t_available_datasets.variable = w_data.variable
+		and t_available_datasets.reference_year_set = w_data.reference_year_set
 	),
 	value
 from w_data
