@@ -595,7 +595,7 @@ select id, panel, reference_year_set, variable from nfiesta_test.t_available_dat
 
 
 -- check_t_target_data 
-select id, plot, value, available_datasets, is_latest from nfiesta_test.t_target_data where plot = 8155 order by id;
+select plot, value, available_datasets, is_latest from nfiesta_test.t_target_data where plot = 8155 order by plot, available_datasets, is_latest;
 
 
 -- import_LDSITY_VALUES
@@ -719,7 +719,7 @@ select id, panel, reference_year_set, variable, ldsity_threshold from nfiesta_te
 
 
 -- check_t_target_data 
-select id, plot, value, available_datasets, is_latest from nfiesta_test.t_target_data order by id;
+select plot, value, available_datasets, is_latest from nfiesta_test.t_target_data order by plot, available_datasets, is_latest;
 
 
 -- check_TARGET_VARIABLE_METADATAS [EN] -- OK
