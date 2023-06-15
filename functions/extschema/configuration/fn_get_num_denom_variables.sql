@@ -22,8 +22,6 @@ variable_denominator 	integer
 )
 AS
 $function$
-DECLARE
-_denom_var4query	integer[];
 BEGIN
 	IF _num_var IS NULL
 	THEN
@@ -46,66 +44,154 @@ BEGIN
 	END IF;
 
 	IF _denom_var IS NULL
-	THEN _denom_var4query := _num_var;
-	ELSE _denom_var4query := _denom_var;
+	THEN
+		RETURN QUERY EXECUTE
+		'SELECT t1.variable_num, NULL::integer AS variable_denom
+		FROM unnest($1) AS t1(variable_num)'
+		USING _num_var;
+	ELSE
+		RETURN QUERY EXECUTE
+		'
+		WITH w_numerator AS (
+			SELECT 
+				t1.id AS variable_num, 
+				--t3.id AS adc, 
+				--t3.label AS adc_label, 
+				array_agg(DISTINCT coalesce(t5.atomic_category,t3.id) 
+					ORDER BY coalesce(t5.atomic_category,t3.id)) FILTER
+					(WHERE coalesce(t5.atomic_category,t3.id) IS NOT NULL) AS area_domain_category, 
+				array_agg(DISTINCT coalesce(t9.atomic_category,t7.id) 
+					ORDER BY coalesce(t9.atomic_category, t7.id)) FILTER
+					(WHERE coalesce(t9.atomic_category,t7.id) IS NOT NULL) AS sub_population_category
+			FROM	@extschema@.t_variable AS t1
+			INNER JOIN
+				unnest($1) AS t2(var_num)
+			ON t1.id = t2.var_num
+			LEFT JOIN @extschema@.c_area_domain_category AS t3
+			ON t1.area_domain_category = t3.id
+			LEFT JOIN @extschema@.c_area_domain AS t4
+			ON t3.area_domain = t4.id
+			LEFT JOIN @extschema@.cm_area_domain_category AS t5
+			ON t3.id = t5.area_domain_category
+			LEFT JOIN @extschema@.c_area_domain_category AS t6
+			ON t5.atomic_category = t6.id
+			LEFT JOIN @extschema@.c_sub_population_category AS t7
+			ON t1.sub_population_category = t7.id
+			LEFT JOIN @extschema@.c_sub_population AS t8
+			ON t7.sub_population = t8.id
+			LEFT JOIN @extschema@.cm_sub_population_category AS t9
+			ON t7.id = t9.sub_population_category
+			LEFT JOIN @extschema@.c_sub_population_category AS t10
+			ON t9.atomic_category = t10.id
+			GROUP BY t1.id
+		)
+		--denominator
+		, w_denominator AS (
+			SELECT 
+				t1.id AS variable_denom, 
+				array_agg(DISTINCT coalesce(t5.atomic_category,t3.id) 
+					ORDER BY coalesce(t5.atomic_category,t3.id)) FILTER
+					(WHERE coalesce(t5.atomic_category,t3.id) IS NOT NULL) AS area_domain_category, 
+				array_agg(DISTINCT coalesce(t9.atomic_category,t7.id) 
+					ORDER BY coalesce(t9.atomic_category, t7.id)) FILTER
+					(WHERE coalesce(t9.atomic_category,t7.id) IS NOT NULL) AS sub_population_category
+			FROM	@extschema@.t_variable AS t1
+			INNER JOIN
+				unnest($2) AS t2(var_denom)
+			ON t1.id = t2.var_denom
+			LEFT JOIN @extschema@.c_area_domain_category AS t3
+			ON t1.area_domain_category = t3.id
+			LEFT JOIN @extschema@.c_area_domain AS t4
+			ON t3.area_domain = t4.id
+			LEFT JOIN @extschema@.cm_area_domain_category AS t5
+			ON t3.id = t5.area_domain_category
+			LEFT JOIN @extschema@.c_area_domain_category AS t6
+			ON t5.atomic_category = t6.id
+			LEFT JOIN @extschema@.c_sub_population_category AS t7
+			ON t1.sub_population_category = t7.id
+			LEFT JOIN @extschema@.c_sub_population AS t8
+			ON t7.sub_population = t8.id
+			LEFT JOIN @extschema@.cm_sub_population_category AS t9
+			ON t7.id = t9.sub_population_category
+			LEFT JOIN @extschema@.c_sub_population_category AS t10
+			ON t9.atomic_category = t10.id
+			GROUP BY t1.id
+		), w_final_exact_match AS (
+
+		-- this is the exact pair, where categories from numerator
+		-- are the same as categories from denominator (both ad and sp)
+			SELECT 	t1.variable_num, t2.variable_denom, 
+				--t1.adc_label, t2.adc_label, 
+				--t1.spc_label, t2.spc_label
+				t1.area_domain_category, t2.area_domain_category,
+				t1.sub_population_category, t2.sub_population_category,
+				array_length(t1.area_domain_category,1) AS num_ad_dim,
+				array_length(t2.area_domain_category,1) AS denom_ad_dim,
+				array_length(t1.sub_population_category,1) AS num_sp_dim,
+				array_length(t2.sub_population_category,1) AS denom_sp_dim
+			FROM
+				w_numerator AS t1
+			INNER JOIN
+				w_denominator AS t2
+			ON
+				coalesce(t1.area_domain_category,array[0]) = 
+				coalesce(t2.area_domain_category,array[0]) AND
+				coalesce(t1.sub_population_category,array[0]) = 
+				coalesce(t2.sub_population_category,array[0])
+		), w_final_rest_match AS (
+		-- the rest, where the categories from denominator are the subset of the
+		-- categories from numerator - valid for both ad and sp
+			SELECT 	t1.variable_num, t2.variable_denom, 
+				--t1.adc_label, t2.adc_label, 
+				--t1.spc_label, t2.spc_label
+				t1.area_domain_category, t2.area_domain_category,
+				t1.sub_population_category, t2.sub_population_category,
+				array_length(t1.area_domain_category,1) AS num_ad_dim,
+				array_length(t2.area_domain_category,1) AS denom_ad_dim,
+				array_length(t1.sub_population_category,1) AS num_sp_dim,
+				array_length(t2.sub_population_category,1) AS denom_sp_dim
+			FROM
+				w_numerator AS t1
+			INNER JOIN
+				w_denominator AS t2
+			ON
+				(coalesce(t1.sub_population_category,array[0]) = coalesce(t2.sub_population_category,array[0]) AND 
+				(t1.area_domain_category @> t2.area_domain_category OR
+				(t1.area_domain_category IS NOT NULL AND t2.area_domain_category IS NULL))
+				) OR
+				(coalesce(t1.area_domain_category,array[0]) = coalesce(t2.area_domain_category,array[0]) AND 
+				(t1.sub_population_category @> t2.sub_population_category OR
+				(t1.sub_population_category IS NOT NULL AND t2.sub_population_category IS NULL))
+				)
+			WHERE t1.variable_num NOT IN (SELECT variable_num FROM w_final_exact_match)
+		), w_final AS (
+			SELECT 	*, 
+				(coalesce(num_ad_dim,0) - coalesce(denom_ad_dim,0)) AS ad_diff,
+				(coalesce(num_sp_dim,0) - coalesce(denom_sp_dim,0)) AS sp_diff
+			FROM w_final_exact_match
+			UNION ALL
+			SELECT 	*,
+				(coalesce(num_ad_dim,0) - coalesce(denom_ad_dim,0)) AS ad_diff,
+				(coalesce(num_sp_dim,0) - coalesce(denom_sp_dim,0)) AS sp_diff
+			FROM w_final_rest_match
+		), w_topfinal AS (
+			SELECT	*, 
+				min(ad_diff) OVER (PARTITION BY variable_num) AS min_ad_diff,
+				min(sp_diff) OVER (PARTITION BY variable_num) AS min_sp_diff
+			FROM w_final
+		)
+		--SELECT * FROM w_numerator;
+		--SELECT * FROM w_denominator;
+		--SELECT * FROM w_final_exact_match;
+		--SELECT * FROM w_final_rest_match;
+		SELECT variable_num, variable_denom FROM w_topfinal 
+		WHERE 
+			(ad_diff = min_ad_diff OR ad_diff IS NULL) AND
+			(sp_diff = min_sp_diff OR sp_diff IS NULL)
+		ORDER BY variable_num
+		'
+		USING _num_var, _denom_var;
 	END IF;
-
-	RETURN QUERY EXECUTE
-	'
-	WITH RECURSIVE w_var AS (
-		SELECT 1 AS iter, variable_superior AS variable_start, variable_superior, variable
-		FROM @extschema@.t_variable_hierarchy
-		WHERE variable_superior = ANY($1)
-		UNION ALL
-		SELECT iter + 1 AS iter, t1.variable_start, t2.variable_superior, t2.variable
-		FROM w_var AS t1
-		INNER JOIN @extschema@.t_variable_hierarchy AS t2
-		ON t1.variable = t2.variable_superior
-		WHERE NOT ARRAY[t1.variable] <@ $1
-	), w_all AS (
-		SELECT distinct iter, t1.variable_start, t1.variable_superior, t1.variable, t3.label AS lab_start, t7.label AS lab_sup, t5.label AS lab_var
-		FROM w_var AS t1
-		INNER JOIN @extschema@.t_variable AS t2
-		ON t1.variable_start = t2.id
-		LEFT JOIN @extschema@.c_sub_population_category AS t3
-		ON t2.sub_population_category = t3.id
-		INNER JOIN @extschema@.t_variable AS t4
-		ON t1.variable = t4.id
-		LEFT JOIN @extschema@.c_sub_population_category AS t5
-		ON t4.sub_population_category = t5.id
-		INNER JOIN @extschema@.t_variable AS t6
-		ON t1.variable_superior = t6.id
-		LEFT JOIN @extschema@.c_sub_population_category AS t7
-		ON t6.sub_population_category = t7.id
-		WHERE variable = ANY($2)
-		ORDER BY variable_start, variable
-	), w_iter AS(
-		SELECT 	variable_start, variable_superior, variable, lab_start, --lab_sup, 
-			lab_var,
-			iter, min(iter) OVER (partition by variable) AS min_iter
-		FROM w_all
-	), w_final AS (
-		SELECT variable_start AS denom, variable AS num
-		FROM w_iter WHERE iter = min_iter AND
-			NOT ARRAY[variable] <@ $1
-		UNION ALL
-		SELECT t1.var AS denom, t1.var AS num
-		FROM unnest($1) AS t1(var)
-	)
-	SELECT DISTINCT t1.num, CASE WHEN $3 IS NOT NULL THEN t1.denom ELSE NULL::int END AS denom --, t3.label AS lab_denom, t5.label AS lab_num
-	FROM w_final AS t1
-	INNER JOIN @extschema@.t_variable AS t2
-	ON t1.denom = t2.id
-	LEFT JOIN @extschema@.c_sub_population_category AS t3
-	ON t2.sub_population_category = t3.id
-	INNER JOIN @extschema@.t_variable AS t4
-	ON t1.num = t4.id
-	LEFT JOIN @extschema@.c_sub_population_category AS t5
-	ON t4.sub_population_category = t5.id
-	ORDER BY denom, t1.num;
-	'
-	USING _denom_var4query, _num_var, _denom_var;
-
 END;
 $function$
 LANGUAGE plpgsql

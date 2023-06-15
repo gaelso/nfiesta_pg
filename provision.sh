@@ -1,14 +1,20 @@
 # turn off JIT
 sudo sed -i "s/#jit = on/jit = off/" /etc/postgresql/12/main/postgresql.conf
 sudo sed -i "s/#max_locks_per_transaction = 64/max_locks_per_transaction = 256/" /etc/postgresql/12/main/postgresql.conf
-sudo sed -i "s/#max_locks_per_transaction = 64/max_locks_per_transaction = 256/" /etc/postgresql/12/main/postgresql.conf
 sudo sed -i "s/#from_collapse_limit = 8/from_collapse_limit = 80/" /etc/postgresql/12/main/postgresql.conf
 sudo sed -i "s/#join_collapse_limit = 8/join_collapse_limit = 80/" /etc/postgresql/12/main/postgresql.conf
+sudo sed -i "s/#listen_addresses = 'localhost'/listen_addresses = '*'/" /etc/postgresql/12/main/postgresql.conf
+sudo sed -i "/host    all             all             127.0.0.1\/32            md5/ a host    all             vagrant         172.0.0.0\/8              md5" /etc/postgresql/12/main/pg_hba.conf
 # start postgres
 sudo service postgresql restart
 # create DB user (preferably with same name as Linux user to bypass password provision)
 sudo -u postgres psql -c "CREATE USER vagrant SUPERUSER;"
+sudo -u postgres psql -c "ALTER USER vagrant WITH PASSWORD 'vagrant';"
 sudo -u postgres psql -c "CREATE ROLE adm_nfiesta; CREATE ROLE app_nfiesta; CREATE ROLE app_nfiesta_mng; GRANT app_nfiesta TO app_nfiesta_mng;"
+# gitlab complains about dubious ownership in the repo, probably gitlab runner issue (on local machine this is not necessary):
+git config --global --add safe.directory $(pwd)
+git config --global --add safe.directory $(pwd)/deps/nfiesta_sdesign
+git config --global --add safe.directory $(pwd)/deps/nfiesta_htc
 # build install extensions
 git submodule sync
 git submodule update --init --progress
