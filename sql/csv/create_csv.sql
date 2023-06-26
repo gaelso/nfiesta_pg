@@ -54,7 +54,7 @@ COPY (SELECT * FROM v_plot_cell_associations) TO STDOUT DELIMITER ';' CSV HEADER
 
 CREATE OR REPLACE TEMPORARY VIEW v_available_datasets AS (
 	SELECT
-		c_country.id AS country,
+		c_country.label AS country,
 		t_strata_set.strata_set,
 		t_stratum.stratum,
 		t2.panel,

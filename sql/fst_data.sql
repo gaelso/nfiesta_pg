@@ -477,7 +477,7 @@ where variable is not null and variable_superior is not null
 
 \set afile :srcdir '/sql/csv/available_datasets.csv'
 CREATE FOREIGN TABLE csv.available_datasets (
-	country				integer				not null,
+	country				character varying(20)		not null,
 	strata_set			character varying(20)		not null,
 	stratum				character varying(20)		not null,
 	panel				character varying(20)		not null,
