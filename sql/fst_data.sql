@@ -493,29 +493,63 @@ CREATE FOREIGN TABLE csv.available_datasets (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
-INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, ldsity_threshold, last_change)
-SELECT
-	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
-	(SELECT id FROM sdesign.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
-	(SELECT id FROM nfiesta_test.t_variable
-		WHERE (
-			CASE WHEN t_variable.target_variable IS NOT NULL THEN
-				available_datasets.target_variable = t_variable.target_variable
-			ELSE available_datasets.target_variable IS NULL END AND
-			CASE WHEN (t_variable.sub_population_category IS NOT NULL) THEN
-				available_datasets.sub_population_category = t_variable.sub_population_category
-			ELSE available_datasets.sub_population_category IS NULL END AND
-			CASE WHEN (t_variable.area_domain_category IS NOT NULL) THEN
-				available_datasets.area_domain_category = t_variable.area_domain_category
-			ELSE available_datasets.area_domain_category IS NULL END AND
-			CASE WHEN t_variable.auxiliary_variable_category IS NOT NULL THEN
-				available_datasets.auxiliary_variable_category = t_variable.auxiliary_variable_category
-			ELSE available_datasets.auxiliary_variable_category IS NULL END
-			)
-	),
-	0.0000000001,
-	now() as last_change
-FROM csv.available_datasets;
+with w_data as (
+	select
+		t_panel.id as panel,
+		t_reference_year_set.id as reference_year_set,
+		t_variable.id as variable
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	join sdesign.cm_refyearset2panel_mapping	on cm_refyearset2panel_mapping.panel = t_panel.id
+	join sdesign.t_reference_year_set		on cm_refyearset2panel_mapping.reference_year_set = t_reference_year_set.id
+	----------------------------------------
+	join csv.available_datasets as t		on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel and
+		t_reference_year_set.reference_year_set = t.reference_year_set
+	)
+	----------------------------------------
+	join nfiesta_test.t_variable 				on (
+			t_variable.target_variable = t.target_variable and
+			coalesce(t_variable.sub_population_category, 0) = coalesce(t.sub_population_category, 0) and
+			coalesce(t_variable.area_domain_category, 0) = coalesce(t.area_domain_category, 0)
+		)
+)
+, w_data_aux as (
+	select
+		t_panel.id as panel,
+		t_variable.id as variable
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	----------------------------------------
+	join csv.available_datasets as t		on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel
+	)
+	----------------------------------------
+	join nfiesta_test.t_variable 				on (
+			t_variable.auxiliary_variable_category = t.auxiliary_variable_category
+		)
+)
+insert into nfiesta_test.t_available_datasets(panel, reference_year_set, variable, ldsity_threshold, last_change)
+select
+	panel, reference_year_set, variable, 0.0000000001 as ldsity_threshold, now() as last_change
+from w_data
+union all
+select
+	panel, null as reference_year_set, variable, 0.0000000001 as ldsity_threshold, now() as last_change
+from w_data_aux
+order by panel, reference_year_set, variable, ldsity_threshold, last_change
+;
+
 
 --
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
