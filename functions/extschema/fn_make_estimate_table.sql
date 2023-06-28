@@ -43,6 +43,7 @@ DECLARE
 	_columns2		text;
 	_function_call		text;
 	_q 			text;
+	_ext_version		text;
 BEGIN
 
 	_calc_started := clock_timestamp();
@@ -116,14 +117,15 @@ BEGIN
 		RAISE EXCEPTION 'Unexpected estimate_type (%).', _estimate_type;
 	END CASE;
 
+_ext_version := (SELECT extversion FROM pg_extension WHERE extname = 'nfiesta');
 
 --RETURN QUERY EXECUTE
 _q :=	'WITH w AS (
 		SELECT 
 			$1 AS estimate_conf,
-			'||quote_literal(_calc_started)||'::timestamp with time zone AS calc_started,
+			'|| quote_literal(_calc_started) ||'::timestamp with time zone AS calc_started,
 			'|| _columns ||',
-			(SELECT version FROM pg_available_extension_versions WHERE name = ''nfiesta'' AND installed) AS version
+			'|| quote_literal(_ext_version) ||' AS version
 		FROM
 			'|| _function_call || '
 	)
