@@ -6,7 +6,7 @@ services:
       dockerfile: ../nfiesta_devenv/Dockerfile
     image: registry.gitlab.com/nfiesta/nfiesta_devenv:pg12
     ports:
-      - "5435:5432"
+      - "5432:5432"
     container_name: nfiesta_pg_dev
     hostname: nfiesta_pg_dev
     command: /bin/bash
