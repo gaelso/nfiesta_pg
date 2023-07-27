@@ -2503,3 +2503,5 @@ comment on function @extschema@.fn_etl_import_ldsity_values(json) IS
 grant execute on function @extschema@.fn_etl_import_ldsity_values(json) to public;
 
 -- </function>
+
+alter table  @extschema@.c_estimation_cell add constraint plot_cell_associations_label_key unique (label);
