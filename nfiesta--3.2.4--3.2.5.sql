@@ -12,4 +12,4 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-comment on column nfiesta_test.t_additivity_set_plot.edges IS 'array of fkeys to t_variable.id';
+comment on column @extschema@.t_additivity_set_plot.edges IS 'array of fkeys to t_variable.id';
