@@ -386,8 +386,8 @@ CREATE FOREIGN TABLE csv.plot_cell_associations (
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 
-CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta_test.cm_plot2cell_mapping (plot, estimation_cell);
-ALTER TABLE nfiesta_test.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
+--CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta_test.cm_plot2cell_mapping (plot, estimation_cell);
+--ALTER TABLE nfiesta_test.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
 
 with w_data as (
 	select

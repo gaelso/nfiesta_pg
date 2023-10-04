@@ -12,6 +12,9 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON @extschema@.cm_plot2cell_mapping (plot, estimation_cell);
+ALTER TABLE @extschema@.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_est_cell_idx;
+
 -- <function name="fn_1p_data" schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
 -- Copyright 2017, 2022 ÚHÚL
