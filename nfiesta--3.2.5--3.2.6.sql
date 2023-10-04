@@ -12,8 +12,61 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON @extschema@.cm_plot2cell_mapping (plot, estimation_cell);
+CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_est_cell_idx ON @extschema@.cm_plot2cell_mapping (plot, estimation_cell);
 ALTER TABLE @extschema@.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_est_cell_idx;
+
+-- <function name="fn_delete_param_area" schema="extschema" src="functions/extschema/configuration/fn_delete_param_area.sql">
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_delete_param_area(integer)
+--DROP FUNCTION @extschema@.fn_delete_param_area(integer);
+CREATE OR REPLACE FUNCTION @extschema@.fn_delete_param_area(_aux_conf integer)
+RETURNS void
+AS
+$function$
+DECLARE
+BEGIN
+
+-- 2nd order tables
+-- t_aux_conf
+PERFORM	@extschema@.fn_delete_aux_conf(id)
+FROM	@extschema@.t_aux_conf
+WHERE	param_area = $1;
+
+-- cm_cell2param_area_mapping
+DELETE FROM @extschema@.cm_cell2param_area_mapping WHERE param_area = $1;
+RAISE NOTICE 'Deleting cell to parametrization area mapping...';
+-- cm_plot2param_area_mapping
+DELETE FROM @extschema@.cm_plot2param_area_mapping WHERE param_area = $1;
+RAISE NOTICE 'Deleting plot to parametrization area mapping...';
+
+-- 1st order table
+-- t_aux_conf
+DELETE FROM @extschema@.f_a_param_area WHERE gid = $1;
+RAISE NOTICE 'Deleting parametrization area = %.', $1;
+
+RETURN;
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL UNSAFE;
+
+COMMENT ON FUNCTION @extschema@.fn_delete_param_area(integer) IS 'Function for deleting the parametrization area and all records in referenced tables.';
+
+
+-- </function>
 
 -- <function name="fn_1p_data" schema="extschema" src="functions/extschema/fn_1p_data.sql">
 --
