@@ -222,19 +222,19 @@ create temporary table w_strata_sum ON COMMIT DROP as (
 		w_configuration.id as conf_id,
                 t_stratum.id as f_a_sampling_stratum_gid,
 		case when t_cluster_configuration.cluster_design then
-			t_stratum.buffered_area_m2/10000
+			t_stratum.frame_area_ha
 		else
-			t_stratum.area_m2/10000
+			t_stratum.area_ha
 		end as lambda_d_plus,
 		plots_per_cluster,
-		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
+		sum(t_panel.cluster_count) as nb_sampling_units,
+		sum(t_panel.sweight_panel_sum) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = ANY (w_configuration.t_aux_conf__id)
 	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
 	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join sdesign.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
 );';
 analyze w_strata_sum;
@@ -275,10 +275,10 @@ w_pix AS NOT MATERIALIZED (-------------------------INCLUSION DENSITY PIX
 		w_clusters.conf_id,
 		w_clusters.stratum,
 		w_clusters.cluster,
-		w_strata_sum.sweight_strata_sum / (w_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix,
-		cm_cluster2panel_mapping.sampling_weight as sweight
+		1.0 / (cm_cluster2panel_mapping.sampling_weight_ha * (w_strata_sum.lambda_d_plus / w_strata_sum.sweight_strata_sum)) as pix,
+		cm_cluster2panel_mapping.sampling_weight_ha as sweight_ha
 	FROM w_clusters
-	INNER JOIN sdesign.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster 
+	INNER JOIN sdesign.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster
 								and w_clusters.panel = cm_cluster2panel_mapping.panel)
 	INNER JOIN w_strata_sum as w_strata_sum ON w_clusters.stratum = w_strata_sum.f_a_sampling_stratum_gid
 )
@@ -518,7 +518,7 @@ with w_2p_data AS NOT MATERIALIZED (
 		w_ldsity_residuals_cluster.ldsity_d_plus, 
 		w_ldsity_residuals_cluster.is_aux, w_ldsity_residuals_cluster.is_target, w_ldsity_residuals_cluster.geom,
 		w_ldsity_residuals_cluster.ldsity_res_D, w_ldsity_residuals_cluster.ldsity_res_D_plus,
-		w_pix.pix, w_pix.sweight, w_DELTA_G_beta.val as DELTA_T__G_beta, 
+		w_pix.pix, w_pix.sweight_ha, w_DELTA_G_beta.val as DELTA_T__G_beta, 
 		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
 	from w_ldsity_residuals_cluster
 	INNER JOIN w_pix USING (conf_id, cluster, stratum)
@@ -530,7 +530,7 @@ with w_2p_data AS NOT MATERIALIZED (
 		w_2p_data.gid, w_2p_data.cluster, w_2p_data.attribute, w_2p_data.stratum, w_2p_data.plots_per_cluster, w_2p_data.plcount,
 		w_2p_data.cluster_is_in_cell as cluster_is_in_cell, 
 		w_2p_data.ldsity_d, w_2p_data.ldsity_d_plus, w_2p_data.is_aux, w_2p_data.is_target,
-		w_2p_data.geom, w_2p_data.ldsity_res_d, w_2p_data.ldsity_res_d_plus, w_2p_data.pix, w_2p_data.sweight, w_2p_data.DELTA_T__G_beta,
+		w_2p_data.geom, w_2p_data.ldsity_res_d, w_2p_data.ldsity_res_d_plus, w_2p_data.pix, w_2p_data.sweight_ha as sweight, w_2p_data.DELTA_T__G_beta,
 		w_2p_data.nb_sampling_units, w_2p_data.sweight_strata_sum, w_2p_data.lambda_d_plus, w_configuration.sigma
 	from w_2p_data 
 	inner join w_configuration on (w_2p_data.conf_id = w_configuration.id)

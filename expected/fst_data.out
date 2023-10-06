@@ -27,130 +27,130 @@ COPY nfiesta_test.c_topic  FROM stdin;
 -- Data for Name: c_target_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 INSERT INTO nfiesta_test.c_target_variable(metadata)
-select '{"cs": 
-	{"indicator": {"label": "plocha lesa", "description": "Plocha lesa."}, 
-	"state or change": {"label": "state variable", "description": "State variable."}, 
-	"unit": {"label": "ha", "description": "Hektar."}, 
+select '{"cs":
+	{"indicator": {"label": "les", "description": "Plocha lesa."},
+	"state or change": {"label": "state variable", "description": "State variable."},
+	"unit": {"label": "ha", "description": "Hektar."},
 	"local densities": [
-		{"object type label": "core", 
-		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
-		"object label": "střed inventarizační plochy", 
-		"object description": "střed inventarizační plochy", 
-		"label": "plocha lesa", "description": "Plocha lesa.", 
-		"version": {"label": "1. verze", "description": "1. verze."}, 
-		"definition variant": {"label": null, "description": null}, 
-		"area domain": {"label": ["celá plocha geografické domény"], "description": ["Celá plocha geografické domény (celá zájmová oblast)."]}, 
+		{"object type label": "core",
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.",
+		"object label": "střed inventarizační plochy",
+		"object description": "střed inventarizační plochy",
+		"label": "plocha lesa", "description": "Plocha lesa.",
+		"version": {"label": "1. verze", "description": "1. verze."},
+		"definition variant": {"label": null, "description": null},
+		"area domain": {"label": ["celá plocha geografické domény"], "description": ["Celá plocha geografické domény (celá zájmová oblast)."]},
 		"population": {"label": null, "description": null}, "use_negative": false}]
-	}, 
-"en": 
-	{"indicator": {"label": "forest area", "description": "Area of forests."}, 
-	"state or change": {"label": "state variable", "description": "State variable."}, 
-	"unit": {"label": "ha", "description": "Hectare."}, 
+	},
+"en":
+	{"indicator": {"label": "forest", "description": "Area of forests."},
+	"state or change": {"label": "state variable", "description": "State variable."},
+	"unit": {"label": "ha", "description": "Hectare."},
 	"local densities": [
-		{"object type label": "core", 
-		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
-		"object label": "the center of the inventory plot", 
-		"object description": "the center of the inventory plot", 
-		"label": "area of forests", "description": "The area of forests.", 
-		"version": {"label": "version 1", "description": "Version 1."}, 
-		"definition variant": {"label": null, "description": null}, 
-		"area domain": {"label": ["entire area of geographical domain"], "description": ["The entire area of the geographical domain (the whole area of interest)."]}, 
-		"population": {"label": null, "description": null}, "use_negative": false}]
-	}
-}'::json
-union all
-select '{"cs": 
-	{"indicator": {"label": "rozloha celé geografické domény", "description": "Rozloha celé geografické domény (např. rozloha kategorií pozemků)."}, 
-	"state or change": {"label": "state variable", "description": "State variable."}, 
-	"unit": {"label": "ha", "description": "Hektar."}, 
-	"local densities": [
-		{"object type label": "core", 
-		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
-		"object label": "střed inventarizační plochy", 
-		"object description": "střed inventarizační plochy", 
-		"label": "rozloha území", "description": "Rozloha území.", 
-		"version": {"label": "1. verze", "description": "1. verze."}, 
-		"definition variant": {"label": null, "description": null}, 
-		"area domain": {"label": null, "description": null}, 
-		"population": {"label": null, "description": null}, "use_negative": false}]
-	}, 
-"en": 
-	{"indicator": {"label": "area of geographical domain", "description": "Area of geographical domain (e.g. extent of land categories)."}, 
-	"state or change": {"label": "state variable", "description": "State variable."}, 
-	"unit": {"label": "ha", "description": "Hectare."}, 
-	"local densities": [
-		{"object type label": "core", 
-		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
-		"object label": "the center of the inventory plot", 
-		"object description": "the center of the inventory plot", 
-		"label": "whole domain area", "description": "Whole domain area extent.", 
-		"version": {"label": "version 1", "description": "Version 1."}, 
-		"definition variant": {"label": null, "description": null}, 
-		"area domain": {"label": null, "description": null}, 
+		{"object type label": "core",
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.",
+		"object label": "the center of the inventory plot",
+		"object description": "the center of the inventory plot",
+		"label": "area of forests", "description": "The area of forests.",
+		"version": {"label": "version 1", "description": "Version 1."},
+		"definition variant": {"label": null, "description": null},
+		"area domain": {"label": ["entire area of geographical domain"], "description": ["The entire area of the geographical domain (the whole area of interest)."]},
 		"population": {"label": null, "description": null}, "use_negative": false}]
 	}
 }'::json
 union all
-select '{"cs": 
-	{"indicator": {"label": "nadzemní biomasa", "description": "Hmotnost nadzemní biomasy dřevin."}, 
-	"state or change": {"label": "state variable", "description": "State variable."}, 
-	"unit": {"label": "t", "description": "Tuna."}, 
+select '{"cs":
+	{"indicator": {"label": "plocha", "description": "Rozloha celé geografické domény (např. rozloha kategorií pozemků)."},
+	"state or change": {"label": "state variable", "description": "State variable."},
+	"unit": {"label": "ha", "description": "Hektar."},
 	"local densities": [
-		{"object type label": "core", 
-		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
-		"object label": "jedinci hroubí", 
-		"object description": "Kmeny jedinců hroubí.", 
-		"label": "nadzemní biomasa jedinců hroubí", "description": "Hmotnost nadzemní biomasy dřevin jedinců hroubí.", 
-		"version": {"label": "1. verze", "description": "1. verze."}, 
-		"definition variant": {"label": null, "description": null}, 
-		"area domain": {"label": ["kategorie Les","přístupný a schůdný"], "description": ["Kategorie pozemku FAO FRA - Les.", "Přístupný a schůdný střed."]}, 
+		{"object type label": "core",
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.",
+		"object label": "střed inventarizační plochy",
+		"object description": "střed inventarizační plochy",
+		"label": "rozloha území", "description": "Rozloha území.",
+		"version": {"label": "1. verze", "description": "1. verze."},
+		"definition variant": {"label": null, "description": null},
+		"area domain": {"label": null, "description": null},
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	},
+"en":
+	{"indicator": {"label": "area", "description": "Area of geographical domain (e.g. extent of land categories)."},
+	"state or change": {"label": "state variable", "description": "State variable."},
+	"unit": {"label": "ha", "description": "Hectare."},
+	"local densities": [
+		{"object type label": "core",
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.",
+		"object label": "the center of the inventory plot",
+		"object description": "the center of the inventory plot",
+		"label": "whole domain area", "description": "Whole domain area extent.",
+		"version": {"label": "version 1", "description": "Version 1."},
+		"definition variant": {"label": null, "description": null},
+		"area domain": {"label": null, "description": null},
+		"population": {"label": null, "description": null}, "use_negative": false}]
+	}
+}'::json
+union all
+select '{"cs":
+	{"indicator": {"label": "nb", "description": "Hmotnost nadzemní biomasy dřevin."},
+	"state or change": {"label": "state variable", "description": "State variable."},
+	"unit": {"label": "t", "description": "Tuna."},
+	"local densities": [
+		{"object type label": "core",
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.",
+		"object label": "jedinci hroubí",
+		"object description": "Kmeny jedinců hroubí.",
+		"label": "nadzemní biomasa jedinců hroubí", "description": "Hmotnost nadzemní biomasy dřevin jedinců hroubí.",
+		"version": {"label": "1. verze", "description": "1. verze."},
+		"definition variant": {"label": null, "description": null},
+		"area domain": {"label": ["kategorie Les","přístupný a schůdný"], "description": ["Kategorie pozemku FAO FRA - Les.", "Přístupný a schůdný střed."]},
 		"population": {"label": ["živí jedinci hroubí"], "description": ["Živí jedinci hroubí včetně živých vývratů."]}, "use_negative": false}]
-	}, 
-"en": 
-	{"indicator": {"label": "above ground biomass", "description": "Above ground biomass."}, 
-	"state or change": {"label": "state variable", "description": "State variable."}, 
-	"unit": {"label": "t", "description": "Tons."}, 
+	},
+"en":
+	{"indicator": {"label": "agb", "description": "Above ground biomass."},
+	"state or change": {"label": "state variable", "description": "State variable."},
+	"unit": {"label": "t", "description": "Tons."},
 	"local densities": [
-		{"object type label": "core", 
-		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
-		"object label": "merchantable wood stems", 
-		"object description": "Merchantable wood stems.", 
-		"label": "above ground biomass of merch. wood stems", "description": "Above ground biomass of merchantable wood stems.", 
-		"version": {"label": "version 1", "description": "Version 1."}, 
-		"definition variant": {"label": null, "description": null}, 
-		"area domain": {"label": ["forest category","accessible"], "description": ["FAO FRA forest category","Accessible plot center."]}, 
+		{"object type label": "core",
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.",
+		"object label": "merchantable wood stems",
+		"object description": "Merchantable wood stems.",
+		"label": "above ground biomass of merch. wood stems", "description": "Above ground biomass of merchantable wood stems.",
+		"version": {"label": "version 1", "description": "Version 1."},
+		"definition variant": {"label": null, "description": null},
+		"area domain": {"label": ["forest category","accessible"], "description": ["FAO FRA forest category","Accessible plot center."]},
 		"population": {"label": ["living stems"], "description": ["Living merchantable wood stems including living wind falls."]}, "use_negative": false}]
 	}
 }'::json
 union all
-select '{"cs": 
-	{"indicator": {"label": "zásoba hroubí", "description": "Zásoba hroubí."}, 
-	"state or change": {"label": "state variable", "description": "State variable."}, 
-	"unit": {"label": "m3 b.k.", "description": "Metry krychlové bez kůry."}, 
+select '{"cs":
+	{"indicator": {"label": "zasoba", "description": "Zásoba hroubí."},
+	"state or change": {"label": "state variable", "description": "State variable."},
+	"unit": {"label": "m3 b.k.", "description": "Metry krychlové bez kůry."},
 	"local densities": [
-		{"object type label": "core", 
-		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
-		"object label": "jedinci hroubí", 
-		"object description": "Kmeny jedinců hroubí.", 
-		"label": "objem ÚLT b.k.", "description": "Objem kmene hroubí podle tabulek ÚLT. Bez kůry.", 
-		"version": {"label": "1. verze", "description": "1. verze."}, 
-		"definition variant": {"label": null, "description": null}, 
-		"area domain": {"label": ["kategorie Les","přístupný a schůdný"], "description": ["Kategorie pozemku FAO FRA - Les.", "Přístupný a schůdný střed."]}, 
+		{"object type label": "core",
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.",
+		"object label": "jedinci hroubí",
+		"object description": "Kmeny jedinců hroubí.",
+		"label": "objem ÚLT b.k.", "description": "Objem kmene hroubí podle tabulek ÚLT. Bez kůry.",
+		"version": {"label": "1. verze", "description": "1. verze."},
+		"definition variant": {"label": null, "description": null},
+		"area domain": {"label": ["kategorie Les","přístupný a schůdný"], "description": ["Kategorie pozemku FAO FRA - Les.", "Přístupný a schůdný střed."]},
 		"population": {"label": ["živí jedinci hroubí"], "description": ["Živí jedinci hroubí včetně živých vývratů."]}, "use_negative": false}]
-	}, 
-"en": 
-	{"indicator": {"label": "growing stock", "description": "Growing stock of merchantable wood stems."}, 
-	"state or change": {"label": "state variable", "description": "State variable."}, 
-	"unit": {"label": "m3 u.b.", "description": "Cubic meters under bark."}, 
+	},
+"en":
+	{"indicator": {"label": "vol", "description": "Growing stock of merchantable wood stems."},
+	"state or change": {"label": "state variable", "description": "State variable."},
+	"unit": {"label": "m3 u.b.", "description": "Cubic meters under bark."},
 	"local densities": [
-		{"object type label": "core", 
-		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.", 
-		"object label": "merchantable wood stems", 
-		"object description": "Merchantable wood stems.", 
-		"label": "stem volume ULT u.b.", "description": "Stem volume ULT under bark.", 
-		"version": {"label": "version 1", "description": "Version 1."}, 
-		"definition variant": {"label": null, "description": null}, 
-		"area domain": {"label": ["forest category","accessible"], "description": ["FAO FRA forest category","Accessible plot center."]}, 
+		{"object type label": "core",
+		"object type description": "Contribution to local density which will be aggregated and is the input into the estimate of total.",
+		"object label": "merchantable wood stems",
+		"object description": "Merchantable wood stems.",
+		"label": "stem volume ULT u.b.", "description": "Stem volume ULT under bark.",
+		"version": {"label": "version 1", "description": "Version 1."},
+		"definition variant": {"label": null, "description": null},
+		"area domain": {"label": ["forest category","accessible"], "description": ["FAO FRA forest category","Accessible plot center."]},
 		"population": {"label": ["living stems"], "description": ["Living merchantable wood stems including living wind falls."]}, "use_negative": false}]
 	}
 }'::json
@@ -193,31 +193,53 @@ COPY nfiesta_test.c_estimation_cell  FROM stdin;
 --
 \set afile :srcdir '/sql/csv/plot_cell_associations.csv'
 CREATE FOREIGN TABLE csv.plot_cell_associations (
-	country				integer				not null,
+	country				character varying(20)		not null,
 	strata_set			character varying(20)		not null,
 	stratum				character varying(20)		not null,
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
-	estimation_cell_collection 	character varying(20)		not null,
-	estimation_cell			character varying(20)		not null,
+	cell_collection			character varying(20)		not null,
+	cell				character varying(20)		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
-CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta_test.cm_plot2cell_mapping (plot, estimation_cell);
-ALTER TABLE nfiesta_test.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
-NOTICE:  ALTER TABLE / ADD CONSTRAINT USING INDEX will rename index "cm_plot2cell_mapping_plot_estimation_cell_idx" to "cm_plot2cell_mapping__unique_estimation_cell"
-with w_dist_associations as (
-	select country, cluster, plot, estimation_cell
-	from csv.plot_cell_associations
-	group by country, cluster, plot, estimation_cell
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
+--CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta_test.cm_plot2cell_mapping (plot, estimation_cell);
+--ALTER TABLE nfiesta_test.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
+with w_data as (
+	select
+		f_p_plot.gid,
+		c_estimation_cell.id
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	join sdesign.cm_cluster2panel_mapping 		on cm_cluster2panel_mapping.panel = t_panel.id
+	join sdesign.t_cluster 				on t_cluster.id = cm_cluster2panel_mapping.cluster
+	join sdesign.f_p_plot 				on f_p_plot.cluster = t_cluster.id
+	join sdesign.t_cluster_configuration 		on t_cluster_configuration.id = t_panel.cluster_configuration
+	join sdesign.cm_plot2cluster_config_mapping 	on (
+		cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id and
+		cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+	----------------------------------------
+	join csv.plot_cell_associations as t		on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel and
+		t_cluster.cluster = t.cluster and
+		f_p_plot.plot = t.plot)
+	----------------------------------------
+	join nfiesta_test.c_estimation_cell		on (c_estimation_cell.label = t.cell)
+	join nfiesta_test.c_estimation_cell_collection 	on (
+		c_estimation_cell.estimation_cell_collection = c_estimation_cell_collection.id and
+		c_estimation_cell_collection.label = t.cell_collection)
 )
 insert into nfiesta_test.cm_plot2cell_mapping(plot, estimation_cell)
 select
-	(select gid from sdesign.f_p_plot where f_p_plot.plot = w_dist_associations.plot),
-	(select id from nfiesta_test.c_estimation_cell where c_estimation_cell.label = w_dist_associations.estimation_cell)
-from w_dist_associations
-order by plot, estimation_cell
+	gid, id
+from w_data
+order by gid, id
 ;
 --
 -- Data for Name: t_variable; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
@@ -234,7 +256,7 @@ CREATE FOREIGN TABLE csv.variable_hierarchy (
 	area_domain_category		integer,
 	sub_population_category		integer
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 with w_data as (
 	select
 		(select id from nfiesta_test.t_variable
@@ -258,7 +280,7 @@ where variable is not null and variable_superior is not null
 --
 \set afile :srcdir '/sql/csv/available_datasets.csv'
 CREATE FOREIGN TABLE csv.available_datasets (
-	country				integer				not null,
+	country				character varying(20)		not null,
 	strata_set			character varying(20)		not null,
 	stratum				character varying(20)		not null,
 	panel				character varying(20)		not null,
@@ -272,124 +294,206 @@ CREATE FOREIGN TABLE csv.available_datasets (
 	auxiliary_variable_category	integer,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
-INSERT INTO nfiesta_test.t_available_datasets(panel, reference_year_set, variable, ldsity_threshold, last_change)
-SELECT
-	(SELECT id FROM sdesign.t_panel WHERE t_panel.panel = available_datasets.panel),
-	(SELECT id FROM sdesign.t_reference_year_set WHERE t_reference_year_set.reference_year_set = available_datasets.reference_year_set),
-	(SELECT id FROM nfiesta_test.t_variable
-		WHERE (
-			CASE WHEN t_variable.target_variable IS NOT NULL THEN
-				available_datasets.target_variable = t_variable.target_variable
-			ELSE available_datasets.target_variable IS NULL END AND
-			CASE WHEN (t_variable.sub_population_category IS NOT NULL) THEN
-				available_datasets.sub_population_category = t_variable.sub_population_category
-			ELSE available_datasets.sub_population_category IS NULL END AND
-			CASE WHEN (t_variable.area_domain_category IS NOT NULL) THEN
-				available_datasets.area_domain_category = t_variable.area_domain_category
-			ELSE available_datasets.area_domain_category IS NULL END AND
-			CASE WHEN t_variable.auxiliary_variable_category IS NOT NULL THEN
-				available_datasets.auxiliary_variable_category = t_variable.auxiliary_variable_category
-			ELSE available_datasets.auxiliary_variable_category IS NULL END
-			)
-	),
-	0.0000000001,
-	now() as last_change
-FROM csv.available_datasets;
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
+with w_data as (
+	select
+		t_panel.id as panel,
+		t_reference_year_set.id as reference_year_set,
+		t_variable.id as variable
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	join sdesign.cm_refyearset2panel_mapping	on cm_refyearset2panel_mapping.panel = t_panel.id
+	join sdesign.t_reference_year_set		on cm_refyearset2panel_mapping.reference_year_set = t_reference_year_set.id
+	----------------------------------------
+	join csv.available_datasets as t		on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel and
+		t_reference_year_set.reference_year_set = t.reference_year_set
+	)
+	----------------------------------------
+	join nfiesta_test.t_variable 				on (
+			t_variable.target_variable = t.target_variable and
+			coalesce(t_variable.sub_population_category, 0) = coalesce(t.sub_population_category, 0) and
+			coalesce(t_variable.area_domain_category, 0) = coalesce(t.area_domain_category, 0)
+		)
+)
+, w_data_aux as (
+	select
+		t_panel.id as panel,
+		t_variable.id as variable
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	----------------------------------------
+	join csv.available_datasets as t		on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel
+	)
+	----------------------------------------
+	join nfiesta_test.t_variable 				on (
+			t_variable.auxiliary_variable_category = t.auxiliary_variable_category
+		)
+)
+insert into nfiesta_test.t_available_datasets(panel, reference_year_set, variable, ldsity_threshold, last_change)
+select
+	panel, reference_year_set, variable, 0.0000000001 as ldsity_threshold, now() as last_change
+from w_data
+union all
+select
+	panel, null as reference_year_set, variable, 0.0000000001 as ldsity_threshold, now() as last_change
+from w_data_aux
+order by panel, reference_year_set, variable, ldsity_threshold, last_change
+;
 --
 -- Data for Name: t_auxiliary_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 \set afile :srcdir '/sql/csv/plot_auxiliary_data_before.csv'
 CREATE FOREIGN TABLE csv.plot_auxiliary_data (
-	country				integer				not null,
+	country				character varying(20)		not null,
 	strata_set			character varying(20)		not null,
 	stratum				character varying(20)		not null,
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
-	auxiliary_variable		integer				not null,
-	auxiliary_variable_category	integer				not null,
+	tile				character varying(20),
+	auxiliary_variable		character varying(20)		not null,
+	auxiliary_variable_category	character varying(20)		not null,
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 with w_data as (
 	select
-		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_auxiliary_data.plot),
-		value,
-		(	select 
-				id as variable 
-			from (select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is not null) as t_variable
-			where plot_auxiliary_data.auxiliary_variable_category = t_variable.auxiliary_variable_category
-		),
-		(select id as panel from sdesign.t_panel where t_panel.panel= plot_auxiliary_data.panel)
-	from csv.plot_auxiliary_data
-	where value != 0
+		f_p_plot.gid	as plot,
+		t_panel.id 	as panel,
+		t_variable.id 	as variable,
+		t.value
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	join sdesign.cm_cluster2panel_mapping 		on cm_cluster2panel_mapping.panel = t_panel.id
+	join sdesign.t_cluster 				on t_cluster.id = cm_cluster2panel_mapping.cluster
+	join sdesign.f_p_plot 				on f_p_plot.cluster = t_cluster.id
+	join sdesign.t_cluster_configuration 		on t_cluster_configuration.id = t_panel.cluster_configuration
+	join sdesign.cm_plot2cluster_config_mapping 	on (
+		cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id and
+		cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+	----------------------------------------
+	join csv.plot_auxiliary_data as t		on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel and
+		t_cluster.cluster = t.cluster and
+		f_p_plot.plot = t.plot)
+	----------------------------------------
+	join nfiesta_test.c_auxiliary_variable		on (c_auxiliary_variable.label = t.auxiliary_variable)
+	join nfiesta_test.c_auxiliary_variable_category	on (
+		c_auxiliary_variable_category.auxiliary_variable = c_auxiliary_variable.id and
+		c_auxiliary_variable_category.label = t.auxiliary_variable_category)
+	join nfiesta_test.t_variable on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
 )
 insert into nfiesta_test.t_auxiliary_data(plot, available_datasets, value)
-select 
-	plot, 
-	(	select 
-			id as available_datasets 
-		from nfiesta_test.t_available_datasets 
-		where t_available_datasets.panel = w_data.panel 
+select
+	plot,
+	(	select
+			id as available_datasets
+		from nfiesta_test.t_available_datasets
+		where t_available_datasets.panel = w_data.panel
 		and t_available_datasets.variable = w_data.variable
-	), 
+	),
 	value
-from w_data;
+from w_data
+where value != 0;
 --
 -- Data for Name: t_target_data; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
 --
 \set afile :srcdir '/sql/csv/plot_target_data_before.csv'
 CREATE FOREIGN TABLE csv.plot_target_data (
-	country				integer				not null,
+	country				character varying(20)		not null,
+	inventory_campaign		character varying(20)		not null,
+	reference_year_set		character varying(20)		not null,
 	strata_set			character varying(20)		not null,
 	stratum				character varying(20)		not null,
 	panel				character varying(20)		not null,
 	cluster				character varying(20)		not null,
 	plot				character varying(20)		not null,
-	target_variable			integer				not null,
-	reference_year_set		character varying(20)		not null,
-	sub_population			integer				not null,
-	sub_population_category		integer				not null,
-	area_domain			integer				not null,
-	area_domain_category		integer				not null,
+	target_variable			character varying(20)		not null,
+	sub_population			character varying(20)		not null,
+	sub_population_category		character varying(20)		not null,
+	area_domain			character varying(20)		not null,
+	area_domain_category		character varying(20)		not null,
 	value				double precision		not null,
 	comment				text
 ) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', filename :'afile' );
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 with w_data as (
 	select
-		(select gid as plot from sdesign.f_p_plot where f_p_plot.plot = plot_target_data.plot),
-		value,
-		(select id as reference_year_set from sdesign.t_reference_year_set where t_reference_year_set.reference_year_set = plot_target_data.reference_year_set),
-		(select id as variable from
-			(select * from nfiesta_test.t_variable where t_variable.auxiliary_variable_category is null) as t_variable
-			where (
-			plot_target_data.target_variable = t_variable.target_variable and
-			case when (t_variable.sub_population_category is not null) then
-				plot_target_data.sub_population_category = t_variable.sub_population_category
-			else plot_target_data.sub_population_category is null end and
-			case when (t_variable.area_domain_category is not null) then
-				plot_target_data.area_domain_category = t_variable.area_domain_category
-			else plot_target_data.area_domain_category is null end
-			)),
-		(select id as panel from sdesign.t_panel where t_panel.panel= plot_target_data.panel)
-	from csv.plot_target_data
-	where value != 0
+		f_p_plot.gid		as plot,
+		t_panel.id 		as panel,
+		t_variable.id 		as variable,
+		t_reference_year_set.id	as reference_year_set,
+		t.value
+	from sdesign.c_country
+	join sdesign.t_strata_set 			on t_strata_set.country = c_country.id
+	join sdesign.t_stratum 				on t_stratum.strata_set = t_strata_set.id
+	join sdesign.t_panel				on t_panel.stratum = t_stratum.id
+	join sdesign.cm_cluster2panel_mapping 		on cm_cluster2panel_mapping.panel = t_panel.id
+	join sdesign.t_cluster 				on t_cluster.id = cm_cluster2panel_mapping.cluster
+	join sdesign.f_p_plot 				on f_p_plot.cluster = t_cluster.id
+	join sdesign.t_cluster_configuration 		on t_cluster_configuration.id = t_panel.cluster_configuration
+	join sdesign.cm_plot2cluster_config_mapping 	on (
+		cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id and
+		cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
+	join sdesign.cm_refyearset2panel_mapping	on cm_refyearset2panel_mapping.panel = t_panel.id
+	join sdesign.t_reference_year_set		on t_reference_year_set.id = cm_refyearset2panel_mapping.reference_year_set
+	join sdesign.t_inventory_campaign		on t_inventory_campaign.id = t_reference_year_set.inventory_campaign
+	----------------------------------------
+	join csv.plot_target_data as t			on (
+		c_country.label = t.country and
+		t_strata_set.strata_set = t.strata_set and
+		t_stratum.stratum = t.stratum and
+		t_panel.panel = t.panel and
+		t_cluster.cluster = t.cluster and
+		f_p_plot.plot = t.plot and
+		t_reference_year_set.reference_year_set = t.reference_year_set and
+		t_inventory_campaign.inventory_campaign = t.inventory_campaign)
+	----------------------------------------
+	join nfiesta_test.c_target_variable		on (c_target_variable.metadata->'en'->'indicator'->>'label' = t.target_variable)
+	left join nfiesta_test.c_sub_population			on (c_sub_population.label = t.sub_population)
+	left join nfiesta_test.c_sub_population_category	on (
+		c_sub_population_category.sub_population = c_sub_population.id and
+		c_sub_population_category.label = t.sub_population_category)
+	left join nfiesta_test.c_area_domain			on (c_area_domain.label = t.area_domain)
+	left join nfiesta_test.c_area_domain_category		on (
+		c_area_domain_category.area_domain = c_area_domain.id and
+		c_area_domain_category.label = t.area_domain_category)
+	join nfiesta_test.t_variable 				on (
+		t_variable.target_variable = c_target_variable.id and
+		coalesce(t_variable.sub_population_category, 0) = coalesce(c_sub_population_category.id, 0) and
+		coalesce(t_variable.area_domain_category, 0) = coalesce(c_area_domain_category.id, 0))
 )
 insert into nfiesta_test.t_target_data(plot, available_datasets, value)
-select 
-	plot, 
-	(	select 
-			id as available_datasets 
-		from nfiesta_test.t_available_datasets 
-		where t_available_datasets.panel = w_data.panel 
-		and t_available_datasets.reference_year_set = w_data.reference_year_set 
+select
+	plot,
+	(	select
+			id as available_datasets
+		from nfiesta_test.t_available_datasets
+		where t_available_datasets.panel = w_data.panel
 		and t_available_datasets.variable = w_data.variable
-	), 
+		and t_available_datasets.reference_year_set = w_data.reference_year_set
+	),
 	value
-from w_data;
+from w_data
+where value != 0;
 --
 -- Name: t_available_datasets_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
 --

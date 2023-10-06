@@ -232,7 +232,7 @@ delete from nfiesta_test.t_target_data where id = 3;
 update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
 
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__pr_upd;
-update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
+update nfiesta_test.t_target_data SET value = 13 where plot = 6 and available_datasets in (1, 3);
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__pr_upd;
 
 update nfiesta_test.t_target_data set is_latest=false 

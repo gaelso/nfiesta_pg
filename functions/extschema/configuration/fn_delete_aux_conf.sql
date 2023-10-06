@@ -31,7 +31,8 @@ RAISE NOTICE 'Deleting t_g_betas...';
 -- t_total_estimate_conf
 PERFORM	@extschema@.fn_delete_total_estimate_conf(id)
 FROM	@extschema@.t_total_estimate_conf
-WHERE	aux_conf = $1;
+WHERE	aux_conf = $1
+ORDER BY estimation_cell, estimation_period, variable, panel_refyearset_group;
 
 -- 1st order table
 -- t_aux_conf

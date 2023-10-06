@@ -32,11 +32,11 @@ BEGIN
 	_complete_query := '
 WITH
 w_configuration AS MATERIALIZED (
-	select 
+	select
 		t_aux_conf.id, t_aux_conf.param_area, t_aux_conf.model, t_aux_conf.sigma, t_model.description,
 		array_agg(t_model_variables.variable order by t_model_variables.variable) as aux_attributes,
 		t_aux_conf.panel_refyearset_group
-	from @extschema@.t_aux_conf 
+	from @extschema@.t_aux_conf
 	inner join @extschema@.t_model ON t_model.id = t_aux_conf.model
 	inner join @extschema@.t_model_variables ON t_model_variables.model = t_model.id
         where t_aux_conf.id = ' || conf_id || '
@@ -52,11 +52,11 @@ w_configuration AS MATERIALIZED (
 	INNER JOIN w_configuration ON (w_configuration.param_area = f_a_param_area.gid)
 )
 , w_plot AS MATERIALIZED (-------------------------LIST OF PLOTS IN PARAMETRIZATION AREA
-	select distinct 
+	select distinct
 		w_param_area_selection.conf_id, f_p_plot.gid, t_cluster.id as cluster, t_panel.stratum,
-		t_panel_refyearset_group.panel, 
+		t_panel_refyearset_group.panel,
 		f_p_plot.geom
-	from w_param_area_selection 
+	from w_param_area_selection
 	inner join @extschema@.t_panel_refyearset_group on w_param_area_selection.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
 	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
@@ -84,7 +84,7 @@ w_configuration AS MATERIALIZED (
 	inner join @extschema@.t_variable on t_variable.id = ANY (w_configuration.aux_attributes)
 	left join (	select
 			plot, variable, value, is_latest
-		from @extschema@.t_auxiliary_data 
+		from @extschema@.t_auxiliary_data
 		inner join @extschema@.t_available_datasets on (t_auxiliary_data.available_datasets = t_available_datasets.id)
 	) as adads
 	on (
@@ -95,7 +95,7 @@ w_configuration AS MATERIALIZED (
 , w_ldsity_cluster AS MATERIALIZED (
  	SELECT
 		w_ldsity_plot.conf_id,
-		concat(w_ldsity_plot.conf_id, ROW_NUMBER() OVER ())::bigint as gid, 
+		concat(w_ldsity_plot.conf_id, ROW_NUMBER() OVER ())::bigint as gid,
 		w_ldsity_plot.cluster,
 		w_ldsity_plot.attribute,
 		w_ldsity_plot.stratum,
@@ -126,19 +126,19 @@ w_configuration AS MATERIALIZED (
 		w_configuration.id as conf_id,
                 t_stratum.id as f_a_sampling_stratum_gid,
 		case when t_cluster_configuration.cluster_design then
-			t_stratum.buffered_area_m2/10000
+			t_stratum.frame_area_ha
 		else
-			t_stratum.area_m2/10000
+			t_stratum.area_ha
 		end as lambda_d_plus,
 		plots_per_cluster,
-		count(*) as nb_sampling_units, sum (sampling_weight) as sweight_strata_sum
+		sum(t_panel.cluster_count) as nb_sampling_units,
+		sum(t_panel.sweight_panel_sum) as sweight_strata_sum
 	from w_configuration
 	inner join @extschema@.t_aux_conf on t_aux_conf.id = w_configuration.id
 	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
 	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join sdesign.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
 	inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
-	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	group by w_configuration.id, f_a_sampling_stratum_gid, lambda_d_plus, plots_per_cluster
 )
 , w_pix AS MATERIALIZED (-------------------------INCLUSION DENSITY PIX
@@ -146,7 +146,7 @@ w_configuration AS MATERIALIZED (
 		w_clusters.conf_id,
 		w_clusters.stratum,
 		w_clusters.cluster,
-		v_strata_sum.sweight_strata_sum / (v_strata_sum.lambda_d_plus * cm_cluster2panel_mapping.sampling_weight) as pix
+		1.0 / (cm_cluster2panel_mapping.sampling_weight_ha * (v_strata_sum.lambda_d_plus / v_strata_sum.sweight_strata_sum)) as pix
 	FROM w_clusters
         INNER JOIN sdesign.cm_cluster2panel_mapping ON (w_clusters.cluster = cm_cluster2panel_mapping.cluster
 								and w_clusters.panel = cm_cluster2panel_mapping.panel)

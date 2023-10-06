@@ -224,7 +224,7 @@ update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
 ERROR:  fn_prevent_update -- UPDATE -- only update of is_latests is possible
 CONTEXT:  PL/pgSQL function nfiesta_test.fn_prevent_update() line 3 at RAISE
 alter table nfiesta_test.t_target_data disable trigger trg__target_data__pr_upd;
-update nfiesta_test.t_target_data SET value = 13 where id = 3 or id = 4;
+update nfiesta_test.t_target_data SET value = 13 where plot = 6 and available_datasets in (1, 3);
 alter table nfiesta_test.t_target_data enable trigger trg__target_data__pr_upd;
 update nfiesta_test.t_target_data set is_latest=false 
 where plot = 8155 

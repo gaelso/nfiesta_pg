@@ -57,17 +57,17 @@ BEGIN
 		stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 		array_agg(cluster order by cluster) as cids,
 		array_agg(ldsity_d order by cluster) as ldsitys,
-		array_agg(sweight order by cluster) as sweights
+		array_agg(sweight * (lambda_d_plus / sweight_strata_sum) order by cluster) as sweights
 	FROM
 		w_data
 		where ldsity_d != 0.0
-		group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha 
+		group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
 		order by attribute
 )
 , w_est1p_stratum AS MATERIALIZED (
 	SELECT
 		stratum, attribute,
-		htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units) as res
+		htc_compute_sweight_ha(cids, ldsitys, sweights, nb_sampling_units) as res
 	from w_data_agg
 )
 , w_est1p AS MATERIALIZED (
