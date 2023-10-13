@@ -96,7 +96,7 @@ BEGIN
 	w_input as materialized (
 		select attribute, stratum, sweight, ldsity_d as in_vec from w_data
 	), w_check as (
-		select count(*) != 1 as notpossible from (select stratum, sweight from w_input group by stratum, sweight) as t
+		select count(*) != 1 as notpossible from (select stratum from w_input group by stratum) as t
 	), w_sample_mean as (
 		select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
 	), w_res_pow_2 as (
