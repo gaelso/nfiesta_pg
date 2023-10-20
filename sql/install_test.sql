@@ -15,6 +15,12 @@
 CREATE EXTENSION postgis;
 CREATE EXTENSION plpython3u;
 CREATE EXTENSION htc;
-CREATE EXTENSION nfiesta_sdesign;
+CREATE EXTENSION nfiesta_sdesign WITH VERSION "1.0.1";
 CREATE SCHEMA nfiesta_test;
-CREATE EXTENSION nfiesta WITH SCHEMA nfiesta_test;
+CREATE EXTENSION nfiesta WITH SCHEMA nfiesta_test VERSION "2.7.0";
+DO $$ DECLARE _version text; BEGIN _version := (SELECT max(version) FROM pg_available_extension_versions WHERE name = 'nfiesta_sdesign');
+	EXECUTE 'ALTER EXTENSION nfiesta_sdesign UPDATE TO '|| quote_ident(_version) ||';'; END 
+$$;
+DO $$ DECLARE _version text; BEGIN _version := (SELECT max(version) FROM pg_available_extension_versions WHERE name = 'nfiesta');
+	EXECUTE 'ALTER EXTENSION nfiesta UPDATE TO '|| quote_ident(_version) ||';'; END 
+$$;
