@@ -114,7 +114,7 @@ w_ldsity_plot AS MATERIALIZED (
 		t.conf_id,
 		t_panel.stratum,
 		case when t_cluster_configuration.cluster_design then
-			t_stratum.frame_area_ha
+			t_cluster_configuration.frame_area_ha
 		else
 			t_stratum.area_ha
 		end as lambda_d_plus,

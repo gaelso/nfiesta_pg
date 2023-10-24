@@ -126,7 +126,7 @@ w_configuration AS MATERIALIZED (
 		w_configuration.id as conf_id,
                 t_stratum.id as f_a_sampling_stratum_gid,
 		case when t_cluster_configuration.cluster_design then
-			t_stratum.frame_area_ha
+			t_cluster_configuration.frame_area_ha
 		else
 			t_stratum.area_ha
 		end as lambda_d_plus,
