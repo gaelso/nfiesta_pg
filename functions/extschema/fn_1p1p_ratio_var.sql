@@ -46,14 +46,18 @@ BEGIN
         )
 ------------------------------------nominator-----------------------------------
         , w_data__nom AS MATERIALIZED (
-		select * from (select (@extschema@.fn_1p_data(nom_conf_id)).* from w_conf) as alldata where is_target
+		select
+			gid, cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus,
+			ldsity_d,
+			sweight * (lambda_d_plus/sweight_strata_sum) AS sweight 
+		from (select (@extschema@.fn_1p_data(nom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_data_agg__nom  AS MATERIALIZED (
 		SELECT
 			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 			array_agg(cluster order by cluster) as cids,
 			array_agg(ldsity_d order by cluster) as ldsitys,
-			array_agg(sweight * (lambda_d_plus / sweight_strata_sum) order by cluster) as sweights
+			array_agg(sweight order by cluster) as sweights
 		FROM
 			w_data__nom
 			where ldsity_d != 0.0
@@ -76,14 +80,18 @@ BEGIN
 	)
 ------------------------------------denominator-----------------------------------
         , w_data__denom AS MATERIALIZED (
-		select * from (select (@extschema@.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
+		select
+ 			gid, cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus,
+			ldsity_d,
+			sweight * (lambda_d_plus/sweight_strata_sum) AS sweight 
+		from (select (@extschema@.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_data_agg__denom  AS MATERIALIZED (
 		SELECT
 			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
 			array_agg(cluster order by cluster) as cids,
 			array_agg(ldsity_d order by cluster) as ldsitys,
-			array_agg(sweight * (lambda_d_plus / sweight_strata_sum) order by cluster) as sweights
+			array_agg(sweight order by cluster) as sweights
 		FROM
 			w_data__denom
 			where ldsity_d != 0.0
