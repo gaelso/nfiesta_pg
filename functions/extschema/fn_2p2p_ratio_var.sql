@@ -46,7 +46,11 @@ BEGIN
         )
 ------------------------------------nominator-----------------------------------
         , w_data__nom AS MATERIALIZED (
-		select * from (select (@extschema@.fn_2p_data(nom_conf_id)).* from w_conf) as alldata where is_target
+		select
+			gid, cluster, plots_per_cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus,
+			ldsity_d, ldsity_d_plus, delta_t__g_beta, ldsity_res_d, ldsity_res_d_plus, pix, sigma, plcount,
+			sweight * (lambda_d_plus/sweight_strata_sum) AS sweight 
+		from (select (@extschema@.fn_2p_data(nom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_I__nom AS MATERIALIZED (
 	        SELECT distinct
@@ -200,7 +204,11 @@ BEGIN
 )
 ------------------------------------denominator-----------------------------------
         , w_data__denom AS MATERIALIZED (
-		select * from (select (@extschema@.fn_2p_data(denom_conf_id)).* from w_conf) as alldata where is_target
+		select
+			gid, cluster, plots_per_cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus,
+			ldsity_d, ldsity_d_plus, delta_t__g_beta, ldsity_res_d, ldsity_res_d_plus, pix, sigma, plcount,
+			sweight * (lambda_d_plus/sweight_strata_sum) AS sweight 
+		from (select (@extschema@.fn_2p_data(denom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_I__denom AS MATERIALIZED (
 	        SELECT distinct
