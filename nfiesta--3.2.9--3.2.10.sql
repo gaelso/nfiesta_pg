@@ -131,7 +131,12 @@ begin
 				w6.check_label_en,
 				w6.check_description_en
 		from
-				w6;
+				w6
+		where
+				w6.check_label = false or
+				w6.check_description = false or
+				w6.check_label_en = false or
+				w6.check_description_en = false;
 end;
 $$
 language plpgsql
@@ -722,7 +727,12 @@ begin
 				w6.check_label_en,
 				w6.check_description_en
 		from
-				w6;
+				w6
+		where
+				w6.check_label = false or
+				w6.check_description = false or
+				w6.check_label_en = false or
+				w6.check_description_en = false;
 end;
 $$
 language plpgsql
