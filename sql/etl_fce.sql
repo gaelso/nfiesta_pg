@@ -1192,3 +1192,32 @@ select * from nfiesta_test.fn_etl_update_sub_population_category_label(1,'en','c
 select * from nfiesta_test.fn_etl_update_sub_population_category_description(1,'cs','Coniferous TEST.');
 select * from nfiesta_test.fn_etl_update_sub_population_category_description(1,'en','Coniferous TEST.');
 select * from nfiesta_test.c_sub_population_category order by id;
+
+
+-- check_area_domain_categories4area_domains
+select * from nfiesta_test.fn_etl_check_area_domain_categories4area_domains
+(
+	(select '
+	[
+	{"area_domain" : 1, "area_domain_category" : 1, "label" : "forest", "description" : "Forest area indicated by land registry. (CZ. PUPFL)", "label_en" : "forest", "description_en" : "Forest area indicated by land registry."}, 
+	{"area_domain" : 1, "area_domain_category" : 2, "label" : "non-forest", "description" : "Non-forest area indicated by land registry (CZ. non-PUPFL).", "label_en" : "non-forest", "description_en" : "Non-forest area indicated by land registry (CZ. non-PUPFL)."},
+	{"area_domain" : 2, "area_domain_category" : 3, "label" : "state TEST", "description" : "State TEST.", "label_en" : "state TEST", "description_en" : "State TEST."}, 
+	{"area_domain" : 2, "area_domain_category" : 4, "label" : "municipal", "description" : "Municipal.", "label_en" : "municipal", "description_en" : "Municipal."}, 
+	{"area_domain" : 2, "area_domain_category" : 5, "label" : "private and ecclesiastical", "description" : "Private and ecclesiastical.", "label_en" : "private and ecclesiastical", "description_en" : "Private and ecclesiastical."}, 
+	{"area_domain" : 2, "area_domain_category" : 6, "label" : "not identified", "description" : "Not identified.", "label_en" : "not identified", "description_en" : "Not identified."}
+	]'::json
+	)
+);
+
+
+-- check_sub_population_categories4sub_populations
+select * from nfiesta_test.fn_etl_check_sub_population_categories4sub_populations
+(
+	(
+	select '
+	[
+	{"sub_population" : 1, "sub_population_category" : 1, "label" : "coniferous", "description" : "Coniferous.", "label_en" : "coniferous", "description_en" : "Coniferous."}, 
+	{"sub_population" : 1, "sub_population_category" : 2, "label" : "deciduous", "description" : "Deciduous.", "label_en" : "deciduous", "description_en" : "Deciduous."}
+	]'::json
+	)
+);
