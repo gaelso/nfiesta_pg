@@ -28,7 +28,7 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 --
--- Data for Name: f_a_cell; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: f_a_cell; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
 \set afile :srcdir '/sql/csv/estimation_cell.csv'
 CREATE FOREIGN TABLE csv.estimation_cell (
@@ -36,24 +36,24 @@ CREATE FOREIGN TABLE csv.estimation_cell (
 	stratum_geometry	text				not null
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
-insert into nfiesta_test.f_a_cell(estimation_cell, geom)
+insert into nfiesta.f_a_cell(estimation_cell, geom)
 select
 	estimation_cell,
 	ST_GeomFromEWKT(stratum_geometry) as geom
 from csv.estimation_cell;
 --
--- Data for Name: t_estimation_cell_hierarchy; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: t_estimation_cell_hierarchy; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
 /*
 with w_nfrd as (
-	select id, label, st_setsrid(geom, 5221) as geom from nfiesta_test.c_estimation_cell
-	inner join nfiesta_test.f_a_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
+	select id, label, st_setsrid(geom, 5221) as geom from nfiesta.c_estimation_cell
+	inner join nfiesta.f_a_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
 	where estimation_cell_collection = 1 and label like 'NFRD%'
 )
 , 
 w_nfr as (
-	select id, label, st_setsrid(geom, 5221) as geom from nfiesta_test.c_estimation_cell
-	inner join nfiesta_test.f_a_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
+	select id, label, st_setsrid(geom, 5221) as geom from nfiesta.c_estimation_cell
+	inner join nfiesta.f_a_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
 	where estimation_cell_collection = 1 and id not in (select id from w_nfrd)
 )
 select format('(%s, %s),', w_nfr.id, w_nfrd.id)
@@ -63,14 +63,14 @@ order by w_nfrd.id, w_nfr.id;
 */
 /*
 with w_50km as (
-	select id, label, st_setsrid(geom, 5221) as geom from nfiesta_test.c_estimation_cell 
-	inner join nfiesta_test.f_a_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
+	select id, label, st_setsrid(geom, 5221) as geom from nfiesta.c_estimation_cell 
+	inner join nfiesta.f_a_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
 	where estimation_cell_collection = 3
 )
 ,
 w_25km as (
-	select id, label, st_setsrid(geom, 5221) as geom from nfiesta_test.c_estimation_cell 
-	inner join nfiesta_test.f_a_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
+	select id, label, st_setsrid(geom, 5221) as geom from nfiesta.c_estimation_cell 
+	inner join nfiesta.f_a_cell on (f_a_cell.estimation_cell = c_estimation_cell.id)
 	where estimation_cell_collection = 4
 )
 select format('(%s, %s),', w_25km.id, w_50km.id)
@@ -81,7 +81,7 @@ order by w_50km.id, w_25km.id;
 /*
 select
 	cell, cell_superior
-from nfiesta_test.t_estimation_cell_hierarchy
+from nfiesta.t_estimation_cell_hierarchy
 order by cell, cell_superior;
 */
 \set afile :srcdir '/sql/csv/estimation_cell_hierarchy.csv'
@@ -90,12 +90,12 @@ CREATE FOREIGN TABLE csv.estimation_cell_hierarchy (
 	cell_superior	integer		not null
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
-INSERT INTO nfiesta_test.t_estimation_cell_hierarchy (cell, cell_superior)
+INSERT INTO nfiesta.t_estimation_cell_hierarchy (cell, cell_superior)
 select
 	cell, cell_superior
 from csv.estimation_cell_hierarchy;
 -- table with intersection of estimation_cells and stratas
-INSERT INTO nfiesta_test.t_stratum_in_estimation_cell (stratum, estimation_cell, geom, area_m2)
+INSERT INTO nfiesta.t_stratum_in_estimation_cell (stratum, estimation_cell, geom, area_m2)
 SELECT
 	stratum, estimation_cell, ST_Multi(geom), ST_Area(geom)
 FROM
@@ -105,7 +105,7 @@ FROM
 		sdesign.t_stratum AS t1
 	INNER JOIN
 		(SELECT estimation_cell, ST_Multi(ST_Union(geom)) AS geom 
-		FROM nfiesta_test.f_a_cell
+		FROM nfiesta.f_a_cell
 		GROUP BY estimation_cell) AS t2
 	ON
 		(t1.geom && t2.geom AND
@@ -114,11 +114,11 @@ FROM
 	) AS t1
 ;
 --
--- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
-COPY nfiesta_test.c_param_area_type  FROM stdin;
+COPY nfiesta.c_param_area_type  FROM stdin;
 --
--- Data for Name: f_a_param_area; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: f_a_param_area; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
 /*
 select
@@ -128,9 +128,9 @@ select
 		f_a_param_area.param_area_code,
 		array_agg(c_estimation_cell.label order by c_estimation_cell.label)
 	)
-from nfiesta_test.cm_cell2param_area_mapping
-inner join nfiesta_test.c_estimation_cell ON c_estimation_cell.id = cm_cell2param_area_mapping.estimation_cell
-inner join nfiesta_test.f_a_param_area ON f_a_param_area.gid = cm_cell2param_area_mapping.param_area
+from nfiesta.cm_cell2param_area_mapping
+inner join nfiesta.c_estimation_cell ON c_estimation_cell.id = cm_cell2param_area_mapping.estimation_cell
+inner join nfiesta.f_a_param_area ON f_a_param_area.gid = cm_cell2param_area_mapping.param_area
 group by f_a_param_area.param_area_code, f_a_param_area.param_area_type
 order by f_a_param_area.param_area_code
 ;
@@ -188,9 +188,9 @@ with w_data (f_a_param_area__param_area_type, f_a_param_area__param_area_code, c
 		(2, 'NFRD14', '{25kmE4875N2925,25kmE4900N2950,NFR36,NFR37,NFR38,NFR39,NFR40,NFR41,NFRD14}'::text[]),
 		(2, 'NFRD7', '{25kmE4675N2925,25kmE4700N2925,NFR16,NFRD7}'::text[])
 )
-SELECT nfiesta_test.fn_create_param_area(
+SELECT nfiesta.fn_create_param_area(
 	f_a_param_area__param_area_type,
-	(SELECT array_agg(id) FROM nfiesta_test.c_estimation_cell WHERE label IN (SELECT UNNEST(c_estimation_cell__labels))),
+	(SELECT array_agg(id) FROM nfiesta.c_estimation_cell WHERE label IN (SELECT UNNEST(c_estimation_cell__labels))),
 	f_a_param_area__param_area_code
 )
 FROM w_data;
@@ -249,18 +249,18 @@ FROM w_data;
 (50 rows)
 
 --
--- Data for Name: t_model; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: t_model; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
-COPY nfiesta_test.t_model  FROM stdin;
+COPY nfiesta.t_model  FROM stdin;
 --
 --
--- Data for Name: t_aux_total; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: t_aux_total; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
 /*
 select
 	format('(''%s'', %s, %s),' , c_estimation_cell.label, t_aux_total.variable, t_aux_total.aux_total)
-	from nfiesta_test.t_aux_total
-	inner join nfiesta_test.c_estimation_cell ON c_estimation_cell.id = t_aux_total.estimation_cell
+	from nfiesta.t_aux_total
+	inner join nfiesta.c_estimation_cell ON c_estimation_cell.id = t_aux_total.estimation_cell
 	order by c_estimation_cell.label, t_aux_total.variable;
 */
 with w_data (estimation_cell__label, variable, aux_total) as (
@@ -520,39 +520,39 @@ with w_data (estimation_cell__label, variable, aux_total) as (
 		('NFRD7', 5, 290841.31958573416),
 		('NFRD7', 6, 491409.6798952366)
 )
-insert into nfiesta_test.t_aux_total (estimation_cell, variable, aux_total)
+insert into nfiesta.t_aux_total (estimation_cell, variable, aux_total)
 select
 	c_estimation_cell.id, w_data.variable, w_data.aux_total
 from w_data
-inner join nfiesta_test.c_estimation_cell ON c_estimation_cell.label = w_data.estimation_cell__label
+inner join nfiesta.c_estimation_cell ON c_estimation_cell.label = w_data.estimation_cell__label
 ;
 --
--- Data for Name: t_model_variables; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: t_model_variables; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
-COPY nfiesta_test.t_model_variables  FROM stdin;
+COPY nfiesta.t_model_variables  FROM stdin;
 --
--- Data for Name: t_panel2aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: t_panel2aux_conf; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
 /*
 select
 	format ('(''%s'', ''%s'', %s, ''%s''::boolean),', t_panel.panel, f_a_param_area.param_area_code, t_aux_conf.model, t_aux_conf.sigma)
-from nfiesta_test.t_panel2aux_conf
-inner join nfiesta_test.t_aux_conf ON t_aux_conf.id = t_panel2aux_conf.aux_conf
-inner join nfiesta_test.f_a_param_area ON (t_aux_conf.param_area = f_a_param_area.gid)
+from nfiesta.t_panel2aux_conf
+inner join nfiesta.t_aux_conf ON t_aux_conf.id = t_panel2aux_conf.aux_conf
+inner join nfiesta.f_a_param_area ON (t_aux_conf.param_area = f_a_param_area.gid)
 inner join sdesign.t_panel ON t_panel.id = t_panel2aux_conf.panel;
 */
--- Data for Name: t_aux_conf; Type: TABLE DATA; Schema: nfiesta_test; Owner: vagrant
+-- Data for Name: t_aux_conf; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
---insert into nfiesta_test.t_aux_conf( param_area, model, description, sigma)
+--insert into nfiesta.t_aux_conf( param_area, model, description, sigma)
 --select
 --	gid,
 --	1 as model,
 --	concat(param_area_code, ' - ', 'forest from OLIL') as description,
 --	false as sigma
---from nfiesta_test.f_a_param_area
+--from nfiesta.f_a_param_area
 --where gid != 2 order by gid;
 -- add temporary column
-alter table nfiesta_test.c_panel_refyearset_group add column panels integer[];
+alter table nfiesta.c_panel_refyearset_group add column panels integer[];
 -- query
 with w_data (t_panel__panel, f_a_param_area__param_area_code, t_aux_conf__model, t_aux_conf__sigma) as (
 	values
@@ -647,7 +647,7 @@ w_panels AS (
 	GROUP BY t2.f_a_param_area__param_area_code, t2.t_aux_conf__model, t2.t_aux_conf__sigma
 ),
 w_ins_c AS (
-		INSERT INTO nfiesta_test.c_panel_refyearset_group (label, description, panels)
+		INSERT INTO nfiesta.c_panel_refyearset_group (label, description, panels)
 		SELECT DISTINCT
 			concat('no_of_panels: ', array_length(panels,1)::text,';',panels::text),
 			concat('no_of_panels: ', array_length(panels,1)::text,';',panels::text),
@@ -656,7 +656,7 @@ w_ins_c AS (
 		RETURNING id, panels
 ),
 w_ins_t AS (
-	INSERT INTO nfiesta_test.t_panel_refyearset_group(panel_refyearset_group, panel, reference_year_set)
+	INSERT INTO nfiesta.t_panel_refyearset_group(panel_refyearset_group, panel, reference_year_set)
 	SELECT
 		t1.id, t2.panel, NULL
 	FROM
@@ -664,7 +664,7 @@ w_ins_t AS (
 		unnest(t1.panels) AS t2(panel)
 )
 -- param_area_code, model, sigma
-INSERT INTO nfiesta_test.t_aux_conf( param_area, model, description, sigma, panel_refyearset_group)
+INSERT INTO nfiesta.t_aux_conf( param_area, model, description, sigma, panel_refyearset_group)
 SELECT
 	t2.gid,
 	t1.model,
@@ -672,103 +672,103 @@ SELECT
 	t1.sigma,
 	t3.id
 FROM w_panels AS t1
-INNER JOIN nfiesta_test.f_a_param_area AS t2
+INNER JOIN nfiesta.f_a_param_area AS t2
 ON t2.param_area_code = t1.param_area_code
 INNER JOIN w_ins_c AS t3
 ON t1.panels = t3.panels
 ORDER BY gid;
-ALTER TABLE nfiesta_test.c_panel_refyearset_group DROP COLUMN panels;
+ALTER TABLE nfiesta.c_panel_refyearset_group DROP COLUMN panels;
 --
--- Name: c_param_area_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: c_param_area_type_id_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.c_param_area_type_id_seq', (select max(id) from nfiesta_test.c_param_area_type), true);
+SELECT pg_catalog.setval('nfiesta.c_param_area_type_id_seq', (select max(id) from nfiesta.c_param_area_type), true);
  setval 
 --------
       3
 (1 row)
 
 --
--- Name: cm_cell2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: cm_cell2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.cm_cell2param_area_mapping_id_seq', (select max(id) from nfiesta_test.cm_cell2param_area_mapping), true);
+SELECT pg_catalog.setval('nfiesta.cm_cell2param_area_mapping_id_seq', (select max(id) from nfiesta.cm_cell2param_area_mapping), true);
  setval 
 --------
     147
 (1 row)
 
 --
--- Name: cm_plot2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: cm_plot2param_area_mapping_id_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.cm_plot2param_area_mapping_id_seq', (select max(id) from nfiesta_test.cm_plot2param_area_mapping), true);
+SELECT pg_catalog.setval('nfiesta.cm_plot2param_area_mapping_id_seq', (select max(id) from nfiesta.cm_plot2param_area_mapping), true);
  setval 
 --------
   60301
 (1 row)
 
 --
--- Name: f_a_cell_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: f_a_cell_gid_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.f_a_cell_gid_seq', (select max(gid) from nfiesta_test.f_a_cell), true);
+SELECT pg_catalog.setval('nfiesta.f_a_cell_gid_seq', (select max(gid) from nfiesta.f_a_cell), true);
  setval 
 --------
     127
 (1 row)
 
 --
--- Name: f_a_param_area_gid_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: f_a_param_area_gid_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.f_a_param_area_gid_seq', (select max(gid) from nfiesta_test.f_a_param_area), true);
+SELECT pg_catalog.setval('nfiesta.f_a_param_area_gid_seq', (select max(gid) from nfiesta.f_a_param_area), true);
  setval 
 --------
      50
 (1 row)
 
 --
--- Name: t_aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: t_aux_conf_id_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.t_aux_conf_id_seq', (select max(id) from nfiesta_test.t_aux_conf), true);
+SELECT pg_catalog.setval('nfiesta.t_aux_conf_id_seq', (select max(id) from nfiesta.t_aux_conf), true);
  setval 
 --------
      49
 (1 row)
 
 --
--- Name: t_aux_total_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: t_aux_total_id_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.t_aux_total_id_seq', (select max(id) from nfiesta_test.t_aux_total), true);
+SELECT pg_catalog.setval('nfiesta.t_aux_total_id_seq', (select max(id) from nfiesta.t_aux_total), true);
  setval 
 --------
     254
 (1 row)
 
 --
--- Name: t_model_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: t_model_id_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.t_model_id_seq', (select max(id) from nfiesta_test.t_model), true);
+SELECT pg_catalog.setval('nfiesta.t_model_id_seq', (select max(id) from nfiesta.t_model), true);
  setval 
 --------
       1
 (1 row)
 
 --
--- Name: t_model_variables_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: t_model_variables_id_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.t_model_variables_id_seq', (select max(id) from nfiesta_test.t_model_variables), true);
+SELECT pg_catalog.setval('nfiesta.t_model_variables_id_seq', (select max(id) from nfiesta.t_model_variables), true);
  setval 
 --------
       2
 (1 row)
 
 --
--- Name: t_panel_refyearset_group_id_seq; Type: SEQUENCE SET; Schema: nfiesta_test; Owner: vagrant
+-- Name: t_panel_refyearset_group_id_seq; Type: SEQUENCE SET; Schema: nfiesta; Owner: vagrant
 --
-SELECT pg_catalog.setval('nfiesta_test.c_panel_refyearset_group_id_seq', (select max(id) from nfiesta_test.c_panel_refyearset_group), true);
+SELECT pg_catalog.setval('nfiesta.c_panel_refyearset_group_id_seq', (select max(id) from nfiesta.c_panel_refyearset_group), true);
  setval 
 --------
      13
 (1 row)
 
-SELECT pg_catalog.setval('nfiesta_test.t_panel_refyearset_group_id_seq', (select max(id) from nfiesta_test.t_panel_refyearset_group), true);
+SELECT pg_catalog.setval('nfiesta.t_panel_refyearset_group_id_seq', (select max(id) from nfiesta.t_panel_refyearset_group), true);
  setval 
 --------
      25

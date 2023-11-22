@@ -28,6 +28,6 @@ Function returns list of data.frames:
 \note{}
 \seealso{}
 \examples{
-	NFiestaData   <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta_test", user = "vagrant", password = "vagrant");
+	NFiestaData   <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta", user = "vagrant", password = "vagrant");
 	NFiestaData   <- fnLoadData();
 }

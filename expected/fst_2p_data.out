@@ -12,8 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 with w_data as (
-	select estimate_conf, (nfiesta_test.fn_2p_data(total_estimate_conf)).*
-		from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total'
+	select estimate_conf, (nfiesta.fn_2p_data(total_estimate_conf)).*
+		from (select * from nfiesta.v_conf_overview where estimate_type_str = '2p_total'
 			and sigma = False
 		) as confs
 )
@@ -39,13 +39,13 @@ select
 	sum__ldsity_d, sum__ldsity_d_plus, sum__ldsity_res_d, sum__ldsity_res_d_plus,
 	sweights_sum, pix_sum
 from w_agg
-inner join nfiesta_test.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
+inner join nfiesta.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
 inner join sdesign.t_stratum on (w_agg.stratum = t_stratum.id)
-inner join nfiesta_test.t_variable on (w_agg.attribute = t_variable.id)
-left join nfiesta_test.c_target_variable on (t_variable.target_variable = c_target_variable.id)
-left join nfiesta_test.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
-left join nfiesta_test.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
-left join nfiesta_test.c_auxiliary_variable_category on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
+inner join nfiesta.t_variable on (w_agg.attribute = t_variable.id)
+left join nfiesta.c_target_variable on (t_variable.target_variable = c_target_variable.id)
+left join nfiesta.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
+left join nfiesta.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
+left join nfiesta.c_auxiliary_variable_category on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
 order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_domain_category_label, sub_population_category_label, c_auxiliary_variable_category.label, param_area_code, model_description, force_synthetic
 ;
  estimation_cell_label | stratum | target_variable_label | area_domain_category_label | sub_population_category_label | auxiliary_variable_category_label | param_area_code | model_description | force_synthetic | nb_sampling_units | sweight_strata_sum | buffered_area_ha  | cids_sum | sum__ldsity_d | sum__ldsity_d_plus | sum__ldsity_res_d | sum__ldsity_res_d_plus |    sweights_sum    |   pix_sum    

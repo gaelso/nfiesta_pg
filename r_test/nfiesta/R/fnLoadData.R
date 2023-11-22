@@ -19,7 +19,7 @@ function(host = NA, port = NA, dbname = NA, schema = NA, user = NA, password = N
 #host     <- "127.0.0.1";# IP adress of database server
 #port     <- "5434";# TCP port of database server
 #dbname   <- "contrib_regression";# Database name
-#schema   <- "nfiesta_test";# Database schema name
+#schema   <- "nfiesta";# Database schema name
 #user     <- "vagrant";# User name
 #password <- "vagrant";# User password
 

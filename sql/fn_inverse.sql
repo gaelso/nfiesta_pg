@@ -22,7 +22,7 @@ WITH w AS (
 		] AS mat
 )
 , w_res AS (
-	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+	SELECT nfiesta.fn_inverse(mat) as mi FROM w
 )
 SELECT round(t.val::numeric, 10) as val, t.i 
 	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
@@ -38,7 +38,7 @@ WITH w AS (
 		] AS mat
 )
 , w_res AS (
-	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+	SELECT nfiesta.fn_inverse(mat) as mi FROM w
 )
 SELECT round(t.val::numeric, 10) as val, t.i 
 	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
@@ -54,7 +54,7 @@ WITH w AS (
 		] AS mat
 )
 , w_res AS (
-	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+	SELECT nfiesta.fn_inverse(mat) as mi FROM w
 )
 SELECT round(t.val::numeric, 10) as val, t.i 
 	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
@@ -70,7 +70,7 @@ WITH w AS (
 		] AS mat
 )
 , w_res AS (
-	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+	SELECT nfiesta.fn_inverse(mat) as mi FROM w
 )
 SELECT round(t.val::numeric, 10) as val, t.i 
 	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
@@ -86,7 +86,7 @@ WITH w AS (
 		] AS mat
 )
 , w_res AS (
-	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+	SELECT nfiesta.fn_inverse(mat) as mi FROM w
 )
 SELECT round(t.val::numeric, 10) as val, t.i 
 	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
@@ -102,7 +102,7 @@ WITH w AS (
 		] AS mat
 )
 , w_res AS (
-	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+	SELECT nfiesta.fn_inverse(mat) as mi FROM w
 )
 SELECT round(t.val::numeric, 10) as val, t.i 
 	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 
@@ -134,7 +134,7 @@ with w_r as (
 	from w_ra
 )
 , w_res AS (
-	SELECT nfiesta_test.fn_inverse(mat) as mi FROM w
+	SELECT nfiesta.fn_inverse(mat) as mi FROM w
 )
 SELECT round(sum(t.val)::numeric, 10) as val, count(t.i) 
 	FROM unnest((SELECT mi FROM w_res)) WITH ORDINALITY AS t(val, i) 

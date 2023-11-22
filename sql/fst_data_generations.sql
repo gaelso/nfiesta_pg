@@ -1,22 +1,22 @@
 \set srcdir `echo $SRC_DIR`
 
 -- test on unique constraint - should fail
-insert into nfiesta_test.t_target_data (plot, value, value_inserted, is_latest, available_datasets)
+insert into nfiesta.t_target_data (plot, value, value_inserted, is_latest, available_datasets)
 select plot, value, value_inserted, is_latest, available_datasets
-from nfiesta_test.t_target_data
+from nfiesta.t_target_data
 order by plot, available_datasets, is_latest
 limit 5;
 
-/*update nfiesta_test.t_target_data set is_latest = false
-where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27);
+/*update nfiesta.t_target_data set is_latest = false
+where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_cell = 27);
 
-insert into nfiesta_test.t_target_data (plot, value, reference_year_set, variable, is_latest)
+insert into nfiesta.t_target_data (plot, value, reference_year_set, variable, is_latest)
 select plot, value, reference_year_set, variable, true as is_latest
-from nfiesta_test.t_target_data
-where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27);
+from nfiesta.t_target_data
+where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_cell = 27);
 
-update nfiesta_test.t_target_data set value = value + 13.13
-where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27)
+update nfiesta.t_target_data set value = value + 13.13
+where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_cell = 27)
 and not is_latest;
 */
 
@@ -47,7 +47,7 @@ WITH w_existing AS (
 	SELECT
 		plot, value, available_datasets, is_latest, max(value) OVER(PARTITION BY plot, available_datasets) AS max_value
 	FROM
-		nfiesta_test.t_target_data
+		nfiesta.t_target_data
 )
 , w_data AS (
 	-- newly imported csv
@@ -82,16 +82,16 @@ WITH w_existing AS (
 		t_reference_year_set.reference_year_set = t.reference_year_set and
 		t_inventory_campaign.inventory_campaign = t.inventory_campaign)
 	----------------------------------------
-	join nfiesta_test.c_target_variable		on (c_target_variable.metadata->'en'->'indicator'->>'label' = t.target_variable)
-	left join nfiesta_test.c_sub_population			on (c_sub_population.label = t.sub_population)
-	left join nfiesta_test.c_sub_population_category	on (
+	join nfiesta.c_target_variable		on (c_target_variable.metadata->'en'->'indicator'->>'label' = t.target_variable)
+	left join nfiesta.c_sub_population			on (c_sub_population.label = t.sub_population)
+	left join nfiesta.c_sub_population_category	on (
 		c_sub_population_category.sub_population = c_sub_population.id and
 		c_sub_population_category.label = t.sub_population_category)
-	left join nfiesta_test.c_area_domain			on (c_area_domain.label = t.area_domain)
-	left join nfiesta_test.c_area_domain_category		on (
+	left join nfiesta.c_area_domain			on (c_area_domain.label = t.area_domain)
+	left join nfiesta.c_area_domain_category		on (
 		c_area_domain_category.area_domain = c_area_domain.id and
 		c_area_domain_category.label = t.area_domain_category)
-	join nfiesta_test.t_variable 				on (
+	join nfiesta.t_variable 				on (
 		t_variable.target_variable = c_target_variable.id and
 		coalesce(t_variable.sub_population_category, 0) = coalesce(c_sub_population_category.id, 0) and
 		coalesce(t_variable.area_domain_category, 0) = coalesce(c_area_domain_category.id, 0))
@@ -102,7 +102,7 @@ WITH w_existing AS (
 	(
 		select
 			id as available_datasets
-		from nfiesta_test.t_available_datasets
+		from nfiesta.t_available_datasets
 		where 		t_available_datasets.panel = w_data.panel
 			and 	t_available_datasets.reference_year_set = w_data.reference_year_set
 			and 	t_available_datasets.variable = w_data.variable
@@ -144,7 +144,7 @@ w_which_one AS (
 
 ),
 w_update AS (
-	UPDATE nfiesta_test.t_target_data SET is_latest = false
+	UPDATE nfiesta.t_target_data SET is_latest = false
 	FROM
 		w_which_one AS t1
 	WHERE
@@ -152,7 +152,7 @@ w_update AS (
 		t_target_data.available_datasets = t1.available_datasets
 	RETURNING t1.plot, t1.value, t1.available_datasets
 )
-INSERT INTO nfiesta_test.t_target_data(plot, value, available_datasets)
+INSERT INTO nfiesta.t_target_data(plot, value, available_datasets)
 SELECT
 	coalesce(t2.plot, t1.plot),
 	coalesce(t2.value, t1.value),
@@ -171,29 +171,29 @@ ON
 
 select
 	plot, value, available_datasets, is_latest
-from nfiesta_test.t_target_data
-where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27)
+from nfiesta.t_target_data
+where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_cell = 27)
 order by plot, available_datasets, is_latest;
 
 
 -----------------------------------------------------------------------
 -- test on unique constraint - should fail
-insert into nfiesta_test.t_auxiliary_data (plot, value, available_datasets, value_inserted, is_latest)
+insert into nfiesta.t_auxiliary_data (plot, value, available_datasets, value_inserted, is_latest)
 select plot, value, available_datasets, value_inserted, is_latest
-from nfiesta_test.t_auxiliary_data
+from nfiesta.t_auxiliary_data
 order by plot, available_datasets, is_latest
 limit 5;
 /*
-update nfiesta_test.t_auxiliary_data set is_latest = false
-where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27);
+update nfiesta.t_auxiliary_data set is_latest = false
+where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_cell = 27);
 
-insert into nfiesta_test.t_auxiliary_data (plot, value, variable, is_latest)
+insert into nfiesta.t_auxiliary_data (plot, value, variable, is_latest)
 select plot, value, variable, true as is_latest
-from nfiesta_test.t_auxiliary_data
-where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27);
+from nfiesta.t_auxiliary_data
+where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_cell = 27);
 
-update nfiesta_test.t_auxiliary_data set value = value + 14.14
-where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27)
+update nfiesta.t_auxiliary_data set value = value + 14.14
+where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_cell = 27)
 and not is_latest;
 */
 DROP FOREIGN TABLE csv.plot_auxiliary_data;
@@ -219,7 +219,7 @@ WITH w_existing AS (
 	SELECT
 		plot, value, available_datasets, is_latest, max(value) OVER(PARTITION BY plot, available_datasets) AS max_value
 	FROM
-		nfiesta_test.t_auxiliary_data
+		nfiesta.t_auxiliary_data
 ),
 w_data AS (
 	-- newly imported csv
@@ -248,11 +248,11 @@ w_data AS (
 		t_cluster.cluster = t.cluster and
 		f_p_plot.plot = t.plot)
 	----------------------------------------
-	join nfiesta_test.c_auxiliary_variable		on (c_auxiliary_variable.label = t.auxiliary_variable)
-	join nfiesta_test.c_auxiliary_variable_category	on (
+	join nfiesta.c_auxiliary_variable		on (c_auxiliary_variable.label = t.auxiliary_variable)
+	join nfiesta.c_auxiliary_variable_category	on (
 		c_auxiliary_variable_category.auxiliary_variable = c_auxiliary_variable.id and
 		c_auxiliary_variable_category.label = t.auxiliary_variable_category)
-	join nfiesta_test.t_variable on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
+	join nfiesta.t_variable on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
 )
 , w_new as (
 	select
@@ -260,7 +260,7 @@ w_data AS (
 	(
 		select
 			id as available_datasets
-		from nfiesta_test.t_available_datasets
+		from nfiesta.t_available_datasets
 		where 		t_available_datasets.panel = w_data.panel
 			and 	t_available_datasets.variable = w_data.variable
 	),
@@ -301,7 +301,7 @@ w_which_one AS (
 
 ),
 w_update AS (
-	UPDATE nfiesta_test.t_auxiliary_data SET is_latest = false
+	UPDATE nfiesta.t_auxiliary_data SET is_latest = false
 	FROM
 		w_which_one AS t1
 	WHERE
@@ -309,7 +309,7 @@ w_update AS (
 		t_auxiliary_data.available_datasets = t1.available_datasets
 	RETURNING t1.plot, t1.available_datasets, t1.value
 )
-INSERT INTO nfiesta_test.t_auxiliary_data(plot, value, available_datasets)
+INSERT INTO nfiesta.t_auxiliary_data(plot, value, available_datasets)
 SELECT
 	coalesce(t2.plot, t1.plot),
 	coalesce(t2.value, t1.value),
@@ -328,32 +328,32 @@ ON
 
 select
 	plot, value, available_datasets, is_latest
-from nfiesta_test.t_auxiliary_data
-where plot in (select plot from nfiesta_test.cm_plot2cell_mapping where estimation_cell = 27)
+from nfiesta.t_auxiliary_data
+where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_cell = 27)
 order by plot, available_datasets, is_latest;
 
 -----------------------------------------------------------------------
 
-insert into nfiesta_test.t_aux_total (estimation_cell, aux_total, variable, aux_total_inserted, is_latest)
+insert into nfiesta.t_aux_total (estimation_cell, aux_total, variable, aux_total_inserted, is_latest)
 select estimation_cell, aux_total, variable, aux_total_inserted, is_latest
-from nfiesta_test.t_aux_total
+from nfiesta.t_aux_total
 order by estimation_cell, variable, is_latest
 limit 5;
 
-update nfiesta_test.t_aux_total set is_latest = false
+update nfiesta.t_aux_total set is_latest = false
 where estimation_cell = 27;
 
-insert into nfiesta_test.t_aux_total (estimation_cell, aux_total, variable, aux_total_inserted, is_latest)
+insert into nfiesta.t_aux_total (estimation_cell, aux_total, variable, aux_total_inserted, is_latest)
 select estimation_cell, aux_total, variable, aux_total_inserted, true as is_latest
-from nfiesta_test.t_aux_total
+from nfiesta.t_aux_total
 where estimation_cell = 27;
 
-update nfiesta_test.t_aux_total set aux_total = aux_total + 15.15
+update nfiesta.t_aux_total set aux_total = aux_total + 15.15
 where estimation_cell = 27
 and not is_latest;
 
 select
 	estimation_cell, aux_total, variable, is_latest
-from nfiesta_test.t_aux_total
+from nfiesta.t_aux_total
 where estimation_cell = 27
 order by estimation_cell, variable, is_latest;

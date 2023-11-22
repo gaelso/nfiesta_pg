@@ -11,6 +11,6 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
-SELECT * from nfiesta_test.v_conf_overview
+SELECT * from nfiesta.v_conf_overview
 where estimate_type_str in ('2p_total', '1p2p_ratio', '2p1p_ratio', '2p2p_ratio')
 order by estimate_type_str, estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic;

@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 with w_conf as (
-		select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p1p_ratio'
+		select * from nfiesta.v_conf_overview where estimate_type_str = '1p1p_ratio'
 )
 , w_conf_info as (
 		select row_number() over() as i, estimate_conf, total_estimate_conf, total_estimate_conf__denom, (select count(*) as cnt from w_conf) from w_conf
@@ -20,20 +20,20 @@ with w_conf as (
 , w_res as (
 	select
 		estimate_conf, clock_timestamp() as t_start,
-		(select (point1p, var1p, est_info, min_ssize, act_ssize)::nfiesta_test.estimate_result from nfiesta_test.fn_1p1p_ratio_var(total_estimate_conf, total_estimate_conf__denom)) as res,
+		(select (point1p, var1p, est_info, min_ssize, act_ssize)::nfiesta.estimate_result from nfiesta.fn_1p1p_ratio_var(total_estimate_conf, total_estimate_conf__denom)) as res,
 		clock_timestamp() as t_stop, version
 	from w_conf_info
 	, (select version from pg_available_extension_versions where name = 'nfiesta' and installed) as extension_version
-	--where nfiesta_test.fn_raise_notice(concat('computing estimate, configuration: '::text, estimate_conf::text, ', ',i::text,' / ', cnt::text)) --PROGRESS MONITORING	
+	--where nfiesta.fn_raise_notice(concat('computing estimate, configuration: '::text, estimate_conf::text, ', ',i::text,' / ', cnt::text)) --PROGRESS MONITORING	
 )
-insert into nfiesta_test.t_result (estimate_conf, point, var, extension_version, calc_started, calc_duration, min_ssize, act_ssize, sampling_units)
+insert into nfiesta.t_result (estimate_conf, point, var, extension_version, calc_started, calc_duration, min_ssize, act_ssize, sampling_units)
 select estimate_conf, (res).point, (res).var, version, t_start as calc_started, t_stop - t_start as calc_duration, (res).min_ssize, (res).act_ssize, (res).est_info
 from w_res
 ;
 select
 	estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label,
 	round(point::numeric, 10) as point, round(var::numeric, 10) as var, round(min_ssize::numeric, 8) as min_ssize, act_ssize, sampling_units
-from nfiesta_test.t_result
-inner join nfiesta_test.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
+from nfiesta.t_result
+inner join nfiesta.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
 where estimate_type_str = '1p1p_ratio'
 order by estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label;

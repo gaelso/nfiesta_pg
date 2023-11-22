@@ -23,9 +23,9 @@ select
 		t_aux_conf.sigma,
 		v_conf_overview.force_synthetic
 	)
-from nfiesta_test.v_conf_overview
-inner join nfiesta_test.t_total_estimate_conf on (v_conf_overview.total_estimate_conf = t_total_estimate_conf.id)
-inner join nfiesta_test.t_variable on (
+from nfiesta.v_conf_overview
+inner join nfiesta.t_total_estimate_conf on (v_conf_overview.total_estimate_conf = t_total_estimate_conf.id)
+inner join nfiesta.t_variable on (
 	v_conf_overview.target_variable = t_variable.target_variable and
         case when (t_variable.sub_population_category is not null) then
 		v_conf_overview.sub_population_category = t_variable.sub_population_category
@@ -37,8 +37,8 @@ inner join nfiesta_test.t_variable on (
         else
 		v_conf_overview.area_domain_category is null
 	end)
-inner join nfiesta_test.t_aux_conf ON t_aux_conf.id = v_conf_overview.aux_conf
-inner join nfiesta_test.f_a_param_area ON (t_aux_conf.param_area = f_a_param_area.gid)
+inner join nfiesta.t_aux_conf ON t_aux_conf.id = v_conf_overview.aux_conf
+inner join nfiesta.f_a_param_area ON (t_aux_conf.param_area = f_a_param_area.gid)
 where estimate_type_str = '2p_total'
 order by v_conf_overview.estimation_cell, t_variable.id, v_conf_overview.aux_conf
 ;
@@ -280,7 +280,7 @@ WITH w_data (
 		('25kmE4950N2950', '2011-01-01', '2015-12-31', 2, '50kmE495N295', 1, 'f'::boolean, 'f'::boolean),
 		('25kmE4950N2950', '2011-01-01', '2015-12-31', 3, '50kmE495N295', 1, 'f'::boolean, 'f'::boolean)
 )
-select nfiesta_test.fn_2p_est_configuration(
+select nfiesta.fn_2p_est_configuration(
 	c_estimation_cell.id::integer,
 	c_estimation_period.id,
 	''::varchar,
@@ -288,13 +288,13 @@ select nfiesta_test.fn_2p_est_configuration(
 	t_aux_conf.id::integer,
 	v_conf_overview__force_synthetic::boolean)
 from w_data
-inner join nfiesta_test.f_a_param_area ON (f_a_param_area.param_area_code = w_data.f_a_param_area__param_area_code)
-inner join nfiesta_test.t_aux_conf ON (
+inner join nfiesta.f_a_param_area ON (f_a_param_area.param_area_code = w_data.f_a_param_area__param_area_code)
+inner join nfiesta.t_aux_conf ON (
 	t_aux_conf.param_area = f_a_param_area.gid and
 	t_aux_conf.model = w_data.t_aux_conf__model and
 	t_aux_conf.sigma = w_data.t_aux_conf__sigma)
-inner join nfiesta_test.c_estimation_cell ON (c_estimation_cell.label = w_data.v_conf_overview__estimation_cell_label)
-inner join nfiesta_test.c_estimation_period ON 
+inner join nfiesta.c_estimation_cell ON (c_estimation_cell.label = w_data.v_conf_overview__estimation_cell_label)
+inner join nfiesta.c_estimation_period ON 
 		w_data.t_total_estimate_conf__estimate_date_begin::date = c_estimation_period.estimate_date_begin AND
 		w_data.t_total_estimate_conf__estimate_date_end::date = c_estimation_period.estimate_date_end
 ;
@@ -531,7 +531,7 @@ with w_data (
 	values
 		('NFR27', '2011-01-01', '2015-12-31', 1, 'NFRD11', 1, 'f'::boolean, 'f'::boolean)
 )
-select nfiesta_test.fn_2p_est_configuration(
+select nfiesta.fn_2p_est_configuration(
 	c_estimation_cell.id::integer,
 	c_estimation_period.id,
 	''::varchar,
@@ -539,13 +539,13 @@ select nfiesta_test.fn_2p_est_configuration(
 	t_aux_conf.id::integer,
 	v_conf_overview__force_synthetic::boolean)
 from w_data
-inner join nfiesta_test.f_a_param_area ON (f_a_param_area.param_area_code = w_data.f_a_param_area__param_area_code)
-inner join nfiesta_test.t_aux_conf ON (
+inner join nfiesta.f_a_param_area ON (f_a_param_area.param_area_code = w_data.f_a_param_area__param_area_code)
+inner join nfiesta.t_aux_conf ON (
 	t_aux_conf.param_area = f_a_param_area.gid and
 	t_aux_conf.model = w_data.t_aux_conf__model and
 	t_aux_conf.sigma = w_data.t_aux_conf__sigma)
-inner join nfiesta_test.c_estimation_cell ON (c_estimation_cell.label = w_data.v_conf_overview__estimation_cell_label)
-inner join nfiesta_test.c_estimation_period ON 
+inner join nfiesta.c_estimation_cell ON (c_estimation_cell.label = w_data.v_conf_overview__estimation_cell_label)
+inner join nfiesta.c_estimation_period ON 
 		w_data.t_total_estimate_conf__estimate_date_begin::date = c_estimation_period.estimate_date_begin AND
 		w_data.t_total_estimate_conf__estimate_date_end::date = c_estimation_period.estimate_date_end
 ;
@@ -556,7 +556,7 @@ inner join nfiesta_test.c_estimation_period ON
 
 ------------------------------------------2p/2p
 with w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf 
+	select * from nfiesta.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf 
 )
 , w_2pr as (
 	select 
@@ -569,16 +569,16 @@ with w_2pt as (
 		and nom.target_variable = 1 and nom.area_domain_category in (1, 2) and denom.target_variable = 1 and denom.area_domain_category is null
 	)
 )
-insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
+insert into nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
 select 2, nom__tec_id, denom__tec_id
 from w_2pr
 order by nom__tec_id, denom__tec_id;
 ------------------------------------------2p/1p
 with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
+	select * from nfiesta.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
 )
 , w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf
+	select * from nfiesta.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf
 )
 , w_21pr as (
 	select 
@@ -589,16 +589,16 @@ with w_1pt as (
 	inner join w_1pt as denom on (nom.estimation_cell = denom.estimation_cell 
 		and nom.target_variable = 1 and denom.target_variable = 2)
 )
-insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
+insert into nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
 select 2, nom__tec_id, denom__tec_id
 from w_21pr
 order by nom__tec_id, denom__tec_id;
 ------------------------------------------1p/2p
 with w_1pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
+	select * from nfiesta.v_conf_overview where estimate_type_str = '1p_total' order by estimate_conf
 )
 , w_2pt as (
-	select * from nfiesta_test.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf
+	select * from nfiesta.v_conf_overview where estimate_type_str = '2p_total' order by estimate_conf
 )
 , w_12pr as (
 	select 
@@ -609,7 +609,7 @@ with w_1pt as (
 	inner join w_2pt as denom on (nom.estimation_cell = denom.estimation_cell 
 		and nom.target_variable = 1 and nom.area_domain_category in (1, 2) and denom.target_variable = 1 and denom.area_domain_category is null)
 )
-insert into nfiesta_test.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
+insert into nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator) 
 select 2, nom__tec_id, denom__tec_id
 from w_12pr
 order by nom__tec_id, denom__tec_id;

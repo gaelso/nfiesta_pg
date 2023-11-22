@@ -28,7 +28,7 @@
 		#	host     <- "127.0.0.1";		# IP adress of database server
 		#	port     <- "5434";			# TCP port of database server
 		#	dbname   <- "contrib_regression";	# Database name
-		#	schema   <- "nfiesta_test";		# Database schema name
+		#	schema   <- "nfiesta";		# Database schema name
 		#	user     <- "vagrant";			# User name
 		#	password <- "vagrant";			# User password
 
@@ -435,7 +435,7 @@
 
 #	Examples:
 
-#	NFiestaData   <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta_test", user = "guest", password = "guest");
+#	NFiestaData   <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta", user = "guest", password = "guest");
 #	NFiestaData   <- fnLoadData();
 
 
@@ -3028,16 +3028,16 @@
 
 
 	####################################################################################################
-	# Estimate calculation for all estimate configurations in nfiesta_test database
+	# Estimate calculation for all estimate configurations in nfiesta database
 
 
-#	This code loads data from nfiesta_test database:
+#	This code loads data from nfiesta database:
 
 #	rm (NFiestaData);
-#	NFiestaData <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta_test", user = "vagrant", password = "vagrant");
+#	NFiestaData <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta", user = "vagrant", password = "vagrant");
 
 
-#	This code calculates estimates that were configured in nfiesta_test database:
+#	This code calculates estimates that were configured in nfiesta database:
 
 #	Result1pTotal	<- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 1 & NFiestaData$Conf$phase_id == 1,]$est_id) );
 #	Result1pRatio	<- fnEstimate (data = NFiestaData, estimate = c(NFiestaData$Conf[NFiestaData$Conf$type_id == 2 & NFiestaData$Conf$phase_id == 1,]$est_id) );
