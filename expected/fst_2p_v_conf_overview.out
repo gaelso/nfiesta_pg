@@ -11,7 +11,7 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
-SELECT * from nfiesta_test.v_conf_overview
+SELECT * from nfiesta.v_conf_overview
 where estimate_type_str in ('2p_total', '1p2p_ratio', '2p1p_ratio', '2p2p_ratio')
 order by estimate_type_str, estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label, param_area_code, model_description, force_synthetic;
  estimate_conf | total_estimate_conf | panel_refyearset_group | aux_conf | aux_conf_prg | total_estimate_conf__denom | aux_conf__denom | estimate_type_str | sigma | force_synthetic | param_area | param_area_code | model | model_description | estimation_cell | estimation_cell_label | estimation_cell_collection | variable | target_variable | target_variable_label | sub_population_category | sub_population_category_label | area_domain_category | area_domain_category_label | estimate_date_begin | estimate_date_end | panels  | ref_year_sets | aux_conf_panels 

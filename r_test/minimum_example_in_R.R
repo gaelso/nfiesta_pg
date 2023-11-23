@@ -9,7 +9,7 @@
 # These estimates were then hardwired into nfiesta_pg by a number of regression
 # tests. 
 
-# download nfiesta_test_data.RData from
+# download nfiesta_data.RData from
   # https://gitlab.com/nfiesta/nfiesta_pg/-/tree/main/r_test
 # downloadd nfiesta package in nfiesta_1.3.tar.gz format from
   #https://gitlab.com/nfiesta/nfiesta_pg/-/tree/main/r_test
@@ -26,10 +26,10 @@ install.packages("D:/Users/KMAdolt/Downloads/nfiesta_1.3.tar.gz",
 # https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Minimal-Working-Example#data-used-in-minimal-working-example
 
 # first set your working  directory to where you saved the 
-# nfiesta_test_data.RData file, e.g.: 
+# nfiesta_data.RData file, e.g.: 
 # setwd("D:/Users/KMAdolt/Downloads")
 
-load("nfiesta_test_data.RData")
+load("nfiesta_data.RData")
 
 # load nfiesta package
 library(nfiesta)

@@ -23,6 +23,6 @@
 	# run R as current user and in R Console type:
 	
 	> library(nfiesta);				# this code loads nfiesta package functions
-	> data <- fnLoadData();				# this code connects to nfiesta_test database and loads data for estimate computation
+	> data <- fnLoadData();				# this code connects to nfiesta database and loads data for estimate computation
 	> fnEstimate(data, 143, verbose = TRUE);	# this code calculates estimate number 143 from data and prints results on screen
 	> fnEstimate(data, 628, verbose = TRUE);	# this code calculates estimate number 628 from data and prints results on screen

@@ -1,5 +1,5 @@
 with w_fnres as (
-	select nfiesta_test.fn_add_res_total_attr((select array_agg(id order by id) from nfiesta_test.t_estimate_conf)) as res
+	select nfiesta.fn_add_res_total_attr((select array_agg(id order by id) from nfiesta.t_estimate_conf)) as res
 )
 select estimation_cell, aux_conf, force_synthetic,
 	estimate_conf, variable, round(point_est::numeric, 10) as point_est,
@@ -13,7 +13,7 @@ order by variable, aux_conf, force_synthetic, estimation_cell, variables_def;
 (0 rows)
 
 with w_fnres as (
-	select nfiesta_test.fn_add_res_total_geo((select array_agg(id order by id) from nfiesta_test.t_estimate_conf)) as res
+	select nfiesta.fn_add_res_total_geo((select array_agg(id order by id) from nfiesta.t_estimate_conf)) as res
 )
 select variable, aux_conf, force_synthetic,
 	estimate_conf, estimation_cell, round(point_est::numeric, 10) as point_est,
@@ -40,7 +40,7 @@ order by estimation_cell, aux_conf, force_synthetic, variable;
 
 ------------------------------------------
 with w_fnres as (
-	select nfiesta_test.fn_add_res_ratio_attr((select array_agg(id order by id) from nfiesta_test.t_estimate_conf)) as res
+	select nfiesta.fn_add_res_ratio_attr((select array_agg(id order by id) from nfiesta.t_estimate_conf)) as res
 )
 select estimation_cell, aux_conf, force_synthetic, denominator,
 	estimate_conf, variable, round(point_est::numeric, 10) as point_est,
@@ -207,11 +207,11 @@ order by variable, aux_conf, force_synthetic, denominator, estimation_cell, vari
 
 ------------------------------------------
 select
-	nfiesta_test.fn_est_configuration(cell, c_estimation_period.id, 'testing'::varchar, variable)
+	nfiesta.fn_est_configuration(cell, c_estimation_period.id, 'testing'::varchar, variable)
 from 	(values (4))					as w_cell(cell),
 	(values (7), (8), (9), (10), (11), (12)) 	as w_variable(variable),
 	(values ('2011-01-01'::date, '2015-12-31'::date)) as w_period(estimate_date_begin, estimate_date_end)
-	INNER JOIN nfiesta_test.c_estimation_period 
+	INNER JOIN nfiesta.c_estimation_period 
 	ON 	w_period.estimate_date_begin = c_estimation_period.estimate_date_begin AND
 		w_period.estimate_date_end = c_estimation_period.estimate_date_end
 ;
@@ -226,10 +226,10 @@ from 	(values (4))					as w_cell(cell),
 (6 rows)
 
 select
-	nfiesta_test.fn_make_estimate(new.conf_id) from
+	nfiesta.fn_make_estimate(new.conf_id) from
 		(select t_estimate_conf.id as conf_id
-		from nfiesta_test.t_total_estimate_conf
-		inner join nfiesta_test.t_estimate_conf on (t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf)
+		from nfiesta.t_total_estimate_conf
+		inner join nfiesta.t_estimate_conf on (t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf)
 		where variable >= 7) as new;
  fn_make_estimate 
 ------------------
@@ -242,7 +242,7 @@ select
 (6 rows)
 
 with w_fnres as (
-	select nfiesta_test.fn_add_res_total_attr((select array_agg(id order by id) from nfiesta_test.t_estimate_conf), 0.0) as res
+	select nfiesta.fn_add_res_total_attr((select array_agg(id order by id) from nfiesta.t_estimate_conf), 0.0) as res
 )
 select estimation_cell, aux_conf, force_synthetic,
 	estimate_conf, variable, round(point_est::numeric, 10) as point_est,

@@ -21,7 +21,7 @@
 	{
 		# rm(result, data);
 		result <- TRUE;
-		data   <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta_test", user = "vagrant", password = "vagrant");
+		data   <- fnLoadData(host = "127.0.0.1", port = "5434", dbname = "contrib_regression", schema = "nfiesta", user = "vagrant", password = "vagrant");
 
 #		head(data$Plots);
 #		head(data$Target);

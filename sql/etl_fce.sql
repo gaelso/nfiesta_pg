@@ -20,7 +20,7 @@
 --
 
 -- check_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
-select * from nfiesta_test.fn_etl_check_target_variable
+select * from nfiesta.fn_etl_check_target_variable
 (
 json_build_object
 	(
@@ -43,7 +43,7 @@ json_build_object
 
 
 -- check_TARGET_VARIABLE (input argument etl_id int[] is not null)
-select * from nfiesta_test.fn_etl_check_target_variable
+select * from nfiesta.fn_etl_check_target_variable
 (
 json_build_object
 	(
@@ -67,17 +67,17 @@ json_build_object
 
 
 -- get_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
-select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('cs');
-select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('en');
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta.fn_etl_get_target_variable('cs');
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta.fn_etl_get_target_variable('en');
 
 
 -- get_TARGET_VARIABLE (input argument etl_id int[] is not null)
-select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('cs', array[3]);
-select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta_test.fn_etl_get_target_variable('en', array[3]);
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta.fn_etl_get_target_variable('cs', array[3]);
+select id, jsonb_pretty(metadata::jsonb) as metadata from nfiesta.fn_etl_get_target_variable('en', array[3]);
 
 
 -- import_TARGET_VARIABLE
-select * from nfiesta_test.fn_etl_import_target_variable
+select * from nfiesta.fn_etl_import_target_variable
 (
 json_build_object
 	(
@@ -100,7 +100,7 @@ json_build_object
 
 
 -- import_TARGET_VARIABLE_METADATA -- FI
-select * from nfiesta_test.fn_etl_import_target_variable_metadata
+select * from nfiesta.fn_etl_import_target_variable_metadata
 (
 5,
 json_build_object
@@ -124,7 +124,7 @@ json_build_object
 
 
 -- import_TARGET_VARIABLE_METADATA -- CS
-select * from nfiesta_test.fn_etl_import_target_variable_metadata
+select * from nfiesta.fn_etl_import_target_variable_metadata
 (
 5,
 json_build_object
@@ -148,11 +148,11 @@ json_build_object
 
 
 -- check_c_target_variable
-select id, metadata from nfiesta_test.c_target_variable order by id;
+select id, metadata from nfiesta.c_target_variable order by id;
 
 
 -- check_TARGET_VARIABLE (input argument etl_id int[] is default NULL::int[])
-select * from nfiesta_test.fn_etl_check_target_variable
+select * from nfiesta.fn_etl_check_target_variable
 (
 json_build_object
 	(
@@ -175,7 +175,7 @@ json_build_object
 
 
 -- check_TARGET_VARIABLE (input argument etl_id int[] is not null)
-select * from nfiesta_test.fn_etl_check_target_variable
+select * from nfiesta.fn_etl_check_target_variable
 (
 json_build_object
 	(
@@ -245,7 +245,7 @@ w1 as	(
 			'variables',w6.variables
 			) as res from w6
 		)
-select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w7.res))::jsonb) from w7;
+select jsonb_pretty((nfiesta.fn_etl_check_variables(w7.res))::jsonb) from w7;
 	
 
 -- check_VARIABLES => ETL process continues
@@ -301,20 +301,20 @@ w1 as	(
 			'variables',w6.variables
 			) as res from w6
 		)
-select jsonb_pretty((nfiesta_test.fn_etl_check_variables(w7.res))::jsonb) from w7;
+select jsonb_pretty((nfiesta.fn_etl_check_variables(w7.res))::jsonb) from w7;
 
 
 -- get_AREA_DOMAINS
-select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_get_area_domains(1);
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta.fn_etl_get_area_domains(1);
 	
 
 -- check_AREA_DOMAIN
-select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_area_domain(10,'land registry');
-select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_area_domain(10,'land_registry');
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta.fn_etl_check_area_domain(10,'land registry');
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta.fn_etl_check_area_domain(10,'land_registry');
 
 	
 -- import_AREA_DOMAIN
-select * from nfiesta_test.fn_etl_import_area_domain
+select * from nfiesta.fn_etl_import_area_domain
 	(
 	11,
 	'land tenure (4 categories)'::varchar,
@@ -326,49 +326,49 @@ select * from nfiesta_test.fn_etl_import_area_domain
 
 
 -- check_c_area_domain
-select id, label, description, label_en, description_en, atomic from nfiesta_test.c_area_domain order by id;
+select id, label, description, label_en, description_en, atomic from nfiesta.c_area_domain order by id;
 
 
 -- check_AREA_DOMAIN_CATEGORY
-select id, etl_id from nfiesta_test.fn_etl_check_area_domain_category(11,1,'non-forest');
-select id, etl_id from nfiesta_test.fn_etl_check_area_domain_category(11,1,'non_forest');
+select id, etl_id from nfiesta.fn_etl_check_area_domain_category(11,1,'non-forest');
+select id, etl_id from nfiesta.fn_etl_check_area_domain_category(11,1,'non_forest');
 
 
 -- get_AREA_DOMAIN_CATEGORIES
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_area_domain_categories(1,1);
+select id, etl_id, label, description, label_en, description_en from nfiesta.fn_etl_get_area_domain_categories(1,1);
 
 
 -- import_AREA_DOMAIN_CATEGORY => I. category
-select * from nfiesta_test.fn_etl_import_area_domain_category(21,2,'state'::varchar,'State.'::text,'state'::varchar,'State.'::text);
+select * from nfiesta.fn_etl_import_area_domain_category(21,2,'state'::varchar,'State.'::text,'state'::varchar,'State.'::text);
 
 
 -- import_AREA_DOMAIN_CATEGORY => II. category
-select * from nfiesta_test.fn_etl_import_area_domain_category(22,2,'municipal'::varchar,'Municipal.'::text,'municipal'::varchar,'Municipal.'::text);
+select * from nfiesta.fn_etl_import_area_domain_category(22,2,'municipal'::varchar,'Municipal.'::text,'municipal'::varchar,'Municipal.'::text);
 
 
 -- import_AREA_DOMAIN_CATEGORY => III. category
-select * from nfiesta_test.fn_etl_import_area_domain_category(23,2,'private and ecclesiastical'::varchar,'Private and ecclesiastical.'::text,'private and ecclesiastical'::varchar,'Private and ecclesiastical.'::text);
+select * from nfiesta.fn_etl_import_area_domain_category(23,2,'private and ecclesiastical'::varchar,'Private and ecclesiastical.'::text,'private and ecclesiastical'::varchar,'Private and ecclesiastical.'::text);
 
 
 -- import_AREA_DOMAIN_CATEGORY => IV. category
-select * from nfiesta_test.fn_etl_import_area_domain_category(24,2,'not identified'::varchar,'Not identified.'::text,'not identified'::varchar,'Not identified.'::text);
+select * from nfiesta.fn_etl_import_area_domain_category(24,2,'not identified'::varchar,'Not identified.'::text,'not identified'::varchar,'Not identified.'::text);
 
 
 -- check_c_area_domain_category
-select id, area_domain, label, description, label_en, description_en from nfiesta_test.c_area_domain_category order by id;
+select id, area_domain, label, description, label_en, description_en from nfiesta.c_area_domain_category order by id;
 
 
 -- get_SUB_POPULATIONS
-select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_get_sub_populations(1);
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta.fn_etl_get_sub_populations(1);
 
 
 -- check_SUB_POPULATION
-select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_sub_population(20,'coniferous or deciduous');
-select id, etl_id, label, description, label_en, description_en, atomic from nfiesta_test.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta.fn_etl_check_sub_population(20,'coniferous or deciduous');
+select id, etl_id, label, description, label_en, description_en, atomic from nfiesta.fn_etl_check_sub_population(20,'coniferous_or_deciduous');
 
 
 -- import_SUB_POPULATION
-select * from nfiesta_test.fn_etl_import_sub_population
+select * from nfiesta.fn_etl_import_sub_population
 	(
 	11,
 	'group of 14 woody species (according to Annex to Decree 84/1996 Coll.)'::varchar,
@@ -380,135 +380,135 @@ select * from nfiesta_test.fn_etl_import_sub_population
 
 
 -- check_c_sub_population
-select id, label, description, label_en, description_en, atomic from nfiesta_test.c_sub_population order by id;
+select id, label, description, label_en, description_en, atomic from nfiesta.c_sub_population order by id;
 
 
 -- get_SUB_POPULATION_CATEGORIES
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_get_sub_population_categories(1,1);
+select id, etl_id, label, description, label_en, description_en from nfiesta.fn_etl_get_sub_population_categories(1,1);
 
 
 -- check_SUB_POPULATION_CATEGORY
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population_category(11,1,'deciduous');
-select id, etl_id, label, description, label_en, description_en from nfiesta_test.fn_etl_check_sub_population_category(11,1,'Deciduous');
+select id, etl_id, label, description, label_en, description_en from nfiesta.fn_etl_check_sub_population_category(11,1,'deciduous');
+select id, etl_id, label, description, label_en, description_en from nfiesta.fn_etl_check_sub_population_category(11,1,'Deciduous');
 
 
 -- import_SUB_POPULATION_CATEGORY => I. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(1,2,'norway spruce'::varchar,'Norway spruce.'::text,'norway spruce'::varchar,'Norway spruce.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(1,2,'norway spruce'::varchar,'Norway spruce.'::text,'norway spruce'::varchar,'Norway spruce.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => II. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(2,2,'european silver fir'::varchar,'European silver fir.'::text,'european silver fir'::varchar,'European silver fir.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(2,2,'european silver fir'::varchar,'European silver fir.'::text,'european silver fir'::varchar,'European silver fir.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => III. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(3,2,'scots pine'::varchar,'Scots pine.'::text,'scots pine'::varchar,'Scots pine.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(3,2,'scots pine'::varchar,'Scots pine.'::text,'scots pine'::varchar,'Scots pine.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => IV. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(4,2,'european larch'::varchar,'European larch.'::text,'european larch'::varchar,'European larch.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(4,2,'european larch'::varchar,'European larch.'::text,'european larch'::varchar,'European larch.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => V. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(5,2,'other coniferous'::varchar,'Other coniferous.'::text,'other coniferous'::varchar,'Other coniferous.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(5,2,'other coniferous'::varchar,'Other coniferous.'::text,'other coniferous'::varchar,'Other coniferous.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => VI. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(6,2,'european beech'::varchar,'European beech.'::text,'european beech'::varchar,'European beech.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(6,2,'european beech'::varchar,'European beech.'::text,'european beech'::varchar,'European beech.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => VII. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(7,2,'oak species'::varchar,'Oak species.'::text,'oak species'::varchar,'Oak species.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(7,2,'oak species'::varchar,'Oak species.'::text,'oak species'::varchar,'Oak species.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => VIII. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(8,2,'uropean hornbeam'::varchar,'European hornbeam.'::text,'european hornbeam'::varchar,'European hornbeam.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(8,2,'uropean hornbeam'::varchar,'European hornbeam.'::text,'european hornbeam'::varchar,'European hornbeam.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => IX. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(9,2,'maple species'::varchar,'Maple species.'::text,'maple species'::varchar,'Maple species.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(9,2,'maple species'::varchar,'Maple species.'::text,'maple species'::varchar,'Maple species.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => X. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(10,2,'ash species'::varchar,'Ash species.'::text,'ash species'::varchar,'Ash species.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(10,2,'ash species'::varchar,'Ash species.'::text,'ash species'::varchar,'Ash species.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => XI. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(11,2,'alder species'::varchar,'Alder species.'::text,'alder species'::varchar,'Alder species.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(11,2,'alder species'::varchar,'Alder species.'::text,'alder species'::varchar,'Alder species.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => XII. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(12,2,'birch species'::varchar,'Birch species.'::text,'birch species'::varchar,'Birch species.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(12,2,'birch species'::varchar,'Birch species.'::text,'birch species'::varchar,'Birch species.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => XIII. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(13,2,'other hardwood broad'::varchar,'Other hardwood broad.'::text,'other hardwood broad'::varchar,'Other hardwood broad.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(13,2,'other hardwood broad'::varchar,'Other hardwood broad.'::text,'other hardwood broad'::varchar,'Other hardwood broad.'::text);
 
 
 -- import_SUB_POPULATION_CATEGORY => XIV. category
-select * from nfiesta_test.fn_etl_import_sub_population_category(14,2,'other softwood broad'::varchar,'Other softwood broad.'::text,'other softwood broad'::varchar,'Other softwood broad.'::text);
+select * from nfiesta.fn_etl_import_sub_population_category(14,2,'other softwood broad'::varchar,'Other softwood broad.'::text,'other softwood broad'::varchar,'Other softwood broad.'::text);
 
 
 -- check_c_sub_population_category
-select id, sub_population, label, description, label_en, description_en from nfiesta_test.c_sub_population_category order by id;
+select id, sub_population, label, description, label_en, description_en from nfiesta.c_sub_population_category order by id;
 
 
 -- get_TOPICS
-select * from nfiesta_test.fn_etl_get_topics();
+select * from nfiesta.fn_etl_get_topics();
 
 
 -- save_TOPIC
-select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1)','Forest resources (FE/C1).','forest resources (FE/C1)','Forest resources (FE/C1).'); -- 3
-select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1) - test FOR update','Forest resources (FE/C1).','forest resources (FE/C1) - test FOR update','Forest resources (FE/C1).'); -- 4
-select * from nfiesta_test.fn_etl_save_topic('forest resources (FE/C1) - test FOR DELETE','Forest resources (FE/C1).','forest resources (FE/C1) - test FOR DELETE','Forest resources (FE/C1).'); -- 5
+select * from nfiesta.fn_etl_save_topic('forest resources (FE/C1)','Forest resources (FE/C1).','forest resources (FE/C1)','Forest resources (FE/C1).'); -- 3
+select * from nfiesta.fn_etl_save_topic('forest resources (FE/C1) - test FOR update','Forest resources (FE/C1).','forest resources (FE/C1) - test FOR update','Forest resources (FE/C1).'); -- 4
+select * from nfiesta.fn_etl_save_topic('forest resources (FE/C1) - test FOR DELETE','Forest resources (FE/C1).','forest resources (FE/C1) - test FOR DELETE','Forest resources (FE/C1).'); -- 5
 
 
 -- get_TOPICS
-select * from nfiesta_test.fn_etl_get_topics() order by id;
+select * from nfiesta.fn_etl_get_topics() order by id;
 
 
 -- update_TOPIC
-select * from nfiesta_test.fn_etl_update_topic(4,'forest resources (FE/C1) - test FOR UPDATE',null::text,'forest resources (FE/C1) - test FOR UPDATE',null::text);
+select * from nfiesta.fn_etl_update_topic(4,'forest resources (FE/C1) - test FOR UPDATE',null::text,'forest resources (FE/C1) - test FOR UPDATE',null::text);
 
 
 -- get_TOPICS
-select * from nfiesta_test.fn_etl_get_topics() order by id;
+select * from nfiesta.fn_etl_get_topics() order by id;
 
 
 -- try_delete_TOPIC
-select * from nfiesta_test.fn_etl_try_delete_topic(5);
+select * from nfiesta.fn_etl_try_delete_topic(5);
 
 
 -- delete_TOPIC
-select * from nfiesta_test.fn_etl_delete_topic(5);
+select * from nfiesta.fn_etl_delete_topic(5);
 
 
 -- get_TOPICS
-select * from nfiesta_test.fn_etl_get_topics() order by id;
+select * from nfiesta.fn_etl_get_topics() order by id;
 
 
 -- get_TARGET_VARIABLE2TOPIC
-select * from nfiesta_test.fn_etl_get_target_variable2topic(1);
+select * from nfiesta.fn_etl_get_target_variable2topic(1);
 
 
 -- save_TARGET_VARIABLE2TOPIC
-select * from nfiesta_test.fn_etl_save_target_variable2topic(1,3);
-select * from nfiesta_test.fn_etl_save_target_variable2topic(1,4);
+select * from nfiesta.fn_etl_save_target_variable2topic(1,3);
+select * from nfiesta.fn_etl_save_target_variable2topic(1,4);
 
 
 -- get_TARGET_VARIABLE2TOPIC
-select * from nfiesta_test.fn_etl_get_target_variable2topic(1);
+select * from nfiesta.fn_etl_get_target_variable2topic(1);
 
 
 -- delete_TARGET_VARIABLE2TOPIC
-select * from nfiesta_test.fn_etl_delete_target_variable2topic(1,array[4]);
+select * from nfiesta.fn_etl_delete_target_variable2topic(1,array[4]);
 
 
 -- get_TARGET_VARIABLE2TOPIC
-select * from nfiesta_test.fn_etl_get_target_variable2topic(1);
+select * from nfiesta.fn_etl_get_target_variable2topic(1);
 
 
 -- check_t_variable
-select id, target_variable, sub_population_category, area_domain_category, auxiliary_variable_category from nfiesta_test.t_variable order by id;
+select id, target_variable, sub_population_category, area_domain_category, auxiliary_variable_category from nfiesta.t_variable order by id;
 
 
 -- import_VARIABLE
@@ -528,15 +528,15 @@ w2 as	(
 							)
 				) as res from w1
 		)
-select (nfiesta_test.fn_etl_import_variable(w2.res)) from w2;
+select (nfiesta.fn_etl_import_variable(w2.res)) from w2;
 
 
 -- check_t_variable
-select id, target_variable, sub_population_category, area_domain_category, auxiliary_variable_category from nfiesta_test.t_variable order by id;
+select id, target_variable, sub_population_category, area_domain_category, auxiliary_variable_category from nfiesta.t_variable order by id;
 
 
 -- check_t_variable_hierarchy
-select id, variable, variable_superior from nfiesta_test.t_variable_hierarchy order by id;
+select id, variable, variable_superior from nfiesta.t_variable_hierarchy order by id;
 
 
 -- import_VARIABLE_HIERARCHY
@@ -583,19 +583,19 @@ w2 as	(
 							)
 				) as res from w1
 		)
-select (nfiesta_test.fn_etl_import_variable_hierarchy(w2.res)) from w2;
+select (nfiesta.fn_etl_import_variable_hierarchy(w2.res)) from w2;
 
 
 -- check_t_variable_hierarchy
-select id, variable, variable_superior from nfiesta_test.t_variable_hierarchy order by id;
+select id, variable, variable_superior from nfiesta.t_variable_hierarchy order by id;
 
 
 -- check_t_available_datasets
-select id, panel, reference_year_set, variable from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
+select id, panel, reference_year_set, variable from nfiesta.t_available_datasets order by panel, reference_year_set, variable;
 
 
 -- check_t_target_data 
-select plot, value, available_datasets, is_latest from nfiesta_test.t_target_data where plot = 8155 order by plot, available_datasets, is_latest;
+select plot, value, available_datasets, is_latest from nfiesta.t_target_data where plot = 8155 order by plot, available_datasets, is_latest;
 
 
 -- import_LDSITY_VALUES
@@ -711,15 +711,15 @@ w1 as	(
 			) as res
 		from w5
 		)
-select (nfiesta_test.fn_etl_import_ldsity_values(w6.res)) from w6;
+select (nfiesta.fn_etl_import_ldsity_values(w6.res)) from w6;
 	
 	
 -- check_t_available_datasets
-select id, panel, reference_year_set, variable, ldsity_threshold from nfiesta_test.t_available_datasets order by panel, reference_year_set, variable;
+select id, panel, reference_year_set, variable, ldsity_threshold from nfiesta.t_available_datasets order by panel, reference_year_set, variable;
 
 
 -- check_t_target_data 
-select plot, value, available_datasets, is_latest from nfiesta_test.t_target_data order by plot, available_datasets, is_latest;
+select plot, value, available_datasets, is_latest from nfiesta.t_target_data order by plot, available_datasets, is_latest;
 
 
 -- check_TARGET_VARIABLE_METADATAS [EN] -- OK
@@ -750,7 +750,7 @@ json_build_object
 							)
 			)) as res
 )
-,w1 as	(select nfiesta_test.fn_etl_check_target_variable_metadatas(w0.res,'en',null::boolean) as res from w0)
+,w1 as	(select nfiesta.fn_etl_check_target_variable_metadatas(w0.res,'en',null::boolean) as res from w0)
 select
 		(w1.res).target_variable_source,
 		(w1.res).target_variable_target,
@@ -792,7 +792,7 @@ json_build_object
 							)
 			)) as res
 )
-,w1 as	(select nfiesta_test.fn_etl_check_target_variable_metadatas(w0.res,'cs',null::boolean) as res from w0)
+,w1 as	(select nfiesta.fn_etl_check_target_variable_metadatas(w0.res,'cs',null::boolean) as res from w0)
 select
 		(w1.res).target_variable_source,
 		(w1.res).target_variable_target,
@@ -834,7 +834,7 @@ json_build_object
 							)
 			)) as res
 )
-,w1 as	(select nfiesta_test.fn_etl_check_target_variable_metadatas(w0.res,'en',null::boolean) as res from w0)
+,w1 as	(select nfiesta.fn_etl_check_target_variable_metadatas(w0.res,'en',null::boolean) as res from w0)
 select
 		(w1.res).target_variable_source,
 		(w1.res).target_variable_target,
@@ -876,7 +876,7 @@ json_build_object
 							)
 			)) as res
 )
-,w1 as	(select nfiesta_test.fn_etl_check_target_variable_metadatas(w0.res,'cs',null::boolean) as res from w0)
+,w1 as	(select nfiesta.fn_etl_check_target_variable_metadatas(w0.res,'cs',null::boolean) as res from w0)
 select
 		(w1.res).target_variable_source,
 		(w1.res).target_variable_target,
@@ -919,7 +919,7 @@ select json_build_object
 					)
 			) as res
 )
-select nfiesta_test.fn_etl_update_target_variable_metadata
+select nfiesta.fn_etl_update_target_variable_metadata
 	(
 		5,
 		w0.res,
@@ -957,7 +957,7 @@ select json_build_object
 					)
 			) as res
 )
-select nfiesta_test.fn_etl_insert_target_variable_metadata
+select nfiesta.fn_etl_insert_target_variable_metadata
 	(
 		5,
 		w0.res,
@@ -969,7 +969,7 @@ from
 
 
 -- ADDING NON-ATOMIC DATA INTO C_SUB_POPULATION AND C_SUB_POPULATION_CATEGORY
-insert into nfiesta_test.c_sub_population(label,description,label_en,description_en,atomic) values
+insert into nfiesta.c_sub_population(label,description,label_en,description_en,atomic) values
 (
 'coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)',
 'Coniferous or deciduous.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).',
@@ -978,7 +978,7 @@ insert into nfiesta_test.c_sub_population(label,description,label_en,description
 false
 );
 
-insert into nfiesta_test.c_sub_population_category(sub_population,label,description,label_en,description_en) values
+insert into nfiesta.c_sub_population_category(sub_population,label,description,label_en,description_en) values
 (3,'coniferous;norway spruce','Coniferous.;Norway spruce.','coniferous;norway spruce','Coniferous.;Norway spruce.'),
 (3,'coniferous;european silver fir','Coniferous.;European silver fir.','coniferous;european silver fir','Coniferous.;European silver fir.'),
 (3,'coniferous;scots pine','Coniferous.;Scots pine.','coniferous;scots pine','Coniferous.;Scots pine.'),
@@ -1004,7 +1004,7 @@ w1 as	(
 				string_to_array(label_en,';') as type_label_en_array_non_atomic,
 				(select array_agg(t.res) from (select generate_series(1,array_length(string_to_array(label_en,';'),1)) res) as t) as type_poradi_non_atomic
 		from
-				nfiesta_test.c_sub_population where "atomic" = false
+				nfiesta.c_sub_population where "atomic" = false
 		)
 ,w2 as	(
 		select
@@ -1023,7 +1023,7 @@ w1 as	(
 				t1.id as type_id_atomic				
 		from
 				w2
-				inner join (select * from nfiesta_test.c_sub_population where "atomic" = true) as t1
+				inner join (select * from nfiesta.c_sub_population where "atomic" = true) as t1
 				on w2.type_label_en_i_non_atomic = t1.label_en
 		)
 ,w4 as	(
@@ -1034,7 +1034,7 @@ w1 as	(
 		from
 				w3
 				inner join	(
-							select * from nfiesta_test.c_sub_population_category
+							select * from nfiesta.c_sub_population_category
 							where sub_population in (select w3.type_id_atomic from w3)
 							) as t1
 				on w3.type_id_atomic = t1.sub_population
@@ -1047,12 +1047,12 @@ w1 as	(
 				string_to_array(label_en,';') as category_label_en_array_non_atomic,
 				(select array_agg(t.res) from (select generate_series(1,array_length(string_to_array(label_en,';'),1)) res) as t) as category_poradi_non_atomic
 		from
-				nfiesta_test.c_sub_population_category
+				nfiesta.c_sub_population_category
 		where
-				sub_population in (select id from nfiesta_test.c_sub_population where "atomic" = false)
+				sub_population in (select id from nfiesta.c_sub_population where "atomic" = false)
 		)
 ,w6 as	(		
-		select * from nfiesta_test.c_sub_population where "atomic" = false
+		select * from nfiesta.c_sub_population where "atomic" = false
 		)
 ,w7 as (
 		select
@@ -1082,7 +1082,7 @@ w1 as	(
 				csp.id as type_id_atomic
 		from
 				w8
-				inner join (select * from nfiesta_test.c_sub_population where "atomic" = true) as csp
+				inner join (select * from nfiesta.c_sub_population where "atomic" = true) as csp
 				on w8.type_label_non_atomic = csp.label_en
 		)
 ---------
@@ -1095,7 +1095,7 @@ w1 as	(
 		)
 ,w11 as (
 		select w10.category_id_non_atomic as sub_population_category, w10.category_id_atomic as atomic_category from w10 except
-		select sub_population_category, atomic_category from nfiesta_test.cm_sub_population_category
+		select sub_population_category, atomic_category from nfiesta.cm_sub_population_category
 		)
 ,w12 as	(
 		select json_agg(json_build_object(
@@ -1104,120 +1104,6 @@ w1 as	(
 		from
 				w11
 		)
-select nfiesta_test.fn_etl_import_sub_population_category_mapping(w12.res) from w12;
+select nfiesta.fn_etl_import_sub_population_category_mapping(w12.res) from w12;
 
 
--- CM_SUB_POPULATION_CATEGORY
-select * from nfiesta_test.cm_sub_population_category order by id;
-
-
--- check_area_domains4update
-select * from nfiesta_test.fn_etl_check_area_domains4update
-(
-	(select '
-			[
-			{"area_domain" : 1, "label" : "land registry", "description" : "Land use indicated by land registry.", "label_en" : "land registry", "description_en" : "Land use indicated by land registry."},
-			{"area_domain" : 2, "label" : "land tenure (4 categoriess)", "description" : "The land tenure (according to the Land Use Registry) aggregated into 4 categories.", "label_en" : "land tenure (4 categories)", "description_en" : "The land tenure (according to the Land Use Registry) aggregated into 4 categories."}
-			]
-			'::json)
-) order by area_domain;
-
-
--- update_area_domain_label and update_area_domain_description
-select * from nfiesta_test.c_area_domain order by id;
-select * from nfiesta_test.fn_etl_update_area_domain_label(1,'cs','land registry TEST');
-select * from nfiesta_test.fn_etl_update_area_domain_label(1,'en','land registry TEST');
-select * from nfiesta_test.fn_etl_update_area_domain_description(1,'cs','Land use indicated by land registry TEST.');
-select * from nfiesta_test.fn_etl_update_area_domain_description(1,'en','Land use indicated by land registry TEST.');
-select * from nfiesta_test.c_area_domain order by id;
-
-
--- check_area_domain_categories4update
-select * from nfiesta_test.fn_etl_check_area_domain_categories4update
-(
-	(select '
-			[
-			{"area_domain" : 1, "area_domain_category" : 1, "label" : "forest", "description" : "Forest area indicated by land registry. (CZ. PUPFL)", "label_en" : "forest", "description_en" : "Forest area indicated by land registry. (CZ. PUPFL)"},
-			{"area_domain" : 1, "area_domain_category" : 2, "label" : "non-forest", "description" : "Non-forest area indicated by land registry.", "label_en" : "non-forest", "description_en" : "Non-forest area indicated by land registry (CZ. non-PUPFL)."}
-			]
-			'::json)
-) order by area_domain_category;
-
-
--- update_area_domain_category_label and update_area_domain_category_description
-select * from nfiesta_test.c_area_domain_category order by id;
-select * from nfiesta_test.fn_etl_update_area_domain_category_label(3,'cs','state TEST');
-select * from nfiesta_test.fn_etl_update_area_domain_category_label(3,'en','state TEST');
-select * from nfiesta_test.fn_etl_update_area_domain_category_description(3,'cs','State TEST.');
-select * from nfiesta_test.fn_etl_update_area_domain_category_description(3,'en','State TEST.');
-select * from nfiesta_test.c_area_domain_category order by id;
-
-
--- check_sub_populations4update
-select * from nfiesta_test.fn_etl_check_sub_populations4update
-(
-	(select '
-			[
-			{"sub_population" : 1, "label" : "jehličnany/listnáče", "description" : "Skupina jehličnanů nebo listnáčů.", "label_en" : "conifers/broadleaves", "description_en" : "The group of conifers or broadleaves."}
-			]
-			'::json)
-) order by sub_population;
-
-
--- update_sub_population_label and update_sub_population_description
-select * from nfiesta_test.c_sub_population order by id;
-select * from nfiesta_test.fn_etl_update_sub_population_label(1,'cs','coniferous or deciduous TEST');
-select * from nfiesta_test.fn_etl_update_sub_population_label(1,'en','coniferous or deciduous TEST');
-select * from nfiesta_test.fn_etl_update_sub_population_description(1,'cs','Coniferous or deciduous. TEST.');
-select * from nfiesta_test.fn_etl_update_sub_population_description(1,'en','Coniferous or deciduous. TEST.');
-select * from nfiesta_test.c_sub_population order by id;
-
-
--- check_sub_population_categories4update
-select * from nfiesta_test.fn_etl_check_sub_population_categories4update
-(
-	(select '
-			[
-			{"sub_population" : 1, "sub_population_category" : 1, "label" : "coniferouss", "description" : "Coniferous.", "label_en" : "coniferous", "description_en" : "Coniferous."},
-			{"sub_population" : 1, "sub_population_category" : 2, "label" : "deciduouss", "description" : "Deciduous.", "label_en" : "deciduous", "description_en" : "Deciduous."}
-			]
-			'::json)
-) order by sub_population_category;
-
-
--- update_sub_population_category_label and update_sub_population_category_description
-select * from nfiesta_test.c_sub_population_category order by id;
-select * from nfiesta_test.fn_etl_update_sub_population_category_label(1,'cs','coniferous TEST');
-select * from nfiesta_test.fn_etl_update_sub_population_category_label(1,'en','coniferous TEST');
-select * from nfiesta_test.fn_etl_update_sub_population_category_description(1,'cs','Coniferous TEST.');
-select * from nfiesta_test.fn_etl_update_sub_population_category_description(1,'en','Coniferous TEST.');
-select * from nfiesta_test.c_sub_population_category order by id;
-
-
--- check_area_domain_categories4area_domains
-select * from nfiesta_test.fn_etl_check_area_domain_categories4area_domains
-(
-	(select '
-	[
-	{"area_domain" : 1, "area_domain_category" : 1, "label" : "forest", "description" : "Forest area indicated by land registry. (CZ. PUPFL)", "label_en" : "forest", "description_en" : "Forest area indicated by land registry."}, 
-	{"area_domain" : 1, "area_domain_category" : 2, "label" : "non-forest", "description" : "Non-forest area indicated by land registry (CZ. non-PUPFL).", "label_en" : "non-forest", "description_en" : "Non-forest area indicated by land registry (CZ. non-PUPFL)."},
-	{"area_domain" : 2, "area_domain_category" : 3, "label" : "state TEST", "description" : "State TEST.", "label_en" : "state TEST", "description_en" : "State TEST."}, 
-	{"area_domain" : 2, "area_domain_category" : 4, "label" : "municipal", "description" : "Municipal.", "label_en" : "municipal", "description_en" : "Municipal."}, 
-	{"area_domain" : 2, "area_domain_category" : 5, "label" : "private and ecclesiastical", "description" : "Private and ecclesiastical.", "label_en" : "private and ecclesiastical", "description_en" : "Private and ecclesiastical."}, 
-	{"area_domain" : 2, "area_domain_category" : 6, "label" : "not identified", "description" : "Not identified.", "label_en" : "not identified", "description_en" : "Not identified."}
-	]'::json
-	)
-);
-
-
--- check_sub_population_categories4sub_populations
-select * from nfiesta_test.fn_etl_check_sub_population_categories4sub_populations
-(
-	(
-	select '
-	[
-	{"sub_population" : 1, "sub_population_category" : 1, "label" : "coniferous", "description" : "Coniferous.", "label_en" : "coniferous", "description_en" : "Coniferous."}, 
-	{"sub_population" : 1, "sub_population_category" : 2, "label" : "deciduous", "description" : "Deciduous.", "label_en" : "deciduous", "description_en" : "Deciduous."}
-	]'::json
-	)
-);

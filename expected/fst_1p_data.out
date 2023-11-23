@@ -12,8 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 with w_data as (
-	select estimate_conf, (nfiesta_test.fn_1p_data(total_estimate_conf)).*
-		from (select * from nfiesta_test.v_conf_overview where estimate_type_str = '1p_total'
+	select estimate_conf, (nfiesta.fn_1p_data(total_estimate_conf)).*
+		from (select * from nfiesta.v_conf_overview where estimate_type_str = '1p_total'
 		) as confs
 )
 , w_agg as (
@@ -33,7 +33,7 @@ select
 	target_variable_label, area_domain_category_label, sub_population_category_label,
 	nb_sampling_units, sweight_strata_sum, buffered_area_ha, cids_sum, ldsitys_sum, sweights_sum, pix_sum
 from w_agg
-inner join nfiesta_test.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
+inner join nfiesta.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
 inner join sdesign.t_stratum on (w_agg.stratum = t_stratum.id)
 order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_domain_category_label, sub_population_category_label
 ;
