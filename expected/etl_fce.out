@@ -41984,7 +41984,7 @@ select * from nfiesta.cm_sub_population_category order by id;
 (28 rows)
 
 -- check_area_domains4update
-select * from nfiesta_test.fn_etl_check_area_domains4update
+select * from nfiesta.fn_etl_check_area_domains4update
 (
 	(select '
 			[
@@ -41999,38 +41999,38 @@ select * from nfiesta_test.fn_etl_check_area_domains4update
 (1 row)
 
 -- update_area_domain_label and update_area_domain_description
-select * from nfiesta_test.c_area_domain order by id;
+select * from nfiesta.c_area_domain order by id;
  id |           label            |                                    description                                     |          label_en          |                                   description_en                                   | atomic 
 ----+----------------------------+------------------------------------------------------------------------------------+----------------------------+------------------------------------------------------------------------------------+--------
   1 | land registry              | Land use indicated by land registry.                                               | land registry              | Land use indicated by land registry.                                               | t
   2 | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | t
 (2 rows)
 
-select * from nfiesta_test.fn_etl_update_area_domain_label(1,'cs','land registry TEST');
+select * from nfiesta.fn_etl_update_area_domain_label(1,'cs','land registry TEST');
                              fn_etl_update_area_domain_label                              
 ------------------------------------------------------------------------------------------
  The label of area domain [c_area_domain.id = 1] for language element = "cs" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_area_domain_label(1,'en','land registry TEST');
+select * from nfiesta.fn_etl_update_area_domain_label(1,'en','land registry TEST');
                              fn_etl_update_area_domain_label                              
 ------------------------------------------------------------------------------------------
  The label of area domain [c_area_domain.id = 1] for language element = "en" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_area_domain_description(1,'cs','Land use indicated by land registry TEST.');
+select * from nfiesta.fn_etl_update_area_domain_description(1,'cs','Land use indicated by land registry TEST.');
                              fn_etl_update_area_domain_description                              
 ------------------------------------------------------------------------------------------------
  The description of area domain [c_area_domain.id = 1] for language element = "cs" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_area_domain_description(1,'en','Land use indicated by land registry TEST.');
+select * from nfiesta.fn_etl_update_area_domain_description(1,'en','Land use indicated by land registry TEST.');
                              fn_etl_update_area_domain_description                              
 ------------------------------------------------------------------------------------------------
  The description of area domain [c_area_domain.id = 1] for language element = "en" was changed.
 (1 row)
 
-select * from nfiesta_test.c_area_domain order by id;
+select * from nfiesta.c_area_domain order by id;
  id |           label            |                                    description                                     |          label_en          |                                   description_en                                   | atomic 
 ----+----------------------------+------------------------------------------------------------------------------------+----------------------------+------------------------------------------------------------------------------------+--------
   1 | land registry TEST         | Land use indicated by land registry TEST.                                          | land registry TEST         | Land use indicated by land registry TEST.                                          | t
@@ -42038,7 +42038,7 @@ select * from nfiesta_test.c_area_domain order by id;
 (2 rows)
 
 -- check_area_domain_categories4update
-select * from nfiesta_test.fn_etl_check_area_domain_categories4update
+select * from nfiesta.fn_etl_check_area_domain_categories4update
 (
 	(select '
 			[
@@ -42054,7 +42054,7 @@ select * from nfiesta_test.fn_etl_check_area_domain_categories4update
 (2 rows)
 
 -- update_area_domain_category_label and update_area_domain_category_description
-select * from nfiesta_test.c_area_domain_category order by id;
+select * from nfiesta.c_area_domain_category order by id;
  id | area_domain |           label            |                         description                         |          label_en          |                       description_en                        
 ----+-------------+----------------------------+-------------------------------------------------------------+----------------------------+-------------------------------------------------------------
   1 |           1 | forest                     | Forest area indicated by land registry. (CZ. PUPFL)         | forest                     | Forest area indicated by land registry.
@@ -42065,31 +42065,31 @@ select * from nfiesta_test.c_area_domain_category order by id;
   6 |           2 | not identified             | Not identified.                                             | not identified             | Not identified.
 (6 rows)
 
-select * from nfiesta_test.fn_etl_update_area_domain_category_label(3,'cs','state TEST');
+select * from nfiesta.fn_etl_update_area_domain_category_label(3,'cs','state TEST');
                                   fn_etl_update_area_domain_category_label                                  
 ------------------------------------------------------------------------------------------------------------
  The label of area domain category [c_area_domain_category.id = 3] for language element = "cs" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_area_domain_category_label(3,'en','state TEST');
+select * from nfiesta.fn_etl_update_area_domain_category_label(3,'en','state TEST');
                                   fn_etl_update_area_domain_category_label                                  
 ------------------------------------------------------------------------------------------------------------
  The label of area domain category [c_area_domain_category.id = 3] for language element = "en" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_area_domain_category_description(3,'cs','State TEST.');
+select * from nfiesta.fn_etl_update_area_domain_category_description(3,'cs','State TEST.');
                                   fn_etl_update_area_domain_category_description                                  
 ------------------------------------------------------------------------------------------------------------------
  The description of area domain category [c_area_domain_category.id = 3] for language element = "cs" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_area_domain_category_description(3,'en','State TEST.');
+select * from nfiesta.fn_etl_update_area_domain_category_description(3,'en','State TEST.');
                                   fn_etl_update_area_domain_category_description                                  
 ------------------------------------------------------------------------------------------------------------------
  The description of area domain category [c_area_domain_category.id = 3] for language element = "en" was changed.
 (1 row)
 
-select * from nfiesta_test.c_area_domain_category order by id;
+select * from nfiesta.c_area_domain_category order by id;
  id | area_domain |           label            |                         description                         |          label_en          |                       description_en                        
 ----+-------------+----------------------------+-------------------------------------------------------------+----------------------------+-------------------------------------------------------------
   1 |           1 | forest                     | Forest area indicated by land registry. (CZ. PUPFL)         | forest                     | Forest area indicated by land registry.
@@ -42101,7 +42101,7 @@ select * from nfiesta_test.c_area_domain_category order by id;
 (6 rows)
 
 -- check_sub_populations4update
-select * from nfiesta_test.fn_etl_check_sub_populations4update
+select * from nfiesta.fn_etl_check_sub_populations4update
 (
 	(select '
 			[
@@ -42115,7 +42115,7 @@ select * from nfiesta_test.fn_etl_check_sub_populations4update
 (1 row)
 
 -- update_sub_population_label and update_sub_population_description
-select * from nfiesta_test.c_sub_population order by id;
+select * from nfiesta.c_sub_population order by id;
  id |                                             label                                              |                                             description                                              |                                            label_en                                            |                                            description_en                                            | atomic 
 ----+------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------+--------
   1 | coniferous or deciduous                                                                        | Coniferous or deciduous.                                                                             | coniferous or deciduous                                                                        | Coniferous or deciduous.                                                                             | t
@@ -42123,31 +42123,31 @@ select * from nfiesta_test.c_sub_population order by id;
   3 | coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | Coniferous or deciduous.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | Coniferous or deciduous.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | f
 (3 rows)
 
-select * from nfiesta_test.fn_etl_update_sub_population_label(1,'cs','coniferous or deciduous TEST');
+select * from nfiesta.fn_etl_update_sub_population_label(1,'cs','coniferous or deciduous TEST');
                                fn_etl_update_sub_population_label                               
 ------------------------------------------------------------------------------------------------
  The label of sub population [c_sub_population.id = 1] for language element = "cs" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_sub_population_label(1,'en','coniferous or deciduous TEST');
+select * from nfiesta.fn_etl_update_sub_population_label(1,'en','coniferous or deciduous TEST');
                                fn_etl_update_sub_population_label                               
 ------------------------------------------------------------------------------------------------
  The label of sub population [c_sub_population.id = 1] for language element = "en" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_sub_population_description(1,'cs','Coniferous or deciduous. TEST.');
+select * from nfiesta.fn_etl_update_sub_population_description(1,'cs','Coniferous or deciduous. TEST.');
                                fn_etl_update_sub_population_description                               
 ------------------------------------------------------------------------------------------------------
  The description of sub population [c_sub_population.id = 1] for language element = "cs" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_sub_population_description(1,'en','Coniferous or deciduous. TEST.');
+select * from nfiesta.fn_etl_update_sub_population_description(1,'en','Coniferous or deciduous. TEST.');
                                fn_etl_update_sub_population_description                               
 ------------------------------------------------------------------------------------------------------
  The description of sub population [c_sub_population.id = 1] for language element = "en" was changed.
 (1 row)
 
-select * from nfiesta_test.c_sub_population order by id;
+select * from nfiesta.c_sub_population order by id;
  id |                                             label                                              |                                             description                                              |                                            label_en                                            |                                            description_en                                            | atomic 
 ----+------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------+--------
   1 | coniferous or deciduous TEST                                                                   | Coniferous or deciduous. TEST.                                                                       | coniferous or deciduous TEST                                                                   | Coniferous or deciduous. TEST.                                                                       | t
@@ -42156,7 +42156,7 @@ select * from nfiesta_test.c_sub_population order by id;
 (3 rows)
 
 -- check_sub_population_categories4update
-select * from nfiesta_test.fn_etl_check_sub_population_categories4update
+select * from nfiesta.fn_etl_check_sub_population_categories4update
 (
 	(select '
 			[
@@ -42172,7 +42172,7 @@ select * from nfiesta_test.fn_etl_check_sub_population_categories4update
 (2 rows)
 
 -- update_sub_population_category_label and update_sub_population_category_description
-select * from nfiesta_test.c_sub_population_category order by id;
+select * from nfiesta.c_sub_population_category order by id;
  id | sub_population |             label              |           description            |            label_en            |          description_en          
 ----+----------------+--------------------------------+----------------------------------+--------------------------------+----------------------------------
   1 |              1 | coniferous                     | Coniferous.                      | coniferous                     | Coniferous.
@@ -42207,31 +42207,31 @@ select * from nfiesta_test.c_sub_population_category order by id;
  30 |              3 | deciduous;other softwood broad | Deciduous.;Other softwood broad. | deciduous;other softwood broad | Deciduous.;Other softwood broad.
 (30 rows)
 
-select * from nfiesta_test.fn_etl_update_sub_population_category_label(1,'cs','coniferous TEST');
+select * from nfiesta.fn_etl_update_sub_population_category_label(1,'cs','coniferous TEST');
                                    fn_etl_update_sub_population_category_label                                    
 ------------------------------------------------------------------------------------------------------------------
  The label of sub population category [c_sub_population_category.id = 1] for language element = "cs" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_sub_population_category_label(1,'en','coniferous TEST');
+select * from nfiesta.fn_etl_update_sub_population_category_label(1,'en','coniferous TEST');
                                    fn_etl_update_sub_population_category_label                                    
 ------------------------------------------------------------------------------------------------------------------
  The label of sub population category [c_sub_population_category.id = 1] for language element = "en" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_sub_population_category_description(1,'cs','Coniferous TEST.');
+select * from nfiesta.fn_etl_update_sub_population_category_description(1,'cs','Coniferous TEST.');
                                   fn_etl_update_sub_population_category_description                                  
 ---------------------------------------------------------------------------------------------------------------------
  The description of area domain category [c_sub_population_category.id = 1] for language element = "cs" was changed.
 (1 row)
 
-select * from nfiesta_test.fn_etl_update_sub_population_category_description(1,'en','Coniferous TEST.');
+select * from nfiesta.fn_etl_update_sub_population_category_description(1,'en','Coniferous TEST.');
                                   fn_etl_update_sub_population_category_description                                  
 ---------------------------------------------------------------------------------------------------------------------
  The description of area domain category [c_sub_population_category.id = 1] for language element = "en" was changed.
 (1 row)
 
-select * from nfiesta_test.c_sub_population_category order by id;
+select * from nfiesta.c_sub_population_category order by id;
  id | sub_population |             label              |           description            |            label_en            |          description_en          
 ----+----------------+--------------------------------+----------------------------------+--------------------------------+----------------------------------
   1 |              1 | coniferous TEST                | Coniferous TEST.                 | coniferous TEST                | Coniferous TEST.
@@ -42267,7 +42267,7 @@ select * from nfiesta_test.c_sub_population_category order by id;
 (30 rows)
 
 -- check_area_domain_categories4area_domains
-select * from nfiesta_test.fn_etl_check_area_domain_categories4area_domains
+select * from nfiesta.fn_etl_check_area_domain_categories4area_domains
 (
 	(select '
 	[
@@ -42286,7 +42286,7 @@ select * from nfiesta_test.fn_etl_check_area_domain_categories4area_domains
 (1 row)
 
 -- check_sub_population_categories4sub_populations
-select * from nfiesta_test.fn_etl_check_sub_population_categories4sub_populations
+select * from nfiesta.fn_etl_check_sub_population_categories4sub_populations
 (
 	(
 	select '
