@@ -20,6 +20,6 @@ CREATE EXTENSION nfiesta WITH SCHEMA nfiesta VERSION "2.7.0";
 DO $$ DECLARE _version text; BEGIN _version := (SELECT max(version) FROM pg_available_extension_versions WHERE name = 'nfiesta_sdesign');
 	EXECUTE 'ALTER EXTENSION nfiesta_sdesign UPDATE TO '|| quote_ident(_version) ||';'; END 
 $$;
-DO $$ DECLARE _version text; BEGIN _version := (SELECT max(version) FROM pg_available_extension_versions WHERE name = 'nfiesta');
+DO $$ DECLARE _version text; BEGIN _version :=	(select version from pg_available_extension_versions where name = 'nfiesta' ORDER BY string_to_array(version, '.')::int[] desc limit 1);
 	EXECUTE 'ALTER EXTENSION nfiesta UPDATE TO '|| quote_ident(_version) ||';'; END 
 $$;

@@ -103,10 +103,10 @@ with w_new_noads as (
 )
 insert into nfiesta.t_target_data (plot, available_datasets, value)
 select
-        w_new.gid, w_new.available_datasets,
-        coalesce(t_target_data.value, 0) / 2 as value
+		w_new.gid, w_new.available_datasets,
+		coalesce(t_target_data.value, 0) / 2 as value
 from w_new
-left join nfiesta.t_target_data on (t_target_data.plot = w_new.gid and t_target_data.available_datasets = w_new.available_datasets_sup)
+left join nfiesta.t_target_data on (t_target_data.plot = w_new.gid and t_target_data.available_datasets = w_new.available_datasets_sup and t_target_data.is_latest = false)
 ;
 
 delete from nfiesta.t_target_data where value = 0;

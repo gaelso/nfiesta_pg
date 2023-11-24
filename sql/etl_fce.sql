@@ -1109,3 +1109,115 @@ select nfiesta.fn_etl_import_sub_population_category_mapping(w12.res) from w12;
 
 -- CM_SUB_POPULATION_CATEGORY
 select * from nfiesta.cm_sub_population_category order by id;
+
+
+-- check_area_domains4update
+select * from nfiesta.fn_etl_check_area_domains4update
+(
+	(select '
+			[
+			{"area_domain" : 1, "label" : "land registry", "description" : "Land use indicated by land registry.", "label_en" : "land registry", "description_en" : "Land use indicated by land registry."},
+			{"area_domain" : 2, "label" : "land tenure (4 categoriess)", "description" : "The land tenure (according to the Land Use Registry) aggregated into 4 categories.", "label_en" : "land tenure (4 categories)", "description_en" : "The land tenure (according to the Land Use Registry) aggregated into 4 categories."}
+			]
+			'::json)
+) order by area_domain;
+
+
+-- update_area_domain_label and update_area_domain_description
+select * from nfiesta.c_area_domain order by id;
+select * from nfiesta.fn_etl_update_area_domain_label(1,'cs','land registry TEST');
+select * from nfiesta.fn_etl_update_area_domain_label(1,'en','land registry TEST');
+select * from nfiesta.fn_etl_update_area_domain_description(1,'cs','Land use indicated by land registry TEST.');
+select * from nfiesta.fn_etl_update_area_domain_description(1,'en','Land use indicated by land registry TEST.');
+select * from nfiesta.c_area_domain order by id;
+
+
+-- check_area_domain_categories4update
+select * from nfiesta.fn_etl_check_area_domain_categories4update
+(
+	(select '
+			[
+			{"area_domain" : 1, "area_domain_category" : 1, "label" : "forest", "description" : "Forest area indicated by land registry. (CZ. PUPFL)", "label_en" : "forest", "description_en" : "Forest area indicated by land registry. (CZ. PUPFL)"},
+			{"area_domain" : 1, "area_domain_category" : 2, "label" : "non-forest", "description" : "Non-forest area indicated by land registry.", "label_en" : "non-forest", "description_en" : "Non-forest area indicated by land registry (CZ. non-PUPFL)."}
+			]
+			'::json)
+) order by area_domain_category;
+
+
+-- update_area_domain_category_label and update_area_domain_category_description
+select * from nfiesta.c_area_domain_category order by id;
+select * from nfiesta.fn_etl_update_area_domain_category_label(3,'cs','state TEST');
+select * from nfiesta.fn_etl_update_area_domain_category_label(3,'en','state TEST');
+select * from nfiesta.fn_etl_update_area_domain_category_description(3,'cs','State TEST.');
+select * from nfiesta.fn_etl_update_area_domain_category_description(3,'en','State TEST.');
+select * from nfiesta.c_area_domain_category order by id;
+
+
+-- check_sub_populations4update
+select * from nfiesta.fn_etl_check_sub_populations4update
+(
+	(select '
+			[
+			{"sub_population" : 1, "label" : "jehličnany/listnáče", "description" : "Skupina jehličnanů nebo listnáčů.", "label_en" : "conifers/broadleaves", "description_en" : "The group of conifers or broadleaves."}
+			]
+			'::json)
+) order by sub_population;
+
+
+-- update_sub_population_label and update_sub_population_description
+select * from nfiesta.c_sub_population order by id;
+select * from nfiesta.fn_etl_update_sub_population_label(1,'cs','coniferous or deciduous TEST');
+select * from nfiesta.fn_etl_update_sub_population_label(1,'en','coniferous or deciduous TEST');
+select * from nfiesta.fn_etl_update_sub_population_description(1,'cs','Coniferous or deciduous. TEST.');
+select * from nfiesta.fn_etl_update_sub_population_description(1,'en','Coniferous or deciduous. TEST.');
+select * from nfiesta.c_sub_population order by id;
+
+
+-- check_sub_population_categories4update
+select * from nfiesta.fn_etl_check_sub_population_categories4update
+(
+	(select '
+			[
+			{"sub_population" : 1, "sub_population_category" : 1, "label" : "coniferouss", "description" : "Coniferous.", "label_en" : "coniferous", "description_en" : "Coniferous."},
+			{"sub_population" : 1, "sub_population_category" : 2, "label" : "deciduouss", "description" : "Deciduous.", "label_en" : "deciduous", "description_en" : "Deciduous."}
+			]
+			'::json)
+) order by sub_population_category;
+
+
+-- update_sub_population_category_label and update_sub_population_category_description
+select * from nfiesta.c_sub_population_category order by id;
+select * from nfiesta.fn_etl_update_sub_population_category_label(1,'cs','coniferous TEST');
+select * from nfiesta.fn_etl_update_sub_population_category_label(1,'en','coniferous TEST');
+select * from nfiesta.fn_etl_update_sub_population_category_description(1,'cs','Coniferous TEST.');
+select * from nfiesta.fn_etl_update_sub_population_category_description(1,'en','Coniferous TEST.');
+select * from nfiesta.c_sub_population_category order by id;
+
+
+-- check_area_domain_categories4area_domains
+select * from nfiesta.fn_etl_check_area_domain_categories4area_domains
+(
+	(select '
+	[
+	{"area_domain" : 1, "area_domain_category" : 1, "label" : "forest", "description" : "Forest area indicated by land registry. (CZ. PUPFL)", "label_en" : "forest", "description_en" : "Forest area indicated by land registry."}, 
+	{"area_domain" : 1, "area_domain_category" : 2, "label" : "non-forest", "description" : "Non-forest area indicated by land registry (CZ. non-PUPFL).", "label_en" : "non-forest", "description_en" : "Non-forest area indicated by land registry (CZ. non-PUPFL)."},
+	{"area_domain" : 2, "area_domain_category" : 3, "label" : "state TEST", "description" : "State TEST.", "label_en" : "state TEST", "description_en" : "State TEST."}, 
+	{"area_domain" : 2, "area_domain_category" : 4, "label" : "municipal", "description" : "Municipal.", "label_en" : "municipal", "description_en" : "Municipal."}, 
+	{"area_domain" : 2, "area_domain_category" : 5, "label" : "private and ecclesiastical", "description" : "Private and ecclesiastical.", "label_en" : "private and ecclesiastical", "description_en" : "Private and ecclesiastical."}, 
+	{"area_domain" : 2, "area_domain_category" : 6, "label" : "not identified", "description" : "Not identified.", "label_en" : "not identified", "description_en" : "Not identified."}
+	]'::json
+	)
+);
+
+
+-- check_sub_population_categories4sub_populations
+select * from nfiesta.fn_etl_check_sub_population_categories4sub_populations
+(
+	(
+	select '
+	[
+	{"sub_population" : 1, "sub_population_category" : 1, "label" : "coniferous", "description" : "Coniferous.", "label_en" : "coniferous", "description_en" : "Coniferous."}, 
+	{"sub_population" : 1, "sub_population_category" : 2, "label" : "deciduous", "description" : "Deciduous.", "label_en" : "deciduous", "description_en" : "Deciduous."}
+	]'::json
+	)
+);
