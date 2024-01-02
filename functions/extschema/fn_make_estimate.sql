@@ -22,6 +22,10 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_make_estimate(
   RETURNS TABLE(estimate_conf integer) AS
 $BODY$
 BEGIN
+EXECUTE 'UPDATE @extschema@.t_result
+	SET is_latest = false
+	WHERE estimate_conf = $1'
+	USING _estimate_conf;
 
 RETURN QUERY EXECUTE
 	'WITH w_res AS (
