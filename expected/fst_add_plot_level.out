@@ -104,7 +104,7 @@ select
 from w_new
 left join nfiesta.t_target_data on (t_target_data.plot = w_new.gid and t_target_data.available_datasets = w_new.available_datasets_sup and t_target_data.is_latest = false)
 ;
-delete from nfiesta.t_target_data where value = 0;
+--delete from nfiesta.t_target_data where value = 0;
 -------------------------------------------------------------------------AUXILIARY LOCAL DENSITY
 with w_fnres as (
 	select
@@ -217,9 +217,29 @@ alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarch
 alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins;
 alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd;
 -------------------------------------------------------------------------TEST DATA MANIPULATION--------------------------------------------------------
-delete from nfiesta.t_target_data where id = 3;
-ERROR:  fn_update_last_change -- DELETE not permited (UPDATE to is_latest = false instead)
-CONTEXT:  PL/pgSQL function nfiesta.fn_update_last_change() line 6 at RAISE
+delete from nfiesta.t_target_data where id = 5;
+ERROR:  fn_launch_add_check -- t_additivity_set_plot -- INSERT -- plot level local densities are not additive:
+						variables in additivity set: sup: 3, inf: {1,2} , checked panels: 1, refyearsets: 2,
+						found err plots: 
+						[
+    {
+        "diff": 1,
+        "plot": 5,
+        "ldsity": 0,
+        "variable": 3,
+        "ldsity_sum": 1,
+        "variables_def": [
+            1,
+            2
+        ],
+        "variables_found": [
+            1,
+            2
+        ],
+        "reference_year_set": 2
+    }
+]
+CONTEXT:  PL/pgSQL function nfiesta.fn_launch_add_check() line 98 at RAISE
 update nfiesta.t_target_data SET value = 13 where id = 3 or id = 4;
 ERROR:  fn_prevent_update -- UPDATE -- only update of is_latests is possible
 CONTEXT:  PL/pgSQL function nfiesta.fn_prevent_update() line 3 at RAISE

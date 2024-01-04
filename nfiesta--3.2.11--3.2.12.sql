@@ -27,7 +27,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_prevent_update()
+CREATE OR REPLACE FUNCTION nfiesta.fn_prevent_update()
   RETURNS trigger AS
 $BODY$
     BEGIN
@@ -37,16 +37,16 @@ $BODY$
   LANGUAGE plpgsql VOLATILE
   COST 100;
 
-drop trigger if exists trg__target_data__pr_upd ON @extschema@.t_target_data;
+drop trigger if exists trg__target_data__pr_upd ON nfiesta.t_target_data;
 CREATE TRIGGER trg__target_data__pr_upd
 BEFORE UPDATE OF id, plot, value, value_inserted, available_datasets -- only update of is_latests is possible
-ON @extschema@.t_target_data
+ON nfiesta.t_target_data
 FOR EACH ROW
-EXECUTE PROCEDURE @extschema@.fn_prevent_update();
+EXECUTE PROCEDURE nfiesta.fn_prevent_update();
 
 --------------------------------------------------------------------------------------------------------------------------------
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_check_update()
+CREATE OR REPLACE FUNCTION nfiesta.fn_check_update()
   RETURNS trigger AS
 $BODY$
     BEGIN
@@ -59,21 +59,21 @@ $BODY$
   LANGUAGE plpgsql VOLATILE
   COST 100;
 
-drop trigger if exists trg__target_data__ch_upd ON @extschema@.t_target_data;
+drop trigger if exists trg__target_data__ch_upd ON nfiesta.t_target_data;
 CREATE TRIGGER trg__target_data__ch_upd
 AFTER UPDATE OF is_latest
-ON @extschema@.t_target_data
+ON nfiesta.t_target_data
 FOR EACH ROW
-EXECUTE PROCEDURE @extschema@.fn_check_update();
+EXECUTE PROCEDURE nfiesta.fn_check_update();
 --------------------------------------------------------------------------------------------------------------------------------
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_check_delete()
+CREATE OR REPLACE FUNCTION nfiesta.fn_check_delete()
   RETURNS trigger AS
 $BODY$
     BEGIN
 	IF
 		EXISTS(SELECT t1.available_datasets
-			FROM @extschema@.t_target_data AS t1
+			FROM nfiesta.t_target_data AS t1
 			INNER JOIN trans_table AS t2
 			ON t1.available_datasets = t2.available_datasets AND t1.plot = t2.plot)
 	THEN
@@ -85,17 +85,17 @@ $BODY$
   LANGUAGE plpgsql VOLATILE
   COST 100;
 
-drop trigger if exists trg__target_data__ch_del ON @extschema@.t_target_data;
+drop trigger if exists trg__target_data__ch_del ON nfiesta.t_target_data;
 CREATE TRIGGER trg__target_data__ch_del
-AFTER DELETE ON @extschema@.t_target_data
+AFTER DELETE ON nfiesta.t_target_data
 REFERENCING OLD TABLE AS trans_table
 FOR EACH STATEMENT
-EXECUTE FUNCTION @extschema@.fn_check_delete();
+EXECUTE FUNCTION nfiesta.fn_check_delete();
 
 --------------------------------------------------------------------------------------------------------------------------------
 
---drop function @extschema@.fn_update_last_change() cascade;
-CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER AS $src$
+--drop function nfiesta.fn_update_last_change() cascade;
+CREATE OR REPLACE FUNCTION nfiesta.fn_update_last_change() RETURNS TRIGGER AS $src$
     DECLARE
     BEGIN
 	IF (TG_TABLE_NAME = 't_target_data' OR TG_TABLE_NAME = 't_auxiliary_data') THEN
@@ -107,7 +107,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER A
 				from trans_table
 				group by available_datasets
 			)
-			update @extschema@.t_available_datasets 
+			update nfiesta.t_available_datasets 
 			set last_change = w_data.max_val_del
 			from w_data
 			where t_available_datasets.id = w_data.available_datasets
@@ -120,7 +120,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER A
 				from trans_table
 				group by available_datasets
 			)
-			update @extschema@.t_available_datasets 
+			update nfiesta.t_available_datasets 
 			set last_change = w_data.max_val_upd
 			from w_data
 			where t_available_datasets.id = w_data.available_datasets
@@ -146,7 +146,7 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER A
 				from trans_table
 				group by available_datasets
 			)
-			update @extschema@.t_available_datasets 
+			update nfiesta.t_available_datasets 
 			set last_change = w_data.max_val_ins
 			from w_data
 			where t_available_datasets.id = w_data.available_datasets
@@ -175,47 +175,47 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER A
     END;
 $src$ LANGUAGE plpgsql;
 
-drop trigger if exists trg__target_data__ins ON @extschema@.t_target_data;
+drop trigger if exists trg__target_data__ins ON nfiesta.t_target_data;
 CREATE TRIGGER trg__target_data__ins
-    AFTER INSERT ON @extschema@.t_target_data
+    AFTER INSERT ON nfiesta.t_target_data
     REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+    FOR EACH STATEMENT EXECUTE FUNCTION nfiesta.fn_update_last_change();
 
-drop trigger if exists trg__target_data__upd ON @extschema@.t_target_data;
+drop trigger if exists trg__target_data__upd ON nfiesta.t_target_data;
 CREATE TRIGGER trg__target_data__upd
-    AFTER UPDATE ON @extschema@.t_target_data
+    AFTER UPDATE ON nfiesta.t_target_data
     REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+    FOR EACH STATEMENT EXECUTE FUNCTION nfiesta.fn_update_last_change();
 
-drop trigger if exists trg__target_data__del ON @extschema@.t_target_data;
+drop trigger if exists trg__target_data__del ON nfiesta.t_target_data;
 CREATE TRIGGER trg__target_data__del
-    AFTER DELETE ON @extschema@.t_target_data
+    AFTER DELETE ON nfiesta.t_target_data
     REFERENCING OLD TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+    FOR EACH STATEMENT EXECUTE FUNCTION nfiesta.fn_update_last_change();
 
 ---------------------------------------------
-drop trigger if exists trg__auxiliary_data__ins ON @extschema@.t_auxiliary_data;
+drop trigger if exists trg__auxiliary_data__ins ON nfiesta.t_auxiliary_data;
 CREATE TRIGGER trg__auxiliary_data__ins
-    AFTER INSERT ON @extschema@.t_auxiliary_data
+    AFTER INSERT ON nfiesta.t_auxiliary_data
     REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+    FOR EACH STATEMENT EXECUTE FUNCTION nfiesta.fn_update_last_change();
 
-drop trigger if exists trg__auxiliary_data__upd ON @extschema@.t_auxiliary_data;
+drop trigger if exists trg__auxiliary_data__upd ON nfiesta.t_auxiliary_data;
 CREATE TRIGGER trg__auxiliary_data__upd
-    AFTER UPDATE ON @extschema@.t_auxiliary_data
+    AFTER UPDATE ON nfiesta.t_auxiliary_data
     REFERENCING NEW TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+    FOR EACH STATEMENT EXECUTE FUNCTION nfiesta.fn_update_last_change();
 
-drop trigger if exists trg__auxiliary_data__del ON @extschema@.t_auxiliary_data;
+drop trigger if exists trg__auxiliary_data__del ON nfiesta.t_auxiliary_data;
 CREATE TRIGGER trg__auxiliary_data__del
-    AFTER DELETE ON @extschema@.t_auxiliary_data
+    AFTER DELETE ON nfiesta.t_auxiliary_data
     REFERENCING OLD TABLE AS trans_table
-    FOR EACH STATEMENT EXECUTE FUNCTION @extschema@.fn_update_last_change();
+    FOR EACH STATEMENT EXECUTE FUNCTION nfiesta.fn_update_last_change();
 
 
 ---------------------------------------------
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_refresh_t_additivity_set_plot()
+CREATE OR REPLACE FUNCTION nfiesta.fn_refresh_t_additivity_set_plot()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
 	--RAISE NOTICE 'fn_refresh_t_additivity_set_plot -- % -- %', TG_OP, TG_TABLE_NAME;
@@ -230,14 +230,14 @@ BEGIN
 					array_agg(edge_ads.id) as edge_ads_id,
 					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
 					node_ads.ldsity_threshold * 100 as add_check_threshold
-				FROM @extschema@.t_variable_hierarchy
-				JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
-				JOIN @extschema@.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
-				JOIN @extschema@.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
-				JOIN @extschema@.t_available_datasets 			AS edge_ads ON edge_var.id = edge_ads.variable
-				LEFT JOIN @extschema@.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
-				LEFT JOIN @extschema@.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
-				LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
+				FROM nfiesta.t_variable_hierarchy
+				JOIN nfiesta.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
+				JOIN nfiesta.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
+				JOIN nfiesta.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
+				JOIN nfiesta.t_available_datasets 			AS edge_ads ON edge_var.id = edge_ads.variable
+				LEFT JOIN nfiesta.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
+				LEFT JOIN nfiesta.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
+				LEFT JOIN nfiesta.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
 				WHERE
 					node_ads.panel = edge_ads.panel
 					AND
@@ -264,7 +264,7 @@ BEGIN
 					trans_table.variable = any (w_data.edges)
 				)
 			)
-			INSERT INTO @extschema@.t_additivity_set_plot(available_datasets, edges, add_check_threshold, dbg_data)
+			INSERT INTO nfiesta.t_additivity_set_plot(available_datasets, edges, add_check_threshold, dbg_data)
 			select
 				node_ads_id, edges, add_check_threshold,
 				json_build_object(
@@ -289,14 +289,14 @@ BEGIN
 					array_agg(edge_ads.id) as edge_ads_id,
 					array_agg(t_variable_hierarchy.variable ORDER BY t_variable_hierarchy.variable) AS edges,
 					node_ads.ldsity_threshold * 100 as add_check_threshold
-				FROM @extschema@.t_variable_hierarchy
-				JOIN @extschema@.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
-				JOIN @extschema@.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
-				JOIN @extschema@.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
-				JOIN @extschema@.t_available_datasets 			AS edge_ads ON edge_var.id = edge_ads.variable
-				LEFT JOIN @extschema@.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
-				LEFT JOIN @extschema@.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
-				LEFT JOIN @extschema@.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
+				FROM nfiesta.t_variable_hierarchy
+				JOIN nfiesta.t_variable 				AS node_var ON t_variable_hierarchy.variable_superior = node_var.id
+				JOIN nfiesta.t_available_datasets 			AS node_ads ON node_var.id = node_ads.variable
+				JOIN nfiesta.t_variable 				AS edge_var ON t_variable_hierarchy.variable = edge_var.id
+				JOIN nfiesta.t_available_datasets 			AS edge_ads ON edge_var.id = edge_ads.variable
+				LEFT JOIN nfiesta.c_sub_population_category		ON edge_var.sub_population_category = c_sub_population_category.id
+				LEFT JOIN nfiesta.c_area_domain_category 		ON edge_var.area_domain_category = c_area_domain_category.id
+				LEFT JOIN nfiesta.c_auxiliary_variable_category	ON edge_var.auxiliary_variable_category = c_auxiliary_variable_category.id
 				WHERE
 					node_ads.panel = edge_ads.panel
 					AND
@@ -323,7 +323,7 @@ BEGIN
 					trans_table.id = any (w_data.edge_ads_id)
 				)
 			)
-			INSERT INTO @extschema@.t_additivity_set_plot(available_datasets, edges, add_check_threshold, dbg_data)
+			INSERT INTO nfiesta.t_additivity_set_plot(available_datasets, edges, add_check_threshold, dbg_data)
 			select
 				node_ads_id, edges, add_check_threshold,
 				json_build_object(
@@ -346,65 +346,65 @@ END;
 $$;
 
 --target_data.t_variable_hierarchy
-drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd ON @extschema@.t_variable_hierarchy;
+drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd ON nfiesta.t_variable_hierarchy;
 CREATE TRIGGER trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd
-AFTER UPDATE ON @extschema@.t_variable_hierarchy
+AFTER UPDATE ON nfiesta.t_variable_hierarchy
 REFERENCING NEW TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta.fn_refresh_t_additivity_set_plot();
 
-drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins ON @extschema@.t_variable_hierarchy;
+drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins ON nfiesta.t_variable_hierarchy;
 CREATE TRIGGER trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins
-AFTER INSERT ON @extschema@.t_variable_hierarchy
+AFTER INSERT ON nfiesta.t_variable_hierarchy
 REFERENCING NEW TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta.fn_refresh_t_additivity_set_plot();
 
-drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del ON @extschema@.t_variable_hierarchy;
+drop trigger if exists trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del ON nfiesta.t_variable_hierarchy;
 CREATE TRIGGER trg__t_variable_hierarchy__refresh_t_additivity_set_plot__del
-AFTER DELETE ON @extschema@.t_variable_hierarchy
+AFTER DELETE ON nfiesta.t_variable_hierarchy
 REFERENCING OLD TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta.fn_refresh_t_additivity_set_plot();
 
 /*
-delete from @extschema@.t_additivity_set_plot;
-select * from @extschema@.t_additivity_set_plot;
-select * from @extschema@.t_variable_hierarchy;
-update @extschema@.t_variable_hierarchy set variable = 16 where id = 14;
-insert into @extschema@.t_variable_hierarchy (id, variable, variable_superior) values (15, 1, 14);
-delete from @extschema@.t_variable_hierarchy where id = 15;
+delete from nfiesta.t_additivity_set_plot;
+select * from nfiesta.t_additivity_set_plot;
+select * from nfiesta.t_variable_hierarchy;
+update nfiesta.t_variable_hierarchy set variable = 16 where id = 14;
+insert into nfiesta.t_variable_hierarchy (id, variable, variable_superior) values (15, 1, 14);
+delete from nfiesta.t_variable_hierarchy where id = 15;
 */
 
 --target_data.t_available_datasets
-drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__upd ON @extschema@.t_available_datasets;
+drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__upd ON nfiesta.t_available_datasets;
 CREATE TRIGGER trg__t_available_datasets__refresh_t_additivity_set_plot__upd
-AFTER UPDATE ON @extschema@.t_available_datasets
+AFTER UPDATE ON nfiesta.t_available_datasets
 REFERENCING NEW TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta.fn_refresh_t_additivity_set_plot();
 
-drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__ins ON @extschema@.t_available_datasets;
+drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__ins ON nfiesta.t_available_datasets;
 CREATE TRIGGER trg__t_available_datasets__refresh_t_additivity_set_plot__ins
-AFTER INSERT ON @extschema@.t_available_datasets
+AFTER INSERT ON nfiesta.t_available_datasets
 REFERENCING NEW TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta.fn_refresh_t_additivity_set_plot();
 
-drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__del ON @extschema@.t_available_datasets;
+drop trigger if exists trg__t_available_datasets__refresh_t_additivity_set_plot__del ON nfiesta.t_available_datasets;
 CREATE TRIGGER trg__t_available_datasets__refresh_t_additivity_set_plot__del
-AFTER DELETE ON @extschema@.t_available_datasets
+AFTER DELETE ON nfiesta.t_available_datasets
 REFERENCING OLD TABLE AS trans_table
-FOR EACH STATEMENT EXECUTE PROCEDURE @extschema@.fn_refresh_t_additivity_set_plot();
+FOR EACH STATEMENT EXECUTE PROCEDURE nfiesta.fn_refresh_t_additivity_set_plot();
 
 /*
-delete from @extschema@.t_additivity_set_plot;
-select * from @extschema@.t_additivity_set_plot;
-select * from @extschema@.t_available_datasets;
-update @extschema@.t_available_datasets set last_change = now() where id = 1;
-insert into @extschema@.t_available_datasets (id, panel, reference_year_set, variable, last_change) values (50, 1, 2, 8, now());
-delete from @extschema@.t_available_datasets where id = 50;
+delete from nfiesta.t_additivity_set_plot;
+select * from nfiesta.t_additivity_set_plot;
+select * from nfiesta.t_available_datasets;
+update nfiesta.t_available_datasets set last_change = now() where id = 1;
+insert into nfiesta.t_available_datasets (id, panel, reference_year_set, variable, last_change) values (50, 1, 2, 8, now());
+delete from nfiesta.t_available_datasets where id = 50;
 */
 
 --------------------------------------------------------------------------------------------------------------------------------
 
---drop function @extschema@.fn_launch_add_check() cascade;
-CREATE OR REPLACE FUNCTION @extschema@.fn_launch_add_check() RETURNS TRIGGER AS $src$
+--drop function nfiesta.fn_launch_add_check() cascade;
+CREATE OR REPLACE FUNCTION nfiesta.fn_launch_add_check() RETURNS TRIGGER AS $src$
 DECLARE
 		_var_sup int;
 		_var_inf int[];
@@ -422,7 +422,7 @@ BEGIN
 			------------------ _vars_add_set
 			select
 				t_available_datasets.variable 	into _var_sup
-			from @extschema@.t_available_datasets
+			from nfiesta.t_available_datasets
 			where t_available_datasets.id = new.available_datasets;
 			select
 				new.edges			into _var_inf
@@ -430,12 +430,12 @@ BEGIN
 			------------------ _plots
 			select
 				t_available_datasets.panel	into _panel
-			from @extschema@.t_available_datasets
+			from nfiesta.t_available_datasets
 			where t_available_datasets.id = new.available_datasets;
 			------------------ _refyearsets
 			select
 				t_available_datasets.reference_year_set into _refyearsets
-			from @extschema@.t_available_datasets
+			from nfiesta.t_available_datasets
 			where t_available_datasets.id = new.available_datasets;
 			----------------------------------------------------------------------------------------------
 			if array_prepend(_var_sup, _var_inf) is not null then
@@ -444,11 +444,11 @@ BEGIN
 						);
 				if (	select 
 						(target_variable is not null) and (auxiliary_variable_category is null) as is_target
-					from @extschema@.t_variable 
+					from nfiesta.t_variable 
 					where id = _var_sup) 
 				then 
 					with w_err as (
-						select @extschema@.fn_add_plot_target_attr(_var_sup, _var_inf, _panel, _refyearsets, 1e-6, true) as fn_err
+						select nfiesta.fn_add_plot_target_attr(_var_sup, _var_inf, _panel, _refyearsets, 1e-6, true) as fn_err
 					)
 					, w_err_t as (
 						select (fn_err).* from w_err
@@ -470,7 +470,7 @@ BEGIN
 					select json_agg(errj) into _errp from w_err_json;
 				else
 					with w_err as (
-						select @extschema@.fn_add_plot_aux_attr(_var_sup, _var_inf, _panel, 1e-6, true) as fn_err
+						select nfiesta.fn_add_plot_aux_attr(_var_sup, _var_inf, _panel, 1e-6, true) as fn_err
 					)
 					, w_err_t as (
 						select (fn_err).* from w_err
@@ -495,7 +495,7 @@ BEGIN
 						'{add_check_stop}', to_jsonb((clock_timestamp()::timestamp with time zone)::text)
 						);
 
-				update @extschema@.t_additivity_set_plot 
+				update nfiesta.t_additivity_set_plot 
 				set dbg_data = jsonb_set(dbg_data, '{fn_launch_additivity_check}', _dbg_data) 
 				where id = new.id;
 				
@@ -523,28 +523,28 @@ RETURN NULL; -- result is ignored since this is an AFTER trigger
 END;
 $src$ LANGUAGE plpgsql;
 
-drop trigger if exists trg__additivity_set_plot__ins on @extschema@.t_additivity_set_plot;
+drop trigger if exists trg__additivity_set_plot__ins on nfiesta.t_additivity_set_plot;
 CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__ins
-    AFTER INSERT ON @extschema@.t_additivity_set_plot
+    AFTER INSERT ON nfiesta.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
+    FOR EACH ROW EXECUTE FUNCTION nfiesta.fn_launch_add_check();
 
-drop trigger if exists trg__additivity_set_plot__upd on @extschema@.t_additivity_set_plot;
+drop trigger if exists trg__additivity_set_plot__upd on nfiesta.t_additivity_set_plot;
 CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__upd
-    AFTER UPDATE ON @extschema@.t_additivity_set_plot
+    AFTER UPDATE ON nfiesta.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
+    FOR EACH ROW EXECUTE FUNCTION nfiesta.fn_launch_add_check();
 
-drop trigger if exists trg__additivity_set_plot__del on @extschema@.t_additivity_set_plot;
+drop trigger if exists trg__additivity_set_plot__del on nfiesta.t_additivity_set_plot;
 CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__del
-    AFTER DELETE ON @extschema@.t_additivity_set_plot
+    AFTER DELETE ON nfiesta.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_launch_add_check();
+    FOR EACH ROW EXECUTE FUNCTION nfiesta.fn_launch_add_check();
 
 --------------------------------------------------------------------------------------------------------------------------------
 
---drop function @extschema@.fn_check_threshold() cascade;
-CREATE OR REPLACE FUNCTION @extschema@.fn_check_threshold() RETURNS TRIGGER AS $src$
+--drop function nfiesta.fn_check_threshold() cascade;
+CREATE OR REPLACE FUNCTION nfiesta.fn_check_threshold() RETURNS TRIGGER AS $src$
 DECLARE
 		_node_threshold int;
 		_edges_threshold int;
@@ -556,11 +556,11 @@ BEGIN
 			RETURN NULL;
 		ELSIF (TG_OP = 'INSERT') THEN
 			select ldsity_threshold into _node_threshold
-			from @extschema@.t_available_datasets
+			from nfiesta.t_available_datasets
 			where id = new.available_datasets;
 
 			select distinct ldsity_threshold into _edges_threshold
-			from @extschema@.t_available_datasets 
+			from nfiesta.t_available_datasets 
 			where id in (select unnest(new.edges));
 
 			IF (_node_threshold != _edges_threshold)
@@ -576,22 +576,22 @@ RETURN NULL; -- result is ignored since this is an AFTER trigger
 END;
 $src$ LANGUAGE plpgsql;
 
-drop trigger if exists trg__additivity_set_plot__check_threshold__ins on @extschema@.t_additivity_set_plot;
+drop trigger if exists trg__additivity_set_plot__check_threshold__ins on nfiesta.t_additivity_set_plot;
 CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__check_threshold__ins
-    AFTER INSERT ON @extschema@.t_additivity_set_plot
+    AFTER INSERT ON nfiesta.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_check_threshold();
+    FOR EACH ROW EXECUTE FUNCTION nfiesta.fn_check_threshold();
 
-drop trigger if exists trg__additivity_set_plot__check_threshold__upd on @extschema@.t_additivity_set_plot;
+drop trigger if exists trg__additivity_set_plot__check_threshold__upd on nfiesta.t_additivity_set_plot;
 CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__check_threshold__upd
-    AFTER UPDATE ON @extschema@.t_additivity_set_plot
+    AFTER UPDATE ON nfiesta.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_check_threshold();
+    FOR EACH ROW EXECUTE FUNCTION nfiesta.fn_check_threshold();
 
-drop trigger if exists trg__additivity_set_plot__check_threshold__del on @extschema@.t_additivity_set_plot;
+drop trigger if exists trg__additivity_set_plot__check_threshold__del on nfiesta.t_additivity_set_plot;
 CREATE CONSTRAINT TRIGGER trg__additivity_set_plot__check_threshold__del
-    AFTER DELETE ON @extschema@.t_additivity_set_plot
+    AFTER DELETE ON nfiesta.t_additivity_set_plot
     DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW EXECUTE FUNCTION @extschema@.fn_check_threshold();
+    FOR EACH ROW EXECUTE FUNCTION nfiesta.fn_check_threshold();
 
 -- </function>
