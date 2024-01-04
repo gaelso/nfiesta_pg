@@ -109,7 +109,7 @@ from w_new
 left join nfiesta.t_target_data on (t_target_data.plot = w_new.gid and t_target_data.available_datasets = w_new.available_datasets_sup and t_target_data.is_latest = false)
 ;
 
-delete from nfiesta.t_target_data where value = 0;
+--delete from nfiesta.t_target_data where value = 0;
 
 
 -------------------------------------------------------------------------AUXILIARY LOCAL DENSITY
@@ -227,7 +227,11 @@ alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarch
 alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd;
 
 -------------------------------------------------------------------------TEST DATA MANIPULATION--------------------------------------------------------
-delete from nfiesta.t_target_data where id = 3;
+-- not allowed only one record from available dataset (for plot)
+delete from nfiesta.t_target_data where id = 710;
+
+-- additivity fail when delete
+delete from nfiesta.t_target_data where id = 5;
 
 update nfiesta.t_target_data SET value = 13 where id = 3 or id = 4;
 
