@@ -50,6 +50,32 @@ AFTER UPDATE OF is_latest
 ON @extschema@.t_target_data
 FOR EACH ROW
 EXECUTE PROCEDURE @extschema@.fn_check_update();
+--------------------------------------------------------------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION @extschema@.fn_check_delete()
+  RETURNS trigger AS
+$BODY$
+    BEGIN
+	IF
+		EXISTS(SELECT t1.available_datasets
+			FROM @extschema@.t_target_data AS t1
+			INNER JOIN trans_table AS t2
+			ON t1.available_datasets = t2.available_datasets AND t1.plot = t2.plot)
+	THEN
+	        RAISE EXCEPTION 'fn_check_delete -- DELETE -- delete of records from t_target_data is allowed only when all records for corresponding id from t_available_datasets are deleted.';
+	END IF;
+	RETURN NULL;
+    END;
+$BODY$
+  LANGUAGE plpgsql VOLATILE
+  COST 100;
+
+drop trigger if exists trg__target_data__ch_del ON @extschema@.t_target_data;
+CREATE TRIGGER trg__target_data__ch_del
+AFTER DELETE ON @extschema@.t_target_data
+REFERENCING OLD TABLE AS trans_table
+FOR EACH STATEMENT
+EXECUTE FUNCTION @extschema@.fn_check_delete();
 
 --------------------------------------------------------------------------------------------------------------------------------
 
@@ -57,9 +83,21 @@ EXECUTE PROCEDURE @extschema@.fn_check_update();
 CREATE OR REPLACE FUNCTION @extschema@.fn_update_last_change() RETURNS TRIGGER AS $src$
     DECLARE
     BEGIN
-	IF (TG_TABLE_NAME = 't_target_data' or TG_TABLE_NAME = 't_auxiliary_data') THEN
+	IF (TG_TABLE_NAME = 't_target_data' OR TG_TABLE_NAME = 't_auxiliary_data') THEN
         	IF (TG_OP = 'DELETE') THEN
-			RAISE EXCEPTION 'fn_update_last_change -- DELETE not permited (UPDATE to is_latest = false instead)';
+			--RAISE EXCEPTION 'fn_update_last_change -- DELETE not permited (UPDATE to is_latest = false instead)';
+			with w_data as (
+				select 
+					available_datasets, now() as max_val_del
+				from trans_table
+				group by available_datasets
+			)
+			update @extschema@.t_available_datasets 
+			set last_change = w_data.max_val_del
+			from w_data
+			where t_available_datasets.id = w_data.available_datasets
+			;
+
 		ELSIF (TG_OP = 'UPDATE') THEN
 			with w_data as (
 				select 
@@ -167,9 +205,10 @@ RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
 	--RAISE NOTICE 'fn_refresh_t_additivity_set_plot -- % -- %', TG_OP, TG_TABLE_NAME;
 	IF (TG_TABLE_NAME = 't_variable_hierarchy') THEN
-    	IF (TG_OP = 'DELETE') THEN
-        	RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- DELETE on table t_variable_hierarchy not permited';
-        ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
+    	--IF (TG_OP = 'DELETE') THEN
+        	-- RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- DELETE on table t_variable_hierarchy not permited';
+
+        IF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE' OR TG_OP = 'DELETE') THEN
 			with w_data as (
 				SELECT 	node_ads.id as node_ads_id,
 					t_variable_hierarchy.variable_superior AS node,
@@ -226,9 +265,10 @@ BEGIN
 				RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- trigger operation not known: %', TG_OP;
 		END IF;
 	ELSIF (TG_TABLE_NAME = 't_available_datasets') THEN
-	IF (TG_OP = 'DELETE') THEN
-		RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- DELETE on table t_available_datasets not permited';
-	ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
+	--IF (TG_OP = 'DELETE') THEN
+	--	RAISE EXCEPTION 'fn_refresh_t_additivity_set_plot -- DELETE on table t_available_datasets not permited';
+
+	IF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE' OR TG_OP = 'DELETE') THEN
 			with w_data as (
 				SELECT 	node_ads.id as node_ads_id,
 					array_agg(edge_ads.id) as edge_ads_id,
