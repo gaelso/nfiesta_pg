@@ -227,6 +227,10 @@ alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarch
 alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd;
 
 -------------------------------------------------------------------------TEST DATA MANIPULATION--------------------------------------------------------
+-- not allowed only one record from available dataset (for plot)
+delete from nfiesta.t_target_data where id = 710;
+
+-- additivity fail when delete
 delete from nfiesta.t_target_data where id = 5;
 
 update nfiesta.t_target_data SET value = 13 where id = 3 or id = 4;

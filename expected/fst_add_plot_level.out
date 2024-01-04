@@ -217,6 +217,11 @@ alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarch
 alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__ins;
 alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarchy__refresh_t_additivity_set_plot__upd;
 -------------------------------------------------------------------------TEST DATA MANIPULATION--------------------------------------------------------
+-- not allowed only one record from available dataset (for plot)
+delete from nfiesta.t_target_data where id = 710;
+ERROR:  fn_check_delete -- DELETE -- delete of records from t_target_data is allowed only when for plot all records for corresponding id from t_available_datasets are deleted.
+CONTEXT:  PL/pgSQL function nfiesta.fn_check_delete() line 9 at RAISE
+-- additivity fail when delete
 delete from nfiesta.t_target_data where id = 5;
 ERROR:  fn_launch_add_check -- t_additivity_set_plot -- INSERT -- plot level local densities are not additive:
 						variables in additivity set: sup: 3, inf: {1,2} , checked panels: 1, refyearsets: 2,
