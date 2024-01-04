@@ -1,0 +1,125 @@
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+-- Function: @extschema@.fn_etl_check_area_domains4etl_json(json, integer[])
+
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_check_area_domains4etl_json(json, integer[]) CASCADE;
+
+create or replace function @extschema@.fn_etl_check_area_domains4etl_json
+(
+	_area_domains		json,
+	_etl_id				integer[] default null::integer[]
+)
+returns integer[]
+as
+$$
+declare
+		_array_id				integer[];
+		_area_domain_i			integer[];
+		_label_en_i				varchar;
+		_count_of_area_domains	integer;
+		_res					integer[];
+begin
+		if _area_domains is null
+		then
+			raise exception 'Error 01: fn_etl_check_area_domains4etl_json: Input argument _area_domains must not be NULL!';
+		end if;
+	
+	
+		with
+		w1 as	(
+				select _area_domains as res
+				)
+		,w2 as	(
+				select json_array_elements(w1.res) as res from w1
+				)
+		,w3 as	(
+				select (res->>'id')::integer as id from	w2
+				)
+		select array_agg(w3.id order by w3.id) from	w3
+		into _array_id;
+		
+		_res := array[0];
+	
+		for i in 1..array_length(_array_id,1)
+		loop
+			with
+			w1 as	(
+					select _area_domains as res
+					)
+			,w2 as	(
+					select json_array_elements(w1.res) as res from w1
+					)
+			,w3 as	(
+					select
+							(res->>'id')::integer as id,
+							replace(replace((res->>'area_domain')::varchar,'[',''),']','') as area_domain,
+							(res->>'label_en')::varchar as label_en
+					from
+							w2
+					)
+			,w4 as	(
+					select
+							w3.id,
+							(string_to_array(w3.area_domain,','))::integer[] as area_domain,
+							w3.label_en
+					from
+							w3
+					)
+			select
+					w4.area_domain,
+					w4.label_en
+			from
+					w4 where w4.id = _array_id[i]
+			into
+					_area_domain_i,
+					_label_en_i;
+						
+			select count(*) from @extschema@.fn_etl_check_area_domains4etl
+				(
+				_array_id[i],
+				_area_domain_i,
+				_label_en_i,
+				'en'::varchar,
+				_etl_id
+				)
+			into _count_of_area_domains;
+				
+			if _count_of_area_domains = 0 -- input area_domain not exists in target DB
+			then
+				_res := _res || _array_id[i];
+			else
+				_res := _res;
+			end if;
+		end loop;
+	
+		if _res = array[0]
+		then
+			_res := null::integer[];
+		else	
+			_res := array_remove(_res,0);
+		end if;
+	
+		return _res;
+end;
+$$
+language plpgsql
+volatile
+cost 100
+security invoker;
+
+comment on function @extschema@.fn_etl_check_area_domains4etl_json(json, integer[]) is
+'The function returns one record of area domain if input label of area domain was paired in target DB or the function returns record(s) of area domains that are possible to pair in target DB. Output is in JSON format.';
+
+grant execute on function @extschema@.fn_etl_check_area_domains4etl_json(json, integer[]) to public;

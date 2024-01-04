@@ -42301,3 +42301,197 @@ select * from nfiesta.fn_etl_check_sub_population_categories4sub_populations
  {1}
 (1 row)
 
+-- check_area_domains4etl
+select * from nfiesta.fn_etl_check_area_domains4etl(1,array[300],'land registry TEST','cs',null::integer[]) order by id;
+ id | etl_id |           label            |                                    description                                     |          label_en          |                                   description_en                                   | atomic | check_label_en 
+----+--------+----------------------------+------------------------------------------------------------------------------------+----------------------------+------------------------------------------------------------------------------------+--------+----------------
+  1 |      1 | land registry TEST         | Land use indicated by land registry TEST.                                          | land registry TEST         | Land use indicated by land registry TEST.                                          | t      | t
+  1 |      2 | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | t      | f
+(2 rows)
+
+select * from nfiesta.fn_etl_check_area_domains4etl(1,array[300],'land registry TEST','cs',array[1]) order by id;
+ id | etl_id |           label            |                                    description                                     |          label_en          |                                   description_en                                   | atomic | check_label_en 
+----+--------+----------------------------+------------------------------------------------------------------------------------+----------------------------+------------------------------------------------------------------------------------+--------+----------------
+  1 |      2 | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | land tenure (4 categories) | The land tenure (according to the Land Use Registry) aggregated into 4 categories. | t      | f
+(1 row)
+
+select * from nfiesta.fn_etl_check_area_domains4etl(1,array[300],'land registry TEST','cs',array[1,2]) order by id;
+ id | etl_id | label | description | label_en | description_en | atomic | check_label_en 
+----+--------+-------+-------------+----------+----------------+--------+----------------
+(0 rows)
+
+-- check_sub_populations4etl
+select * from nfiesta.fn_etl_check_sub_populations4etl(1,array[300],'coniferous or deciduous TEST','cs',null::integer[]);
+ id | etl_id |                                 label                                  |                                 description                                 |                                label_en                                |                               description_en                                | atomic | check_label_en 
+----+--------+------------------------------------------------------------------------+-----------------------------------------------------------------------------+------------------------------------------------------------------------+-----------------------------------------------------------------------------+--------+----------------
+  1 |      1 | coniferous or deciduous TEST                                           | Coniferous or deciduous. TEST.                                              | coniferous or deciduous TEST                                           | Coniferous or deciduous. TEST.                                              | t      | t
+  1 |      2 | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | t      | f
+(2 rows)
+
+select * from nfiesta.fn_etl_check_sub_populations4etl(1,array[300],'coniferous or deciduous TEST','cs',array[1]);
+ id | etl_id |                                 label                                  |                                 description                                 |                                label_en                                |                               description_en                                | atomic | check_label_en 
+----+--------+------------------------------------------------------------------------+-----------------------------------------------------------------------------+------------------------------------------------------------------------+-----------------------------------------------------------------------------+--------+----------------
+  1 |      2 | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | t      | f
+(1 row)
+
+select * from nfiesta.fn_etl_check_sub_populations4etl(1,array[300],'coniferous or deciduous TEST','cs',array[1,2]);
+ id | etl_id | label | description | label_en | description_en | atomic | check_label_en 
+----+--------+-------+-------------+----------+----------------+--------+----------------
+(0 rows)
+
+-- check_area_domains4etl_json
+select * from nfiesta.fn_etl_check_area_domains4etl_json
+(
+	(select '[{"id" : 1, "area_domain" : [300], "label_en" : "land registry TEST"}]'::json),
+	array[2]
+);
+ fn_etl_check_area_domains4etl_json 
+------------------------------------
+ 
+(1 row)
+
+select * from nfiesta.fn_etl_check_area_domains4etl_json
+(
+	(select '[{"id" : 1, "area_domain" : [300], "label_en" : "land registry TEST"}]'::json),
+	array[1,2]
+);
+ fn_etl_check_area_domains4etl_json 
+------------------------------------
+ {1}
+(1 row)
+
+-- check_sub_populations4etl_json
+select * from nfiesta.fn_etl_check_sub_populations4etl_json
+(
+	(select '
+			[
+			{"id" : 1, "sub_population" : [300], "label_en" : "group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"},
+			{"id" : 2, "sub_population" : [401], "label_en" : "coniferous or deciduous TEST"},
+			{"id" : 3, "sub_population" : [401,300], "label_en" : "coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"}
+			]'::json),
+	array[1,2,3]
+);
+ fn_etl_check_sub_populations4etl_json 
+---------------------------------------
+ {1,2,3}
+(1 row)
+
+select * from nfiesta.fn_etl_check_sub_populations4etl_json
+(
+	(select '
+			[
+			{"id" : 1, "sub_population" : [300], "label_en" : "group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"},
+			{"id" : 2, "sub_population" : [401], "label_en" : "coniferous or deciduous TEST"},
+			{"id" : 3, "sub_population" : [401,300], "label_en" : "coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"}
+			]'::json),
+	null::integer[]
+);
+ fn_etl_check_sub_populations4etl_json 
+---------------------------------------
+ 
+(1 row)
+
+-- check_area_domain_categories4etl
+select * from nfiesta.fn_etl_check_area_domain_categories4etl
+(
+	1,
+	(select '[{"id" : 1, "area_domain_category" : [301], "label_en" : "forestt"}, {"id" : 2, "area_domain_category" : [302], "label_en" : "non-forest"}]'::json)
+) order by id;
+ id | area_domain_category | etl_id |   label    |                         description                         |  label_en  |                       description_en                        | check_label_en 
+----+----------------------+--------+------------+-------------------------------------------------------------+------------+-------------------------------------------------------------+----------------
+  1 | {301}                |        |            |                                                             |            |                                                             | 
+  2 | {302}                |      2 | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL). | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL). | t
+(2 rows)
+
+-- check_sub_population_categories4etl
+select * from nfiesta.fn_etl_check_sub_population_categories4etl
+(
+	3,
+	(
+	select '[
+			{"id" : 1, "sub_population_category" : [403,301], "label_en" : "coniferous;norway spruce"},
+			{"id" : 2, "sub_population_category" : [403,302], "label_en" : "conifers;European silver firr"},
+			{"id" : 3, "sub_population_category" : [403,303], "label_en" : "conifers;Scots pine"},
+			{"id" : 4, "sub_population_category" : [403,304], "label_en" : "coniferous;european larch"},
+			{"id" : 5, "sub_population_category" : [403,305], "label_en" : "conifers;other coniferous"},
+			{"id" : 6, "sub_population_category" : [404,306], "label_en" : "deciduous;european beech"},
+			{"id" : 7, "sub_population_category" : [404,307], "label_en" : "broadleaves;oak species"},
+			{"id" : 8, "sub_population_category" : [404,308], "label_en" : "broadleaves;European hornbeam"},
+			{"id" : 9, "sub_population_category" : [404,309], "label_en" : "broadleaves;maple species"},
+			{"id" : 10, "sub_population_category" : [404,310], "label_en" : "broadleaves;ash species"},
+			{"id" : 11, "sub_population_category" : [404,311], "label_en" : "broadleaves;alder species"},
+			{"id" : 12, "sub_population_category" : [404,312], "label_en" : "broadleaves;birch species"},
+			{"id" : 13, "sub_population_category" : [404,313], "label_en" : "broadleaves;other hardwood broadd"},
+			{"id" : 14, "sub_population_category" : [404,314], "label_en" : "deciduous;other softwood broad"}
+			]'::json)
+) order by id;
+ id | sub_population_category | etl_id |             label              |           description            |            label_en            |          description_en          | check_label_en 
+----+-------------------------+--------+--------------------------------+----------------------------------+--------------------------------+----------------------------------+----------------
+  1 | {403,301}               |     17 | coniferous;norway spruce       | Coniferous.;Norway spruce.       | coniferous;norway spruce       | Coniferous.;Norway spruce.       | t
+  2 | {403,302}               |        |                                |                                  |                                |                                  | 
+  3 | {403,303}               |        |                                |                                  |                                |                                  | 
+  4 | {403,304}               |     20 | coniferous;european larch      | Coniferous.;European larch.      | coniferous;european larch      | Coniferous.;European larch.      | t
+  5 | {403,305}               |        |                                |                                  |                                |                                  | 
+  6 | {404,306}               |     22 | deciduous;european beech       | Deciduous.;European beech.       | deciduous;european beech       | Deciduous.;European beech.       | t
+  7 | {404,307}               |        |                                |                                  |                                |                                  | 
+  8 | {404,308}               |        |                                |                                  |                                |                                  | 
+  9 | {404,309}               |        |                                |                                  |                                |                                  | 
+ 10 | {404,310}               |        |                                |                                  |                                |                                  | 
+ 11 | {404,311}               |        |                                |                                  |                                |                                  | 
+ 12 | {404,312}               |        |                                |                                  |                                |                                  | 
+ 13 | {404,313}               |        |                                |                                  |                                |                                  | 
+ 14 | {404,314}               |     30 | deciduous;other softwood broad | Deciduous.;Other softwood broad. | deciduous;other softwood broad | Deciduous.;Other softwood broad. | t
+(14 rows)
+
+-- get_area_domain_categories4roller
+select * from nfiesta.fn_etl_get_area_domain_categories4roller(1,1,'cs',null::integer[]);
+ id | etl_id |   label    |                         description                         |  label_en  |                       description_en                        
+----+--------+------------+-------------------------------------------------------------+------------+-------------------------------------------------------------
+  1 |      1 | forest     | Forest area indicated by land registry. (CZ. PUPFL)         | forest     | Forest area indicated by land registry.
+  1 |      2 | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL). | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL).
+(2 rows)
+
+select * from nfiesta.fn_etl_get_area_domain_categories4roller(1,1,'cs',array[1]);
+ id | etl_id |   label    |                         description                         |  label_en  |                       description_en                        
+----+--------+------------+-------------------------------------------------------------+------------+-------------------------------------------------------------
+  1 |      2 | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL). | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL).
+(1 row)
+
+-- get_sub_population_categories4roller
+select * from nfiesta.fn_etl_get_sub_population_categories4roller(1,1,'cs',null::integer[]);
+ id | etl_id |      label      |   description    |    label_en     |  description_en  
+----+--------+-----------------+------------------+-----------------+------------------
+  1 |      1 | coniferous TEST | Coniferous TEST. | coniferous TEST | Coniferous TEST.
+  1 |      2 | deciduous       | Deciduous.       | deciduous       | Deciduous.
+(2 rows)
+
+select * from nfiesta.fn_etl_get_sub_population_categories4roller(1,1,'cs',array[1]);
+ id | etl_id |   label   | description | label_en  | description_en 
+----+--------+-----------+-------------+-----------+----------------
+  1 |      2 | deciduous | Deciduous.  | deciduous | Deciduous.
+(1 row)
+
+-- get_topics4target_variable
+select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',null::boolean);
+ id |                   label                    |         description         |                  label_en                  |      description_en       | linked 
+----+--------------------------------------------+-----------------------------+--------------------------------------------+---------------------------+--------
+  1 | areal variable                             | Areal variable.             |                                            |                           | t
+  3 | forest resources (FE/C1)                   | Forest resources (FE/C1).   | forest resources (FE/C1)                   | Forest resources (FE/C1). | t
+  4 | forest resources (FE/C1) - test FOR UPDATE | Forest resources (FE/C1).   | forest resources (FE/C1) - test FOR UPDATE | Forest resources (FE/C1). | f
+  2 | productive indicators                      | Indicators of productivity. |                                            |                           | f
+(4 rows)
+
+select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',true);
+ id |          label           |        description        |         label_en         |      description_en       | linked 
+----+--------------------------+---------------------------+--------------------------+---------------------------+--------
+  1 | areal variable           | Areal variable.           |                          |                           | t
+  3 | forest resources (FE/C1) | Forest resources (FE/C1). | forest resources (FE/C1) | Forest resources (FE/C1). | t
+(2 rows)
+
+select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',false);
+ id |                   label                    |         description         |                  label_en                  |      description_en       | linked 
+----+--------------------------------------------+-----------------------------+--------------------------------------------+---------------------------+--------
+  4 | forest resources (FE/C1) - test FOR UPDATE | Forest resources (FE/C1).   | forest resources (FE/C1) - test FOR UPDATE | Forest resources (FE/C1). | f
+  2 | productive indicators                      | Indicators of productivity. |                                            |                           | f
+(2 rows)
+

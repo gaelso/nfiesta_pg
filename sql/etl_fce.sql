@@ -1221,3 +1221,100 @@ select * from nfiesta.fn_etl_check_sub_population_categories4sub_populations
 	]'::json
 	)
 );
+
+
+
+-- check_area_domains4etl
+select * from nfiesta.fn_etl_check_area_domains4etl(1,array[300],'land registry TEST','cs',null::integer[]) order by id;
+select * from nfiesta.fn_etl_check_area_domains4etl(1,array[300],'land registry TEST','cs',array[1]) order by id;
+select * from nfiesta.fn_etl_check_area_domains4etl(1,array[300],'land registry TEST','cs',array[1,2]) order by id;
+
+
+-- check_sub_populations4etl
+select * from nfiesta.fn_etl_check_sub_populations4etl(1,array[300],'coniferous or deciduous TEST','cs',null::integer[]);
+select * from nfiesta.fn_etl_check_sub_populations4etl(1,array[300],'coniferous or deciduous TEST','cs',array[1]);
+select * from nfiesta.fn_etl_check_sub_populations4etl(1,array[300],'coniferous or deciduous TEST','cs',array[1,2]);
+
+
+-- check_area_domains4etl_json
+select * from nfiesta.fn_etl_check_area_domains4etl_json
+(
+	(select '[{"id" : 1, "area_domain" : [300], "label_en" : "land registry TEST"}]'::json),
+	array[2]
+);
+select * from nfiesta.fn_etl_check_area_domains4etl_json
+(
+	(select '[{"id" : 1, "area_domain" : [300], "label_en" : "land registry TEST"}]'::json),
+	array[1,2]
+);
+
+
+-- check_sub_populations4etl_json
+select * from nfiesta.fn_etl_check_sub_populations4etl_json
+(
+	(select '
+			[
+			{"id" : 1, "sub_population" : [300], "label_en" : "group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"},
+			{"id" : 2, "sub_population" : [401], "label_en" : "coniferous or deciduous TEST"},
+			{"id" : 3, "sub_population" : [401,300], "label_en" : "coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"}
+			]'::json),
+	array[1,2,3]
+);
+select * from nfiesta.fn_etl_check_sub_populations4etl_json
+(
+	(select '
+			[
+			{"id" : 1, "sub_population" : [300], "label_en" : "group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"},
+			{"id" : 2, "sub_population" : [401], "label_en" : "coniferous or deciduous TEST"},
+			{"id" : 3, "sub_population" : [401,300], "label_en" : "coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"}
+			]'::json),
+	null::integer[]
+);
+
+
+-- check_area_domain_categories4etl
+select * from nfiesta.fn_etl_check_area_domain_categories4etl
+(
+	1,
+	(select '[{"id" : 1, "area_domain_category" : [301], "label_en" : "forestt"}, {"id" : 2, "area_domain_category" : [302], "label_en" : "non-forest"}]'::json)
+) order by id;
+
+
+-- check_sub_population_categories4etl
+select * from nfiesta.fn_etl_check_sub_population_categories4etl
+(
+	3,
+	(
+	select '[
+			{"id" : 1, "sub_population_category" : [403,301], "label_en" : "coniferous;norway spruce"},
+			{"id" : 2, "sub_population_category" : [403,302], "label_en" : "conifers;European silver firr"},
+			{"id" : 3, "sub_population_category" : [403,303], "label_en" : "conifers;Scots pine"},
+			{"id" : 4, "sub_population_category" : [403,304], "label_en" : "coniferous;european larch"},
+			{"id" : 5, "sub_population_category" : [403,305], "label_en" : "conifers;other coniferous"},
+			{"id" : 6, "sub_population_category" : [404,306], "label_en" : "deciduous;european beech"},
+			{"id" : 7, "sub_population_category" : [404,307], "label_en" : "broadleaves;oak species"},
+			{"id" : 8, "sub_population_category" : [404,308], "label_en" : "broadleaves;European hornbeam"},
+			{"id" : 9, "sub_population_category" : [404,309], "label_en" : "broadleaves;maple species"},
+			{"id" : 10, "sub_population_category" : [404,310], "label_en" : "broadleaves;ash species"},
+			{"id" : 11, "sub_population_category" : [404,311], "label_en" : "broadleaves;alder species"},
+			{"id" : 12, "sub_population_category" : [404,312], "label_en" : "broadleaves;birch species"},
+			{"id" : 13, "sub_population_category" : [404,313], "label_en" : "broadleaves;other hardwood broadd"},
+			{"id" : 14, "sub_population_category" : [404,314], "label_en" : "deciduous;other softwood broad"}
+			]'::json)
+) order by id;
+
+
+-- get_area_domain_categories4roller
+select * from nfiesta.fn_etl_get_area_domain_categories4roller(1,1,'cs',null::integer[]);
+select * from nfiesta.fn_etl_get_area_domain_categories4roller(1,1,'cs',array[1]);
+
+
+-- get_sub_population_categories4roller
+select * from nfiesta.fn_etl_get_sub_population_categories4roller(1,1,'cs',null::integer[]);
+select * from nfiesta.fn_etl_get_sub_population_categories4roller(1,1,'cs',array[1]);
+
+
+-- get_topics4target_variable
+select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',null::boolean);
+select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',true);
+select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',false);
