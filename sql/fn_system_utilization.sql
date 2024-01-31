@@ -16,9 +16,9 @@ with w_util as (
 	select nfiesta.fn_system_utilization() as system_utilization
 ) 
 select 
-	(system_utilization->'load'->>'1_min')::float between 0.0 and 1.0 as "1_min_load_present",
-	(system_utilization->'load'->>'5_min')::float between 0.0 and 1.0 as "5_min_load_present",
-	(system_utilization->'load'->>'15_min')::float between 0.0 and 1.0 as "15_min_load_present",
+	(system_utilization->'load'->>'1_min')::float between 0.0 and (system_utilization->>'cpu_count')::float as "1_min_load_present",
+	(system_utilization->'load'->>'5_min')::float between 0.0 and (system_utilization->>'cpu_count')::float as "5_min_load_present",
+	(system_utilization->'load'->>'15_min')::float between 0.0 and (system_utilization->>'cpu_count')::float as "15_min_load_present",
 	(system_utilization->>'cpu_count')::int > 0 as "cpu_count_present",
 	(system_utilization->>'connection_limit')::int = -1 or  (system_utilization->>'connection_limit')::int > 0 as "connection_limit_present"
 from w_util;
