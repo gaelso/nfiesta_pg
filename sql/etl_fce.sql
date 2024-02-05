@@ -1239,12 +1239,12 @@ select * from nfiesta.fn_etl_check_sub_populations4etl(1,array[300],'coniferous 
 -- check_area_domains4etl_json
 select * from nfiesta.fn_etl_check_area_domains4etl_json
 (
-	(select '[{"id" : 1, "area_domain" : [300], "label_en" : "land registry TEST"}]'::json),
+	(select '[{"id" : 1, "area_domain" : [300], "label_en_type" : "land registry TEST", "category" : [{"area_domain_category" : [301], "label_en_category" : "forest"}, {"area_domain_category" : [302], "label_en_category" : "non-forest"}]}]'::json),
 	array[2]
 );
 select * from nfiesta.fn_etl_check_area_domains4etl_json
 (
-	(select '[{"id" : 1, "area_domain" : [300], "label_en" : "land registry TEST"}]'::json),
+	(select '[{"id" : 1, "area_domain" : [300], "label_en_type" : "land registry TEST", "category" : [{"area_domain_category" : [301], "label_en_category" : "forest"}, {"area_domain_category" : [302], "label_en_category" : "non-forest"}]}]'::json),
 	array[1,2]
 );
 
@@ -1254,20 +1254,20 @@ select * from nfiesta.fn_etl_check_sub_populations4etl_json
 (
 	(select '
 			[
-			{"id" : 1, "sub_population" : [300], "label_en" : "group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"},
-			{"id" : 2, "sub_population" : [401], "label_en" : "coniferous or deciduous TEST"},
-			{"id" : 3, "sub_population" : [401,300], "label_en" : "coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"}
-			]'::json),
+			{"id" : 1, "sub_population" : [300], "label_en_type" : "group of 14 woody species (according to Annex to Decree 84/1996 Coll.)", "category" : [{"sub_population_category" : [301], "label_en_category" : "norway spruce"}, {"sub_population_category" : [302], "label_en_category" : "european silver fir"}, {"sub_population_category" : [303], "label_en_category" : "scots pine"}, {"sub_population_category" : [304], "label_en_category" : "european larch"}, {"sub_population_category" : [305], "label_en_category" : "other coniferous"}, {"sub_population_category" : [306], "label_en_category" : "european beech"}, {"sub_population_category" : [307], "label_en_category" : "oak species"}, {"sub_population_category" : [308], "label_en_category" : "european hornbeam"}, {"sub_population_category" : [309], "label_en_category" : "maple species"}, {"sub_population_category" : [310], "label_en_category" : "ash species"}, {"sub_population_category" : [311], "label_en_category" : "alder species"}, {"sub_population_category" : [312], "label_en_category" : "birch species"}, {"sub_population_category" : [313], "label_en_category" : "other hardwood broad"}, {"sub_population_category" : [314], "label_en_category" : "other softwood broad"}]},
+			{"id" : 2, "sub_population" : [401], "label_en_type" : "coniferous or deciduous TEST", "category" : [{"sub_population_category" : [403], "label_en_category" : "coniferous TEST"}, {"sub_population_category" : [404], "label_en_category" : "deciduous"}]}
+			]
+			'::json),
 	array[1,2,3]
 );
 select * from nfiesta.fn_etl_check_sub_populations4etl_json
 (
 	(select '
 			[
-			{"id" : 1, "sub_population" : [300], "label_en" : "group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"},
-			{"id" : 2, "sub_population" : [401], "label_en" : "coniferous or deciduous TEST"},
-			{"id" : 3, "sub_population" : [401,300], "label_en" : "coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.)"}
-			]'::json),
+			{"id" : 1, "sub_population" : [300], "label_en_type" : "group of 14 woody species (according to Annex to Decree 84/1996 Coll.)", "category" : [{"sub_population_category" : [301], "label_en_category" : "norway spruce"}, {"sub_population_category" : [302], "label_en_category" : "european silver fir"}, {"sub_population_category" : [303], "label_en_category" : "scots pine"}, {"sub_population_category" : [304], "label_en_category" : "european larch"}, {"sub_population_category" : [305], "label_en_category" : "other coniferous"}, {"sub_population_category" : [306], "label_en_category" : "european beech"}, {"sub_population_category" : [307], "label_en_category" : "oak species"}, {"sub_population_category" : [308], "label_en_category" : "european hornbeam"}, {"sub_population_category" : [309], "label_en_category" : "maple species"}, {"sub_population_category" : [310], "label_en_category" : "ash species"}, {"sub_population_category" : [311], "label_en_category" : "alder species"}, {"sub_population_category" : [312], "label_en_category" : "birch species"}, {"sub_population_category" : [313], "label_en_category" : "other hardwood broad"}, {"sub_population_category" : [314], "label_en_category" : "other softwood broad"}]},
+			{"id" : 2, "sub_population" : [401], "label_en_type" : "coniferous or deciduous TEST", "category" : [{"sub_population_category" : [403], "label_en_category" : "coniferous TEST"}, {"sub_population_category" : [404], "label_en_category" : "deciduous"}]}
+			]
+			'::json),
 	null::integer[]
 );
 

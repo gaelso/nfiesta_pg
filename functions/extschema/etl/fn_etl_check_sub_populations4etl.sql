@@ -19,10 +19,10 @@
 create or replace function @extschema@.fn_etl_check_sub_populations4etl
 (
 	_id					integer,													-- ordering ID from source DB
-	_sub_population		integer[],													-- array of sub populations for set count of elements
-	_label_en			varchar,													-- label of sub populations for check
+	_sub_population		integer[],													-- array of area domains for set count of elements
+	_label_en			varchar,													-- label of area domains for check
 	_national_language	character varying(2) default 'en'::character varying(2),	-- for result ordering column	
-	_etl_id				integer[] default null::integer[]							-- etl ids of sub populations that had been etl-ed yet
+	_etl_id				integer[] default null::integer[]							-- etl ids of area domains that had been etl-ed yet
 )
 returns table
 (
@@ -92,37 +92,72 @@ begin
 			_set_ordering_column := 'w2.label';
 		end if;
 		---------------------------------------------------
-		return query execute
-		'
-		with
-		w1 as	(
-				select csp.* from @extschema@.c_sub_population as csp
-				where csp.id not in (select unnest($4))
-				and array_length(string_to_array(csp.label_en,'';''),1) = array_length($2,1)
-				)
-		,w2 as	(
-				select
-						w1.*,
-						@extschema@.fn_etl_array_compare
-							(
-							string_to_array(replace(lower(w1.label_en),'' '',''''),'';''),
-							string_to_array(replace(lower($3),'' '',''''),'';'')					
-							) as check
-				from w1
-				)
-		select
-				$1 as id,
-				w2.id as etl_id,
-				w2.label,
-				w2.description,
-				w2.label_en,
-				w2.description_en,
-				w2.atomic,
-				w2.check
-		from
-				w2 order by '|| _set_ordering_column ||'
-		'
-		using _id, _sub_population, _label_en, _etl_id;
+		if _check_count = 1
+		then
+			return query execute
+			'
+			with
+			w1 as	(
+					select csp.* from @extschema@.c_sub_population as csp
+					where csp.id not in (select unnest($4))
+					and array_length(string_to_array(csp.label_en,'';''),1) = array_length($2,1)
+					)
+			,w2 as	(
+					select
+							w1.*,
+							@extschema@.fn_etl_array_compare
+								(
+								string_to_array(replace(lower(w1.label_en),'' '',''''),'';''),
+								string_to_array(replace(lower($3),'' '',''''),'';'')					
+								) as check
+					from w1
+					)
+			select
+					$1 as id,
+					w2.id as etl_id,
+					w2.label,
+					w2.description,
+					w2.label_en,
+					w2.description_en,
+					w2.atomic,
+					w2.check
+			from
+					w2 where w2.check = true
+			'
+			using _id, _sub_population, _label_en, _etl_id;		
+		else
+			return query execute
+			'
+			with
+			w1 as	(
+					select csp.* from @extschema@.c_sub_population as csp
+					where csp.id not in (select unnest($4))
+					and array_length(string_to_array(csp.label_en,'';''),1) = array_length($2,1)
+					)
+			,w2 as	(
+					select
+							w1.*,
+							@extschema@.fn_etl_array_compare
+								(
+								string_to_array(replace(lower(w1.label_en),'' '',''''),'';''),
+								string_to_array(replace(lower($3),'' '',''''),'';'')					
+								) as check
+					from w1
+					)
+			select
+					$1 as id,
+					w2.id as etl_id,
+					w2.label,
+					w2.description,
+					w2.label_en,
+					w2.description_en,
+					w2.atomic,
+					w2.check
+			from
+					w2 order by '|| _set_ordering_column ||'
+			'
+			using _id, _sub_population, _label_en, _etl_id;
+		end if;
 end;
 $$
 language plpgsql

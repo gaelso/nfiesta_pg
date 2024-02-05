@@ -92,37 +92,72 @@ begin
 			_set_ordering_column := 'w2.label';
 		end if;
 		---------------------------------------------------
-		return query execute
-		'
-		with
-		w1 as	(
-				select cad.* from @extschema@.c_area_domain as cad
-				where cad.id not in (select unnest($4))
-				and array_length(string_to_array(cad.label_en,'';''),1) = array_length($2,1)
-				)
-		,w2 as	(
-				select
-						w1.*,
-						@extschema@.fn_etl_array_compare
-							(
-							string_to_array(replace(lower(w1.label_en),'' '',''''),'';''),
-							string_to_array(replace(lower($3),'' '',''''),'';'')					
-							) as check
-				from w1
-				)
-		select
-				$1 as id,
-				w2.id as etl_id,
-				w2.label,
-				w2.description,
-				w2.label_en,
-				w2.description_en,
-				w2.atomic,
-				w2.check
-		from
-				w2 order by '|| _set_ordering_column ||'
-		'
-		using _id, _area_domain, _label_en, _etl_id;
+		if _check_count = 1
+		then
+			return query execute
+			'
+			with
+			w1 as	(
+					select cad.* from @extschema@.c_area_domain as cad
+					where cad.id not in (select unnest($4))
+					and array_length(string_to_array(cad.label_en,'';''),1) = array_length($2,1)
+					)
+			,w2 as	(
+					select
+							w1.*,
+							@extschema@.fn_etl_array_compare
+								(
+								string_to_array(replace(lower(w1.label_en),'' '',''''),'';''),
+								string_to_array(replace(lower($3),'' '',''''),'';'')					
+								) as check
+					from w1
+					)
+			select
+					$1 as id,
+					w2.id as etl_id,
+					w2.label,
+					w2.description,
+					w2.label_en,
+					w2.description_en,
+					w2.atomic,
+					w2.check
+			from
+					w2 where w2.check = true
+			'
+			using _id, _area_domain, _label_en, _etl_id;		
+		else
+			return query execute
+			'
+			with
+			w1 as	(
+					select cad.* from @extschema@.c_area_domain as cad
+					where cad.id not in (select unnest($4))
+					and array_length(string_to_array(cad.label_en,'';''),1) = array_length($2,1)
+					)
+			,w2 as	(
+					select
+							w1.*,
+							@extschema@.fn_etl_array_compare
+								(
+								string_to_array(replace(lower(w1.label_en),'' '',''''),'';''),
+								string_to_array(replace(lower($3),'' '',''''),'';'')					
+								) as check
+					from w1
+					)
+			select
+					$1 as id,
+					w2.id as etl_id,
+					w2.label,
+					w2.description,
+					w2.label_en,
+					w2.description_en,
+					w2.atomic,
+					w2.check
+			from
+					w2 order by '|| _set_ordering_column ||'
+			'
+			using _id, _area_domain, _label_en, _etl_id;
+		end if;
 end;
 $$
 language plpgsql
