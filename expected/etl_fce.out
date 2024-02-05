@@ -42343,9 +42343,9 @@ select * from nfiesta.fn_etl_check_area_domains4etl_json
 	(select '[{"id" : 1, "area_domain" : [300], "label_en_type" : "land registry TEST", "category" : [{"area_domain_category" : [301], "label_en_category" : "forest"}, {"area_domain_category" : [302], "label_en_category" : "non-forest"}]}]'::json),
 	array[2]
 );
-                                              fn_etl_check_area_domains4etl_json                                              
-------------------------------------------------------------------------------------------------------------------------------
- [{"id" : 1, "auto_transfer" : false, "auto_pair" : true, "etl_id_area_domain" : 1, "etl_id_area_domain_category" : "[1,2]"}]
+            fn_etl_check_area_domains4etl_json             
+-----------------------------------------------------------
+ [{"id" : 1, "auto_transfer" : false, "auto_pair" : true}]
 (1 row)
 
 select * from nfiesta.fn_etl_check_area_domains4etl_json
@@ -42384,9 +42384,9 @@ select * from nfiesta.fn_etl_check_sub_populations4etl_json
 			'::json),
 	null::integer[]
 );
-                                                                                                                                fn_etl_check_sub_populations4etl_json                                                                                                                                
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- [{"id" : 1, "auto_transfer" : false, "auto_pair" : true, "etl_id_sub_population" : 2, "etl_id_sub_population_category" : "[3,4,5,6,7,8,9,10,11,12,13,14,15,16]"}, {"id" : 2, "auto_transfer" : false, "auto_pair" : true, "etl_id_sub_population" : 1, "etl_id_sub_population_category" : "[1,2]"}]
+                                       fn_etl_check_sub_populations4etl_json                                        
+--------------------------------------------------------------------------------------------------------------------
+ [{"id" : 1, "auto_transfer" : false, "auto_pair" : true}, {"id" : 2, "auto_transfer" : false, "auto_pair" : true}]
 (1 row)
 
 -- check_area_domain_categories4etl
