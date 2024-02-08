@@ -41,6 +41,8 @@ declare
 		_etl_id_i_target_array			integer[];
 		_res_loop_iii					integer;
 		_check_manually_pair			integer;
+		_check_manually_transfer		integer;
+		_check_pair_transfer			integer;
 		_res							json;
 begin
 		if _area_domains is null
@@ -138,7 +140,7 @@ begin
 				then
 					_res_id_transfer := _res_id_transfer || _array_id[i];
 				else
-					if array_length(_area_domain_etl_id,1) = 1 and _area_domain_check[1] = true
+					if array_length(_area_domain_etl_id,1) = 1 and _area_domain_check[1] = true -- maybe to pair if all categories will be paired
 					then
 						-- area domain source and area domain target labels are equal
 						-- => check categories
@@ -188,50 +190,53 @@ begin
 					
 						if array_length(_array_category_label_en_source,1) is distinct from _count_categories_target
 						then
-							raise exception 'Error 02: fn_etl_check_area_domains4etl_json: Source and target labels of area domain type are equal, but count of their categories are not equal.!';
-						end if;
+							-- info: Source and target labels of area domain type are equal, but count of their categories are not equal!
+							-- => manually pair
+							_res_loop_iii := 0; -- <= loop over categories is not needed !!!
+						else
+							_do_action_in_loop := 1;
+							_id_comulation := array[0];
 
-						_do_action_in_loop := 1;
-						_id_comulation := array[0];
-
-						for iii in 1..array_length(_array_category_label_en_source,1)
-						loop						
-							if _do_action_in_loop = 1
-							then
-								select array_agg(cadc.id) from @extschema@.c_area_domain_category as cadc
-								where cadc.area_domain = _area_domain_etl_id[1]
-								and cadc.id not in (select unnest(_id_comulation))
-								and @extschema@.fn_etl_array_compare
-									(
-									string_to_array(replace(lower(cadc.label_en),' ',''),';'),
-									string_to_array(replace(lower(_array_category_label_en_source[iii]),' ',''),';')					
-									) = true
-								into _etl_id_i_target_array;
-								-- founded 1 element in array => ok => maybe auto pair
-								-- founded 2 or more elements in array => error
-								-- founded 0 => null => ko => manualy pair
-							
-								if _etl_id_i_target_array is null
+							for iii in 1..array_length(_array_category_label_en_source,1)
+							loop						
+								if _do_action_in_loop = 1
 								then
-									_do_action_in_loop := 0; -- stop action in loop
-									_res_loop_iii := 0;
-								else
-									if array_length(_etl_id_i_target_array,1) is distinct from 1
+									select array_agg(cadc.id) from @extschema@.c_area_domain_category as cadc
+									where cadc.area_domain = _area_domain_etl_id[1]
+									and cadc.id not in (select unnest(_id_comulation))
+									and @extschema@.fn_etl_array_compare
+										(
+										string_to_array(replace(lower(cadc.label_en),' ',''),';'),
+										string_to_array(replace(lower(_array_category_label_en_source[iii]),' ',''),';')					
+										) = true
+									into _etl_id_i_target_array;
+									-- founded 1 element in array => ok => auto pair
+									-- founded 2 or more elements in array => error
+									-- founded 0 => null => ko => manualy pair
+								
+									if _etl_id_i_target_array is null
 									then
-										raise exception 'Error 03: fn_etl_check_area_domains4etl_json: For area domain type exists two or more equal categories!';
+										_do_action_in_loop := 0; -- stop action in loop
+										_res_loop_iii := 0;
 									else
-										_id_comulation := _id_comulation || _etl_id_i_target_array[1];
-										_res_loop_iii := 1;
+										if array_length(_etl_id_i_target_array,1) is distinct from 1
+										then
+											raise exception 'Error 02: fn_etl_check_area_domains4etl_json: For area domain type exists two or more equal categories!';
+										else
+											_id_comulation := _id_comulation || _etl_id_i_target_array[1];
+											_res_loop_iii := 1;
+										end if;
 									end if;
-								end if;
-							end if;						
-						end loop;
+								end if;						
+							end loop;
+						end if;							
 
 						if _res_loop_iii = 0
 						then
 							_res_id_manually := _res_id_manually || _array_id[i];
 						else
-							_res_id_pair := _res_id_pair || _array_id[i];						
+							_res_id_pair := _res_id_pair || _array_id[i];
+							_etl_id := _etl_id || _area_domain_etl_id[1];		
 						end if;	
 					else
 						-- => manualy pair
@@ -241,6 +246,7 @@ begin
 				-----------------------------------------------------
 			end loop;
 			
+			-- check MANUALLY and PAIR
 			with
 			w1 as	(select unnest(_res_id_manually) as id_manually)
 			,w2 as	(select unnest(_res_id_pair) as id_pair)	
@@ -253,30 +259,60 @@ begin
 
 			if _check_manually_pair is distinct from 0
 			then
-				raise exception 'Error 04: fn_etl_check_area_domains4etl_json: There must not be exist situation auto pair and manually pair for the area type at the same time!';
+				raise exception 'Error 03: fn_etl_check_area_domains4etl_json: There must not exist situation auto pair and manually pair for the area domain type at the same time!';
 			end if;
 
-			if _res_id_transfer is distinct from array[0]
+			-- check MANUALLY and TRANFER
+			with
+			w1 as	(select unnest(_res_id_manually) as id_manually)
+			,w2 as	(select unnest(_res_id_transfer) as id_transfer)	
+			,w3 as	(select w1.* from w1 where w1.id_manually is distinct from 0)
+			,w4 as	(select w2.* from w2 where w2.id_transfer is distinct from 0)
+			,w5 as	(select count(w3.*) as res from w3 where w3.id_manually in (select w4.id_transfer from w4))
+			,w6 as	(select count(w4.*) as res from w4 where w4.id_transfer in (select w3.id_manually from w3))
+			select sum(t.res) from (select w5.res from w5 union all	select w6.res from w6) as t
+			into _check_manually_transfer;
+
+			if _check_manually_transfer is distinct from 0
 			then
-				raise exception 'Error 05: fn_etl_check_area_domains4etl_json: In this part of function must not be exist situation auto transer!';
-			end if;		
+				raise exception 'Error 04: fn_etl_check_area_domains4etl_json: There must not exist situation auto transfer and manually pair for the area domain type at the same time!';
+			end if;	
+
+			-- check PAIR and TRANFER
+			with
+			w1 as	(select unnest(_res_id_pair) as id_pair)
+			,w2 as	(select unnest(_res_id_transfer) as id_transfer)	
+			,w3 as	(select w1.* from w1 where w1.id_pair is distinct from 0)
+			,w4 as	(select w2.* from w2 where w2.id_transfer is distinct from 0)
+			,w5 as	(select count(w3.*) as res from w3 where w3.id_pair in (select w4.id_transfer from w4))
+			,w6 as	(select count(w4.*) as res from w4 where w4.id_transfer in (select w3.id_pair from w3))
+			select sum(t.res) from (select w5.res from w5 union all	select w6.res from w6) as t
+			into _check_pair_transfer;
+
+			if _check_pair_transfer is distinct from 0
+			then
+				raise exception 'Error 05: fn_etl_check_area_domains4etl_json: There must not exist situation auto transfer and auto pair for the area domain type at the same time!';
+			end if;					
 
 			with
 			w1 as	(select unnest(_array_id) as id)
 			,w2 as	(select unnest(_res_id_pair) as id_pair)
-			,w3 as	(select w2.* from w2 where w2.id_pair is distinct from 0)
-			,w4 as	(
+			,w3 as	(select unnest(_res_id_transfer) as id_transfer)
+			,w4 as	(select w2.* from w2 where w2.id_pair is distinct from 0)
+			,w5 as	(select w3.* from w3 where w3.id_transfer is distinct from 0)
+			,w6 as	(
 					select
 							w1.id,
-							false as auto_transfer,
-							case when w3.id_pair is null then false else true end as auto_pair
+							case when w5.id_transfer is null then false else true end as auto_transfer,
+							case when w4.id_pair is null then false else true end as auto_pair
 					from
 							w1
-							left join w3 on w1.id = w3.id_pair
+							left join w5 on w1.id = w5.id_transfer
+							left join w4 on w1.id = w4.id_pair
 					order
 							by w1.id
 					)
-			select json_agg(json_build_object('id',w4.id,'auto_transfer',w4.auto_transfer,'auto_pair',w4.auto_pair)) from w4
+			select json_agg(json_build_object('id',w6.id,'auto_transfer',w6.auto_transfer,'auto_pair',w6.auto_pair)) from w6
 			into _res;
 
 		end if;
