@@ -410,8 +410,14 @@ declare
 		_res_loop_iii					integer;
 		_check_manually_pair			integer;
 		_check_manually_transfer		integer;
-		_check_pair_transfer			integer;		
+		_check_pair_transfer			integer;
 		_res							json;
+
+		_area_domain_ii					integer[];
+		_label_en_type_ii				varchar;
+		_area_domain_etl_id_ii			integer[];
+		_area_domain_check_ii			boolean[];
+		_res_id_manually_final			integer[];
 begin
 		if _area_domains is null
 		then
@@ -433,7 +439,7 @@ begin
 	
 		select count(t.*) from
 		(
-		select cad.id from @extschema@.c_area_domain as cad except
+		select cad.id from @extschema@.c_area_domain as cad except -- EXCEPT input ETL ids with ids in c_area_domain_table
 		select unnest(_etl_id)
 		) as t
 		into _check_etl_id;
@@ -449,7 +455,7 @@ begin
 			_res_id_manually := array[0];
 			_res_id_pair := array[0];
 
-			for i in 1..array_length(_array_id,1) -- cycle over TYPEs
+			for i in 1..array_length(_array_id,1) -- The first cycle over TYPEs
 			loop
 				-----------------------------------------------------
 				with
@@ -613,10 +619,89 @@ begin
 				end if;
 				-----------------------------------------------------
 			end loop;
+
+			if	_res_id_pair is distinct from array[0] -- exist one or more types for auto pairing
+				and
+				_res_id_manually is distinct from array[0] -- exist on or more type for manualy pairing that can move to auto tranfer
+			then
+				--_res_id_pair := array_remove(_res_id_pair,0);
+				--_res_id_manually := array_remove(_res_id_manually,0);
+
+				_res_id_manually_final := _res_id_manually;
+
+				for ii in 1..array_length(_res_id_manually,1) -- the second cycle over types for manualy pairing
+				loop
+					if _res_id_manually[i] is distinct from 0
+					then
+						-----------------------------------------------------
+						with
+						w1 as	(
+								select _area_domains as res
+								)
+						,w2 as	(
+								select json_array_elements(w1.res) as res from w1
+								)
+						,w3 as	(
+								select
+										(res->>'id')::integer as id,
+										replace(replace((res->>'area_domain')::varchar,'[',''),']','') as area_domain,
+										(res->>'label_en_type')::varchar as label_en_type
+								from
+										w2
+								)
+						,w4 as	(
+								select
+										w3.id,
+										(string_to_array(w3.area_domain,','))::integer[] as area_domain,
+										w3.label_en_type
+								from
+										w3
+								)
+						select
+								w4.area_domain,
+								w4.label_en_type
+						from
+								w4 where w4.id = _array_id[i]
+						into
+								_area_domain_ii,
+								_label_en_type_ii;
+						-----------------------------------------------------
+						with
+						w1 as	(
+								select * from @extschema@.fn_etl_check_area_domains4etl
+									(
+									_array_id[ii],
+									_area_domain_ii,
+									_label_en_type_ii,
+									'en'::varchar,
+									_etl_id -- this array is supplemented by auto pairing IDs
+									)
+								)
+						select
+								array_agg(w1.etl_id order by w1.etl_id) as ad_etl_id, -- ID from c_area_domain table
+								array_agg(w1.check_label_en order by w1.etl_id) as ad_check
+						from
+								w1
+						into
+								_area_domain_etl_id_ii,
+								_area_domain_check_ii;
+						-----------------------------------------------------
+						if _area_domain_etl_id_ii is null  -- => auto transfer
+						then
+							_res_id_transfer := _res_id_transfer || _res_id_manually[ii]; -- manually is moved to auto transfer
+							_res_id_manually_final := array_remove(_res_id_manually_final,_res_id_manually[ii]); -- id of area domain type is removed from manually pairing
+						else
+							-- stay in manualy pairing
+							-- exist different types with equal count of categories
+						end if;																
+					end if;
+				end loop;
+			end if;
+
 			
 			-- check MANUALLY and PAIR
 			with
-			w1 as	(select unnest(_res_id_manually) as id_manually)
+			w1 as	(select unnest(_res_id_manually_final) as id_manually)
 			,w2 as	(select unnest(_res_id_pair) as id_pair)	
 			,w3 as	(select w1.* from w1 where w1.id_manually is distinct from 0)
 			,w4 as	(select w2.* from w2 where w2.id_pair is distinct from 0)
@@ -632,7 +717,7 @@ begin
 
 			-- check MANUALLY and TRANFER
 			with
-			w1 as	(select unnest(_res_id_manually) as id_manually)
+			w1 as	(select unnest(_res_id_manually_final) as id_manually)
 			,w2 as	(select unnest(_res_id_transfer) as id_transfer)	
 			,w3 as	(select w1.* from w1 where w1.id_manually is distinct from 0)
 			,w4 as	(select w2.* from w2 where w2.id_transfer is distinct from 0)
