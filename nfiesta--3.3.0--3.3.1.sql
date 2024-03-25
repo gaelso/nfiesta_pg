@@ -620,9 +620,9 @@ begin
 				-----------------------------------------------------
 			end loop;
 
-			if	_res_id_pair is distinct from array[0] -- exist one or more types for auto pairing
+			if	_res_id_pair is distinct from array[0] -- exists one or more types for auto pairing
 				and
-				_res_id_manually is distinct from array[0] -- exist on or more type for manualy pairing that can move to auto tranfer
+				_res_id_manually is distinct from array[0] -- exists one or more types for manualy pairing that can move to auto transfer
 			then
 				--_res_id_pair := array_remove(_res_id_pair,0);
 				--_res_id_manually := array_remove(_res_id_manually,0);
@@ -631,7 +631,7 @@ begin
 
 				for ii in 1..array_length(_res_id_manually,1) -- the second cycle over types for manualy pairing
 				loop
-					if _res_id_manually[i] is distinct from 0
+					if _res_id_manually[ii] is distinct from 0
 					then
 						-----------------------------------------------------
 						with
@@ -661,7 +661,7 @@ begin
 								w4.area_domain,
 								w4.label_en_type
 						from
-								w4 where w4.id = _array_id[i]
+								w4 where w4.id = _res_id_manually[ii] --_array_id[i]
 						into
 								_area_domain_ii,
 								_label_en_type_ii;
@@ -670,7 +670,7 @@ begin
 						w1 as	(
 								select * from @extschema@.fn_etl_check_area_domains4etl
 									(
-									_array_id[ii],
+									_res_id_manually[ii], --_array_id[ii],
 									_area_domain_ii,
 									_label_en_type_ii,
 									'en'::varchar,
@@ -1041,9 +1041,9 @@ begin
 				-----------------------------------------------------
 			end loop;
 
-			if	_res_id_pair is distinct from array[0] -- exist one or more types for auto pairing
+			if	_res_id_pair is distinct from array[0] -- exists one or more types for auto pairing
 				and
-				_res_id_manually is distinct from array[0] -- exist on or more type for manualy pairing that can move to auto tranfer
+				_res_id_manually is distinct from array[0] -- exists one or more types for manualy pairing that can move to auto transfer
 			then
 				--_res_id_pair := array_remove(_res_id_pair,0);
 				--_res_id_manually := array_remove(_res_id_manually,0);
@@ -1052,7 +1052,7 @@ begin
 
 				for ii in 1..array_length(_res_id_manually,1) -- the second cycle over types for manualy pairing
 				loop
-					if _res_id_manually[i] is distinct from 0
+					if _res_id_manually[ii] is distinct from 0
 					then
 						-----------------------------------------------------
 						with
@@ -1082,7 +1082,7 @@ begin
 								w4.sub_population,
 								w4.label_en_type
 						from
-								w4 where w4.id = _array_id[i]
+								w4 where w4.id = _res_id_manually[ii] --_array_id[i]
 						into
 								_sub_population_ii,
 								_label_en_type_ii;
@@ -1091,7 +1091,7 @@ begin
 						w1 as	(
 								select * from @extschema@.fn_etl_check_sub_populations4etl
 									(
-									_array_id[ii],
+									_res_id_manually[ii], --_array_id[ii],
 									_sub_population_ii,
 									_label_en_type_ii,
 									'en'::varchar,
