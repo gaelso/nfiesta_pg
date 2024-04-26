@@ -18,7 +18,7 @@
 
 create or replace function @extschema@.fn_etl_check_sub_population_categories4etl
 (
-	_sub_population			integer, -- id from target c_sub_population
+	_sub_population				integer, -- id from target c_sub_population
 	_sub_population_category	json
 )
 returns table
@@ -30,7 +30,7 @@ returns table
 	description				text,
 	label_en				character varying,
 	description_en			text,
-	check_label_en			boolean
+	check_label				boolean
 )
 as
 $$
@@ -43,6 +43,7 @@ declare
 		_check_count_label_en_distinct		integer;
 		_raise_notice_text					text;
 		_check_info							integer;
+		_check_count_pairing_label_en		integer;
 begin	
 		if _sub_population is null
 		then
@@ -178,8 +179,8 @@ begin
 		-----------------------------------------------------------------------
 		if _check_info = 0
 		then
-			-- OK	
-			return query
+			-- OK
+			-- check if pairing over international language will have already some record
 			with
 			w1a as	(
 					select _sub_population_category as res
@@ -256,7 +257,170 @@ begin
 							w4a.id_ordering_source = w3.id_ordering_source
 					and		w4a.sub_population_category_source = w3.sub_population_category_source
 					)
-			select w4.* from w4 order by w4.id;
+			select count(w4.*) from w4 where w4.check_label_en = true
+			into _check_count_pairing_label_en;
+
+			if _check_count_pairing_label_en > 0
+			then
+				return query
+				with
+				w1a as	(
+						select _sub_population_category as res
+						)
+				,w2a as	(
+						select json_array_elements(w1a.res) as res from w1a
+						)
+				,w3a as	(
+						select
+								(res->>'id')::integer as id_ordering_source,
+								replace(replace((res->>'sub_population_category')::varchar,'[',''),']','') as sub_population_category_source,
+								(res->>'label_en')::varchar as label_en_source
+						from
+								w2a
+						)
+				,w4a as	(
+						select
+								w3a.id_ordering_source,
+								(string_to_array(w3a.sub_population_category_source,','))::integer[] as sub_population_category_source,
+								w3a.label_en_source,
+								string_to_array(replace(lower(w3a.label_en_source),' ',''),';') as label_en_source4compare
+						from
+								w3a
+						)
+				---------------------
+				,w1b as	(
+						select
+								cspc.id as etl_id,
+								cspc.sub_population,
+								cspc.label as label_target,
+								cspc.description as description_target,
+								cspc.label_en as label_en_target,
+								cspc.description_en as description_en_target,
+								string_to_array(replace(lower(cspc.label_en),' ',''),';') as label_en_target4compare
+						from
+								@extschema@.c_sub_population_category as cspc
+						where
+								cspc.sub_population = _sub_population
+						)
+				---------------------
+				,w1 as 	(
+						select w1b.*, w4a.* from w1b cross join w4a
+						)
+				,w2 as	(
+						select w1.*, true as check_label from w1
+						where @extschema@.fn_etl_array_compare(w1.label_en_source4compare,w1.label_en_target4compare)
+						)
+				,w3 as	(
+						select
+								w2.id_ordering_source,
+								w2.sub_population_category_source,
+								w2.etl_id,
+								w2.label_target as label,
+								w2.description_target as description,
+								w2.label_en_target as label_en,
+								w2.description_en_target as description_en,
+								w2.check_label
+						from
+								w2
+						)
+				,w4 as	(
+						select
+								w4a.id_ordering_source as id,
+								w4a.sub_population_category_source as sub_population_category,
+								w3.etl_id,
+								w3.label,
+								w3.description,
+								w3.label_en,
+								w3.description_en,
+								w3.check_label
+						from
+								w4a left join w3
+						on
+								w4a.id_ordering_source = w3.id_ordering_source
+						and		w4a.sub_population_category_source = w3.sub_population_category_source
+						)
+				select w4.* from w4 order by w4.id;
+			else
+				-- do pairing over national language
+				return query
+				with
+				w1a as	(
+						select _sub_population_category as res
+						)
+				,w2a as	(
+						select json_array_elements(w1a.res) as res from w1a
+						)
+				,w3a as	(
+						select
+								(res->>'id')::integer as id_ordering_source,
+								replace(replace((res->>'sub_population_category')::varchar,'[',''),']','') as sub_population_category_source,
+								(res->>'label')::varchar as label_source
+						from
+								w2a
+						)
+				,w4a as	(
+						select
+								w3a.id_ordering_source,
+								(string_to_array(w3a.sub_population_category_source,','))::integer[] as sub_population_category_source,
+								w3a.label_source,
+								string_to_array(replace(lower(w3a.label_source),' ',''),';') as label_source4compare
+						from
+								w3a
+						)
+				---------------------
+				,w1b as	(
+						select
+								cspc.id as etl_id,
+								cspc.sub_population,
+								cspc.label as label_target,
+								cspc.description as description_target,
+								cspc.label_en as label_en_target,
+								cspc.description_en as description_en_target,
+								string_to_array(replace(lower(cspc.label),' ',''),';') as label_target4compare
+						from
+								@extschema@.c_sub_population_category as cspc
+						where
+								cspc.sub_population = _sub_population
+						)
+				---------------------
+				,w1 as 	(
+						select w1b.*, w4a.* from w1b cross join w4a
+						)
+				,w2 as	(
+						select w1.*, true as check_label from w1
+						where @extschema@.fn_etl_array_compare(w1.label_source4compare,w1.label_target4compare)
+						)
+				,w3 as	(
+						select
+								w2.id_ordering_source,
+								w2.sub_population_category_source,
+								w2.etl_id,
+								w2.label_target as label,
+								w2.description_target as description,
+								w2.label_en_target as label_en,
+								w2.description_en_target as description_en,
+								w2.check_label
+						from
+								w2
+						)
+				,w4 as	(
+						select
+								w4a.id_ordering_source as id,
+								w4a.sub_population_category_source as sub_population_category,
+								w3.etl_id,
+								w3.label,
+								w3.description,
+								w3.label_en,
+								w3.description_en,
+								w3.check_label
+						from
+								w4a left join w3
+						on
+								w4a.id_ordering_source = w3.id_ordering_source
+						and		w4a.sub_population_category_source = w3.sub_population_category_source
+						)
+				select w4.* from w4 order by w4.id;				
+			end if;
 		else
 			raise notice '%',_raise_notice_text;
 
@@ -269,7 +433,7 @@ begin
 					cspc.description,
 					cspc.label_en,
 					cspc.description_en,
-					null::boolean as check_label_en
+					null::boolean as check_label
 			from
 					@extschema@.c_sub_population_category as cspc
 			where
