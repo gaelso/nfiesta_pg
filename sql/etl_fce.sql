@@ -1305,13 +1305,13 @@ select * from nfiesta.fn_etl_check_sub_population_categories4etl
 
 
 -- get_area_domain_categories4roller
-select * from nfiesta.fn_etl_get_area_domain_categories4roller(1,1,'cs',null::integer[]);
-select * from nfiesta.fn_etl_get_area_domain_categories4roller(1,1,'cs',array[1]);
+select * from nfiesta.fn_etl_get_area_domain_categories4roller(1,1,null::integer[]);
+select * from nfiesta.fn_etl_get_area_domain_categories4roller(1,1,array[1]);
 
 
 -- get_sub_population_categories4roller
-select * from nfiesta.fn_etl_get_sub_population_categories4roller(1,1,'cs',null::integer[]);
-select * from nfiesta.fn_etl_get_sub_population_categories4roller(1,1,'cs',array[1]);
+select * from nfiesta.fn_etl_get_sub_population_categories4roller(1,1,null::integer[]);
+select * from nfiesta.fn_etl_get_sub_population_categories4roller(1,1,array[1]);
 
 
 -- get_topics4target_variable
