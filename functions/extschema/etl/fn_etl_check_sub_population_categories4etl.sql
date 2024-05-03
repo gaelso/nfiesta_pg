@@ -116,9 +116,11 @@ begin
 			--raise exception 'Error 03: fn_etl_check_sub_population_categories4etl: Count elements in input argument _sub_population_category is not equal count of categories of input sub population [ID = %] in target c_sub_population_category table!',_sub_population;
 			if _check_label_en_type = 1
 			then
-				_raise_notice_text := 'Selected sub population to pair is equal with source but count of categories is not equal!';
+				--_raise_notice_text := 'Selected sub population to pair is equal with source but count of categories is not equal!';
+				_raise_notice_text := 'Different count of categories, the selected subpopulation cannot be paired!';
 			else
-				_raise_notice_text := 'Selected sub population to pair is not equal with source and count of categories is not equal!';
+				--_raise_notice_text := 'Selected sub population to pair is not equal with source and count of categories is not equal!';
+				_raise_notice_text := 'Different count of categories, the selected subpopulation cannot be paired!';
 			end if;
 
 			_check_info := 1;
@@ -136,9 +138,11 @@ begin
 			--raise exception 'Error 04: fn_etl_check_sub_population_categories4etl: English label of categories of input sub population [ID = %] in target c_sub_population_category table is not unique!',_sub_population;
 			if _check_label_en_type = 1
 			then			
-				_raise_notice_text := 'Selected sub population to pair is equal with source but english lables of target are not unique!';
+				--_raise_notice_text := 'Selected sub population to pair is equal with source but english lables of target are not unique!';
+				_raise_notice_text := 'Duplicate categories in the target database, the selected subpopulation cannot be paired!';
 			else
-				_raise_notice_text := 'Selected sub population to pair is not equal with source and english lables of target are not unique!';
+				--_raise_notice_text := 'Selected sub population to pair is not equal with source and english lables of target are not unique!';
+				_raise_notice_text := 'Duplicate categories in the target database, the selected subpopulation cannot be paired!';
 			end if;
 
 			_check_info := _check_info + 1;
@@ -165,9 +169,11 @@ begin
 			--raise exception 'Error 05: fn_etl_check_sub_population_categories4etl: English label of categories of input argument _sub_population_category = % is not unique!',_sub_population_category;
 			if _check_label_en_type = 1
 			then
-				_raise_notice_text := 'Selected sub population to pair is equal with source but english lables of source are not unique!';
+				--_raise_notice_text := 'Selected sub population to pair is equal with source but english lables of source are not unique!';
+				_raise_notice_text := 'Duplicate categories in the source database, the selected subpopulation cannot be paired!';
 			else
-				_raise_notice_text := 'Selected sub population to pair is not equal with source and english lables of source are not unique!';
+				--_raise_notice_text := 'Selected sub population to pair is not equal with source and english lables of source are not unique!';
+				_raise_notice_text := 'Duplicate categories in the source database, the selected subpopulation cannot be paired!';
 			end if;
 
 			_check_info := _check_info + 1;

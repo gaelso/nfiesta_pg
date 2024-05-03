@@ -116,9 +116,11 @@ begin
 			--raise exception 'Error 03: fn_etl_check_area_domain_categories4etl: Count elements in input argument _area_domain_category is not equal count of categories of input area domain [ID = %] in target c_area_domain_category table!',_area_domain;
 			if _check_label_en_type = 1
 			then
-				_raise_notice_text := 'Selected area domain to pair is equal with source but count of categories is not equal!';
+				--_raise_notice_text := 'Selected area domain to pair is equal with source but count of categories is not equal!';
+				_raise_notice_text := 'Different count of categories, the selected area domain cannot be paired!';
 			else
-				_raise_notice_text := 'Selected area domain to pair is not equal with source and count of categories is not equal!';
+				--_raise_notice_text := 'Selected area domain to pair is not equal with source and count of categories is not equal!';
+				_raise_notice_text := 'Different count of categories, the selected area domain cannot be paired!';
 			end if;
 
 			_check_info := 1;
@@ -136,9 +138,11 @@ begin
 			--raise exception 'Error 04: fn_etl_check_area_domain_categories4etl: English label of categories of input area domain [ID = %] in target c_area_domain_category table is not unique!',_area_domain;
 			if _check_label_en_type = 1
 			then			
-				_raise_notice_text := 'Selected area domain to pair is equal with source but english lables of target are not unique!';
+				--_raise_notice_text := 'Selected area domain to pair is equal with source but english lables of target are not unique!';
+				_raise_notice_text := 'Duplicate categories in the target database, the selected area domain cannot be paired!';
 			else
-				_raise_notice_text := 'Selected area domain to pair is not equal with source and english lables of target are not unique!';
+				--_raise_notice_text := 'Selected area domain to pair is not equal with source and english lables of target are not unique!';
+				_raise_notice_text := 'Duplicate categories in the target database, the selected area domain cannot be paired!';
 			end if;
 
 			_check_info := _check_info + 1;
@@ -165,9 +169,11 @@ begin
 			--raise exception 'Error 05: fn_etl_check_area_domain_categories4etl: English label of categories of input argument _area_domain_category = % is not unique!',_area_domain_category;
 			if _check_label_en_type = 1
 			then
-				_raise_notice_text := 'Selected area domain to pair is equal with source but english lables of source are not unique!';
+				--_raise_notice_text := 'Selected area domain to pair is equal with source but english lables of source are not unique!';
+				_raise_notice_text := 'Duplicate categories in the source database, the selected area domain cannot be paired!';
 			else
-				_raise_notice_text := 'Selected area domain to pair is not equal with source and english lables of source are not unique!';
+				--_raise_notice_text := 'Selected area domain to pair is not equal with source and english lables of source are not unique!';
+				_raise_notice_text := 'Duplicate categories in the source database, the selected area domain cannot be paired!';
 			end if;
 
 			_check_info := _check_info + 1;
