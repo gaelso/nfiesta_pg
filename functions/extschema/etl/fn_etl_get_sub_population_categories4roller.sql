@@ -12,15 +12,14 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_etl_get_sub_population_categories4roller(integer, integer, character varying, integer[])
+-- Function: @extschema@.fn_etl_get_sub_population_categories4roller(integer, integer, integer[])
 
--- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_population_categories4roller(integer, integer, character varying, integer[]) CASCADE;
+-- DROP FUNCTION IF EXISTS @extschema@.fn_etl_get_sub_population_categories4roller(integer, integer, integer[]) CASCADE;
 
 create or replace function @extschema@.fn_etl_get_sub_population_categories4roller
 (
 	_id_ordering			integer,
 	_sub_population			integer,
-	_national_language		character varying(2) default 'en'::character varying(2),
 	_etl_id					integer[] default null::integer[]
 )
 returns table
@@ -35,7 +34,6 @@ returns table
 as
 $$
 declare
-		_set_ordering_column				text;
 begin	
 		if _id_ordering is null
 		then
@@ -47,18 +45,6 @@ begin
 			raise exception 'Error 02: fn_etl_get_sub_population_categories4roller: Input argument _sub_population must not be NULL!';
 		end if;
 	
-		if _national_language is null
-		then
-			raise exception 'Error 03: fn_etl_get_sub_population_categories4roller: Input argument _national_language must not be NULL!';
-		end if;
-		---------------------------------------------------
-		if _national_language = 'en'
-		then
-			_set_ordering_column := 'w1.label_en';
-		else
-			_set_ordering_column := 'w1.label';
-		end if;
-		---------------------------------------------------
 		return query execute
 		'
 		with
@@ -75,7 +61,7 @@ begin
 				w1.label_en,
 				w1.description_en
 		from
-				w1 order by '||_set_ordering_column ||'
+				w1 order by w1.id
 		'
 		using _sub_population, _etl_id, _id_ordering;
 end;
@@ -85,7 +71,7 @@ volatile
 cost 100
 security invoker;
 
-comment on function @extschema@.fn_etl_get_sub_population_categories4roller(integer, integer, character varying, integer[]) is
+comment on function @extschema@.fn_etl_get_sub_population_categories4roller(integer, integer, integer[]) is
 'The function returns records of sub population categories for given sub population into roller.';
 
-grant execute on function @extschema@.fn_etl_get_sub_population_categories4roller(integer, integer, character varying, integer[]) to public;
+grant execute on function @extschema@.fn_etl_get_sub_population_categories4roller(integer, integer, integer[]) to public;

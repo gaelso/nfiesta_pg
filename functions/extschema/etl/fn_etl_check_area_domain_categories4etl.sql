@@ -30,7 +30,7 @@ returns table
 	description				text,
 	label_en				character varying,
 	description_en			text,
-	check_label_en			boolean
+	check_label				boolean
 )
 as
 $$
@@ -43,6 +43,7 @@ declare
 		_check_count_label_en_distinct		integer;
 		_raise_notice_text					text;
 		_check_info							integer;
+		_check_count_pairing_label_en		integer;
 begin	
 		if _area_domain is null
 		then
@@ -115,9 +116,11 @@ begin
 			--raise exception 'Error 03: fn_etl_check_area_domain_categories4etl: Count elements in input argument _area_domain_category is not equal count of categories of input area domain [ID = %] in target c_area_domain_category table!',_area_domain;
 			if _check_label_en_type = 1
 			then
-				_raise_notice_text := 'Selected area domain to pair is equal with source but count of categories is not equal!';
+				--_raise_notice_text := 'Selected area domain to pair is equal with source but count of categories is not equal!';
+				_raise_notice_text := 'Different count of categories, the selected area domain cannot be paired!';
 			else
-				_raise_notice_text := 'Selected area domain to pair is not equal with source and count of categories is not equal!';
+				--_raise_notice_text := 'Selected area domain to pair is not equal with source and count of categories is not equal!';
+				_raise_notice_text := 'Different count of categories, the selected area domain cannot be paired!';
 			end if;
 
 			_check_info := 1;
@@ -135,9 +138,11 @@ begin
 			--raise exception 'Error 04: fn_etl_check_area_domain_categories4etl: English label of categories of input area domain [ID = %] in target c_area_domain_category table is not unique!',_area_domain;
 			if _check_label_en_type = 1
 			then			
-				_raise_notice_text := 'Selected area domain to pair is equal with source but english lables of target are not unique!';
+				--_raise_notice_text := 'Selected area domain to pair is equal with source but english lables of target are not unique!';
+				_raise_notice_text := 'Duplicate categories in the target database, the selected area domain cannot be paired!';
 			else
-				_raise_notice_text := 'Selected area domain to pair is not equal with source and english lables of target are not unique!';
+				--_raise_notice_text := 'Selected area domain to pair is not equal with source and english lables of target are not unique!';
+				_raise_notice_text := 'Duplicate categories in the target database, the selected area domain cannot be paired!';
 			end if;
 
 			_check_info := _check_info + 1;
@@ -164,9 +169,11 @@ begin
 			--raise exception 'Error 05: fn_etl_check_area_domain_categories4etl: English label of categories of input argument _area_domain_category = % is not unique!',_area_domain_category;
 			if _check_label_en_type = 1
 			then
-				_raise_notice_text := 'Selected area domain to pair is equal with source but english lables of source are not unique!';
+				--_raise_notice_text := 'Selected area domain to pair is equal with source but english lables of source are not unique!';
+				_raise_notice_text := 'Duplicate categories in the source database, the selected area domain cannot be paired!';
 			else
-				_raise_notice_text := 'Selected area domain to pair is not equal with source and english lables of source are not unique!';
+				--_raise_notice_text := 'Selected area domain to pair is not equal with source and english lables of source are not unique!';
+				_raise_notice_text := 'Duplicate categories in the source database, the selected area domain cannot be paired!';
 			end if;
 
 			_check_info := _check_info + 1;
@@ -178,8 +185,8 @@ begin
 		-----------------------------------------------------------------------
 		if _check_info = 0
 		then
-			-- OK	
-			return query
+			-- OK
+			-- check if pairing over international language will have already some record
 			with
 			w1a as	(
 					select _area_domain_category as res
@@ -256,7 +263,170 @@ begin
 							w4a.id_ordering_source = w3.id_ordering_source
 					and		w4a.area_domain_category_source = w3.area_domain_category_source
 					)
-			select w4.* from w4 order by w4.id;
+			select count(w4.*) from w4 where w4.check_label_en = true
+			into _check_count_pairing_label_en;
+
+			if _check_count_pairing_label_en > 0
+			then
+				return query
+				with
+				w1a as	(
+						select _area_domain_category as res
+						)
+				,w2a as	(
+						select json_array_elements(w1a.res) as res from w1a
+						)
+				,w3a as	(
+						select
+								(res->>'id')::integer as id_ordering_source,
+								replace(replace((res->>'area_domain_category')::varchar,'[',''),']','') as area_domain_category_source,
+								(res->>'label_en')::varchar as label_en_source
+						from
+								w2a
+						)
+				,w4a as	(
+						select
+								w3a.id_ordering_source,
+								(string_to_array(w3a.area_domain_category_source,','))::integer[] as area_domain_category_source,
+								w3a.label_en_source,
+								string_to_array(replace(lower(w3a.label_en_source),' ',''),';') as label_en_source4compare
+						from
+								w3a
+						)
+				---------------------
+				,w1b as	(
+						select
+								cadc.id as etl_id,
+								cadc.area_domain,
+								cadc.label as label_target,
+								cadc.description as description_target,
+								cadc.label_en as label_en_target,
+								cadc.description_en as description_en_target,
+								string_to_array(replace(lower(cadc.label_en),' ',''),';') as label_en_target4compare
+						from
+								@extschema@.c_area_domain_category as cadc
+						where
+								cadc.area_domain = _area_domain
+						)
+				---------------------
+				,w1 as 	(
+						select w1b.*, w4a.* from w1b cross join w4a
+						)
+				,w2 as	(
+						select w1.*, true as check_label from w1
+						where @extschema@.fn_etl_array_compare(w1.label_en_source4compare,w1.label_en_target4compare)
+						)
+				,w3 as	(
+						select
+								w2.id_ordering_source,
+								w2.area_domain_category_source,
+								w2.etl_id,
+								w2.label_target as label,
+								w2.description_target as description,
+								w2.label_en_target as label_en,
+								w2.description_en_target as description_en,
+								w2.check_label
+						from
+								w2
+						)
+				,w4 as	(
+						select
+								w4a.id_ordering_source as id,
+								w4a.area_domain_category_source as area_domain_category,
+								w3.etl_id,
+								w3.label,
+								w3.description,
+								w3.label_en,
+								w3.description_en,
+								w3.check_label
+						from
+								w4a left join w3
+						on
+								w4a.id_ordering_source = w3.id_ordering_source
+						and		w4a.area_domain_category_source = w3.area_domain_category_source
+						)
+				select w4.* from w4 order by w4.id;
+			else
+				-- do pairing over national language
+				return query
+				with
+				w1a as	(
+						select _area_domain_category as res
+						)
+				,w2a as	(
+						select json_array_elements(w1a.res) as res from w1a
+						)
+				,w3a as	(
+						select
+								(res->>'id')::integer as id_ordering_source,
+								replace(replace((res->>'area_domain_category')::varchar,'[',''),']','') as area_domain_category_source,
+								(res->>'label')::varchar as label_source
+						from
+								w2a
+						)
+				,w4a as	(
+						select
+								w3a.id_ordering_source,
+								(string_to_array(w3a.area_domain_category_source,','))::integer[] as area_domain_category_source,
+								w3a.label_source,
+								string_to_array(replace(lower(w3a.label_source),' ',''),';') as label_source4compare
+						from
+								w3a
+						)
+				---------------------
+				,w1b as	(
+						select
+								cadc.id as etl_id,
+								cadc.area_domain,
+								cadc.label as label_target,
+								cadc.description as description_target,
+								cadc.label_en as label_en_target,
+								cadc.description_en as description_en_target,
+								string_to_array(replace(lower(cadc.label),' ',''),';') as label_target4compare
+						from
+								@extschema@.c_area_domain_category as cadc
+						where
+								cadc.area_domain = _area_domain
+						)
+				---------------------
+				,w1 as 	(
+						select w1b.*, w4a.* from w1b cross join w4a
+						)
+				,w2 as	(
+						select w1.*, true as check_label from w1
+						where @extschema@.fn_etl_array_compare(w1.label_source4compare,w1.label_target4compare)
+						)
+				,w3 as	(
+						select
+								w2.id_ordering_source,
+								w2.area_domain_category_source,
+								w2.etl_id,
+								w2.label_target as label,
+								w2.description_target as description,
+								w2.label_en_target as label_en,
+								w2.description_en_target as description_en,
+								w2.check_label
+						from
+								w2
+						)
+				,w4 as	(
+						select
+								w4a.id_ordering_source as id,
+								w4a.area_domain_category_source as area_domain_category,
+								w3.etl_id,
+								w3.label,
+								w3.description,
+								w3.label_en,
+								w3.description_en,
+								w3.check_label
+						from
+								w4a left join w3
+						on
+								w4a.id_ordering_source = w3.id_ordering_source
+						and		w4a.area_domain_category_source = w3.area_domain_category_source
+						)
+				select w4.* from w4 order by w4.id;				
+			end if;
 		else
 			raise notice '%',_raise_notice_text;
 
@@ -269,7 +439,7 @@ begin
 					cadc.description,
 					cadc.label_en,
 					cadc.description_en,
-					null::boolean as check_label_en
+					null::boolean as check_label
 			from
 					@extschema@.c_area_domain_category as cadc
 			where

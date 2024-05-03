@@ -25,31 +25,34 @@ returns json
 as
 $$
 declare
-		_array_id						integer[];
-		_check_etl_id					integer;
-		_res_id_transfer				integer[];
-		_res_id_manually				integer[];
-		_res_id_pair					integer[];
-		_area_domain_i					integer[];
-		_label_en_type_i				varchar;
-		_area_domain_etl_id				integer[];
-		_area_domain_check				boolean[];
-		_array_category_label_en_source	text[];
-		_count_categories_target		integer;
-		_do_action_in_loop				integer;
-		_id_comulation					integer[];
-		_etl_id_i_target_array			integer[];
-		_res_loop_iii					integer;
-		_check_manually_pair			integer;
-		_check_manually_transfer		integer;
-		_check_pair_transfer			integer;
-		_res							json;
-
-		_area_domain_ii					integer[];
-		_label_en_type_ii				varchar;
-		_area_domain_etl_id_ii			integer[];
-		_area_domain_check_ii			boolean[];
-		_res_id_manually_final			integer[];
+		_array_id										integer[];
+		_check_etl_id									integer;
+		_res_id_transfer								integer[];
+		_res_id_manually_type_equal						integer[];
+		_res_id_manually_type_equal_not					integer[];
+		_res_id_manually_type_equal_not_final			integer[];	
+		_res_id_pair									integer[];
+		_area_domain_i									integer[];
+		_label_en_type_i								varchar;
+		_area_domain_etl_id								integer[];
+		_area_domain_check								boolean[];
+		_array_category_label_en_source					text[];
+		_count_categories_target						integer;
+		_res_loop_iii									integer;
+		_do_action_in_loop								integer;
+		_id_comulation									integer[];
+		_etl_id_i_target_array							integer[];
+		_area_domain_ii									integer[];
+		_label_en_type_ii								varchar;	
+		_area_domain_etl_id_ii							integer[];
+		_area_domain_check_ii							boolean[];
+		_count_category_label_en_source_type_equal_not	integer;
+		_check_count_categories_type_equal_not			integer;
+		_res_id_manually								integer[];
+		_check_manually_pair							integer;
+		_check_manually_transfer						integer;
+		_check_pair_transfer							integer;
+		_res											json;
 begin
 		if _area_domains is null
 		then
@@ -71,7 +74,7 @@ begin
 	
 		select count(t.*) from
 		(
-		select cad.id from @extschema@.c_area_domain as cad except -- EXCEPT input ETL ids with ids in c_area_domain_table
+		select cad.id from @extschema@.c_area_domain as cad except -- EXCEPT input ETL ids with ids in c_area_domain table
 		select unnest(_etl_id)
 		) as t
 		into _check_etl_id;
@@ -84,7 +87,8 @@ begin
 			into _res;
 		else
 			_res_id_transfer := array[0];
-			_res_id_manually := array[0];
+			_res_id_manually_type_equal := array[0];
+			_res_id_manually_type_equal_not := array[0];
 			_res_id_pair := array[0];
 
 			for i in 1..array_length(_array_id,1) -- The first cycle over TYPEs
@@ -122,6 +126,7 @@ begin
 						_area_domain_i,
 						_label_en_type_i;
 				-----------------------------------------------------
+				-- check on level type
 				with
 				w1 as	(
 						select * from @extschema@.fn_etl_check_area_domains4etl
@@ -148,7 +153,7 @@ begin
 				else
 					if array_length(_area_domain_etl_id,1) = 1 and _area_domain_check[1] = true -- maybe to pair if all categories will be paired
 					then
-						-- area domain source and area domain target labels are equal
+						-- sub population source label and sub population target label is equal
 						-- => check categories
 						with
 						w1 as	(
@@ -227,7 +232,7 @@ begin
 									else
 										if array_length(_etl_id_i_target_array,1) is distinct from 1
 										then
-											raise exception 'Error 02: fn_etl_check_area_domains4etl_json: For area domain type exists two or more equal categories!';
+											raise exception 'Error 02: fn_etl_check_area_domains4etl_json: For sub population type exists two or more equal categories!';
 										else
 											_id_comulation := _id_comulation || _etl_id_i_target_array[1];
 											_res_loop_iii := 1;
@@ -239,31 +244,28 @@ begin
 
 						if _res_loop_iii = 0
 						then
-							_res_id_manually := _res_id_manually || _array_id[i];
+							_res_id_manually_type_equal := _res_id_manually_type_equal || _array_id[i]; -- must stay here
 						else
 							_res_id_pair := _res_id_pair || _array_id[i];
-							_etl_id := _etl_id || _area_domain_etl_id[1];		
+							--_etl_id := _etl_id || _area_domain_etl_id[1];		
 						end if;	
+					
+						_etl_id := _etl_id || _area_domain_etl_id[1]; -- IDs input + IDs label types are equal
 					else
-						-- => manualy pair
-						_res_id_manually := _res_id_manually || _array_id[i];
+						-- sub population type source label and sub population target label is NOT equal => manually pairing
+						_res_id_manually_type_equal_not := _res_id_manually_type_equal_not || _array_id[i]; -- can move to auto transfer
 					end if;
 				end if;
 				-----------------------------------------------------
 			end loop;
 
-			if	_res_id_pair is distinct from array[0] -- exists one or more types for auto pairing
-				and
-				_res_id_manually is distinct from array[0] -- exists one or more types for manualy pairing that can move to auto transfer
+			if _res_id_manually_type_equal_not is distinct from array[0] -- exists one or more types for manualy pairing that can move to auto transfer
 			then
-				--_res_id_pair := array_remove(_res_id_pair,0);
-				--_res_id_manually := array_remove(_res_id_manually,0);
+				_res_id_manually_type_equal_not_final := _res_id_manually_type_equal_not; -- here _final is original array
 
-				_res_id_manually_final := _res_id_manually;
-
-				for ii in 1..array_length(_res_id_manually,1) -- the second cycle over types for manualy pairing
+				for ii in 1..array_length(_res_id_manually_type_equal_not,1) -- the second cycle
 				loop
-					if _res_id_manually[ii] is distinct from 0
+					if _res_id_manually_type_equal_not[ii] is distinct from 0
 					then
 						-----------------------------------------------------
 						with
@@ -293,7 +295,7 @@ begin
 								w4.area_domain,
 								w4.label_en_type
 						from
-								w4 where w4.id = _res_id_manually[ii] --_array_id[i]
+								w4 where w4.id = _res_id_manually_type_equal_not[ii]
 						into
 								_area_domain_ii,
 								_label_en_type_ii;
@@ -302,11 +304,11 @@ begin
 						w1 as	(
 								select * from @extschema@.fn_etl_check_area_domains4etl
 									(
-									_res_id_manually[ii], --_array_id[ii],
+									_res_id_manually_type_equal_not[ii],
 									_area_domain_ii,
 									_label_en_type_ii,
 									'en'::varchar,
-									_etl_id -- this array is supplemented by auto pairing IDs
+									_etl_id -- this array is supplemented by (IDs input + IDs label types are equal)
 									)
 								)
 						select
@@ -320,20 +322,97 @@ begin
 						-----------------------------------------------------
 						if _area_domain_etl_id_ii is null  -- => auto transfer
 						then
-							_res_id_transfer := _res_id_transfer || _res_id_manually[ii]; -- manually is moved to auto transfer
-							_res_id_manually_final := array_remove(_res_id_manually_final,_res_id_manually[ii]); -- id of area domain type is removed from manually pairing
+							_res_id_transfer := _res_id_transfer || _res_id_manually_type_equal_not[ii]; -- this manually ID is moved to auto transfer
+							_res_id_manually_type_equal_not_final := array_remove(_res_id_manually_type_equal_not_final,_res_id_manually_type_equal_not[ii]); -- this manually ID is removed from manually pairing equal type not
 						else
-							-- stay in manualy pairing
-							-- exist different types with equal count of categories
+							-- exist one or more different types => then do check count of categories:
+							-- 1. => if exists type with equal count of categories => stay in manually pairing
+							-- 2. => if NOT exists any type with equal count of categories => ID can move to transfer
+						
+							-- => check count of source categories
+							with
+							w1 as	(
+									select _area_domains as res
+									)
+							,w2 as	(
+									select json_array_elements(w1.res) as res from w1
+									)
+							,w3 as	(
+									select
+											(res->>'id')::integer as id,
+											replace(replace((res->>'area_domain')::varchar,'[',''),']','') as area_domain,
+											(res->>'label_en_type')::varchar as label_en_type,
+											res->'category' as category_json
+									from
+											w2
+									)
+							,w4 as	(
+									select
+											w3.id,
+											(string_to_array(w3.area_domain,','))::integer[] as area_domain,
+											w3.label_en_type,
+											w3.category_json
+									from
+											w3 where w3.id = _res_id_manually_type_equal_not[ii]
+									)
+							,w5 as	(
+									select
+											w4.id,
+											w4.area_domain,
+											w4.label_en_type,
+											json_array_elements(w4.category_json) as category_json
+									from
+											w4
+									)
+							,w6 as	(
+									select category_json->>'label_en_category' as category_label_en from w5
+									)
+							select count(w6.category_label_en) from w6
+							into _count_category_label_en_source_type_equal_not;						
+						
+							with
+							w1 as	(
+									select * from @extschema@.fn_etl_check_area_domains4etl
+										(
+										_res_id_manually_type_equal_not[ii],
+										_area_domain_ii,
+										_label_en_type_ii,
+										'en'::varchar,
+										_etl_id -- this array is supplemented by (IDs input + IDs label types are equal)
+										)
+									)
+							,w2 as	(
+									select * from @extschema@.c_area_domain_category as cadc
+									where cadc.area_domain in (select w1.etl_id from w1)
+									)
+							,w3 as	(
+									select w2.area_domain, count(w2.*) as pocet from w2
+									group by w2.area_domain
+									)
+							select count(w3.*) from w3 where w3.pocet = _count_category_label_en_source_type_equal_not
+							into _check_count_categories_type_equal_not;
+						
+							if _check_count_categories_type_equal_not = 0
+							then
+								-- ID can move to auto transfer
+								_res_id_transfer := _res_id_transfer || _res_id_manually_type_equal_not[ii]; -- this manually ID is moved to auto transfer
+								_res_id_manually_type_equal_not_final := array_remove(_res_id_manually_type_equal_not_final,_res_id_manually_type_equal_not[ii]); -- this manually ID is removed from manually pairing equal type not							
+							else
+								-- ID stay in manually pairing
+								_res_id_manually_type_equal_not_final := _res_id_manually_type_equal_not_final;
+							end if;
+				
 						end if;																
 					end if;
 				end loop;
 			end if;
+		
+			_res_id_manually := _res_id_manually_type_equal || _res_id_manually_type_equal_not_final;
 
 			
 			-- check MANUALLY and PAIR
 			with
-			w1 as	(select unnest(_res_id_manually_final) as id_manually)
+			w1 as	(select unnest(_res_id_manually) as id_manually)
 			,w2 as	(select unnest(_res_id_pair) as id_pair)	
 			,w3 as	(select w1.* from w1 where w1.id_manually is distinct from 0)
 			,w4 as	(select w2.* from w2 where w2.id_pair is distinct from 0)
@@ -344,12 +423,12 @@ begin
 
 			if _check_manually_pair is distinct from 0
 			then
-				raise exception 'Error 03: fn_etl_check_area_domains4etl_json: There must not exist situation auto pair and manually pair for the area domain type at the same time!';
+				raise exception 'Error 03: fn_etl_check_area_domains4etl_json: There must not exist situation auto pair and manually pair for the sub population type at the same time!';
 			end if;
 
 			-- check MANUALLY and TRANFER
 			with
-			w1 as	(select unnest(_res_id_manually_final) as id_manually)
+			w1 as	(select unnest(_res_id_manually) as id_manually)
 			,w2 as	(select unnest(_res_id_transfer) as id_transfer)	
 			,w3 as	(select w1.* from w1 where w1.id_manually is distinct from 0)
 			,w4 as	(select w2.* from w2 where w2.id_transfer is distinct from 0)
@@ -360,7 +439,7 @@ begin
 
 			if _check_manually_transfer is distinct from 0
 			then
-				raise exception 'Error 04: fn_etl_check_area_domains4etl_json: There must not exist situation auto transfer and manually pair for the area domain type at the same time!';
+				raise exception 'Error 04: fn_etl_check_area_domains4etl_json: There must not exist situation auto transfer and manually pair for the sub population type at the same time!';
 			end if;	
 
 			-- check PAIR and TRANFER
@@ -376,7 +455,7 @@ begin
 
 			if _check_pair_transfer is distinct from 0
 			then
-				raise exception 'Error 05: fn_etl_check_area_domains4etl_json: There must not exist situation auto transfer and auto pair for the area domain type at the same time!';
+				raise exception 'Error 05: fn_etl_check_area_domains4etl_json: There must not exist situation auto transfer and auto pair for the sub population type at the same time!';
 			end if;					
 
 			with
