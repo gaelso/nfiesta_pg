@@ -227,10 +227,10 @@ COPY nfiesta.c_auxiliary_variable_category  FROM stdin;
 --
 
 COPY nfiesta.c_estimation_cell_collection  FROM stdin;
-1	NFR	Natural Forest Regions	NFR	Natural Forest Regions
-2	NFRD	Natural Forest Region Districts	NFRD	Natural Forest Region Districts
-3	INSPIRE 50x50km	INSPIRE grid 50x50km	INSPIRE 50x50km	INSPIRE grid 50x50km
-4	INSPIRE 25x25km	INSPIRE grid 25x25km	INSPIRE 25x25km	INSPIRE grid 25x25km
+1	NFR	Natural Forest Regions	NFR	Natural Forest Regions	True
+2	NFRD	Natural Forest Region Districts	NFRD	Natural Forest Region Districts	True
+3	INSPIRE 50x50km	INSPIRE grid 50x50km	INSPIRE 50x50km	INSPIRE grid 50x50km	True
+4	INSPIRE 25x25km	INSPIRE grid 25x25km	INSPIRE 25x25km	INSPIRE grid 25x25km	True
 \.
 
 
