@@ -82,8 +82,8 @@ with w_auxtotal_cell_var as not materialized (
 		edges_def	as estimation_cells_def,
 		edges_found	as estimation_cells_found,
 		case
-			when edges_sum != 0.0 and node_sum = 0.0 then 1.0
-			when node_sum = 0.0 and edges_sum = 0.0 then 0
+			when (abs(edges_sum) >  1e-12) and (abs(node_sum) <= 1e-12) then 1.0
+			when (abs(edges_sum) <= 1e-12) and (abs(node_sum) <= 1e-12) then 0
 			else abs( (node_sum - edges_sum) / node_sum )
 		end as diff
 	from w_edge_sum
