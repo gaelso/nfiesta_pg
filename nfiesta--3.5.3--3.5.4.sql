@@ -15,4 +15,4 @@
 --revert change from 3.5.2 -- this should go to sdesign extension -- https://gitlab.com/nfiesta/nfiesta_sdesign/-/issues/22
 
 ALTER TABLE sdesign.t_stratum
-        DROP CONSTRAINT geom_is_valid CHECK (st_isvalid(geom));
+        DROP CONSTRAINT geom_is_valid;
