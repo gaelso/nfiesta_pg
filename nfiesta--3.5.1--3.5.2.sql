@@ -12,5 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-ALTER TABLE sdesign.t_stratum
-        ADD CONSTRAINT geom_is_valid CHECK (st_isvalid(geom));
+--moved to sdesign extension -- https://gitlab.com/nfiesta/nfiesta_sdesign/-/issues/22
+
+--ALTER TABLE sdesign.t_stratum
+--        ADD CONSTRAINT geom_is_valid CHECK (st_isvalid(geom));
