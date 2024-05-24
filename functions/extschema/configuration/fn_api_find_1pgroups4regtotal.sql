@@ -12,10 +12,10 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta.fn_api_find_1pgroups4regtotal(INT, ARRAY[INT], ARRAY[INT])
---DROP FUNCTION nfiesta.fn_api_find_1pgroups4regtotal(INT, INT[], INT[]);
+-- Function: @extschema@.fn_api_find_1pgroups4regtotal(INT, ARRAY[INT], ARRAY[INT])
+--DROP FUNCTION @extschema@.fn_api_find_1pgroups4regtotal(INT, INT[], INT[]);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_find_1pgroups4regtotal(_estimation_period INT, _estimation_cells INT[], _variables INT[])
+CREATE OR REPLACE FUNCTION @extschema@.fn_api_find_1pgroups4regtotal(_estimation_period INT, _estimation_cells INT[], _variables INT[])
 RETURNS TABLE(panel_refyearset_group INT, number_of_1p_estimates BIGINT, all_estimates_included BOOLEAN)
 AS
 $function$
@@ -51,7 +51,7 @@ WITH w_strata_combinations AS MATERIALIZED (
 SELECT 
 	array_agg(stratum ORDER BY stratum) AS strata_combination 
 FROM 
-	nfiesta.t_stratum_in_estimation_cell 
+	@extschema@.t_stratum_in_estimation_cell 
 WHERE 
 	ARRAY[estimation_cell] <@   _estimation_cells  -- ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,59,62]  -- ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62] 
 GROUP BY estimation_cell
@@ -67,7 +67,7 @@ IF _number_of_strata_combinations_within_estimation_cells IS DISTINCT FROM 1 THE
 END IF;
 
 -- checking one cell collection within input parameter _estimation_cells 
-IF (SELECT count(DISTINCT estimation_cell_collection) FROM nfiesta.c_estimation_cell WHERE ARRAY[id] <@ _estimation_cells) IS DISTINCT FROM 1 THEN 
+IF (SELECT count(DISTINCT estimation_cell_collection) FROM @extschema@.c_estimation_cell WHERE ARRAY[id] <@ _estimation_cells) IS DISTINCT FROM 1 THEN 
 	RAISE EXCEPTION 'fn_api_find_1pgroups4regtotal: parameter _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!';
 END IF;
 
@@ -88,7 +88,7 @@ SELECT
 	count(*) AS number_of_1p_estimates,
 	count(*) = (SELECT count(*) FROM w_reg2conf) AS all_estimates_included
 FROM 
-	nfiesta.t_total_estimate_conf AS t1
+	@extschema@.t_total_estimate_conf AS t1
 INNER JOIN 
 	w_reg2conf AS t2
 ON 
@@ -102,7 +102,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION  nfiesta.fn_api_find_1pgroups4regtotal(INT, INT[], INT[]) IS 
+COMMENT ON FUNCTION  @extschema@.fn_api_find_1pgroups4regtotal(INT, INT[], INT[]) IS 
 'Function retrieves ids of groups of panel and regerence-year set combinations '
 'with number of 1p estimates and a Bollean value indicating if all regression '
 'estimates to be configured have a mathing single-phase estimate configured with '
@@ -110,32 +110,32 @@ COMMENT ON FUNCTION  nfiesta.fn_api_find_1pgroups4regtotal(INT, INT[], INT[]) IS
 
 /* tests
 -- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3])
 
 -- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, NULL, ARRAY[1,2,3])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, NULL, ARRAY[1,2,3])
 
 -- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], NULL)
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], NULL)
 
 -- test for NULL as an element of _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,NULL,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3])
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[NULL], ARRAY[1,2,3])
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[NULL]::int[], ARRAY[1,2,3])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,NULL,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[NULL], ARRAY[1,2,3])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[NULL]::int[], ARRAY[1,2,3])
 
 -- test for NULL as an element of _variable argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL,2,NULL])
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL])
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]::int[])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL,2,NULL])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]::int[])
 
 -- test if estimation cells belong to one estimation cell collection (addint 40 to the valid array _estimation_cells, 40 
 -- belongs to another collection
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[40,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[40,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3])
 
 -- test if estimation cells belong to one and the only combination of sampling strata (typically to one sampling strata only)
 -- the cells of valid input belong to one stratum only, but here we add cell No 59 which intersects one more stratum
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[40,44,45,46,47,48,49,50,51,52,53,56,57,58,59,62], ARRAY[1,2,3])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[40,44,45,46,47,48,49,50,51,52,53,56,57,58,59,62], ARRAY[1,2,3])
 
 -- test on valid input
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3])
 */
