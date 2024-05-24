@@ -141,7 +141,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.5.0--3.5.1.sql \
 	nfiesta--3.5.1--3.5.2.sql \
 	nfiesta--3.5.2--3.5.3.sql \
-	nfiesta--3.5.3--3.5.4.sql
+	nfiesta--3.5.3--3.5.4.sql \
+	nfiesta--3.5.4--3.6.0.sql
 
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
 
@@ -161,6 +162,7 @@ installcheck-all:
 	make installcheck-rpa
 	make installcheck-fst-add
 	make installcheck-etl
+	make installcheck-api-regrest
 
 installcheck-sdesign:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;" -c "create database contrib_regression_nfiesta_sdesign template contrib_regression_nfiesta;"
@@ -197,6 +199,10 @@ installcheck-fst-add:
 installcheck-etl:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;" -c "create database contrib_regression_nfiesta_etl template contrib_regression_nfiesta_data_gen;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_etl" REGRESS="etl_fce"
+	
+installcheck-api-regrest:
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_api_regrest;" -c "create database contrib_regression_nfiesta_api_regrest template contrib_regression_nfiesta_fst_2p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_api_regrest" REGRESS="fst_regr_total_config_api"
 
 csv-export:
 	psql --quiet --no-psqlrc contrib_regression_nfiesta_data -f sql/csv/create_csv.sql && \
@@ -216,6 +222,7 @@ purge-db:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_rpa;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_add;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_api_regrest;"
 
 purge:
 	rm -rf /usr/share/postgresql/12/extension/nfiesta.control /usr/share/postgresql/12/nfiesta_pg_dir
