@@ -19,7 +19,6 @@ RETURNS TABLE(estimation_period INT, stratum INT, panel_refyearset_group INT, co
 AS
 $function$
 DECLARE
-_number_of_strata_combinations_within_estimation_cells INT;
 
 BEGIN
 
