@@ -66,14 +66,14 @@ SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5
 -- passing _panels and _refyearsets of unequal length
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2]);
 
--- pasisng NULL within _panels
+-- passing NULL within _panels
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,NULL,5], ARRAY[2,3,3]);
 
--- pasisng NULL within _refyearsets
+-- passing NULL within _refyearsets
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,NULL,3]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
--- existing group No 13
+-- existing group No 23
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,5,7], ARRAY[2,3,3]);
 
 -- existing group No 10

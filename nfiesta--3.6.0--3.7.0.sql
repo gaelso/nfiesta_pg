@@ -245,9 +245,9 @@ SELECT * FROM @extschema@.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,4
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@fn_api_get_group4panel_refyearset_combinations(integer[], integer[])
---DROP FUNCTION @extschema@fn_api_get_group4panel_refyearset_combinations(integer[], integer[]);
-CREATE OR REPLACE FUNCTION @extschema@fn_api_get_group4panel_refyearset_combinations(_panels integer[], _refyearsets integer[]) 
+-- Function: @extschema@.fn_api_get_group4panel_refyearset_combinations(integer[], integer[])
+--DROP FUNCTION @extschema@.fn_api_get_group4panel_refyearset_combinations(integer[], integer[]);
+CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_group4panel_refyearset_combinations(_panels integer[], _refyearsets integer[]) 
 RETURNS TABLE (
 	id INT, 
 	label VARCHAR(200),
@@ -289,7 +289,7 @@ WITH w_groups_agg AS MATERIALIZED (
 		array_agg(panel ORDER BY panel, reference_year_set) AS panels, 
 		array_agg(reference_year_set ORDER BY panel, reference_year_set) AS refyearsets
 	FROM 
-		@extschema@t_panel_refyearset_group AS t1
+		@extschema@.t_panel_refyearset_group AS t1
 	GROUP BY t1.panel_refyearset_group
 )
 SELECT 
@@ -301,7 +301,7 @@ SELECT
 FROM 
 	w_groups_agg AS t1
 INNER JOIN
-	@extschema@c_panel_refyearset_group AS t2
+	@extschema@.c_panel_refyearset_group AS t2
 	ON t1.panel_refyearset_group = t2.id
 WHERE 
 	t1.panels = $1 AND t1.refyearsets = $2; ' USING _panels, _refyearsets;
@@ -310,7 +310,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@fn_api_get_group4panel_refyearset_combinations(integer[],integer[]) IS 
+COMMENT ON FUNCTION @extschema@.fn_api_get_group4panel_refyearset_combinations(integer[],integer[]) IS 
 'The function returns the group of panel and reference year sets corresponding  '
 'to the input arrays. If there is no such group, the function returns no records. '
 'It also finds groups with no reference yearsets attached (NULLs in the '
@@ -322,30 +322,30 @@ COMMENT ON FUNCTION @extschema@fn_api_get_group4panel_refyearset_combinations(in
 -- testing false inputs
 
 -- passing NULL for _panels
-SELECT * FROM @extschema@fn_api_get_group4panel_refyearset_combinations(NULL, ARRAY[2,3,3]);
+SELECT * FROM @extschema@.fn_api_get_group4panel_refyearset_combinations(NULL, ARRAY[2,3,3]);
 
 -- passing NULL for _refyearsets
-SELECT * FROM @extschema@fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], NULL);
+SELECT * FROM @extschema@.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], NULL);
 
 -- passing _panels and _refyearsets of unequal length
-SELECT * FROM @extschema@fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2]);
+SELECT * FROM @extschema@.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2]);
 
 -- pasisng NULL within _panels
-SELECT * FROM @extschema@fn_api_get_group4panel_refyearset_combinations(ARRAY[1,NULL,5], ARRAY[2,3,3]);
+SELECT * FROM @extschema@.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,NULL,5], ARRAY[2,3,3]);
 
 -- pasisng NULL within _refyearsets
-SELECT * FROM @extschema@fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,NULL,3]);
+SELECT * FROM @extschema@.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,NULL,3]);
 
 -- valid inputs
 
 -- existing group No 13
-SELECT * FROM @extschema@fn_api_get_group4panel_refyearset_combinations(ARRAY[1,5,7], ARRAY[2,3,3]);
+SELECT * FROM @extschema@.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,5,7], ARRAY[2,3,3]);
 
 -- existing group No 10
-SELECT * FROM @extschema@fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[NULL,NULL,NULL]::int[]);
+SELECT * FROM @extschema@.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[NULL,NULL,NULL]::int[]);
 
 -- non existing group, no records retrieved
-SELECT * FROM @extschema@fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,3,3]);
+SELECT * FROM @extschema@.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,3,3]);
 
 */
 -- </function>
@@ -364,10 +364,10 @@ SELECT * FROM @extschema@fn_api_get_group4panel_refyearset_combinations(ARRAY[1,
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@fn_api_get_panel_refyearset_combinations4groups(integer[])
---DROP FUNCTION @extschema@fn_api_get_panel_refyearset_combinations4groups(integer[]);
+-- Function: @extschema@.fn_api_get_panel_refyearset_combinations4groups(integer[])
+--DROP FUNCTION @extschema@.fn_api_get_panel_refyearset_combinations4groups(integer[]);
 
-CREATE OR REPLACE FUNCTION @extschema@fn_api_get_panel_refyearset_combinations4groups(_panel_refyearset_groups INT[])
+CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_panel_refyearset_combinations4groups(_panel_refyearset_groups INT[])
 RETURNS TABLE (panel INT, reference_year_set INT)
 AS
 $function$
@@ -387,14 +387,14 @@ SELECT DISTINCT
 	panel,
 	reference_year_set
 FROM 
-	@extschema@t_panel_refyearset_group
+	@extschema@.t_panel_refyearset_group
 WHERE ARRAY[panel_refyearset_group] <@ $1;' USING _panel_refyearset_groups;
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@fn_api_get_panel_refyearset_combinations4groups(integer[]) IS 
+COMMENT ON FUNCTION @extschema@.fn_api_get_panel_refyearset_combinations4groups(integer[]) IS 
 'The function returns equaly ordered arrays of panels and reference-year sets '
 'belonging to any group of panels and reference year combinations passed ' 
 'to the function as an argument. Only distinct pairs of panel and reference year '
@@ -404,29 +404,29 @@ COMMENT ON FUNCTION @extschema@fn_api_get_panel_refyearset_combinations4groups(i
 -- testing false inputs
 
 -- passing NULL for _panel_refyearset_groups
-SELECT * FROM @extschema@fn_api_get_panel_refyearset_combinations4groups(NULL);
+SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(NULL);
 
 -- passing an _panel_refyearset_groups containing NULL
-SELECT * FROM @extschema@fn_api_get_panel_refyearset_combinations4groups(ARRAY[23, 10, NULL]);
+SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[23, 10, NULL]);
 
 -- testing valid inputs
 
 -- group 23
-SELECT * FROM @extschema@fn_api_get_panel_refyearset_combinations4groups(ARRAY[23]);
+SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[23]);
 
 -- group 10 (no reference year sets)
-SELECT * FROM @extschema@fn_api_get_panel_refyearset_combinations4groups(ARRAY[10]);
+SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[10]);
 
 -- group 20
-SELECT * FROM @extschema@fn_api_get_panel_refyearset_combinations4groups(ARRAY[20]);
+SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20]);
 
 -- groups 20 and 23, note combination 1 (panel) and 2 (refyearset) included only once in the function output
-SELECT * FROM @extschema@fn_api_get_panel_refyearset_combinations4groups(ARRAY[20,23]);
+SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20,23]);
 
 -- non-existing group, no records
-SELECT * FROM @extschema@fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20]);
+SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20]);
 
  -- combination of non-existing and existing group, records of the existing returned
-SELECT * FROM @extschema@fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20, 23]);
+SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20, 23]);
 */
 -- </function>
