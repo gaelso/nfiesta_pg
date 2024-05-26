@@ -15,58 +15,177 @@
 tests of API functions for the GUI congiguration of regression estimates
 */
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_find_1pgroups4regtotal(INT, INT[], INT[])
+-- tests for function nfiesta.fn_api_get_1pgroups4regtotal(INT, INT[], INT[])
 -------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
-ERROR:  fn_api_find_1pgroups4regtotal: parameter _estimation_period INT must not be null!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_find_1pgroups4regtotal(integer,integer[],integer[]) line 9 at RAISE
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+ERROR:  fn_api_get_1pgroups4regtotal: Function argument _estimation_period INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_1pgroups4regtotal(integer,integer[],integer[]) line 8 at RAISE
 -- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, NULL, ARRAY[1,2,3]);
-ERROR:  fn_api_find_1pgroups4regtotal: parameter _estimation_cells INT[] must not be null!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_find_1pgroups4regtotal(integer,integer[],integer[]) line 13 at RAISE
--- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], NULL);
-ERROR:  fn_api_find_1pgroups4regtotal: parameter _variables INT[] must not be null!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_find_1pgroups4regtotal(integer,integer[],integer[]) line 17 at RAISE
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, NULL, ARRAY[1,2,3]);
+ERROR:  fn_api_get_1pgroups4regtotal: Function argument _estimation_cells INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_1pgroups4regtotal(integer,integer[],integer[]) line 12 at RAISE
+-- test NULL for _variables argument
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], NULL);
+ERROR:  fn_api_get_1pgroups4regtotal: Function argument _variables INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_1pgroups4regtotal(integer,integer[],integer[]) line 16 at RAISE
 -- test for NULL as an element of _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,NULL,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
-ERROR:  fn_api_find_1pgroups4regtotal: parameter _estimation_cells INT[] must not be an array containing NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_find_1pgroups4regtotal(integer,integer[],integer[]) line 22 at RAISE
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[NULL], ARRAY[1,2,3]);
-ERROR:  function nfiesta.fn_api_find_1pgroups4regtotal(integer, text[], integer[]) does not exist
-LINE 1: SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY...
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,NULL,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+ERROR:  fn_api_get_1pgroups4regtotal: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_1pgroups4regtotal(integer,integer[],integer[]) line 21 at RAISE
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[NULL], ARRAY[1,2,3]);
+ERROR:  function nfiesta.fn_api_get_1pgroups4regtotal(integer, text[], integer[]) does not exist
+LINE 1: SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[...
                       ^
 HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[NULL]::int[], ARRAY[1,2,3]);
-ERROR:  fn_api_find_1pgroups4regtotal: parameter _estimation_cells INT[] must not be an array containing NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_find_1pgroups4regtotal(integer,integer[],integer[]) line 22 at RAISE
--- test for NULL as an element of _variable argument
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL,2,NULL]);
-ERROR:  fn_api_find_1pgroups4regtotal: parameter _variables INT[] must not be an array containing NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_find_1pgroups4regtotal(integer,integer[],integer[]) line 26 at RAISE
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]);
-ERROR:  function nfiesta.fn_api_find_1pgroups4regtotal(integer, integer[], text[]) does not exist
-LINE 1: SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY...
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[NULL]::int[], ARRAY[1,2,3]);
+ERROR:  fn_api_get_1pgroups4regtotal: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_1pgroups4regtotal(integer,integer[],integer[]) line 21 at RAISE
+-- test for NULL as an element of _variables argument
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL,2,NULL]);
+ERROR:  fn_api_get_1pgroups4regtotal: Function argument _variables INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_1pgroups4regtotal(integer,integer[],integer[]) line 25 at RAISE
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]);
+ERROR:  function nfiesta.fn_api_get_1pgroups4regtotal(integer, integer[], text[]) does not exist
+LINE 1: SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[...
                       ^
 HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]::int[]);
-ERROR:  fn_api_find_1pgroups4regtotal: parameter _variables INT[] must not be an array containing NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_find_1pgroups4regtotal(integer,integer[],integer[]) line 26 at RAISE
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]::int[]);
+ERROR:  fn_api_get_1pgroups4regtotal: Function argument _variables INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_1pgroups4regtotal(integer,integer[],integer[]) line 25 at RAISE
 -- test if estimation cells belong to one estimation cell collection (adding 1 to the valid array _estimation_cells, 1 
 -- belongs to another collection but the same stratum
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
-ERROR:  fn_api_find_1pgroups4regtotal: parameter _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_find_1pgroups4regtotal(integer,integer[],integer[]) line 51 at RAISE
--- test if estimation cells belong to one and the only combination of sampling strata (typically to one sampling strata only)
--- the cells of valid input belong to one stratum only, but here we add cell No 59 which intersects one more stratum
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,59,62], ARRAY[1,2,3]);
-ERROR:  fn_api_find_1pgroups4regtotal: parameter _estimation_cells INT[] must contain cells corresponding to one and the only sampling strata combination!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_find_1pgroups4regtotal(integer,integer[],integer[]) line 46 at RAISE
--- test on valid input
-SELECT * FROM nfiesta.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
- panel_refyearset_group | number_of_1p_estimates | all_estimates_included 
-------------------------+------------------------+------------------------
-                     14 |                     42 | t
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+ERROR:  fn_api_get_1pgroups4regtotal: Function argument _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_1pgroups4regtotal(integer,integer[],integer[]) line 30 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- cells of one stratum three variables, complete group
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+ estimation_period_id | estimation_period_label | estimation_period_label_en | estimation_period_description | estimation_period_description_en | country_id | country_label | country_label_en | country_description | country_description_en | strata_set_id | strata_set_label | strata_set_label_en | strata_set_description | strata_set_description_en | stratum_id | stratum_label | stratum_label_en |       stratum_description       |     stratum_description_en      | panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | complete_group 
+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+------------+---------------+------------------+---------------------+------------------------+---------------+------------------+---------------------+------------------------+---------------------------+------------+---------------+------------------+---------------------------------+---------------------------------+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+----------------
+                    1 | NFI2                    |                            | NFI2 cycle                    |                                  |          3 | CZ            | CZ               | Czechia             | Czechia                |             1 | CM border        | CM border           | Czechia-Moravia border | Czechia-Moravia border    |          2 | NFRD7         | NFRD7            | NFRD7 - Českomoravské vrchoviny | NFRD7 - Českomoravské vrchoviny |                        14 | no_of_panels: 1;01-01-2011-12-31-2014 |                                 | no_of_panels: 1;01-01-2011-12-31-2014 |                                       | t
 (1 row)
+
+-- cells of one stratum, one variable without configuration added to three with configuration making the group incomplete
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3,-1]);
+ estimation_period_id | estimation_period_label | estimation_period_label_en | estimation_period_description | estimation_period_description_en | country_id | country_label | country_label_en | country_description | country_description_en | strata_set_id | strata_set_label | strata_set_label_en | strata_set_description | strata_set_description_en | stratum_id | stratum_label | stratum_label_en |       stratum_description       |     stratum_description_en      | panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | complete_group 
+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+------------+---------------+------------------+---------------------+------------------------+---------------+------------------+---------------------+------------------------+---------------------------+------------+---------------+------------------+---------------------------------+---------------------------------+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+----------------
+                    1 | NFI2                    |                            | NFI2 cycle                    |                                  |          3 | CZ            | CZ               | Czechia             | Czechia                |             1 | CM border        | CM border           | Czechia-Moravia border | Czechia-Moravia border    |          2 | NFRD7         | NFRD7            | NFRD7 - Českomoravské vrchoviny | NFRD7 - Českomoravské vrchoviny |                        14 | no_of_panels: 1;01-01-2011-12-31-2014 |                                 | no_of_panels: 1;01-01-2011-12-31-2014 |                                       | f
+(1 row)
+
+-- cells of one stratum, one variable without configuration, no group given (NULL)
+SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[-1]);
+ estimation_period_id | estimation_period_label | estimation_period_label_en | estimation_period_description | estimation_period_description_en | country_id | country_label | country_label_en | country_description | country_description_en | strata_set_id | strata_set_label | strata_set_label_en | strata_set_description | strata_set_description_en | stratum_id | stratum_label | stratum_label_en |       stratum_description       |     stratum_description_en      | panel_refyearset_group_id | panel_refyearset_group_label | panel_refyearset_group_label_en | panel_refyearset_group_description | panel_refyearset_group_description_en | complete_group 
+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+------------+---------------+------------------+---------------------+------------------------+---------------+------------------+---------------------+------------------------+---------------------------+------------+---------------+------------------+---------------------------------+---------------------------------+---------------------------+------------------------------+---------------------------------+------------------------------------+---------------------------------------+----------------
+                    1 | NFI2                    |                            | NFI2 cycle                    |                                  |          3 | CZ            | CZ               | Czechia             | Czechia                |             1 | CM border        | CM border           | Czechia-Moravia border | Czechia-Moravia border    |          2 | NFRD7         | NFRD7            | NFRD7 - Českomoravské vrchoviny | NFRD7 - Českomoravské vrchoviny |                           |                              |                                 |                                    |                                       | 
+(1 row)
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_get_group4panel_refyearset_combinations(_panels integer[], _refyearsets integer[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- passing NULL for _panels
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(NULL, ARRAY[2,3,3]);
+ERROR:  fn_api_get_group4panel_refyearset_combinations: Function argument _panels INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_group4panel_refyearset_combinations(integer[],integer[]) line 5 at RAISE
+-- passing NULL for _refyearsets
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], NULL);
+ERROR:  fn_api_get_group4panel_refyearset_combinations: Function argument _refyearsets INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_group4panel_refyearset_combinations(integer[],integer[]) line 9 at RAISE
+-- passing _panels and _refyearsets of unequal length
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2]);
+ERROR:  fn_api_get_group4panel_refyearset_combinations: Lengths of arrays of function arguments _panels INT[] and _refyearsets INT[] do not match!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_group4panel_refyearset_combinations(integer[],integer[]) line 16 at RAISE
+-- passing NULL within _panels
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,NULL,5], ARRAY[2,3,3]);
+ERROR:  fn_api_get_group4panel_refyearset_combinations:: Function argument _panels INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_group4panel_refyearset_combinations(integer[],integer[]) line 21 at RAISE
+-- passing NULL within _refyearsets
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,NULL,3]);
+ERROR:  fn_api_get_1pgroups4regtotal: Function argument _reyearsets INT[] must contain either NULLs only or NOT NULLs only!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_group4panel_refyearset_combinations(integer[],integer[]) line 25 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- existing group No 23
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,5,7], ARRAY[2,3,3]);
+ id |                 label                 | label_en |              description              | description_en 
+----+---------------------------------------+----------+---------------------------------------+----------------
+ 23 | no_of_panels: 3;01-01-2011-12-31-2015 |          | no_of_panels: 3;01-01-2011-12-31-2015 | 
+(1 row)
+
+-- existing group No 10
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[NULL,NULL,NULL]::int[]);
+ id |          label          | label_en |       description       | description_en 
+----+-------------------------+----------+-------------------------+----------------
+ 10 | no_of_panels: 3;{1,2,5} |          | no_of_panels: 3;{1,2,5} | 
+(1 row)
+
+-- non existing group, no records retrieved
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,3,3]);
+ id | label | label_en | description | description_en 
+----+-------+----------+-------------+----------------
+(0 rows)
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_get_panel_refyearset_combinations4groups(_panel_refyearset_groups INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- passing NULL for _panel_refyearset_groups
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(NULL);
+ERROR:  fn_api_get_panel_refyearset_combinations4groups: Function argument __panel_refyearset_groups INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_combinations4groups(integer[]) line 5 at RAISE
+-- passing an _panel_refyearset_groups containing NULL
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[23, 10, NULL]);
+ERROR:  fn_api_get_panel_refyearset_combinations4groups:: Function argument _panel_refyearset_groups INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_combinations4groups(integer[]) line 10 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- group 23
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[23]);
+ panel | reference_year_set 
+-------+--------------------
+     1 |                  2
+     5 |                  3
+     7 |                  3
+(3 rows)
+
+-- group 10 (no reference year sets)
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[10]);
+ panel | reference_year_set 
+-------+--------------------
+     1 |                   
+     2 |                   
+     5 |                   
+(3 rows)
+
+-- group 20
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20]);
+ panel | reference_year_set 
+-------+--------------------
+     1 |                  2
+     5 |                  3
+(2 rows)
+
+-- groups 20 and 23, note combination 1 (panel) and 2 (refyearset) included only once in the function output
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20,23]);
+ panel | reference_year_set 
+-------+--------------------
+     1 |                  2
+     5 |                  3
+     7 |                  3
+(3 rows)
+
+-- non-existing group, no records
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20]);
+ panel | reference_year_set 
+-------+--------------------
+(0 rows)
+
+ -- combination of non-existing and existing group, records of the existing returned
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20, 23]);
+ panel | reference_year_set 
+-------+--------------------
+     1 |                  2
+     5 |                  3
+     7 |                  3
+(3 rows)
 
