@@ -19,6 +19,7 @@ tests of API functions for the GUI congiguration of regression estimates
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 -- tests for function nfiesta.fn_api_get_1pgroups4regtotal(INT, INT[], INT[])
 -------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _estimation_period argument
 SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
 
@@ -42,7 +43,7 @@ SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50
 -- belongs to another collection but the same stratum
 SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
 
--- tests on valid input
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- cells of one stratum three variables, complete group
 SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
 
@@ -51,3 +52,61 @@ SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50
 
 -- cells of one stratum, one variable without configuration, no group given (NULL)
 SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[-1]);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_get_group4panel_refyearset_combinations(_panels integer[], _refyearsets integer[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- passing NULL for _panels
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(NULL, ARRAY[2,3,3]);
+
+-- passing NULL for _refyearsets
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], NULL);
+
+-- passing _panels and _refyearsets of unequal length
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2]);
+
+-- pasisng NULL within _panels
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,NULL,5], ARRAY[2,3,3]);
+
+-- pasisng NULL within _refyearsets
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,NULL,3]);
+
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- existing group No 13
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,5,7], ARRAY[2,3,3]);
+
+-- existing group No 10
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[NULL,NULL,NULL]::int[]);
+
+-- non existing group, no records retrieved
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,3,3]);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_get_panel_refyearset_combinations4groups(_panel_refyearset_groups INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- passing NULL for _panel_refyearset_groups
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(NULL);
+
+-- passing an _panel_refyearset_groups containing NULL
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[23, 10, NULL]);
+
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- group 23
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[23]);
+
+-- group 10 (no reference year sets)
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[10]);
+
+-- group 20
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20]);
+
+-- groups 20 and 23, note combination 1 (panel) and 2 (refyearset) included only once in the function output
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20,23]);
+
+-- non-existing group, no records
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20]);
+
+ -- combination of non-existing and existing group, records of the existing returned
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20, 23]);
