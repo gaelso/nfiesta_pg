@@ -29,18 +29,6 @@ SET label = left(description, 200)::VARCHAR(200);
 UPDATE nfiesta.t_model
 SET label_en = label;
 
-ALTER TABLE nfiesta.t_model 
-ALTER COLUMN label SET NOT NULL;
-
-ALTER TABLE nfiesta.t_model 
-ALTER COLUMN label_en SET NOT NULL;
-
-ALTER TABLE nfiesta.t_model 
-ALTER COLUMN description SET NOT NULL;
-
-ALTER TABLE nfiesta.t_model 
-ALTER COLUMN description_en SET NOT NULL;
-
 -- improve structure of f_a_param_area
 ALTER TABLE nfiesta.f_a_param_area 
 ADD COLUMN label VARCHAR(200);
@@ -66,18 +54,6 @@ SET description = param_area_code;
 UPDATE nfiesta.f_a_param_area 
 SET description_en = param_area_code;
 
-ALTER TABLE nfiesta.f_a_param_area 
-ALTER COLUMN label SET NOT NULL;
-
-ALTER TABLE nfiesta.f_a_param_area 
-ALTER COLUMN label_en SET NOT NULL;
-
-ALTER TABLE nfiesta.f_a_param_area 
-ALTER COLUMN description SET NOT NULL;
-
-ALTER TABLE nfiesta.f_a_param_area 
-ALTER COLUMN description_en SET NOT NULL;
-
 -- improve structure of c_param_area_type
 ALTER TABLE nfiesta.c_param_area_type 
 ALTER COLUMN label TYPE VARCHAR(200);
@@ -90,18 +66,6 @@ SET label_en = label;
 
 UPDATE nfiesta.c_param_area_type 
 SET description_en = description;
-
-ALTER TABLE nfiesta.c_param_area_type 
-ALTER COLUMN label SET NOT NULL;
-
-ALTER TABLE nfiesta.c_param_area_type 
-ALTER COLUMN label_en SET NOT NULL;
-
-ALTER TABLE nfiesta.c_param_area_type 
-ALTER COLUMN description SET NOT NULL;
-
-ALTER TABLE nfiesta.c_param_area_type 
-ALTER COLUMN description_en SET NOT NULL;
 
 -- <function name="fn_api_get_wmodels_sigma_paramtypes" schema="extschema" src="functions/extschema/configuration/fn_api_get_wmodels_sigma_paramtypes.sql">
 -- Copyright 2017, 2024 ÚHÚL
