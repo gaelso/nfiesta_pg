@@ -79,7 +79,7 @@ PARALLEL SAFE;
 COMMENT ON FUNCTION @extschema@.fn_api_get_group4panel_refyearset_combinations(integer[],integer[]) IS 
 'The function returns the group of panel and reference year sets corresponding  '
 'to the input arrays. If there is no such group, the function returns no records. '
-'It also finds groups with no reference yearsets attached (NULLs in the '
+'It also finds groups with no reference-year sets attached (NULLs in the '
 'function argument _refyearsets) that are used for auxiliary configurations '
 'within t_aux_conf. If the input argument _refyearsets contains only NULLs, it '
 'must be explicitly cast to ::int[] within the function call.';

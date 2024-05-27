@@ -49,8 +49,8 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT) IS 
 'For each of the function arguments (label, label_en, description, description_en) the function checks '
-'wherher a record with identical value of the argument exists in the codelis of groups of panel and '
-'reference-year combinations. The function returns four Booleans. The TRUE value idicate that a group '
+'whether a record with identical value of the argument exists in the codelis of groups of panel and '
+'reference-year combinations. The function returns four Booleans. The TRUE value indicate that a group '
 'with the same value of the respective argument was found, otherwise FALSE is returned.';
 
 /*

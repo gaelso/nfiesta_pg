@@ -123,10 +123,10 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION  @extschema@.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[]) IS 
 'For the input arrays of panels and estimation cells the function returns '
-'a table with alternative combinations of working model, sigma and paramtrisation '
+'a table with alternative combinations of working model, sigma and parameterisation '
 'area type for which the regression estimates of total can be configured. Each ' 
 'record in the output table corresponds to a set of existing records in the table ' 
-'t_aux_conf.' ;
+'nfiesta.t_aux_conf.' ;
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------
