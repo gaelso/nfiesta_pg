@@ -11,60 +11,60 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 
 -- improve structure of t_model
-ALTER TABLE nfiesta.t_model 
+ALTER TABLE @extschema@.t_model 
 ADD COLUMN description_en TEXT;
 
-ALTER TABLE nfiesta.t_model 
+ALTER TABLE @extschema@.t_model 
 ADD COLUMN label VARCHAR(200);
 
-ALTER TABLE nfiesta.t_model 
+ALTER TABLE @extschema@.t_model 
 ADD COLUMN label_en VARCHAR(200);
 
-UPDATE nfiesta.t_model
+UPDATE @extschema@.t_model
 SET description_en = description;
 
-UPDATE nfiesta.t_model
+UPDATE @extschema@.t_model
 SET label = left(description, 200)::VARCHAR(200);
 
-UPDATE nfiesta.t_model
+UPDATE @extschema@.t_model
 SET label_en = label;
 
 -- improve structure of f_a_param_area
-ALTER TABLE nfiesta.f_a_param_area 
+ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN label VARCHAR(200);
 
-ALTER TABLE nfiesta.f_a_param_area 
+ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN label_en VARCHAR(200);
 
-ALTER TABLE nfiesta.f_a_param_area 
+ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN description TEXT;
 
-ALTER TABLE nfiesta.f_a_param_area 
+ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN description_en TEXT;
 
-UPDATE nfiesta.f_a_param_area 
+UPDATE @extschema@.f_a_param_area 
 SET label = param_area_code;
 
-UPDATE nfiesta.f_a_param_area 
+UPDATE @extschema@.f_a_param_area 
 SET label_en = param_area_code;
 
-UPDATE nfiesta.f_a_param_area 
+UPDATE @extschema@.f_a_param_area 
 SET description = param_area_code;
 
-UPDATE nfiesta.f_a_param_area 
+UPDATE @extschema@.f_a_param_area 
 SET description_en = param_area_code;
 
 -- improve structure of c_param_area_type
-ALTER TABLE nfiesta.c_param_area_type 
+ALTER TABLE @extschema@.c_param_area_type 
 ALTER COLUMN label TYPE VARCHAR(200);
 
-ALTER TABLE nfiesta.c_param_area_type 
+ALTER TABLE @extschema@.c_param_area_type 
 ALTER COLUMN label_en TYPE VARCHAR(200);
 
-UPDATE nfiesta.c_param_area_type 
+UPDATE @extschema@.c_param_area_type 
 SET label_en = label;
 
-UPDATE nfiesta.c_param_area_type 
+UPDATE @extschema@.c_param_area_type 
 SET description_en = description;
 
 -- <function name="fn_api_get_wmodels_sigma_paramtypes" schema="extschema" src="functions/extschema/configuration/fn_api_get_wmodels_sigma_paramtypes.sql">
@@ -101,9 +101,6 @@ RETURNS TABLE(
 )
 AS
 $function$
-DECLARE
-_number_of_strata_combinations_within_estimation_cells INT;
-
 BEGIN
 
 -- testing input parameters if not NULL
@@ -193,10 +190,10 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION  @extschema@.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[]) IS 
 'For the input arrays of panels and estimation cells the function returns '
-'a table with alternative combinations of working model, sigma and paramtrisation '
+'a table with alternative combinations of working model, sigma and parameterisation '
 'area type for which the regression estimates of total can be configured. Each ' 
 'record in the output table corresponds to a set of existing records in the table ' 
-'t_aux_conf.' ;
+'nfiesta.t_aux_conf.' ;
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -301,8 +298,8 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT) IS 
 'For each of the function arguments (label, label_en, description, description_en) the function checks '
-'wherher a record with identical value of the argument exists in the codelis of groups of panel and '
-'reference-year combinations. The function returns four Booleans. The TRUE value idicate that a group '
+'whether a record with identical value of the argument exists in the codelis of groups of panel and '
+'reference-year combinations. The function returns four Booleans. The TRUE value indicate that a group '
 'with the same value of the respective argument was found, otherwise FALSE is returned.';
 
 /*
