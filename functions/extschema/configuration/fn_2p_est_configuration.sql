@@ -1,5 +1,4 @@
---
--- Copyright 2017, 2022 ÚHÚL
+-- Copyright 2017, 2024 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -185,7 +184,7 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 -- insert into table t_total_estimate_conf
 INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, variable, phase_estimate_type, force_synthetic, aux_conf, panel_refyearset_group)
 VALUES
-	($1, $2, concat('2p;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $4, 2, $6, $5, _panel_refyearset_group)
+	($1, $2, concat('GREG-map;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $4, 2, $6, $5, _panel_refyearset_group)
 ON CONFLICT (estimation_cell, estimation_period, variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0), panel_refyearset_group)
 DO NOTHING
 RETURNING id

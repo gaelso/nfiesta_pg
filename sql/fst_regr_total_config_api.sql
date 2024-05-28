@@ -170,7 +170,7 @@ SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,5
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 -- tests for function nfiesta.fn_api_save_panel_refyearset_group(_panels INT[], _refyearsets INT[], _label VARCHAR(200), _description TEXT, 
---	_label_en VARCHAR(200), _description_en TEXT
+--	_label_en VARCHAR(200), _description_en TEXT)
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _panels argument
@@ -212,3 +212,51 @@ SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[2,3
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,7], ARRAY[2,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_save_greg_map_total_config(_estimation_period INT, _estimation_cell INT, _variable INT,  
+--	_panel_refyearset_group INT, _working_model INT, _sigma BOOLEAN, _param_area_type INT, _force_synthetic BOOLEAN)
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- test NULL for _estimation_period argument
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(NULL,55,1,19,1,FALSE,3,FALSE);
+
+-- test NULL for _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,NULL,1,19,1,FALSE,3,FALSE);
+
+-- test NULL for _variable argument
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,NULL,19,1,FALSE,3,FALSE);
+
+-- test NULL for _panel_refyearset_group argument
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,NULL,1,FALSE,3,FALSE);
+
+-- test NULL for _working_model argument
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,NULL,FALSE,3,FALSE);
+
+-- test NULL for _sigma argument
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,NULL,3,FALSE);
+
+-- test NULL for _param_area_type argument
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,NULL,FALSE);
+
+-- test NULL for _force_synthetic argument
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,3,NULL);
+
+-- test for an invalid group of panel and reference-year set combinations - no panels  found
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,-1,1,FALSE,3,FALSE);
+
+-- test for a group of panel and reference-year set combinations that has no equivaent in t_aux_conf (with no reference year sets attached)
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,33,1,FALSE,3,FALSE);
+
+-- test for a parametrisation area not matching the estimation cell
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,2,FALSE);
+
+-- test for missing aux configuration - no one has sigma TRUE
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,TRUE,3,FALSE);
+
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- save a configuration with force_synthetic = FALSE  
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,3,FALSE);
+
+-- save a configuration with force_synthetic = TRUE  
+SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,3,TRUE);

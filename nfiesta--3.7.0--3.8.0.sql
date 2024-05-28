@@ -11,60 +11,60 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 
 -- improve structure of t_model
-ALTER TABLE nfiesta.t_model 
+ALTER TABLE @extschema@.t_model 
 ADD COLUMN description_en TEXT;
 
-ALTER TABLE nfiesta.t_model 
+ALTER TABLE @extschema@.t_model 
 ADD COLUMN label VARCHAR(200);
 
-ALTER TABLE nfiesta.t_model 
+ALTER TABLE @extschema@.t_model 
 ADD COLUMN label_en VARCHAR(200);
 
-UPDATE nfiesta.t_model
+UPDATE @extschema@.t_model
 SET description_en = description;
 
-UPDATE nfiesta.t_model
+UPDATE @extschema@.t_model
 SET label = left(description, 200)::VARCHAR(200);
 
-UPDATE nfiesta.t_model
+UPDATE @extschema@.t_model
 SET label_en = label;
 
 -- improve structure of f_a_param_area
-ALTER TABLE nfiesta.f_a_param_area 
+ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN label VARCHAR(200);
 
-ALTER TABLE nfiesta.f_a_param_area 
+ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN label_en VARCHAR(200);
 
-ALTER TABLE nfiesta.f_a_param_area 
+ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN description TEXT;
 
-ALTER TABLE nfiesta.f_a_param_area 
+ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN description_en TEXT;
 
-UPDATE nfiesta.f_a_param_area 
+UPDATE @extschema@.f_a_param_area 
 SET label = param_area_code;
 
-UPDATE nfiesta.f_a_param_area 
+UPDATE @extschema@.f_a_param_area 
 SET label_en = param_area_code;
 
-UPDATE nfiesta.f_a_param_area 
+UPDATE @extschema@.f_a_param_area 
 SET description = param_area_code;
 
-UPDATE nfiesta.f_a_param_area 
+UPDATE @extschema@.f_a_param_area 
 SET description_en = param_area_code;
 
 -- improve structure of c_param_area_type
-ALTER TABLE nfiesta.c_param_area_type 
+ALTER TABLE @extschema@.c_param_area_type 
 ALTER COLUMN label TYPE VARCHAR(200);
 
-ALTER TABLE nfiesta.c_param_area_type 
+ALTER TABLE @extschema@.c_param_area_type 
 ALTER COLUMN label_en TYPE VARCHAR(200);
 
-UPDATE nfiesta.c_param_area_type 
+UPDATE @extschema@.c_param_area_type 
 SET label_en = label;
 
-UPDATE nfiesta.c_param_area_type 
+UPDATE @extschema@.c_param_area_type 
 SET description_en = description;
 
 -- <function name="fn_api_get_wmodels_sigma_paramtypes" schema="extschema" src="functions/extschema/configuration/fn_api_get_wmodels_sigma_paramtypes.sql">
