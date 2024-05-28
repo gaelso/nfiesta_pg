@@ -31,9 +31,6 @@ RETURNS TABLE(
 )
 AS
 $function$
-DECLARE
-_number_of_strata_combinations_within_estimation_cells INT;
-
 BEGIN
 
 -- testing input parameters if not NULL

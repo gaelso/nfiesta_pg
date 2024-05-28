@@ -44,8 +44,6 @@ RETURNS TABLE(
 	complete_group BOOLEAN)
 AS
 $function$
-DECLARE
-
 BEGIN
 
 -- testing input arguments if not NULL
