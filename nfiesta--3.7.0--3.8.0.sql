@@ -101,9 +101,6 @@ RETURNS TABLE(
 )
 AS
 $function$
-DECLARE
-_number_of_strata_combinations_within_estimation_cells INT;
-
 BEGIN
 
 -- testing input parameters if not NULL
@@ -193,10 +190,10 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION  @extschema@.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[]) IS 
 'For the input arrays of panels and estimation cells the function returns '
-'a table with alternative combinations of working model, sigma and paramtrisation '
+'a table with alternative combinations of working model, sigma and parameterisation '
 'area type for which the regression estimates of total can be configured. Each ' 
 'record in the output table corresponds to a set of existing records in the table ' 
-'t_aux_conf.' ;
+'nfiesta.t_aux_conf.' ;
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -301,8 +298,8 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT) IS 
 'For each of the function arguments (label, label_en, description, description_en) the function checks '
-'wherher a record with identical value of the argument exists in the codelis of groups of panel and '
-'reference-year combinations. The function returns four Booleans. The TRUE value idicate that a group '
+'whether a record with identical value of the argument exists in the codelis of groups of panel and '
+'reference-year combinations. The function returns four Booleans. The TRUE value indicate that a group '
 'with the same value of the respective argument was found, otherwise FALSE is returned.';
 
 /*

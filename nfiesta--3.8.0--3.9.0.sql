@@ -102,7 +102,7 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION  @extschema@.fn_api_save_panel_refyearset_group(INT[], INT[], VARCHAR(200), TEXT, VARCHAR(200), TEXT) IS 
-'This is a wraper API function. Unlike the internally called fn_save_panel_refyearset_group '
+'This is a wrapper API function. Unlike the internally called fn_save_panel_refyearset_group '
 'this API has no defaults. More specifically, labels and descriptions must always be provided.';
 
 /* tests
@@ -548,7 +548,7 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION  @extschema@.fn_api_save_greg_map_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN) IS 
-'This is a wraper API function saving the configuration of GREG estimates of total that use auxiliary data in the form of maps.';
+'This is a wrapper API function saving the configuration of GREG estimates of total that use auxiliary data in the form of maps.';
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------

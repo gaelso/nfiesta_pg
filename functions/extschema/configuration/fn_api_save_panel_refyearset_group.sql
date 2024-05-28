@@ -63,7 +63,7 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION  @extschema@.fn_api_save_panel_refyearset_group(INT[], INT[], VARCHAR(200), TEXT, VARCHAR(200), TEXT) IS 
-'This is a wraper API function. Unlike the internally called fn_save_panel_refyearset_group '
+'This is a wrapper API function. Unlike the internally called fn_save_panel_refyearset_group '
 'this API has no defaults. More specifically, labels and descriptions must always be provided.';
 
 /* tests

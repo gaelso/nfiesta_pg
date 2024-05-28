@@ -148,10 +148,9 @@ SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[1,44,45,46,47,4
 
 -- test if estimation cells belong to one and the only combination of sampling strata (typically to one sampling strata only)
 -- the cells of valid input belong to one stratum only, but here we add cell No 59 which intersects one more stratum
-SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,59,62], ARRAY[1,2,3])
+SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,59,62], ARRAY[1,2,3]);
 
 -- test on valid input
 SELECT * FROM @extschema@.fn_api_find_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3])
 */
-
 -- </function>
