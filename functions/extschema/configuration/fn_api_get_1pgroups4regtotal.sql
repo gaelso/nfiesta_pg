@@ -91,7 +91,7 @@ WITH w_reg2conf AS MATERIALIZED (
 SELECT 
 	t1.*,
 	t2.*,
-	count(*) OVER (PARTITION BY t1.estimation_period_reg, t1.stratum_reg) AS no_of_desired_reg_estimates,
+	(SELECT count(*) FROM w_reg2conf) AS no_of_desired_reg_estimates,
 	count(*) FILTER (WHERE t2.panel_refyearset_group IS NOT NULL) OVER (PARTITION BY t1.estimation_period_reg, t1.stratum_reg, t2.panel_refyearset_group) AS no_configured_1pestimates_per_group
 FROM 
 	w_reg2conf AS t1
