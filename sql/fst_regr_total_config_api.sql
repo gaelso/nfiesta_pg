@@ -164,6 +164,36 @@ SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL
 SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[1,55,56,60,61,67,68,69,70,75,76,77,83]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- update label, label_en and description en in the test data for table nfiesta.t_model
+UPDATE nfiesta.t_model
+SET description_en = description;
+
+UPDATE nfiesta.t_model
+SET label = left(description, 200)::VARCHAR(200);
+
+UPDATE nfiesta.t_model
+SET label_en = label;
+
+-- update label_en and description en in the test data for table nfiesta.c_param_area_type
+UPDATE nfiesta.c_param_area_type 
+SET label_en = label;
+
+UPDATE nfiesta.c_param_area_type 
+SET description_en = description;
+
+-- update label, label_en, description and description en in the test data for table nfiesta.f_a_param_area
+UPDATE nfiesta.f_a_param_area 
+SET label = param_area_code;
+
+UPDATE nfiesta.f_a_param_area 
+SET label_en = param_area_code;
+
+UPDATE nfiesta.f_a_param_area 
+SET description = param_area_code;
+
+UPDATE nfiesta.f_a_param_area 
+SET description_en = param_area_code;
+
 -- three alternative model, sigma and param type combinations found, only one allows for configuration of regression estimates for all cell 
 -- provided as input to the function
 SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,56,60,61,67,68,69,70,75,76,77,83]);
