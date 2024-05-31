@@ -20,15 +20,6 @@ ADD COLUMN label VARCHAR(200);
 ALTER TABLE @extschema@.t_model 
 ADD COLUMN label_en VARCHAR(200);
 
-UPDATE @extschema@.t_model
-SET description_en = description;
-
-UPDATE @extschema@.t_model
-SET label = left(description, 200)::VARCHAR(200);
-
-UPDATE @extschema@.t_model
-SET label_en = label;
-
 -- improve structure of f_a_param_area
 ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN label VARCHAR(200);
@@ -42,30 +33,12 @@ ADD COLUMN description TEXT;
 ALTER TABLE @extschema@.f_a_param_area 
 ADD COLUMN description_en TEXT;
 
-UPDATE @extschema@.f_a_param_area 
-SET label = param_area_code;
-
-UPDATE @extschema@.f_a_param_area 
-SET label_en = param_area_code;
-
-UPDATE @extschema@.f_a_param_area 
-SET description = param_area_code;
-
-UPDATE @extschema@.f_a_param_area 
-SET description_en = param_area_code;
-
 -- improve structure of c_param_area_type
 ALTER TABLE @extschema@.c_param_area_type 
 ALTER COLUMN label TYPE VARCHAR(200);
 
 ALTER TABLE @extschema@.c_param_area_type 
 ALTER COLUMN label_en TYPE VARCHAR(200);
-
-UPDATE @extschema@.c_param_area_type 
-SET label_en = label;
-
-UPDATE @extschema@.c_param_area_type 
-SET description_en = description;
 
 -- <function name="fn_api_get_wmodels_sigma_paramtypes" schema="extschema" src="functions/extschema/configuration/fn_api_get_wmodels_sigma_paramtypes.sql">
 -- Copyright 2017, 2024 ÚHÚL
