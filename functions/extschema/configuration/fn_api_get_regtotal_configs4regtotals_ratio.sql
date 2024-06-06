@@ -11,19 +11,35 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(INT, ARRAY[INT], ARRAY[INT])
--- DROP FUNCTION nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(INT, INT[], INT[]);
+-- Function: nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(INT, INT[], INT[], INT[])
+-- DROP FUNCTION nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(INT, INT[], INT[], INT[]);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom[])
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
 RETURNS TABLE(
- 	total_estiamate_conf_nominator INT,
- 	total_estimate_conf_denominator INT,
-	panel_refyearset_group_id INT, 
-	panel_refyearset_group_label VARCHAR(200),
-	panel_refyearset_group_label_en VARCHAR(200),
-	panel_refyearset_group_description TEXT,
-	panel_refyearset_group_description_en TEXT
-	
+ 			panel_refyearset_group_id INT,
+			panel_refyearset_group_label VARCHAR(200),  
+			panel_refyearset_group_label_en VARCHAR(200),
+			panel_refyearset_group_description TEXT,
+			panel_refyearset_group_description_en TEXT,
+			force_synthetic BOOLEAN,
+			nominator_model_id INT, 
+			nominator_model_label VARCHAR(200),
+			nominator_model_label_en VARCHAR(200),
+			nominator_model_description TEXT,
+			nominator_model_description_en TEXT,
+			nominator_model_sigma BOOLEAN,
+			denominator_model_id INT, 
+			denominator_model_label VARCHAR(200),
+			denominator_model_label_en VARCHAR(200),
+			denominator_model_description TEXT,
+			denominator_model_description_en TEXT,
+			denominator_model_sigma BOOLEAN,
+			param_area_type_id INT,
+			param_area_type_label VARCHAR(200),
+			param_area_type_label_en VARCHAR(200),
+			param_area_type_description TEXT,
+			param_area_type_description_en TEXT,
+			all_estimates_configurable BOOLEAN
 	)
 AS
 $function$
@@ -38,8 +54,12 @@ IF _estimation_cells IS NULL THEN
 	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _estimation_cells INT[] must not be NULL!';
 END IF;
 
-IF _variables IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables INT[] must not be NULL!';
+IF _variables_nom IS NULL THEN
+	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_nom INT[] must not be NULL!';
+END IF;
+
+IF _variables_denom IS NULL THEN
+	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_denom INT[] must not be NULL!';
 END IF;
 
 -- checking input arrays if they do not contain NULL
@@ -47,8 +67,12 @@ IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
 END IF;
 
-IF (SELECT array_position(_variables, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables INT[] must not be an array containing NULL!';
+IF (SELECT array_position(_variables_nom, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
+END IF;
+
+IF (SELECT array_position(_variables_denom, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_denom INT[] must not be an array containing NULL!';
 END IF;
 
 -- checking one cell collection within input argument _estimation_cells 
@@ -56,104 +80,188 @@ IF (SELECT count(DISTINCT estimation_cell_collection) FROM nfiesta.c_estimation_
 	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!';
 END IF;
 
-RETURN QUERY EXECUTE 
+-- checking input arrays if they do not contain NULL
+IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
+END IF; 
 
-WITH w_vars AS MATERIALIZED (
-	SELECT 
-		vnom.vid AS variable_nominator, 
-		vdenom.vid AS variable_denominator
+IF (SELECT array_position(_variables_nom, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
+END IF; 
+
+IF (SELECT array_position(_variables_denom, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_denom INT[] must not be an array containing NULL!';
+END IF; 
+
+-- check equality of lengths of _variables_nom and _variables_denom
+IF (SELECT array_length(_variables_nom, 1) != array_length(_variables_denom, 1)) THEN
+	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function arguments _variables_nom INT[] and _variables_denom INT[] must be arrays of the same lengths!';
+END IF; 
+
+RETURN QUERY EXECUTE '
+	WITH w_vars AS MATERIALIZED ( -- combinations of variables in nominator and denominator
+		SELECT 
+			vnom.vid AS variable_nominator, 
+			vdenom.vid AS variable_denominator
+		FROM 
+			unnest($3) WITH ORDINALITY vnom (vid,ord) 
+		FULL JOIN 
+			unnest($4) WITH ORDINALITY vdenom (vid, ord) 
+		ON vnom.ord = vdenom.ord
+	), w_greg_map_totals_conf AS MATERIALIZED (
+		SELECT 
+			t1.id AS total_estimate_conf_nominator,
+			t2.id AS total_estimate_conf_denominator,
+			t1.estimation_period,
+			t1.estimation_cell,
+			t1.panel_refyearset_group,
+			t10.label AS panel_refyearset_group_label,
+			t10.label_en AS panel_refyearset_group_label_en,
+			t10.description AS panel_refyearset_group_description,
+			t10.description_en AS panel_refyearset_group_description_en,
+			t1.force_synthetic,
+			t1.variable AS nominator_variable,
+			t2.variable AS denominator_variable,
+			t6.gid AS param_area,
+			t6.label AS param_area_label,
+			t7.id AS param_area_type,
+			t7.label AS param_area_type_label,
+			t7.label_en AS param_area_type_label_en,
+			t7.description AS param_area_type_description,
+			t7.description_en AS param_area_type_description_en,
+			t8.id AS nominator_model,
+			t8.label AS nominator_model_label,
+			t8.label_en AS nominator_model_label_en,
+			t8.description AS nominator_model_description,
+			t8.description_en AS nominator_model_description_en,
+			t4.sigma AS nominator_model_sigma,
+			t9.id AS denominator_model,
+			t9.label AS denominator_model_label,
+			t9.label_en AS denominator_model_label_en,
+			t9.description AS denominator_model_description,
+			t9.description_en AS denominator_model_description_en,
+			t5.sigma AS denominator_model_sigma,
+			count(*) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS n_configuarations,
+			count(*) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) = array_length($2,1) * array_length($3,1) AS all_estimates_configurable
+		FROM
+			nfiesta.t_total_estimate_conf AS t1
+		INNER JOIN
+			nfiesta.t_total_estimate_conf AS t2
+		ON 
+			t1.estimation_period = $1 AND t2.estimation_period = $1  AND
+			ARRAY[t1.estimation_cell] <@ $2 AND
+			ARRAY[t2.estimation_cell] <@ $2 AND
+			ARRAY[t1.variable] <@ $3 AND
+			ARRAY[t2.variable] <@ $4 AND
+			t1.phase_estimate_type = 2 AND t2.phase_estimate_type = 2 AND
+			t1.estimation_cell = t2.estimation_cell AND 
+			t1.panel_refyearset_group = t2.panel_refyearset_group AND
+			t1.force_synthetic = t2.force_synthetic
+		INNER JOIN 
+			w_vars AS t3
+		ON 
+			t1.variable = t3.variable_nominator AND
+			t2.variable = t3.variable_denominator
+		INNER JOIN 
+			nfiesta.t_aux_conf AS t4 
+			ON t1.aux_conf = t4.id
+		INNER JOIN 
+			nfiesta.t_aux_conf AS t5
+			ON t2.aux_conf = t5.id AND t4.param_area = t5.param_area 
+		INNER JOIN 
+			nfiesta.f_a_param_area AS t6
+			ON t4.param_area = t6.gid
+		INNER JOIN 
+			nfiesta.c_param_area_type AS t7
+			ON t6.param_area_type = t7.id
+		INNER JOIN 
+			nfiesta.t_model AS t8 
+			ON t4.model = t8.id
+		INNER JOIN 
+			nfiesta.t_model AS t9
+			ON t5.model = t9.id
+		 INNER JOIN 
+		 nfiesta.c_panel_refyearset_group AS t10
+		 ON t1.panel_refyearset_group = t10.id
+	)
+	SELECT DISTINCT 
+			panel_refyearset_group AS panel_refyearset_group_id,
+			panel_refyearset_group_label,  
+			panel_refyearset_group_label_en,
+			panel_refyearset_group_description,
+			panel_refyearset_group_description_en,
+			force_synthetic,
+			nominator_model AS nominator_model_id, 
+			nominator_model_label,
+			nominator_model_label_en,
+			nominator_model_description,
+			nominator_model_description_en,
+			nominator_model_sigma,
+			denominator_model AS denominator_model_id, 
+			denominator_model_label,
+			denominator_model_label_en,
+			denominator_model_description,
+			denominator_model_description_en,
+			denominator_model_sigma,
+			param_area_type AS param_area_type_id,
+			param_area_type_label,
+			param_area_type_label_en,
+			param_area_type_description,
+			param_area_type_description_en,
+			all_estimates_configurable
 	FROM 
-		unnest(ARRAY[1,2,3]) WITH ORDINALITY vnom (vid,ord) 
-	FULL JOIN 
-		unnest(ARRAY[3,3,3]) WITH ORDINALITY vdenom (vid, ord) 
-	ON vnom.ord = vdenom.ord
-)
-SELECT 
-	
-FROM
-	nfiesta.t_total_estimate_conf AS t1
-INNER JOIN
-	nfiesta.t_total_estimate_conf AS t2
-ON 
-	t1.estimation_cell = t2.estimation_cell AND 
-	t1.panel_refyearset_group = t2.panel_refyearset_group AND 
-	t1.phase_estimate_type = 2 AND 
-	t2.phase_estimate_type = 2 AND 
-	t1.force_synthetic = t2.force_synthetic
-INNER JOIN 
-	w_vars AS t3
-ON 
-	t1.variable = t3.variable_nominator AND 
-	t2.variable = t3.variable_denominator
-INNER JOIN 
-	nfiesta.t_aux_conf AS t4 
-	ON t1.aux_conf = t4.id
-INNER JOIN 
-	nfiesta.t_aux_conf AS t5
-	ON t2.aux_conf = t5.id
-INNER JOIN 
-	nfiesta.f_a_param_area AS t6
-	ON t4.param_area = t6.gid
-INNER JOIN 
-	nfiesta.f_a_param_area AS t7
-	ON t5.param_area = t7.gid
-WHERE 
-	ARRAY[t1.estimation_cell] <@ ARRAY[100] AND 
-	t1.estimation_period = 1 AND 
-	t6.gid = t7.gid -- for identical cells, assuming the same param area type, also the prama areas must match
-)
-	
-
-
-
-
-
-
-
-USING _estimation_period, _estimation_cells, _variables;
+		 w_greg_map_totals_conf' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION  nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(INT, INT[], INT[]) IS 
-'Function returns list of strata and panel refyearset groups with a Bollean '
-'indicator saying whether 1p configurations using the group correspond to all '
-'desired regression estimates, i.e. considering a subset of cells for estimation ' 
-'intersecting (not just touching) the stratum and considering the desired list of '
-'variables.';
+COMMENT ON FUNCTION  nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(INT, INT[], INT[], INT[]) IS 
+'For input estimation period, estimation cells, nominator and denominator variables '
+'the function returns comnbinations of panel-refyearset group, force synthetic model '
+'used for GREG-map total of the nominator and denominator model, and parametrisation '
+'area type, for which GREG-map estimates of total are configured, so a GREG-map ratio '
+'of these can be configured as well. The parameter all_estimates_configurable is set '
+'to TRUE if GREG-map ratio can be configured for all input combinations of estimation '
+'cell, nominator and denominator variable.';
 
 /* tests
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(NULL, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
 
 -- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, NULL, ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- test NULL for _variables argument
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], NULL);
+-- test NULL for _variables_nom argument
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[100], NULL, ARRAY[3,3,3]);
+
+-- test NULL for _variables_denom argument
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[100], ARRAY[1,2,3], NULL);
 
 -- test for NULL as an element of _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[44,45,46,47,NULL,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[NULL], ARRAY[1,2,3]);
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- test for NULL as an element of _variables argument
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL,2,NULL]);
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]);
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]::int[]);
+-- test for NULL as an element of _variables_nom argument
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3]);
+
+-- test for NULL as an element of _variables_denom argument
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,NULL]);
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[100], ARRAY[1,2,3]::int[], ARRAY[NULL]::int[]);
 
 -- test if estimation cells belong to one estimation cell collection (adding 1 to the valid array _estimation_cells, 1 
 -- belongs to another collection but the same stratum
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- tests on valid input
--- cells of one stratum three variables, complete group
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+-- test if _variables_nom and _variables_denom have equal lengths
+SELECT FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
 
--- cells of one stratum, one variable without configuration added to three with configuration making the group incomplete
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3,-1]);
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- two complete configs, one force true, the other false, INSPIRE 50x50 km param area type
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- cells of one stratum, one variable without configuration, no group given (NULL)
-SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[-1]);
+-- two complete configs, one force true, the other false, two param area types: INSPIRE 50x50 km and strata set 
+SELECT * FROM nfiesta.fn_api_get_regtotal_configs4regtotals_ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
 */
