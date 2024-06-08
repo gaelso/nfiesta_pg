@@ -95,8 +95,8 @@ BEGIN
 	with
 	w_input as materialized (
 		select attribute, stratum, sweight, ldsity_d as in_vec from w_data
-	), w_check as (
-		select count(*) != 1 as notpossible from (select stratum from w_input group by stratum) as t
+	), w_check_strata as (
+		select count(*) != 1 as more_strata from (select stratum from w_input group by stratum) as t
 	), w_sample_mean as (
 		select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
 	), w_res_pow_2 as (
@@ -109,20 +109,22 @@ BEGIN
 		select attribute, power(n, 0.5) * (res_3 / power(res_2, 1.5)) as g_one from w_sample_mean
 			inner join w_res_pow_2 using (attribute) inner join w_res_pow_3 using (attribute) group by attribute, n, res_2, res_3
 	), w_g_one_big as (
-		select attribute, n, power(n * (n-1), 0.5) / (n - 2) * g_one as g_one_big from w_sample_mean
+		select attribute, n, case when n > 2 then power(n * (n-1), 0.5) / (n - 2) * g_one else 0 end as g_one_big from w_sample_mean
 			inner join w_g_one using (attribute) group by attribute, n, g_one
 	), w_min_ssize as (
 		select attribute, n, 25 * power(g_one_big, 2) as min_ssize from w_g_one_big group by attribute, n, g_one_big
 	)
 	select
 		attribute,
-		case when notpossible then -3 else
-			case when (res_2 = 0.0) then -1 else
-				(select min_ssize from w_min_ssize)
+		case when (select n from w_sample_mean) <= 2 then -4 else
+			case when more_strata then -3 else
+				case when (res_2 = 0.0) then -1 else
+					(select min_ssize from w_min_ssize)
+				end
 			end
 		end as min_ssize,
 		(select n from w_sample_mean) as act_ssize
-	from w_res_pow_2, w_check
+	from w_res_pow_2, w_check_strata
 )
 select
 	w_est1p.attribute,
@@ -142,5 +144,8 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_total_var(integer) IS 'Function computing total and variance using regression estimate. 
-Negative min_ssize has error code meaning, see https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes for comment.';
+COMMENT ON FUNCTION @extschema@.fn_1p_total_var(integer) IS
+'For the input argument corresponding to the id of single-phase total configuration '
+'the function calculates the single-phase total, its variance and minimum sample size. '
+'Negative mimimum sample size indicates one of the specific situations, see '
+'https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes.';
