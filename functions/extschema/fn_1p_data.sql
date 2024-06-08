@@ -66,7 +66,7 @@ w_ldsity_plot AS MATERIALIZED (
 		coalesce(tdads.value, 0) as ldsity,
 		f_p_plot.geom
 	from @extschema@.t_total_estimate_conf
-	inner join @extschema@.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id
+	inner join @extschema@.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id AND t_total_estimate_conf.id = ' || conf_id || '
 	inner join @extschema@.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
 	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
@@ -88,7 +88,6 @@ w_ldsity_plot AS MATERIALIZED (
 			t_total_estimate_conf.variable = tdads.variable and
 			tdads.is_latest
 		)
-	where t_total_estimate_conf.id = ' || conf_id || '
 )
 , w_ldsity_cluster AS MATERIALIZED (
 	SELECT
@@ -111,7 +110,6 @@ w_ldsity_plot AS MATERIALIZED (
 )
 , w_strata_sum AS MATERIALIZED (
 	select
-		t.conf_id,
 		t_panel.stratum,
 		case when t_cluster_configuration.cluster_design then
 			t_cluster_configuration.frame_area_ha
@@ -120,11 +118,13 @@ w_ldsity_plot AS MATERIALIZED (
 		end as lambda_d_plus,
 		sum(t_panel.cluster_count) as nb_sampling_units,
 		sum(t_panel.sweight_panel_sum) as sweight_strata_sum
-	from sdesign.t_stratum
-	inner join sdesign.t_panel on (t_panel.stratum = t_stratum.id)
-	inner join sdesign.t_cluster_configuration on (t_panel.cluster_configuration = t_cluster_configuration.id)
-	inner join (select distinct conf_id, panel from w_ldsity_plot) as t on (t_panel.id = t.panel)
-	group by conf_id, t_panel.stratum, lambda_d_plus
+	from @extschema@.t_total_estimate_conf
+	inner join @extschema@.t_stratum_in_estimation_cell ON t_stratum_in_estimation_cell.estimation_cell =  t_total_estimate_conf.estimation_cell AND t_total_estimate_conf.id = ' || conf_id || '
+	inner join sdesign.t_stratum ON t_stratum.id =  t_stratum_in_estimation_cell.stratum
+	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
+	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel AND t_panel.stratum = t_stratum_in_estimation_cell.stratum
+	inner join sdesign.t_cluster_configuration ON t_cluster_configuration.id = t_panel.cluster_configuration  
+	group by t_panel.stratum, lambda_d_plus
 )
 , w_1p_data AS MATERIALIZED (
 	select
@@ -150,4 +150,6 @@ $BODY$
   COST 100
   ROWS 100000;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_data(integer) IS 'Function preparing data for regression estimate.';
+COMMENT ON FUNCTION @extschema@.fn_1p_data(integer) IS 
+'For the input argument corresponding to the id of single-phase total configuration '
+'the function prepares data for single-phase total estimator.';
