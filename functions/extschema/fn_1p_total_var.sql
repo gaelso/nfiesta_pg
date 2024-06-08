@@ -144,5 +144,8 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_total_var(integer) IS 'Function computing total and variance using regression estimate. 
-Negative min_ssize has error code meaning, see https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes for comment.';
+COMMENT ON FUNCTION @extschema@.fn_1p_total_var(integer) IS
+'For the input argument corresponding to the id of single-phase total configuration '
+'the function calculates the single-phase total, its variance and minimum sample size. '
+'Negative mimimum sample size indicates one of the specific situations, see '
+'https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes.';

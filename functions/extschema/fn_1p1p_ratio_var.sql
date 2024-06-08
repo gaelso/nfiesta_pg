@@ -240,5 +240,9 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate. 
-Negative min_ssize has error code meaning, see https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes for comment.';
+COMMENT ON FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer) IS 
+'For the input arguments corresponding to the ids of single-phase total configurations '
+'(one for nominator and the other for denominator) of a ratio estimator, the function '
+'calculates the single-phase total, its variance and minimum sample size. Negative mimimum '
+'sample size indicates one of the specific situations, see '
+'https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes.';
