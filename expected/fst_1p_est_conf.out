@@ -28,270 +28,270 @@ WITH w_period AS (
 )
 select nfiesta.fn_est_configuration(estimation_cell, estimation_period, note, target_variable)
 from w_data;
-WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).
-WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).
-WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).
-WARNING:  The intersection of stratas and cell (11029.4 ha) is less than area of whole estimation cell (249979.0 ha).
-WARNING:  The intersection of stratas and cell (45.9 ha) is less than area of whole estimation cell (249957.2 ha).
-WARNING:  The intersection of stratas and cell (45.9 ha) is less than area of whole estimation cell (249957.2 ha).
-WARNING:  The intersection of stratas and cell (45.9 ha) is less than area of whole estimation cell (249957.2 ha).
-WARNING:  The intersection of stratas and cell (45.9 ha) is less than area of whole estimation cell (249957.2 ha).
-WARNING:  The intersection of stratas and cell (15463.8 ha) is less than area of whole estimation cell (250004.2 ha).
-WARNING:  The intersection of stratas and cell (15463.8 ha) is less than area of whole estimation cell (250004.2 ha).
-WARNING:  The intersection of stratas and cell (15463.8 ha) is less than area of whole estimation cell (250004.2 ha).
-WARNING:  The intersection of stratas and cell (15463.8 ha) is less than area of whole estimation cell (250004.2 ha).
-WARNING:  The intersection of stratas and cell (151345.7 ha) is less than area of whole estimation cell (249966.9 ha).
-WARNING:  The intersection of stratas and cell (151345.7 ha) is less than area of whole estimation cell (249966.9 ha).
-WARNING:  The intersection of stratas and cell (151345.7 ha) is less than area of whole estimation cell (249966.9 ha).
-WARNING:  The intersection of stratas and cell (151345.7 ha) is less than area of whole estimation cell (249966.9 ha).
-WARNING:  The intersection of stratas and cell (77415.6 ha) is less than area of whole estimation cell (249955.5 ha).
-WARNING:  The intersection of stratas and cell (77415.6 ha) is less than area of whole estimation cell (249955.5 ha).
-WARNING:  The intersection of stratas and cell (77415.6 ha) is less than area of whole estimation cell (249955.5 ha).
-WARNING:  The intersection of stratas and cell (77415.6 ha) is less than area of whole estimation cell (249955.5 ha).
-WARNING:  The intersection of stratas and cell (87077.6 ha) is less than area of whole estimation cell (249987.9 ha).
-WARNING:  The intersection of stratas and cell (87077.6 ha) is less than area of whole estimation cell (249987.9 ha).
-WARNING:  The intersection of stratas and cell (87077.6 ha) is less than area of whole estimation cell (249987.9 ha).
-WARNING:  The intersection of stratas and cell (87077.6 ha) is less than area of whole estimation cell (249987.9 ha).
-WARNING:  The intersection of stratas and cell (181530.0 ha) is less than area of whole estimation cell (249958.2 ha).
-WARNING:  The intersection of stratas and cell (181530.0 ha) is less than area of whole estimation cell (249958.2 ha).
-WARNING:  The intersection of stratas and cell (181530.0 ha) is less than area of whole estimation cell (249958.2 ha).
-WARNING:  The intersection of stratas and cell (181530.0 ha) is less than area of whole estimation cell (249958.2 ha).
-WARNING:  The intersection of stratas and cell (322.1 ha) is less than area of whole estimation cell (249984.3 ha).
-WARNING:  The intersection of stratas and cell (322.1 ha) is less than area of whole estimation cell (249984.3 ha).
-WARNING:  The intersection of stratas and cell (322.1 ha) is less than area of whole estimation cell (249984.3 ha).
-WARNING:  The intersection of stratas and cell (322.1 ha) is less than area of whole estimation cell (249984.3 ha).
-WARNING:  The intersection of stratas and cell (150213.9 ha) is less than area of whole estimation cell (249975.9 ha).
-WARNING:  The intersection of stratas and cell (150213.9 ha) is less than area of whole estimation cell (249975.9 ha).
-WARNING:  The intersection of stratas and cell (150213.9 ha) is less than area of whole estimation cell (249975.9 ha).
-WARNING:  The intersection of stratas and cell (150213.9 ha) is less than area of whole estimation cell (249975.9 ha).
-WARNING:  The intersection of stratas and cell (37430.6 ha) is less than area of whole estimation cell (250000.5 ha).
-WARNING:  The intersection of stratas and cell (37430.6 ha) is less than area of whole estimation cell (250000.5 ha).
-WARNING:  The intersection of stratas and cell (37430.6 ha) is less than area of whole estimation cell (250000.5 ha).
-WARNING:  The intersection of stratas and cell (37430.6 ha) is less than area of whole estimation cell (250000.5 ha).
-WARNING:  The intersection of stratas and cell (137536.4 ha) is less than area of whole estimation cell (249967.6 ha).
-WARNING:  The intersection of stratas and cell (137536.4 ha) is less than area of whole estimation cell (249967.6 ha).
-WARNING:  The intersection of stratas and cell (137536.4 ha) is less than area of whole estimation cell (249967.6 ha).
-WARNING:  The intersection of stratas and cell (137536.4 ha) is less than area of whole estimation cell (249967.6 ha).
-WARNING:  The intersection of stratas and cell (206846.5 ha) is less than area of whole estimation cell (250018.0 ha).
-WARNING:  The intersection of stratas and cell (206846.5 ha) is less than area of whole estimation cell (250018.0 ha).
-WARNING:  The intersection of stratas and cell (206846.5 ha) is less than area of whole estimation cell (250018.0 ha).
-WARNING:  The intersection of stratas and cell (206846.5 ha) is less than area of whole estimation cell (250018.0 ha).
-WARNING:  The intersection of stratas and cell (16818.8 ha) is less than area of whole estimation cell (250094.6 ha).
-WARNING:  The intersection of stratas and cell (16818.8 ha) is less than area of whole estimation cell (250094.6 ha).
-WARNING:  The intersection of stratas and cell (16818.8 ha) is less than area of whole estimation cell (250094.6 ha).
-WARNING:  The intersection of stratas and cell (16818.8 ha) is less than area of whole estimation cell (250094.6 ha).
-WARNING:  The intersection of stratas and cell (53062.4 ha) is less than area of whole estimation cell (249962.0 ha).
-WARNING:  The intersection of stratas and cell (53062.4 ha) is less than area of whole estimation cell (249962.0 ha).
-WARNING:  The intersection of stratas and cell (53062.4 ha) is less than area of whole estimation cell (249962.0 ha).
-WARNING:  The intersection of stratas and cell (53062.4 ha) is less than area of whole estimation cell (249962.0 ha).
-WARNING:  The intersection of stratas and cell (248518.5 ha) is less than area of whole estimation cell (249956.8 ha).
-WARNING:  The intersection of stratas and cell (248518.5 ha) is less than area of whole estimation cell (249956.8 ha).
-WARNING:  The intersection of stratas and cell (248518.5 ha) is less than area of whole estimation cell (249956.8 ha).
-WARNING:  The intersection of stratas and cell (248518.5 ha) is less than area of whole estimation cell (249956.8 ha).
-WARNING:  The intersection of stratas and cell (153521.0 ha) is less than area of whole estimation cell (250035.7 ha).
-WARNING:  The intersection of stratas and cell (153521.0 ha) is less than area of whole estimation cell (250035.7 ha).
-WARNING:  The intersection of stratas and cell (153521.0 ha) is less than area of whole estimation cell (250035.7 ha).
-WARNING:  The intersection of stratas and cell (153521.0 ha) is less than area of whole estimation cell (250035.7 ha).
-WARNING:  The intersection of stratas and cell (657.5 ha) is less than area of whole estimation cell (250122.0 ha).
-WARNING:  The intersection of stratas and cell (657.5 ha) is less than area of whole estimation cell (250122.0 ha).
-WARNING:  The intersection of stratas and cell (657.5 ha) is less than area of whole estimation cell (250122.0 ha).
-WARNING:  The intersection of stratas and cell (657.5 ha) is less than area of whole estimation cell (250122.0 ha).
-WARNING:  The intersection of stratas and cell (59011.6 ha) is less than area of whole estimation cell (249959.4 ha).
-WARNING:  The intersection of stratas and cell (59011.6 ha) is less than area of whole estimation cell (249959.4 ha).
-WARNING:  The intersection of stratas and cell (59011.6 ha) is less than area of whole estimation cell (249959.4 ha).
-WARNING:  The intersection of stratas and cell (59011.6 ha) is less than area of whole estimation cell (249959.4 ha).
-WARNING:  The intersection of stratas and cell (213486.7 ha) is less than area of whole estimation cell (249990.3 ha).
-WARNING:  The intersection of stratas and cell (213486.7 ha) is less than area of whole estimation cell (249990.3 ha).
-WARNING:  The intersection of stratas and cell (213486.7 ha) is less than area of whole estimation cell (249990.3 ha).
-WARNING:  The intersection of stratas and cell (213486.7 ha) is less than area of whole estimation cell (249990.3 ha).
-WARNING:  The intersection of stratas and cell (57105.3 ha) is less than area of whole estimation cell (250052.5 ha).
-WARNING:  The intersection of stratas and cell (57105.3 ha) is less than area of whole estimation cell (250052.5 ha).
-WARNING:  The intersection of stratas and cell (57105.3 ha) is less than area of whole estimation cell (250052.5 ha).
-WARNING:  The intersection of stratas and cell (57105.3 ha) is less than area of whole estimation cell (250052.5 ha).
-WARNING:  The intersection of stratas and cell (15373.7 ha) is less than area of whole estimation cell (249998.9 ha).
-WARNING:  The intersection of stratas and cell (15373.7 ha) is less than area of whole estimation cell (249998.9 ha).
-WARNING:  The intersection of stratas and cell (15373.7 ha) is less than area of whole estimation cell (249998.9 ha).
-WARNING:  The intersection of stratas and cell (15373.7 ha) is less than area of whole estimation cell (249998.9 ha).
-WARNING:  The intersection of stratas and cell (11028.8 ha) is less than area of whole estimation cell (62491.7 ha).
-WARNING:  The intersection of stratas and cell (11028.8 ha) is less than area of whole estimation cell (62491.7 ha).
-WARNING:  The intersection of stratas and cell (11028.8 ha) is less than area of whole estimation cell (62491.7 ha).
-WARNING:  The intersection of stratas and cell (11028.8 ha) is less than area of whole estimation cell (62491.7 ha).
-WARNING:  The intersection of stratas and cell (45.8 ha) is less than area of whole estimation cell (62489.3 ha).
-WARNING:  The intersection of stratas and cell (45.8 ha) is less than area of whole estimation cell (62489.3 ha).
-WARNING:  The intersection of stratas and cell (45.8 ha) is less than area of whole estimation cell (62489.3 ha).
-WARNING:  The intersection of stratas and cell (45.8 ha) is less than area of whole estimation cell (62489.3 ha).
-WARNING:  The intersection of stratas and cell (2554.2 ha) is less than area of whole estimation cell (62493.9 ha).
-WARNING:  The intersection of stratas and cell (2554.2 ha) is less than area of whole estimation cell (62493.9 ha).
-WARNING:  The intersection of stratas and cell (2554.2 ha) is less than area of whole estimation cell (62493.9 ha).
-WARNING:  The intersection of stratas and cell (2554.2 ha) is less than area of whole estimation cell (62493.9 ha).
-WARNING:  The intersection of stratas and cell (31146.6 ha) is less than area of whole estimation cell (62490.5 ha).
-WARNING:  The intersection of stratas and cell (31146.6 ha) is less than area of whole estimation cell (62490.5 ha).
-WARNING:  The intersection of stratas and cell (31146.6 ha) is less than area of whole estimation cell (62490.5 ha).
-WARNING:  The intersection of stratas and cell (31146.6 ha) is less than area of whole estimation cell (62490.5 ha).
-WARNING:  The intersection of stratas and cell (27487.2 ha) is less than area of whole estimation cell (62488.8 ha).
-WARNING:  The intersection of stratas and cell (27487.2 ha) is less than area of whole estimation cell (62488.8 ha).
-WARNING:  The intersection of stratas and cell (27487.2 ha) is less than area of whole estimation cell (62488.8 ha).
-WARNING:  The intersection of stratas and cell (27487.2 ha) is less than area of whole estimation cell (62488.8 ha).
-WARNING:  The intersection of stratas and cell (15462.9 ha) is less than area of whole estimation cell (62496.8 ha).
-WARNING:  The intersection of stratas and cell (15462.9 ha) is less than area of whole estimation cell (62496.8 ha).
-WARNING:  The intersection of stratas and cell (15462.9 ha) is less than area of whole estimation cell (62496.8 ha).
-WARNING:  The intersection of stratas and cell (15462.9 ha) is less than area of whole estimation cell (62496.8 ha).
-WARNING:  The intersection of stratas and cell (55153.0 ha) is less than area of whole estimation cell (62492.4 ha).
-WARNING:  The intersection of stratas and cell (55153.0 ha) is less than area of whole estimation cell (62492.4 ha).
-WARNING:  The intersection of stratas and cell (55153.0 ha) is less than area of whole estimation cell (62492.4 ha).
-WARNING:  The intersection of stratas and cell (55153.0 ha) is less than area of whole estimation cell (62492.4 ha).
-WARNING:  The intersection of stratas and cell (33842.0 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (33842.0 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (33842.0 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (33842.0 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (16080.3 ha) is less than area of whole estimation cell (62489.1 ha).
-WARNING:  The intersection of stratas and cell (16080.3 ha) is less than area of whole estimation cell (62489.1 ha).
-WARNING:  The intersection of stratas and cell (16080.3 ha) is less than area of whole estimation cell (62489.1 ha).
-WARNING:  The intersection of stratas and cell (16080.3 ha) is less than area of whole estimation cell (62489.1 ha).
-WARNING:  The intersection of stratas and cell (34468.4 ha) is less than area of whole estimation cell (62495.0 ha).
-WARNING:  The intersection of stratas and cell (34468.4 ha) is less than area of whole estimation cell (62495.0 ha).
-WARNING:  The intersection of stratas and cell (34468.4 ha) is less than area of whole estimation cell (62495.0 ha).
-WARNING:  The intersection of stratas and cell (34468.4 ha) is less than area of whole estimation cell (62495.0 ha).
-WARNING:  The intersection of stratas and cell (60161.3 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (60161.3 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (60161.3 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (60161.3 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (8431.6 ha) is less than area of whole estimation cell (62489.8 ha).
-WARNING:  The intersection of stratas and cell (8431.6 ha) is less than area of whole estimation cell (62489.8 ha).
-WARNING:  The intersection of stratas and cell (8431.6 ha) is less than area of whole estimation cell (62489.8 ha).
-WARNING:  The intersection of stratas and cell (8431.6 ha) is less than area of whole estimation cell (62489.8 ha).
-WARNING:  The intersection of stratas and cell (52611.0 ha) is less than area of whole estimation cell (62493.5 ha).
-WARNING:  The intersection of stratas and cell (52611.0 ha) is less than area of whole estimation cell (62493.5 ha).
-WARNING:  The intersection of stratas and cell (52611.0 ha) is less than area of whole estimation cell (62493.5 ha).
-WARNING:  The intersection of stratas and cell (52611.0 ha) is less than area of whole estimation cell (62493.5 ha).
-WARNING:  The intersection of stratas and cell (50709.8 ha) is less than area of whole estimation cell (62490.6 ha).
-WARNING:  The intersection of stratas and cell (50709.8 ha) is less than area of whole estimation cell (62490.6 ha).
-WARNING:  The intersection of stratas and cell (50709.8 ha) is less than area of whole estimation cell (62490.6 ha).
-WARNING:  The intersection of stratas and cell (50709.8 ha) is less than area of whole estimation cell (62490.6 ha).
-WARNING:  The intersection of stratas and cell (322.0 ha) is less than area of whole estimation cell (62494.2 ha).
-WARNING:  The intersection of stratas and cell (322.0 ha) is less than area of whole estimation cell (62494.2 ha).
-WARNING:  The intersection of stratas and cell (322.0 ha) is less than area of whole estimation cell (62494.2 ha).
-WARNING:  The intersection of stratas and cell (322.0 ha) is less than area of whole estimation cell (62494.2 ha).
-WARNING:  The intersection of stratas and cell (11762.7 ha) is less than area of whole estimation cell (62496.7 ha).
-WARNING:  The intersection of stratas and cell (11762.7 ha) is less than area of whole estimation cell (62496.7 ha).
-WARNING:  The intersection of stratas and cell (11762.7 ha) is less than area of whole estimation cell (62496.7 ha).
-WARNING:  The intersection of stratas and cell (11762.7 ha) is less than area of whole estimation cell (62496.7 ha).
-WARNING:  The intersection of stratas and cell (61650.6 ha) is less than area of whole estimation cell (62492.3 ha).
-WARNING:  The intersection of stratas and cell (61650.6 ha) is less than area of whole estimation cell (62492.3 ha).
-WARNING:  The intersection of stratas and cell (61650.6 ha) is less than area of whole estimation cell (62492.3 ha).
-WARNING:  The intersection of stratas and cell (61650.6 ha) is less than area of whole estimation cell (62492.3 ha).
-WARNING:  The intersection of stratas and cell (15898.4 ha) is less than area of whole estimation cell (62495.9 ha).
-WARNING:  The intersection of stratas and cell (15898.4 ha) is less than area of whole estimation cell (62495.9 ha).
-WARNING:  The intersection of stratas and cell (15898.4 ha) is less than area of whole estimation cell (62495.9 ha).
-WARNING:  The intersection of stratas and cell (15898.4 ha) is less than area of whole estimation cell (62495.9 ha).
-WARNING:  The intersection of stratas and cell (14520.4 ha) is less than area of whole estimation cell (62495.2 ha).
-WARNING:  The intersection of stratas and cell (14520.4 ha) is less than area of whole estimation cell (62495.2 ha).
-WARNING:  The intersection of stratas and cell (14520.4 ha) is less than area of whole estimation cell (62495.2 ha).
-WARNING:  The intersection of stratas and cell (14520.4 ha) is less than area of whole estimation cell (62495.2 ha).
-WARNING:  The intersection of stratas and cell (21528.4 ha) is less than area of whole estimation cell (62497.7 ha).
-WARNING:  The intersection of stratas and cell (21528.4 ha) is less than area of whole estimation cell (62497.7 ha).
-WARNING:  The intersection of stratas and cell (21528.4 ha) is less than area of whole estimation cell (62497.7 ha).
-WARNING:  The intersection of stratas and cell (21528.4 ha) is less than area of whole estimation cell (62497.7 ha).
-WARNING:  The intersection of stratas and cell (9977.8 ha) is less than area of whole estimation cell (62493.9 ha).
-WARNING:  The intersection of stratas and cell (9977.8 ha) is less than area of whole estimation cell (62493.9 ha).
-WARNING:  The intersection of stratas and cell (9977.8 ha) is less than area of whole estimation cell (62493.9 ha).
-WARNING:  The intersection of stratas and cell (9977.8 ha) is less than area of whole estimation cell (62493.9 ha).
-WARNING:  The intersection of stratas and cell (62175.7 ha) is less than area of whole estimation cell (62490.5 ha).
-WARNING:  The intersection of stratas and cell (62175.7 ha) is less than area of whole estimation cell (62490.5 ha).
-WARNING:  The intersection of stratas and cell (62175.7 ha) is less than area of whole estimation cell (62490.5 ha).
-WARNING:  The intersection of stratas and cell (62175.7 ha) is less than area of whole estimation cell (62490.5 ha).
-WARNING:  The intersection of stratas and cell (57270.6 ha) is less than area of whole estimation cell (62499.6 ha).
-WARNING:  The intersection of stratas and cell (57270.6 ha) is less than area of whole estimation cell (62499.6 ha).
-WARNING:  The intersection of stratas and cell (57270.6 ha) is less than area of whole estimation cell (62499.6 ha).
-WARNING:  The intersection of stratas and cell (57270.6 ha) is less than area of whole estimation cell (62499.6 ha).
-WARNING:  The intersection of stratas and cell (28582.0 ha) is less than area of whole estimation cell (62506.9 ha).
-WARNING:  The intersection of stratas and cell (28582.0 ha) is less than area of whole estimation cell (62506.9 ha).
-WARNING:  The intersection of stratas and cell (28582.0 ha) is less than area of whole estimation cell (62506.9 ha).
-WARNING:  The intersection of stratas and cell (28582.0 ha) is less than area of whole estimation cell (62506.9 ha).
-WARNING:  The intersection of stratas and cell (12133.1 ha) is less than area of whole estimation cell (62516.2 ha).
-WARNING:  The intersection of stratas and cell (12133.1 ha) is less than area of whole estimation cell (62516.2 ha).
-WARNING:  The intersection of stratas and cell (12133.1 ha) is less than area of whole estimation cell (62516.2 ha).
-WARNING:  The intersection of stratas and cell (12133.1 ha) is less than area of whole estimation cell (62516.2 ha).
-WARNING:  The intersection of stratas and cell (12175.5 ha) is less than area of whole estimation cell (62492.9 ha).
-WARNING:  The intersection of stratas and cell (12175.5 ha) is less than area of whole estimation cell (62492.9 ha).
-WARNING:  The intersection of stratas and cell (12175.5 ha) is less than area of whole estimation cell (62492.9 ha).
-WARNING:  The intersection of stratas and cell (12175.5 ha) is less than area of whole estimation cell (62492.9 ha).
-WARNING:  The intersection of stratas and cell (53213.5 ha) is less than area of whole estimation cell (62489.8 ha).
-WARNING:  The intersection of stratas and cell (53213.5 ha) is less than area of whole estimation cell (62489.8 ha).
-WARNING:  The intersection of stratas and cell (53213.5 ha) is less than area of whole estimation cell (62489.8 ha).
-WARNING:  The intersection of stratas and cell (53213.5 ha) is less than area of whole estimation cell (62489.8 ha).
-WARNING:  The intersection of stratas and cell (58484.7 ha) is less than area of whole estimation cell (62509.5 ha).
-WARNING:  The intersection of stratas and cell (58484.7 ha) is less than area of whole estimation cell (62509.5 ha).
-WARNING:  The intersection of stratas and cell (58484.7 ha) is less than area of whole estimation cell (62509.5 ha).
-WARNING:  The intersection of stratas and cell (58484.7 ha) is less than area of whole estimation cell (62509.5 ha).
-WARNING:  The intersection of stratas and cell (4682.6 ha) is less than area of whole estimation cell (62519.4 ha).
-WARNING:  The intersection of stratas and cell (4682.6 ha) is less than area of whole estimation cell (62519.4 ha).
-WARNING:  The intersection of stratas and cell (4682.6 ha) is less than area of whole estimation cell (62519.4 ha).
-WARNING:  The intersection of stratas and cell (4682.6 ha) is less than area of whole estimation cell (62519.4 ha).
-WARNING:  The intersection of stratas and cell (36789.5 ha) is less than area of whole estimation cell (62489.3 ha).
-WARNING:  The intersection of stratas and cell (36789.5 ha) is less than area of whole estimation cell (62489.3 ha).
-WARNING:  The intersection of stratas and cell (36789.5 ha) is less than area of whole estimation cell (62489.3 ha).
-WARNING:  The intersection of stratas and cell (36789.5 ha) is less than area of whole estimation cell (62489.3 ha).
-WARNING:  The intersection of stratas and cell (42000.0 ha) is less than area of whole estimation cell (62512.0 ha).
-WARNING:  The intersection of stratas and cell (42000.0 ha) is less than area of whole estimation cell (62512.0 ha).
-WARNING:  The intersection of stratas and cell (42000.0 ha) is less than area of whole estimation cell (62512.0 ha).
-WARNING:  The intersection of stratas and cell (42000.0 ha) is less than area of whole estimation cell (62512.0 ha).
-WARNING:  The intersection of stratas and cell (656.8 ha) is less than area of whole estimation cell (62522.5 ha).
-WARNING:  The intersection of stratas and cell (656.8 ha) is less than area of whole estimation cell (62522.5 ha).
-WARNING:  The intersection of stratas and cell (656.8 ha) is less than area of whole estimation cell (62522.5 ha).
-WARNING:  The intersection of stratas and cell (656.8 ha) is less than area of whole estimation cell (62522.5 ha).
-WARNING:  The intersection of stratas and cell (16277.7 ha) is less than area of whole estimation cell (62489.0 ha).
-WARNING:  The intersection of stratas and cell (16277.7 ha) is less than area of whole estimation cell (62489.0 ha).
-WARNING:  The intersection of stratas and cell (16277.7 ha) is less than area of whole estimation cell (62489.0 ha).
-WARNING:  The intersection of stratas and cell (16277.7 ha) is less than area of whole estimation cell (62489.0 ha).
-WARNING:  The intersection of stratas and cell (61050.9 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (61050.9 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (61050.9 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (61050.9 ha) is less than area of whole estimation cell (62488.5 ha).
-WARNING:  The intersection of stratas and cell (48725.0 ha) is less than area of whole estimation cell (62505.4 ha).
-WARNING:  The intersection of stratas and cell (48725.0 ha) is less than area of whole estimation cell (62505.4 ha).
-WARNING:  The intersection of stratas and cell (48725.0 ha) is less than area of whole estimation cell (62505.4 ha).
-WARNING:  The intersection of stratas and cell (48725.0 ha) is less than area of whole estimation cell (62505.4 ha).
-WARNING:  The intersection of stratas and cell (300.8 ha) is less than area of whole estimation cell (62514.4 ha).
-WARNING:  The intersection of stratas and cell (300.8 ha) is less than area of whole estimation cell (62514.4 ha).
-WARNING:  The intersection of stratas and cell (300.8 ha) is less than area of whole estimation cell (62514.4 ha).
-WARNING:  The intersection of stratas and cell (300.8 ha) is less than area of whole estimation cell (62514.4 ha).
-WARNING:  The intersection of stratas and cell (16012.8 ha) is less than area of whole estimation cell (62488.7 ha).
-WARNING:  The intersection of stratas and cell (16012.8 ha) is less than area of whole estimation cell (62488.7 ha).
-WARNING:  The intersection of stratas and cell (16012.8 ha) is less than area of whole estimation cell (62488.7 ha).
-WARNING:  The intersection of stratas and cell (16012.8 ha) is less than area of whole estimation cell (62488.7 ha).
-WARNING:  The intersection of stratas and cell (41678.1 ha) is less than area of whole estimation cell (62490.4 ha).
-WARNING:  The intersection of stratas and cell (41678.1 ha) is less than area of whole estimation cell (62490.4 ha).
-WARNING:  The intersection of stratas and cell (41678.1 ha) is less than area of whole estimation cell (62490.4 ha).
-WARNING:  The intersection of stratas and cell (41678.1 ha) is less than area of whole estimation cell (62490.4 ha).
-WARNING:  The intersection of stratas and cell (41617.3 ha) is less than area of whole estimation cell (62507.2 ha).
-WARNING:  The intersection of stratas and cell (41617.3 ha) is less than area of whole estimation cell (62507.2 ha).
-WARNING:  The intersection of stratas and cell (41617.3 ha) is less than area of whole estimation cell (62507.2 ha).
-WARNING:  The intersection of stratas and cell (41617.3 ha) is less than area of whole estimation cell (62507.2 ha).
-WARNING:  The intersection of stratas and cell (1331.2 ha) is less than area of whole estimation cell (62491.0 ha).
-WARNING:  The intersection of stratas and cell (1331.2 ha) is less than area of whole estimation cell (62491.0 ha).
-WARNING:  The intersection of stratas and cell (1331.2 ha) is less than area of whole estimation cell (62491.0 ha).
-WARNING:  The intersection of stratas and cell (1331.2 ha) is less than area of whole estimation cell (62491.0 ha).
-WARNING:  The intersection of stratas and cell (33976.0 ha) is less than area of whole estimation cell (62495.0 ha).
-WARNING:  The intersection of stratas and cell (33976.0 ha) is less than area of whole estimation cell (62495.0 ha).
-WARNING:  The intersection of stratas and cell (33976.0 ha) is less than area of whole estimation cell (62495.0 ha).
-WARNING:  The intersection of stratas and cell (33976.0 ha) is less than area of whole estimation cell (62495.0 ha).
-WARNING:  The intersection of stratas and cell (54520.7 ha) is less than area of whole estimation cell (62501.0 ha).
-WARNING:  The intersection of stratas and cell (54520.7 ha) is less than area of whole estimation cell (62501.0 ha).
-WARNING:  The intersection of stratas and cell (54520.7 ha) is less than area of whole estimation cell (62501.0 ha).
-WARNING:  The intersection of stratas and cell (54520.7 ha) is less than area of whole estimation cell (62501.0 ha).
-WARNING:  The intersection of stratas and cell (15486.8 ha) is less than area of whole estimation cell (62509.0 ha).
-WARNING:  The intersection of stratas and cell (15486.8 ha) is less than area of whole estimation cell (62509.0 ha).
-WARNING:  The intersection of stratas and cell (15486.8 ha) is less than area of whole estimation cell (62509.0 ha).
-WARNING:  The intersection of stratas and cell (15486.8 ha) is less than area of whole estimation cell (62509.0 ha).
-WARNING:  The intersection of stratas and cell (4697.6 ha) is less than area of whole estimation cell (62495.9 ha).
-WARNING:  The intersection of stratas and cell (4697.6 ha) is less than area of whole estimation cell (62495.9 ha).
-WARNING:  The intersection of stratas and cell (4697.6 ha) is less than area of whole estimation cell (62495.9 ha).
-WARNING:  The intersection of stratas and cell (4697.6 ha) is less than area of whole estimation cell (62495.9 ha).
-WARNING:  The intersection of stratas and cell (10681.5 ha) is less than area of whole estimation cell (62502.3 ha).
-WARNING:  The intersection of stratas and cell (10681.5 ha) is less than area of whole estimation cell (62502.3 ha).
-WARNING:  The intersection of stratas and cell (10681.5 ha) is less than area of whole estimation cell (62502.3 ha).
-WARNING:  The intersection of stratas and cell (10681.5 ha) is less than area of whole estimation cell (62502.3 ha).
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 17) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 17) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 17) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 17) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 18) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 18) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 18) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 18) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 19) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 19) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 19) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 19) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 20) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 20) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 20) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 20) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 21) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 21) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 21) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 21) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 22) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 22) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 22) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 22) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 24) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 24) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 24) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 24) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 25) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 25) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 25) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 25) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 26) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 26) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 26) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 26) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 29) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 29) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 29) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 29) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 30) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 30) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 30) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 30) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 33) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 33) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 33) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 33) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 34) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 34) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 34) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 34) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 35) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 35) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 35) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 35) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 36) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 36) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 36) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 36) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 38) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 38) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 38) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 38) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 39) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 39) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 39) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 39) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 40) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 40) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 40) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 40) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 41) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 41) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 41) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 41) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 42) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 42) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 42) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 42) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 43) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 43) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 43) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 43) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 44) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 44) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 44) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 44) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 45) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 45) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 45) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 45) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 46) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 46) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 46) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 46) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 47) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 47) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 47) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 47) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 48) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 48) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 48) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 48) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 49) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 49) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 49) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 49) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 50) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 50) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 50) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 50) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 52) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 52) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 52) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 52) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 53) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 53) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 53) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 53) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 54) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 54) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 54) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 54) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 57) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 57) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 57) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 57) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 58) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 58) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 58) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 58) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 59) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 59) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 59) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 59) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 63) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 63) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 63) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 63) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 64) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 64) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 64) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 64) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 65) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 65) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 65) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 65) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 66) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 66) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 66) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 66) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 71) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 71) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 71) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 71) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 72) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 72) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 72) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 72) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 78) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 78) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 78) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 78) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 79) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 79) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 79) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 79) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 80) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 80) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 80) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 80) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 85) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 85) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 85) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 85) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 86) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 86) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 86) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 86) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 87) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 87) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 87) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 87) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 88) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 88) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 88) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 88) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 89) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 89) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 89) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 89) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 95) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 95) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 95) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 95) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 96) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 96) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 96) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 96) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 97) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 97) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 97) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 97) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 103) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 103) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 103) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 103) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 104) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 104) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 104) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 104) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 105) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 105) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 105) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 105) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 106) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 106) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 106) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 106) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 110) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 110) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 110) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 110) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 111) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 111) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 111) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 111) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 112) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 112) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 112) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 112) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 113) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 113) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 113) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 113) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 116) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 116) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 116) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 116) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 117) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 117) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 117) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 117) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 118) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 118) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 118) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 118) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 119) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 119) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 119) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 119) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 120) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 120) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 120) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 120) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 121) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 121) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 121) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 121) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 122) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 122) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 122) is not fully covered by sampling strata.
+WARNING:  fn_get_panels_in_estimation_cells: The estimation cell (id = 122) is not fully covered by sampling strata.
  fn_est_configuration 
 ----------------------
                     1
