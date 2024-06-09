@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2022 ÚHÚL
+-- Copyright 2017, 2024 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -12,26 +12,25 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_get_panels_in_estimation_cells(integer, regclass)
+-- Function: nfiesta.fn_get_panels_in_estimation_cells(INT[], DATE, DATE, INT)
+-- DROP FUNCTION nfiesta.fn_get_panels_in_estimation_cells(INT[], DATE, DATE, INT);
 
---DROP FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer,date,date,character varying,integer,integer);
-
-CREATE OR REPLACE FUNCTION @extschema@.fn_get_panels_in_estimation_cells(_estimation_cells integer[], _estimate_date_begin date, _estimate_date_end date, _target_variable integer)
+CREATE OR REPLACE FUNCTION nfiesta.fn_get_panels_in_estimation_cells(_estimation_cells INT[], _estimate_date_begin DATE, _estimate_date_end DATE, _target_variable INT)
 RETURNS TABLE (
-stratum 			integer,
-stratum_label 			varchar(20),
-panel 				integer,
-panel_label			varchar(20),
-panel_subset			integer,
-reference_year_set 		integer,
-reference_year_set_label 	varchar(20),
-reference_date_begin 		date,
-reference_date_end 		date,
-reference_year_set_fit 		boolean,
-portion_of_panel_inside		double precision,
-portion_of_period_covered	double precision,
-total 				integer,
-is_max				boolean
+	stratum	integer,
+	stratum_label	varchar(20),
+	panel	integer,
+	panel_label	varchar(20),
+	panel_subset	integer,
+	reference_year_set	integer,
+	reference_year_set_label	varchar(20),
+	reference_date_begin	date,
+	reference_date_end	date,
+	reference_year_set_fit	boolean,
+	portion_of_panel_inside	double precision,
+	portion_of_period_covered	double precision,
+	total	integer,
+	is_max	boolean
 )
 AS
 $function$
@@ -45,20 +44,31 @@ _sum_stratas_m2		double precision;
 _result_test		boolean;
 
 BEGIN
-/*
-_change_variable := (
-		SELECT		CASE WHEN t3.id = 2 THEN true ELSE false END
-		FROM 		@extschema@.t_variable AS t1
-		LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
-		LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
-		WHERE t1.id = $5
-		);
-*/
-	
--- panels order
---IF _panels IS NOT NULL THEN _panels := (SELECT array_agg(panel ORDER BY panel) FROM unnest(_panels) AS t(panel));
---END IF;
+-- checking input arguments for NULL
+IF _estimation_cells IS NULL THEN
+	RAISE EXCEPTION 'fn_get_panels_in_estimation_cells: Function argument _estimation_cells INT[] must not be NULL!';
+END IF;
 
+IF _estimate_date_begin IS NULL THEN
+	RAISE EXCEPTION 'fn_get_panels_in_estimation_cells: Function argument _estimate_date_begin must not be NULL!';
+END IF;
+
+IF _estimate_date_end IS NULL THEN
+	RAISE EXCEPTION 'fn_get_panels_in_estimation_cells: Function argument _estimate_date_end must not be NULL!';
+END IF;
+
+IF _target_variable IS NULL THEN
+	RAISE EXCEPTION 'fn_get_panels_in_estimation_cells: Function argument _target_variable must not be NULL!';
+END IF;
+
+-- checking _estimation_cells array if does not contain NULL
+IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_get_panels_in_estimation_cells: Function argument _estimation_cells INT[] must not be an array containing NULL!';
+END IF;
+
+-- checking if esctimation cells are fully covered by sampling strata
+-- the loop could be replaced by a smart query, f_a_cell.geom is MULTIPOLYGON so if a unique constraint is added to the FKEY estmation_cell, the aggregation of ST_Arrea(geom)
+--  by estimation cell will not be needed anymore
 FOREACH _estimation_cell IN ARRAY _estimation_cells
 LOOP
 
@@ -66,7 +76,7 @@ LOOP
 	WITH w_cell AS (
 		-- cell geometry can be divided into smaller blocks, thats why sum() 
 		SELECT estimation_cell, sum(st_area(geom)) AS area_m2
-		FROM @extschema@.f_a_cell
+		FROM nfiesta.f_a_cell
 		WHERE estimation_cell = _estimation_cell
 		GROUP BY estimation_cell
 	)
@@ -77,7 +87,7 @@ LOOP
 	-- stratas in cell
 	WITH w_stratas AS (
 		SELECT t1.stratum, t1.area_m2
-		FROM @extschema@.t_stratum_in_estimation_cell AS t1
+		FROM nfiesta.t_stratum_in_estimation_cell AS t1
 		WHERE estimation_cell = _estimation_cell
 	)
 	SELECT	array_agg(t1.stratum), sum(t1.area_m2)
@@ -86,7 +96,7 @@ LOOP
 
 	IF _sum_stratas_m2 IS NULL
 	THEN
-		RAISE EXCEPTION 'Estimation cell is not covered by any stratum (estimation_cell = %).', _estimation_cell;
+		RAISE EXCEPTION 'fn_get_panels_in_estimation_cells: Estimation cell (id = %) is not intersected by any sampling stratum.', _estimation_cell;
 	END IF;
 
 	-- test on cell coverage
@@ -95,8 +105,7 @@ LOOP
 	
 	IF _result_test = false
 	THEN
-		RAISE WARNING 'The intersection of stratas and cell (% ha) is less than area of whole estimation cell (% ha).', 
-				round(_sum_stratas_m2::numeric/10000.0,1), round(_cell_area_m2::numeric/10000.0,1);
+		RAISE WARNING 'fn_get_panels_in_estimation_cells: The estimation cell (id = %) is not fully covered by sampling strata.', _estimation_cell;
 	END IF;
 
 	_stratas_all := _stratas_all || _stratas;
@@ -105,8 +114,72 @@ END LOOP;
 
 -- return the list of panels for given target variable
 -- if the reference time period is met then it is stated in column reference_year_set_fit
-RETURN QUERY
-WITH w_data AS (
+RETURN QUERY EXECUTE '
+WITH w_all_refyearsets AS MATERIALIZED ( -- this CTE is needed to complement reference_date_begin and reference_date_end to change reference-year sets
+	SELECT 
+		t1.id,
+		t1.inventory_campaign,
+		t1.reference_year_set,
+		coalesce(t1.reference_date_begin, t2.reference_date_begin) AS reference_date_begin,
+		coalesce(t1.reference_date_end, t3.reference_date_end) AS reference_date_end,
+		t1.label,
+		t1.comment,
+		t1.reference_year_set_begin,
+		t1.reference_year_set_end,
+		t1.status_variables
+	FROM 
+		sdesign.t_reference_year_set AS t1
+	LEFT JOIN 
+		sdesign.t_reference_year_set AS t2
+		ON t1.reference_year_set_begin = t2.id
+	LEFT JOIN 
+		sdesign.t_reference_year_set AS t3
+		ON t1.reference_year_set_end = t3.id
+), w_panel_refyearest_combinations_with_tv_data AS MATERIALIZED (
+	SELECT
+		t2.stratum,
+		t2.id AS panel,
+		t2.panel AS panel_label,
+		t2.plot_count AS total, -- should be cluster count for comparisons between strata using cluster or plots
+		t2.panel_subset,
+		t4.id AS reference_year_set,
+		t4.reference_year_set AS reference_year_set_label,
+		t4.reference_date_begin,
+		t4.reference_date_end,
+		-- test if reference_year_set fits the parameteres given
+		CASE
+			WHEN 	t4.reference_date_begin >= $2 AND t4.reference_date_end <= $3 THEN true
+			ELSE false
+		END AS reference_year_set_fit,
+
+		-- range of estimation period
+		tsrange($2,$3) AS estimate_range,
+		-- range of reference period
+		tsrange(t4.reference_date_begin,t4.reference_date_end) AS reference_range,
+
+		-- intersection of dates
+		tsrange(t4.reference_date_begin,t4.reference_date_end) * tsrange($2,$3) AS intersection_range
+
+	FROM
+		sdesign.t_panel AS t2
+	-- inner join, assuming every panel has SOME reference_year_set mapping
+	INNER JOIN
+		sdesign.cm_refyearset2panel_mapping AS t3
+	ON
+		t2.id = t3.panel
+	-- again inner join, I am curious, what other reference year sets are possible in case the required dates does not fit (but target variable available)
+	INNER JOIN
+		w_all_refyearsets AS t4
+	ON
+		t3.reference_year_set = t4.id
+	-- inner join, target variable must fit
+	INNER JOIN
+		nfiesta.t_available_datasets AS t5
+	ON
+		t2.id = t5.panel AND
+		t4.id = t5.reference_year_set AND
+		t5.variable = $4 
+), w_data AS MATERIALIZED (
 	SELECT
 		t1.id AS stratum,
 		t1.stratum AS stratum_label, 
@@ -141,60 +214,17 @@ WITH w_data AS (
 		END AS portion_of_period_covered,
 		t2.total
 	FROM
-		(SELECT t1.id, t1.stratum FROM sdesign.t_stratum AS t1 WHERE array[id] <@ _stratas_all) AS t1
+		(SELECT t1.id, t1.stratum FROM sdesign.t_stratum AS t1 WHERE array[id] <@ $5) AS t1
 	-- could be inner join, every stratum has to have at least one panel
 	-- but in case of not available target variable, stratum would disappear from the list
-	LEFT JOIN
-		(SELECT
-			t2.stratum,
-			t2.id AS panel,
-			t2.panel AS panel_label,
-			t2.plot_count AS total,
-			t2.panel_subset,
-			t4.id AS reference_year_set,
-			t4.reference_year_set AS reference_year_set_label,
-			t4.reference_date_begin,
-			t4.reference_date_end,
-			-- test if reference_year_set fits the parameteres given
-			CASE
-			WHEN 	t4.reference_date_begin >= $2 AND
-				t4.reference_date_end <= $3 
-			THEN true
-			ELSE false
-			END AS reference_year_set_fit,
-
-			-- range of estimation period
-			tsrange(_estimate_date_begin,_estimate_date_end) AS estimate_range,
-			-- range of reference period
-			tsrange(t4.reference_date_begin,t4.reference_date_end) AS reference_range,
-
-			-- intersection of dates
-			tsrange(t4.reference_date_begin,t4.reference_date_end) * 
-			tsrange(_estimate_date_begin,_estimate_date_end) AS intersection_range
-
-		FROM
-			sdesign.t_panel AS t2
-		-- inner join, assuming every panel has SOME reference_year_set mapping
-		INNER JOIN
-			sdesign.cm_refyearset2panel_mapping AS t3
-		ON
-			t2.id = t3.panel
-		-- again inner join, I am curious, what other reference year sets are possible in case the required dates does not fit (but target variable available)
-		INNER JOIN
-			sdesign.t_reference_year_set AS t4
-		ON
-			t3.reference_year_set = t4.id
-		-- inner join, target variable must fit
-		INNER JOIN
-			@extschema@.t_available_datasets AS t5
-		ON
-			t2.id = t5.panel AND
-			t4.id = t5.reference_year_set AND
-			t5.variable = $4 
-		) AS t2
+	-- later comment by Radim: if there is no TV there will be no panels and refyearsets either, so the LEFT JOIN preservas the stratum in the list
+	-- but no panels and refyearset combination are shown for such stratum, which confuses the user 
+	-- I change it to INNER JOIN, at least for the time being, the way how single-phase estimates are configured over more strata
+	-- needs to be revised. In addition, input TV should be changed for variable (inclusing categorisations).
+	INNER JOIN
+		w_panel_refyearest_combinations_with_tv_data AS t2
 	ON
 		t1.id = t2.stratum
-
 ), w_max AS (
 	SELECT 
 		t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, t1.panel_subset,
@@ -212,11 +242,14 @@ SELECT
 	t1.portion_of_panel_inside, t1.portion_of_period_covered, t1.total,
 	CASE WHEN t1.total = t1.max_total THEN true ELSE false END AS is_max
 FROM
-	w_max AS t1;
-
+	w_max AS t1' USING _estimation_cells, _estimate_date_begin, _estimate_date_end, _target_variable, _stratas_all;
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_get_panels_in_estimation_cells(integer[], date, date, integer) IS 'Function returns list of stratas and panels in the estimation cell. For each panel there is an indicator (reference_year_set_fit) if the panel lies within estimation period and indicator max which tells if the panel is the one with the maximum possible plots.';
+COMMENT ON FUNCTION nfiesta.fn_get_panels_in_estimation_cells(integer[], date, date, integer) IS 
+'This function returns list of combinations of panels and reference yearsets by strata intersecting any '
+'of the estimation cells in the input array _estimation_cells. For each combination the '
+'reference_year_set_fit indicator tells if it intersects the estimation period and the max indicator '
+'tells if this is a combination with the maximum possible No of plots.';
