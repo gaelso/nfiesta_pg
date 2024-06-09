@@ -90,6 +90,10 @@ with w_conf as (
                66
                67
                68
+               69
+               70
+               71
+               72
                73
                74
                75
@@ -194,6 +198,10 @@ with w_conf as (
               174
               175
               176
+              177
+              178
+              179
+              180
               181
               182
               183
@@ -502,7 +510,27 @@ with w_conf as (
               486
               487
               488
-(480 rows)
+              489
+              490
+              491
+              492
+              493
+              494
+              495
+              496
+              497
+              498
+              499
+              500
+              501
+              502
+              503
+              504
+              505
+              506
+              507
+              508
+(508 rows)
 
 select
 	estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label,
@@ -517,6 +545,10 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  25kmE4625N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |        32 | [{"stratum":2,"attribute":1,"s_units_param_area":32,"s_units_cell":32,"s_units_cell_nonzero":0}]
  25kmE4625N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |        32 | [{"stratum":2,"attribute":2,"s_units_param_area":32,"s_units_cell":32,"s_units_cell_nonzero":0}]
  25kmE4625N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |        32 | [{"stratum":2,"attribute":3,"s_units_param_area":32,"s_units_cell":32,"s_units_cell_nonzero":0}]
+ 25kmE4625N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ 25kmE4625N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ 25kmE4625N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ 25kmE4625N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
  25kmE4650N2900        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |         8 | [{"stratum":2,"attribute":4,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":0}]
  25kmE4650N2900        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |         8 | [{"stratum":2,"attribute":1,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":0}]
  25kmE4650N2900        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |         8 | [{"stratum":2,"attribute":2,"s_units_param_area":8,"s_units_cell":8,"s_units_cell_nonzero":0}]
@@ -829,6 +861,10 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  50kmE460N290          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |        32 | [{"stratum":2,"attribute":1,"s_units_param_area":32,"s_units_cell":32,"s_units_cell_nonzero":0}]
  50kmE460N290          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |        32 | [{"stratum":2,"attribute":2,"s_units_param_area":32,"s_units_cell":32,"s_units_cell_nonzero":0}]
  50kmE460N290          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |        32 | [{"stratum":2,"attribute":3,"s_units_param_area":32,"s_units_cell":32,"s_units_cell_nonzero":0}]
+ 50kmE460N295          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ 50kmE460N295          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ 50kmE460N295          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ 50kmE460N295          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
  50kmE465N285          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |        41 | [{"stratum":2,"attribute":4,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":0}]
  50kmE465N285          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |        41 | [{"stratum":2,"attribute":1,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":0}]
  50kmE465N285          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |        41 | [{"stratum":2,"attribute":2,"s_units_param_area":41,"s_units_cell":41,"s_units_cell_nonzero":0}]
@@ -993,5 +1029,25 @@ order by estimation_cell_label, target_variable_label, area_domain_category_labe
  NFR41                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |       330 | [{"stratum":5,"attribute":1,"s_units_param_area":330,"s_units_cell":330,"s_units_cell_nonzero":0}]
  NFR41                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |       330 | [{"stratum":5,"attribute":2,"s_units_param_area":330,"s_units_cell":330,"s_units_cell_nonzero":0}]
  NFR41                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -1.00000000 |       330 | [{"stratum":5,"attribute":3,"s_units_param_area":330,"s_units_cell":330,"s_units_cell_nonzero":0}]
-(480 rows)
+ NFRD11                | area                  |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD11                | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD11                | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD11                | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD12                | area                  |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD12                | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD12                | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD12                | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD13                | area                  |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD13                | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD13                | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD13                | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD14                | area                  |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD14                | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD14                | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD14                | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD7                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD7                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD7                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+ NFRD7                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |   -5.00000000 |         0 | [{"s_units_cell":0}]
+(508 rows)
 
