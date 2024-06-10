@@ -241,7 +241,7 @@ ELSE
 			), w_check_strata as (
 				select count(*) != 1 as more_strata from (select stratum from w_input group by stratum) as t
 			), w_sample_mean as (
-				select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
+				select attribute, sum(in_vec) / count(*) as sample_mean_scalar, count(*) as n from w_input group by attribute
 			), w_res_pow_2 as (
 				select attribute, sum(power(in_vec - sample_mean_scalar, 2)) as res_2 from w_input
 					inner join w_sample_mean using (attribute) group by attribute
@@ -258,16 +258,22 @@ ELSE
 				select attribute, n, 25 * power(g_one_big, 2) as min_ssize from w_g_one_big group by attribute, n, g_one_big
 			)
 			select
-				attribute,
-				case when (select n from w_sample_mean) <= 2 then -4 else
-					case when more_strata then -3 else
-						case when (res_2 = 0.0) then -1 else
-							(select min_ssize from w_min_ssize)
+				t1.attribute,
+				case when t2.n <= 2 then -4 else
+					case when t3.more_strata then -3 else
+						case when (t1.res_2 IS NULL) then -2 else						
+							case when (t1.res_2 = 0.0) then -1 else (select min_ssize from w_min_ssize) end
 						end
 					end
 				end as min_ssize,
-				(select n from w_sample_mean) as act_ssize
-			from w_res_pow_2, w_check_strata
+				t2.n as act_ssize
+			from 
+				w_res_pow_2 AS t1 
+			inner join  
+				w_sample_mean AS t2
+				ON t1.attribute = t2.attribute
+			cross join 
+				w_check_strata AS t3 
 		)
 		select
 			attribute,
