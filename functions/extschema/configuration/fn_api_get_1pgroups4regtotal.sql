@@ -77,6 +77,7 @@ RETURN QUERY EXECUTE '
 WITH w_reg2conf AS MATERIALIZED (
 	SELECT 
 		$1 AS estimation_period_reg,
+		t4.strata_set,
 		t3.stratum AS stratum_reg,
 		t1.estimation_cell AS estimation_cell_reg,
 		t2.variable AS variable_reg
@@ -87,12 +88,32 @@ WITH w_reg2conf AS MATERIALIZED (
 	 INNER JOIN
 	  @extschema@.t_stratum_in_estimation_cell AS t3
 	 ON t1.estimation_cell = t3.estimation_cell
+	 INNER JOIN 
+	 sdesign.t_stratum AS t4
+	 ON t3.stratum = t4.id
+), w_groups_in_strata_sets AS MATERIALIZED (
+	SELECT DISTINCT t1.panel_refyearset_group, t4.strata_set 
+	FROM 
+		@extschema@.t_total_estimate_conf  AS t1
+	INNER JOIN 
+		@extschema@.t_panel_refyearset_group AS t2
+		ON t1.panel_refyearset_group = t2.panel_refyearset_group AND t2.reference_year_set IS NOT NULL
+	INNER JOIN 
+		sdesign.t_panel AS t3
+		ON t2.panel = t3.id
+	INNER JOIN 
+		sdesign.t_stratum AS t4
+		ON t3.stratum = t4.id 
+	INNER JOIN 
+		w_reg2conf AS t5
+		ON t5.strata_set = t4.strata_set
 ), w_conf1p AS MATERIALIZED (
 SELECT 
 	t1.*,
 	t2.*,
-	(SELECT count(*) FROM w_reg2conf) AS no_of_desired_reg_estimates,
-	count(*) FILTER (WHERE t2.panel_refyearset_group IS NOT NULL) OVER (PARTITION BY t1.estimation_period_reg, t1.stratum_reg, t2.panel_refyearset_group) AS no_configured_1pestimates_per_group
+	--t3.*,
+	count(*) OVER (PARTITION BY t1.estimation_period_reg, t1.strata_set) AS no_of_desired_reg_estimates,
+	count(*) FILTER (WHERE t2.panel_refyearset_group IS NOT NULL AND t3.strata_set IS NOT NULL) OVER (PARTITION BY t1.estimation_period_reg, t1.stratum_reg, t2.panel_refyearset_group) AS no_configured_1pestimates_per_group
 FROM 
 	w_reg2conf AS t1
 LEFT JOIN @extschema@.t_total_estimate_conf  AS t2
@@ -101,7 +122,9 @@ LEFT JOIN @extschema@.t_total_estimate_conf  AS t2
 	t1.estimation_cell_reg = t2.estimation_cell AND
 	t1.variable_reg = t2.variable AND
 	t2.phase_estimate_type = 1
-
+LEFT JOIN w_groups_in_strata_sets AS t3
+	ON t1.strata_set = t3.strata_set 
+WHERE t3.strata_set IS NOT NULL
 ), w_conf1p_agg AS MATERIALIZED ( 
 SELECT DISTINCT
 	estimation_period_reg,
@@ -164,7 +187,8 @@ INNER JOIN
 	ON t5.country = t6.id
 LEFT JOIN 
 	@extschema@.c_panel_refyearset_group AS t7
-	ON t2.panel_refyearset_group = t7.id;' USING _estimation_period, _estimation_cells, _variables;
+	ON t2.panel_refyearset_group = t7.id
+WHERE t2.stratum_reg IS NOT NULL;' USING _estimation_period, _estimation_cells, _variables;
 END;
 $function$
 LANGUAGE plpgsql
