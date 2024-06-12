@@ -67,7 +67,7 @@ WITH w_eligible_panel_groups AS MATERIALIZED (
 		@extschema@.t_panel_refyearset_group AS t2
 	ON t1.panel_refyearset_group = t2.panel_refyearset_group  
 	GROUP BY t1.panel_refyearset_group
-	HAVING array_agg(t2.panel) <@ $1 AND ARRAY[1,2] <@ $1
+	HAVING array_agg(t2.panel) <@ $1 AND $1 <@ array_agg(t2.panel)
 ), w_eligible_models_sigma_paramtypes AS MATERIALIZED (
 	SELECT 
 		t1.model,
@@ -123,7 +123,7 @@ COMMENT ON FUNCTION  @extschema@.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[
 'a table with alternative combinations of working model, sigma and parameterisation '
 'area type for which the regression estimates of total can be configured. Each ' 
 'record in the output table corresponds to a set of existing records in the table ' 
-'nfiesta.t_aux_conf.' ;
+'@extschema@.t_aux_conf.' ;
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------
