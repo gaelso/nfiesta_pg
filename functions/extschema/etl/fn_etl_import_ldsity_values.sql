@@ -997,6 +997,7 @@ begin
 					select
 							ttd.id,
 							ttd.plot,
+							/*
 							(	select t_panel.id as panel_upr
 								from 		sdesign.f_p_plot
 								inner join 	sdesign.t_cluster on (f_p_plot.cluster = t_cluster.id)
@@ -1007,6 +1008,7 @@ begin
 																f_p_plot.gid = cm_plot2cluster_config_mapping.plot)
 								where f_p_plot.gid = coalesce(w10.plot,ttd.plot)
 							),
+							*/
 							ttd.value,
 							coalesce(w10.plot,ttd.plot) as plot_upr,
 							coalesce(w10.available_datasets, ttd.available_datasets) as available_datasets_upr,
