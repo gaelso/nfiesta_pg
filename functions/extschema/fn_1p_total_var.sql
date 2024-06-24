@@ -1,5 +1,4 @@
---
--- Copyright 2017, 2023 ÚHÚL
+-- Copyright 2017, 2024 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -12,48 +11,44 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_1p_total_var(integer)
+-- Function: nfiesta.fn_1p_total_var(integer)
 
--- DROP FUNCTION @extschema@.fn_1p_total_var(integer);
+-- DROP FUNCTION nfiesta.fn_1p_total_var(integer);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_1p_total_var(conf_id integer
-)
+CREATE OR REPLACE FUNCTION nfiesta.fn_1p_total_var(_conf_id INT)
   RETURNS TABLE(
-	attribute integer,
-	point1p double precision,
-	var1p double precision,
-	point2p double precision,
-	var2p double precision,
-	min_ssize double precision,
-	act_ssize bigint,
-	est_info json
+	point1p DOUBLE PRECISION,
+	var1p DOUBLE PRECISION,
+	min_ssize DOUBLE PRECISION,
+	act_ssize BIGINT,
+	est_info JSON
 ) AS
 $BODY$
 DECLARE
-_complete_query text;
-_no_plots_in_cell boolean;
-_variable integer;
+_complete_query TEXT;
+_no_plots_in_cell INT;
+_variable INT;
 BEGIN
 
 -- checking if _conf_id was provided 
-IF conf_id IS NULL THEN
+IF _conf_id IS NULL THEN
 	RAISE EXCEPTION 'fn_1p_total_var: Function argument conf_id INT must not be NULL!';
 END IF;
 
 
 -- checking if there are some plots in the estimation cell (belonging to the panel refyearset group)
 SELECT
-	count(*) = 0
+	count(*)
 FROM 
-	@extschema@.t_total_estimate_conf AS t1
+	nfiesta.t_total_estimate_conf AS t1
 INNER JOIN
-	@extschema@.t_panel_refyearset_group AS t2
+	nfiesta.t_panel_refyearset_group AS t2
 	ON t1.id = $1 AND t1.panel_refyearset_group = t2.panel_refyearset_group
 INNER JOIN
 	sdesign.t_panel AS t3
 	ON t2.panel = t3.id
 INNER JOIN 
-	@extschema@.cm_plot2cell_mapping AS t4
+	nfiesta.cm_plot2cell_mapping AS t4
 	ON t1.estimation_cell = t4.estimation_cell
 INNER JOIN 
 	sdesign.cm_plot2cluster_config_mapping AS t5
@@ -65,132 +60,135 @@ INNER JOIN
 	sdesign.cm_cluster2panel_mapping AS t7
 	ON t7."cluster" = t6."cluster"  AND t7.panel = t3.id INTO _no_plots_in_cell;
 	
-SELECT variable FROM @extschema@.t_total_estimate_conf WHERE id = $1 INTO _variable;
+SELECT variable FROM nfiesta.t_total_estimate_conf WHERE id = $1 INTO _variable;
 
 -- building the return query
-IF _no_plots_in_cell THEN 
-	_complete_query := 	'SELECT '
-							|| _variable || ' AS attribute, 
-							0::double precision AS point1p, 
-							0::double precision AS var1p, 
-							NULL::double precision AS point2p, 
-							NULL::double precision AS var2p, 
-							-5::float AS min_ssize,
-							0::bigint AS act_ssize, 
-							(SELECT array_to_json(array_agg(row_to_json(t))) FROM (SELECT 0 AS s_units_cell) AS t) AS est_info';
+IF _no_plots_in_cell = 0 THEN 
+	_complete_query := 	'
+	SELECT
+		0::DOUBLE PRECISION AS point1p, 
+		0::DOUBLE PRECISION AS var1p, 
+		-5::DOUBLE PRECISION AS min_ssize,
+		0::BIGINT AS act_ssize, 
+		(SELECT array_to_json(array_agg(row_to_json(t))) FROM (SELECT ' || quote_literal('all') || ' AS stratum, ' || _variable || ' AS variable, 0 AS sunits_in_cell, 0 AS sunits_ldsity_nonzero) AS t) AS est_info';
 ELSE 
 	_complete_query := '
-	-------------------------------------------------------------------------------
-	------------------------------------2p TOTAL-----------------------------------
-	-------------------------------------------------------------------------------
-	
-		with w_data AS MATERIALIZED (
-			select * from @extschema@.fn_1p_data(' || conf_id || ') where is_target
-		)
-	-------------------------------------------------------------------------------
-	------------------------------------RESULTS------------------------------------
-	-------------------------------------------------------------------------------
-	
-	------------------------------------2p
-	------------------------------------USING point SQL
-	
-	
-	------------------------------------2p var using HTC implemented in C function
-	--DROP EXTENSION htc; CREATE EXTENSION htc;
-	, w_data_agg AS MATERIALIZED (
-		SELECT
-			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
-			array_agg(cluster order by cluster) as cids,
-			array_agg(ldsity_d order by cluster) as ldsitys,
-			array_agg(sweight * (lambda_d_plus / sweight_strata_sum) order by cluster) as sweights
-		FROM
-			w_data
-			where ldsity_d != 0.0
-			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
-			order by attribute
-	)
-	, w_est1p_stratum AS MATERIALIZED (
-		SELECT
-			stratum, attribute,
-			htc_compute_sweight_ha(cids, ldsitys, sweights, nb_sampling_units) as res
-		from w_data_agg
-	)
-	, w_est1p AS MATERIALIZED (
-		SELECT
-			conf.attribute,
-			coalesce(sum((res).total), 0.0) as point1p, coalesce(sum((res).var), 0.0) AS var1p
-		from w_est1p_stratum
-		right join (select distinct attribute from w_data) as conf on (w_est1p_stratum.attribute = conf.attribute)
-		group by conf.attribute order by conf.attribute
-	)
-	, w_units_json AS MATERIALIZED (
-		select attribute, array_to_json(array_agg(row_to_json(t))) as s_units from
+WITH w_npanels AS MATERIALIZED (
+	SELECT 
+		t3.stratum,
+		count(DISTINCT t2.panel) AS n_panels
+	FROM
+		nfiesta.t_total_estimate_conf AS t1
+	INNER JOIN nfiesta.t_panel_refyearset_group AS t2 ON t1.panel_refyearset_group = t2.panel_refyearset_group AND t1.id = '|| _conf_id || '
+	INNER JOIN sdesign.t_panel AS t3 ON t2.panel = t3.id
+	GROUP BY t3.stratum
+), w_config_summary AS MATERIALIZED (
+	SELECT 
+		t1.estimation_cell,
+		t1.variable AS variable,
+		t2.reference_year_set,
+		t3.stratum AS stratum, 
+		t3.id AS panel,
+		t5.n_panels,
+		t4.id AS cluster_configuration,
+		t4.plots_per_cluster
+	FROM
+		nfiesta.t_total_estimate_conf AS t1
+	INNER JOIN nfiesta.t_panel_refyearset_group AS t2 ON t1.panel_refyearset_group = t2.panel_refyearset_group AND t1.id = '|| _conf_id || '
+	INNER JOIN sdesign.t_panel AS t3 ON t2.panel = t3.id
+	INNER JOIN sdesign.t_cluster_configuration AS t4 ON t3.cluster_configuration = t4.id
+	INNER JOIN w_npanels AS t5 ON t3.stratum = t5.stratum
+), w_plots AS MATERIALIZED (
+	SELECT
+		t1.stratum,
+		t2."cluster",
+		t2.sampling_weight_ha/t1.n_panels::numeric as sweight,
+		t3.gid AS plot,
+		CASE 
+			WHEN t5.plot IS NOT NULL THEN 1 
+			ELSE 0
+		END AS plot_in_cell,
+		coalesce(t7.value,0) AS ldsity
+	FROM w_config_summary AS t1
+	INNER JOIN sdesign.cm_cluster2panel_mapping AS t2 ON t1.panel = t2.panel 
+	INNER JOIN sdesign.f_p_plot AS t3 ON t2."cluster" = t3."cluster" 
+	INNER JOIN sdesign.cm_plot2cluster_config_mapping AS t4 ON t3.gid = t4.plot AND t1.cluster_configuration = t4.cluster_configuration 
+	LEFT JOIN nfiesta.cm_plot2cell_mapping AS t5 ON t1.estimation_cell = t5.estimation_cell AND t3.gid = t5.plot
+	INNER JOIN nfiesta.t_available_datasets AS t6 ON t1.variable  = t6.variable AND t1.panel = t6.panel AND t1.reference_year_set = t6.reference_year_set 
+	LEFT JOIN nfiesta.t_target_data AS t7 ON t7.available_datasets = t6.id AND t7.plot = t3.gid AND t7.is_latest
+), w_clusters AS MATERIALIZED (
+	SELECT 
+		stratum,
+		"cluster",
+		sweight,
+		sum(plot_in_cell*ldsity)/count(*)::numeric AS ldsity, -- dividing by count means averageing over reference yearsets (if cluster and panel is included more than once) and nominal number of plots per cluster
+		max(plot_in_cell) AS cluster_in_cell
+	FROM 
+		w_plots 
+	GROUP BY stratum, "cluster", sweight
+), w_1p_data AS MATERIALIZED (
+	SELECT 
+		stratum,
+		array_agg("cluster" ORDER BY "cluster") FILTER (WHERE ldsity != 0) AS cid,
+		array_agg(sweight ORDER BY "cluster") FILTER (WHERE ldsity != 0) AS sweight,
+		array_agg(ldsity ORDER BY "cluster") FILTER (WHERE ldsity != 0) AS ldsity,
+		count(*) AS ssize
+	FROM w_clusters
+GROUP BY stratum
+), w_est1p_stratum AS MATERIALIZED (
+	SELECT
+		stratum, 
+		ssize,
+		htc_compute_sweight_ha(coalesce(cid, ARRAY[1]), coalesce(ldsity, ARRAY[0]), coalesce(sweight, ARRAY[1]), ssize::int) AS res
+	FROM w_1p_data
+), w_est1p AS (
+	SELECT
+		coalesce(sum((res).total), 0.0) as point1p, 
+		coalesce(sum((res).var), 0.0) AS var1p,
+		sum(ssize) AS ssize
+	FROM w_est1p_stratum
+), w_json AS (
+		SELECT array_to_json(array_agg(row_to_json(t))) as est_info from
 		(
-			select
-				stratum, attribute,
-				count(*) as s_units_param_area,
-				sum(cluster_is_in_cell::int) as s_units_cell,
-				sum((ldsity_d != 0)::int) as s_units_cell_nonzero
-			from w_data
-			group by stratum, attribute
-			order by stratum, attribute
-		) as t group by attribute
-	)
-	, w_minssize AS MATERIALIZED (
-		with
-		w_input as materialized (
-			select attribute, stratum, sweight, ldsity_d as in_vec from w_data
-		), w_check_strata as (
-			select count(*) != 1 as more_strata from (select stratum from w_input group by stratum) as t
-		), w_sample_mean as (
-			select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
-		), w_res_pow_2 as (
-			select attribute, sum(power(in_vec - sample_mean_scalar, 2)) as res_2 from w_input
-				inner join w_sample_mean using (attribute) group by attribute
-		), w_res_pow_3 as (
-			select attribute, sum(power(in_vec - sample_mean_scalar, 3)) as res_3 from w_input
-				inner join w_sample_mean using (attribute) group by attribute
-		), w_g_one as (
-			select attribute, power(n, 0.5) * (res_3 / power(res_2, 1.5)) as g_one from w_sample_mean
-				inner join w_res_pow_2 using (attribute) inner join w_res_pow_3 using (attribute) group by attribute, n, res_2, res_3
-		), w_g_one_big as (
-			select attribute, n, case when n > 2 then power(n * (n-1), 0.5) / (n - 2) * g_one else 0 end as g_one_big from w_sample_mean
-				inner join w_g_one using (attribute) group by attribute, n, g_one
-		), w_min_ssize as (
-			select attribute, n, 25 * power(g_one_big, 2) as min_ssize from w_g_one_big group by attribute, n, g_one_big
-		)
-		select
-			attribute,
-			case when (select n from w_sample_mean) <= 2 then -4 else
-				case when more_strata then -3 else
-					case when (res_2 = 0.0) then -1 else
-						(select min_ssize from w_min_ssize)
-					end
-				end
-			end as min_ssize,
-			(select n from w_sample_mean) as act_ssize
-		from w_res_pow_2, w_check_strata
-	)
-	select
-		w_est1p.attribute,
-		point1p, var1p,
-		NULL::double precision as point2p, NULL::double precision as var2p,
-		min_ssize, act_ssize,
-		s_units
-	from w_est1p
-	inner join w_units_json using (attribute)
-	inner join w_minssize using (attribute);';
+			SELECT 
+				t1.stratum AS stratum_id,
+				t2.stratum, ' 
+				|| _variable || ' AS variable,
+				sum(cluster_in_cell) AS sunits_in_cell,
+				count(*) FILTER (WHERE ldsity != 0)  as sunits_ldsity_nonzero
+			FROM w_clusters AS t1 
+			INNER JOIN sdesign.t_stratum AS t2 ON t1.stratum = t2.id
+			GROUP BY t1.stratum, t2.stratum
+		) AS t
+), w_means_sigma AS (
+	SELECT 
+		sum(sweight*ldsity)/sum(sweight) AS mean,
+		sum(sweight*power(ldsity,2))/sum(sweight) AS mean2,
+		sum(sweight*power(ldsity,3))/sum(sweight) AS mean3,
+		power(sum(sweight*power(ldsity,2))/sum(sweight) - power(sum(sweight*ldsity)/sum(sweight), 2), 0.5) AS sigma
+	FROM 
+		w_clusters		
+)
+SELECT
+	point1p, 
+	var1p,
+	CASE 
+		WHEN sigma != 0 THEN ceil(25*power((mean3 - 3*mean*power(sigma,2) - power(mean,3))/power(sigma,3),2))::DOUBLE PRECISION
+		ELSE -1::DOUBLE PRECISION -- all cluster local densities are equal, no variance of local densities at all
+	END AS min_ssize, 
+	ssize::BIGINT AS act_ssize,
+	est_info
+FROM w_est1p, w_json, w_means_sigma;';
 
 END IF;
 
---RAISE NOTICE '%', _complete_query;
+-- RAISE NOTICE '%', _complete_query;
 RETURN QUERY EXECUTE _complete_query;
 END;
 $BODY$
-  LANGUAGE plpgsql STABLE
-;
+LANGUAGE plpgsql STABLE;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_total_var(integer) IS
+COMMENT ON FUNCTION nfiesta.fn_1p_total_var(integer) IS
 'For the input argument corresponding to the id of single-phase total configuration '
 'the function calculates the single-phase total, its variance and minimum sample size. '
 'Negative mimimum sample size indicates one of the specific situations, see '
