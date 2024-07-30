@@ -26,7 +26,7 @@ END IF;
 
 -- checking _panel_refyearset_groups array if does not contain NULL
 IF (SELECT array_position(_panel_refyearset_groups, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_panel_refyearset_combinations4groups:: Function argument _panel_refyearset_groups INT[] must not be an array containing NULL!';
+	RAISE EXCEPTION 'fn_api_get_panel_refyearset_combinations4groups: Function argument _panel_refyearset_groups INT[] must not be an array containing NULL!';
 END IF;
 
 RETURN QUERY EXECUTE '

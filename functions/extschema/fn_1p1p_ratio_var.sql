@@ -1,5 +1,4 @@
---
--- Copyright 2017, 2022 ÚHÚL
+-- Copyright 2017, 2024 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -12,233 +11,233 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_1p1p_ratio_var(integer, integer)
+-- Function: nfiesta.fn_1p1p_ratio_var(integer, integer)
 
--- DROP FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer);
+-- DROP FUNCTION nfiesta.fn_1p1p_ratio_var(integer, integer);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_1p1p_ratio_var(
-    IN conf_id integer,
-    IN conf_id__denom integer
+CREATE OR REPLACE FUNCTION nfiesta.fn_1p1p_ratio_var(
+    IN _conf_id INT,
+    IN _conf_id_denom INT
 )
   RETURNS TABLE(
-	attribute integer,
-	point1p double precision,
-	var1p double precision,
-	point2p double precision,
-	var2p double precision,
-	min_ssize double precision,
-	act_ssize bigint,
-	est_info json
+	point1p DOUBLE PRECISION,
+	var1p DOUBLE PRECISION,
+	min_ssize DOUBLE PRECISION,
+	act_ssize BIGINT,
+	est_info JSON
 ) AS
 $BODY$
 DECLARE
-	_complete_query text;
+	_complete_query TEXT;
+	_no_plots_in_cell BOOLEAN;
+	_variable_nom INT;
+	_variable_denom INT;
 BEGIN
-	--------------------------------QUERY--------------------------------
-	_complete_query := '
--------------------------------------------------------------------------------
-------------------------------------2p RATIO-----------------------------------
--------------------------------------------------------------------------------
-	with w_conf AS MATERIALIZED (
-            select nom.id as nom_conf_id, denom.id as denom_conf_id
-            from (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id || ') as nom
-            , (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom
-        )
-------------------------------------nominator-----------------------------------
-        , w_data__nom AS MATERIALIZED (
-		select
-			gid, cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus,
-			ldsity_d,
-			sweight * (lambda_d_plus/sweight_strata_sum) AS sweight 
-		from (select (@extschema@.fn_1p_data(nom_conf_id)).* from w_conf) as alldata where is_target
-	)
-	, w_data_agg__nom  AS MATERIALIZED (
-		SELECT
-			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
-			array_agg(cluster order by cluster) as cids,
-			array_agg(ldsity_d order by cluster) as ldsitys,
-			array_agg(sweight order by cluster) as sweights
-		FROM
-			w_data__nom
-			where ldsity_d != 0.0
-			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
-			order by attribute
-	)
-	, w_est1p_stratum__nom  AS MATERIALIZED (
-		SELECT
-			stratum, attribute,
-			htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units) as res
-		from w_data_agg__nom
-	)
-	, w_est1p__nom  AS MATERIALIZED (
-		SELECT
-			conf.attribute,
-			coalesce(sum((res).total), 0.0) as point1p, coalesce(sum((res).var), 0.0) AS var1p
-		from w_est1p_stratum__nom
-		right join (select distinct attribute from w_data__nom) as conf on (w_est1p_stratum__nom.attribute = conf.attribute)
-		group by conf.attribute order by conf.attribute
-	)
-------------------------------------denominator-----------------------------------
-        , w_data__denom AS MATERIALIZED (
-		select
- 			gid, cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus,
-			ldsity_d,
-			sweight * (lambda_d_plus/sweight_strata_sum) AS sweight 
-		from (select (@extschema@.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
-	)
-	, w_data_agg__denom  AS MATERIALIZED (
-		SELECT
-			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
-			array_agg(cluster order by cluster) as cids,
-			array_agg(ldsity_d order by cluster) as ldsitys,
-			array_agg(sweight order by cluster) as sweights
-		FROM
-			w_data__denom
-			where ldsity_d != 0.0
-			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
-			order by attribute
-	)
-	, w_est1p_stratum__denom  AS MATERIALIZED (
-		SELECT
-			stratum, attribute,
-			htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units) as res
-		from w_data_agg__denom
-	)
-	, w_est1p__denom  AS MATERIALIZED (
-		SELECT
-			conf.attribute,
-			coalesce(sum((res).total), 0.0) as point1p, coalesce(sum((res).var), 0.0) AS var1p
-		from w_est1p_stratum__denom
-		right join (select distinct attribute from w_data__denom) as conf on (w_est1p_stratum__denom.attribute = conf.attribute)
-		group by conf.attribute order by conf.attribute
-	)
--------------------------------------------------------------------------------
-------------------------------------RESULTS------------------------------------
--------------------------------------------------------------------------------
-------------------------------------2p var using HTC implemented in C function
-, w_ratio_1p AS MATERIALIZED (
-        SELECT nom.attribute as c, 
-            case when denom.total = 0 then NULL::double precision else nom.total / denom.total end as val,
-            denom.total as denom_total from 
-        (select attribute, point1p::double precision as total from w_est1p__nom) as nom,
-        (select attribute, point1p::double precision as total from w_est1p__denom) as denom
-)
-, w_data_1pr_agg AS MATERIALIZED (
-        SELECT
-	    stratum, w_ratio_1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
-            array_agg(cluster order by cluster) as cids,
-            array_agg(nom.ldsity_d - denom.ldsity_d * w_ratio_1p.val order by cluster) as z,
-            array_agg(sweight order by cluster) as sweights
-        FROM
-            (select * from w_data__nom order by cluster) as nom
-            inner join (select cluster, ldsity_d from w_data__denom order by cluster) as denom using (cluster)
-            inner join w_ratio_1p on (nom.attribute = w_ratio_1p.c)
-	group by stratum, w_ratio_1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
-)
-, w_est1pr_stratum AS MATERIALIZED (
-	SELECT 
-            stratum, attribute, (htc_compute(cids, z, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
-	    from w_data_1pr_agg
-)
-, w_est1pr AS MATERIALIZED (
-	SELECT
-	    attribute, sum(total) as point_residual, sum(var) AS var1p 
-	    from w_est1pr_stratum group by attribute order by attribute
-)
-, w_1p_ratio_var AS MATERIALIZED (
-	select 
-            w_est1pr.attribute, 
-	    w_ratio_1p.val as point1p, 
-            case when denom_total = 0 then NULL::double precision else (1.0 / denom_total^2) * w_est1pr.var1p end as var1p
-	    from     	w_est1pr 
-	    inner join 	w_ratio_1p on (w_est1pr.attribute = w_ratio_1p.c)
-)
-, w_units_json AS MATERIALIZED (
-	select attribute_nom as attribute, array_to_json(array_agg(row_to_json(t))) as s_units from
-	(
-		with w_nom as (select
-			stratum, attribute,
-			count(*) as s_units_param_area,
-			sum(cluster_is_in_cell::int) as s_units_cell,
-			sum((ldsity_d != 0)::int) as s_units_cell_nonzero
-		from w_data__nom
-		group by stratum, attribute
-		order by stratum, attribute)
-		, w_denom as (select
-			stratum, attribute,
-			count(*) as s_units_param_area,
-			sum(cluster_is_in_cell::int) as s_units_cell,
-			sum((ldsity_d != 0)::int) as s_units_cell_nonzero
-		from w_data__denom
-		group by stratum, attribute
-		order by stratum, attribute)
-		select
-			w_nom.attribute			as attribute_nom,
-			w_nom.stratum			as stratum_nom,
-			w_nom.s_units_param_area	as s_units_param_area_nom,
-			w_nom.s_units_cell		as s_units_cell_nom,
-			w_nom.s_units_cell_nonzero	as s_units_cell_nonzero_nom,
-			w_denom.attribute		as attribute_denom,
-			w_denom.stratum			as stratum_denom,
-			w_denom.s_units_param_area	as s_units_param_area_denom,
-			w_denom.s_units_cell		as s_units_cell_denom,
-			w_denom.s_units_cell_nonzero	as s_units_cell_nonzero_denom
-		from w_nom inner join w_denom using (stratum) --!!!depends on condition, that it will be not used with multiple attributes in nom / denom setting
-	) as t group by attribute
-)
-, w_minssize AS MATERIALIZED (
-	with
-	w_input as materialized (
-		select attribute, stratum, unnest(sweights) as sweight, unnest(z) as in_vec from w_data_1pr_agg
-	), w_check as (
-		select count(*) != 1 as notpossible from (select stratum from w_input group by stratum) as t
-	), w_sample_mean as (
-		select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
-	), w_res_pow_2 as (
-		select attribute, sum(power(in_vec - sample_mean_scalar, 2)) as res_2 from w_input
-			inner join w_sample_mean using (attribute) group by attribute
-	), w_res_pow_3 as (
-		select attribute, sum(power(in_vec - sample_mean_scalar, 3)) as res_3 from w_input
-			inner join w_sample_mean using (attribute) group by attribute
-	), w_g_one as (
-		select attribute, power(n, 0.5) * (res_3 / power(res_2, 1.5)) as g_one from w_sample_mean
-			inner join w_res_pow_2 using (attribute) inner join w_res_pow_3 using (attribute) group by attribute, n, res_2, res_3
-	), w_g_one_big as (
-		select attribute, n, power(n * (n-1), 0.5) / (n - 2) * g_one as g_one_big from w_sample_mean
-			inner join w_g_one using (attribute) group by attribute, n, g_one
-	), w_min_ssize as (
-		select attribute, n, 25 * power(g_one_big, 2) as min_ssize from w_g_one_big group by attribute, n, g_one_big
-	)
-	select
-		attribute,
-		case when notpossible then -3 else
-			case when (res_2 = 0.0) then -1 else
-				case when (select point1p = 0.0 from w_est1p__denom) then -2 else
-					(select min_ssize from w_min_ssize)
-				end
-			end
-		end as min_ssize,
-		(select n from w_sample_mean) as act_ssize
-	from w_res_pow_2, w_check
-)
-select
-	attribute,
-	point1p, var1p,
-	NULL::double precision as point2p, NULL::double precision as var2p,
-	min_ssize, act_ssize,
-	s_units
-from w_1p_ratio_var
-inner join w_units_json using (attribute)
-inner join w_minssize using (attribute)
-;
-        ';
+	-- checking if _conf_id was provided 
+IF _conf_id IS NULL THEN
+	RAISE EXCEPTION 'fn_1p1p_ratio_var: Function argument conf_id INT must not be NULL!';
+END IF;
+	
+IF _conf_id_denom IS NULL THEN
+	RAISE EXCEPTION 'fn_1p1p_ratio_var: Function argument conf_id__denom INT must not be NULL!';
+END IF;	
 
-	--RAISE NOTICE '%', _complete_query;
-	RETURN QUERY EXECUTE _complete_query;
+-- checking if there are some plots in the estimation cell (belonging to the panel refyearset group)
+SELECT
+	count(*) = 0
+FROM 
+	nfiesta.t_total_estimate_conf AS t1
+INNER JOIN
+	nfiesta.t_panel_refyearset_group AS t2
+	ON t1.id = $1 AND t1.panel_refyearset_group = t2.panel_refyearset_group
+INNER JOIN
+	sdesign.t_panel AS t3
+	ON t2.panel = t3.id
+INNER JOIN 
+	nfiesta.cm_plot2cell_mapping AS t4
+	ON t1.estimation_cell = t4.estimation_cell
+INNER JOIN 
+	sdesign.cm_plot2cluster_config_mapping AS t5
+	ON t4.plot = t5.plot AND t3.cluster_configuration = t5.cluster_configuration 
+INNER JOIN 
+	sdesign.f_p_plot AS t6 
+	ON t4.plot = t6.gid 
+INNER JOIN 
+	sdesign.cm_cluster2panel_mapping AS t7
+	ON t7."cluster" = t6."cluster"  AND t7.panel = t3.id INTO _no_plots_in_cell;
+	
+SELECT variable FROM nfiesta.t_total_estimate_conf WHERE id = $1 INTO _variable_nom;
+SELECT variable FROM nfiesta.t_total_estimate_conf WHERE id = $2 INTO _variable_denom;
+
+-- building the return query
+IF _no_plots_in_cell THEN 
+	_complete_query := 	'
+		SELECT
+			NULL::DOUBLE PRECISION AS point1p, 
+			NULL::DOUBLE PRECISION AS var1p, 
+			-5::DOUBLE PRECISION AS min_ssize,
+			0::BIGINT AS act_ssize, 
+			(SELECT array_to_json(array_agg(row_to_json(t))) FROM (SELECT ' || quote_literal('all') || ' AS stratum, ' || _variable_nom || ' AS variable_nom, ' || _variable_denom || ' AS variable_denom, 0 AS sunits_in_cell, 0 AS sunits_ldsity_nonzero) AS t) AS est_info';
+ELSE 
+	_complete_query := '
+	WITH w_npanels AS MATERIALIZED (
+	SELECT 
+		t3.stratum,
+		count(DISTINCT t2.panel) AS n_panels
+	FROM
+		nfiesta.t_total_estimate_conf AS t1
+	INNER JOIN nfiesta.t_panel_refyearset_group AS t2 ON t1.panel_refyearset_group = t2.panel_refyearset_group AND t1.id = '|| _conf_id || '
+	INNER JOIN sdesign.t_panel AS t3 ON t2.panel = t3.id
+	GROUP BY t3.stratum
+	), w_config_nom AS MATERIALIZED (
+		SELECT 
+			t1.estimation_cell,
+			t1.variable AS variable_nom,
+			t3.stratum AS stratum, 
+			t2.panel AS panel_nom,
+			t2.reference_year_set AS reference_year_set_nom,
+			t4.id AS cluster_configuration,
+			t4.plots_per_cluster
+		FROM
+			nfiesta.t_total_estimate_conf AS t1
+		INNER JOIN 
+			nfiesta.t_panel_refyearset_group AS t2 ON t1.panel_refyearset_group = t2.panel_refyearset_group AND t1.id = '|| _conf_id || '
+		INNER JOIN sdesign.t_panel AS t3 ON t2.panel = t3.id
+		INNER JOIN sdesign.t_cluster_configuration AS t4 ON t3.cluster_configuration = t4.id
+	), w_config_denom AS MATERIALIZED ( -- assuming the same estimation cell, the same set of panels and reference yearsets (no temporal ratios!)
+		SELECT
+			t1.variable AS variable_denom,
+			t2.panel AS panel_denom,
+			t2.reference_year_set AS reference_year_set_denom
+		FROM
+			nfiesta.t_total_estimate_conf AS t1
+		INNER JOIN 
+			nfiesta.t_panel_refyearset_group AS t2 ON t1.panel_refyearset_group = t2.panel_refyearset_group AND t1.id = '|| _conf_id_denom || '
+	), w_config_summary AS MATERIALIZED (
+		SELECT 
+			t1.*,
+			t2.*,
+			t3.n_panels
+		FROM w_config_nom AS t1 
+		INNER JOIN w_config_denom AS t2 ON t1.panel_nom = t2.panel_denom AND t1.reference_year_set_nom = t2.reference_year_set_denom
+		INNER JOIN w_npanels AS t3 ON t1.stratum = t3.stratum
+	), w_plots AS MATERIALIZED (
+		SELECT
+			t1.stratum,
+			t2."cluster",
+			t2.sampling_weight_ha/t1.n_panels::numeric as sweight,
+			t3.gid AS plot,
+			CASE 
+				WHEN t5.plot IS NOT NULL THEN 1 
+				ELSE 0
+			END AS plot_in_cell,
+			coalesce(t7.value,0) AS ldsity_nom,
+			coalesce(t9.value,0) AS ldsity_denom
+		FROM w_config_summary AS t1
+		INNER JOIN sdesign.cm_cluster2panel_mapping AS t2 ON t1.panel_nom = t2.panel
+		INNER JOIN sdesign.f_p_plot AS t3 ON t2."cluster" = t3."cluster" 
+		INNER JOIN sdesign.cm_plot2cluster_config_mapping AS t4 ON t3.gid = t4.plot AND t1.cluster_configuration = t4.cluster_configuration 
+		LEFT JOIN nfiesta.cm_plot2cell_mapping AS t5 ON t1.estimation_cell = t5.estimation_cell AND t3.gid = t5.plot
+		INNER JOIN nfiesta.t_available_datasets AS t6 ON t1.variable_nom  = t6.variable AND t1.panel_nom = t6.panel AND t1.reference_year_set_nom = t6.reference_year_set 
+		LEFT JOIN nfiesta.t_target_data AS t7 ON t7.available_datasets = t6.id AND t7.plot = t3.gid AND t7.is_latest
+		INNER JOIN nfiesta.t_available_datasets AS t8 ON t1.variable_denom  = t8.variable AND t1.panel_denom = t8.panel AND t1.reference_year_set_denom = t8.reference_year_set
+		LEFT JOIN nfiesta.t_target_data AS t9 ON t8.id = t9.available_datasets AND t3.gid = t9.plot AND t9.is_latest
+	), w_clusters AS MATERIALIZED (
+		SELECT 
+			stratum,
+			"cluster",
+			sweight,
+			sum(plot_in_cell*ldsity_nom)/count(*)::numeric AS ldsity_nom, -- dividing by count means averageing over reference yearsets (if cluster and panel is included more than once) and nominal number of plots per cluster
+			sum(plot_in_cell*ldsity_denom)/count(*)::numeric AS ldsity_denom,
+			max(plot_in_cell) AS cluster_in_cell
+		FROM 
+			w_plots 
+		GROUP BY stratum, "cluster", sweight
+	), w_ratio1p AS MATERIALIZED (
+		SELECT 
+			CASE 
+				WHEN sum(ldsity_denom) != 0 THEN sum(ldsity_nom*sweight)/sum(ldsity_denom*sweight)
+				ELSE NULL::double precision
+			END AS ratio1p,
+			sum(ldsity_denom*sweight) AS total1p_denom
+		FROM w_clusters
+	), w_1p_data AS MATERIALIZED (
+		SELECT 
+			t1.stratum,
+			array_agg(t1."cluster" ORDER BY t1."cluster") FILTER (WHERE t1.ldsity_nom != 0 OR t1.ldsity_denom != 0) AS cid,
+			array_agg(t1.sweight ORDER BY t1."cluster") FILTER (WHERE t1.ldsity_nom != 0 OR t1.ldsity_denom != 0) AS sweight,
+			array_agg(t1.ldsity_nom - t1.ldsity_denom*t2.ratio1p ORDER BY t1."cluster") FILTER (WHERE t1.ldsity_nom != 0 OR t1.ldsity_denom != 0) AS z,
+			count(*)::int AS ssize
+		FROM w_clusters AS t1 CROSS JOIN w_ratio1p AS t2
+		GROUP BY t1.stratum
+	), w_est1p_stratum AS MATERIALIZED (
+		SELECT
+			t2.ratio1p,
+			t2.total1p_denom,
+			t1.stratum, 
+			t1.ssize,
+			CASE 
+				WHEN t1.z IS NOT NULL AND t2.ratio1p IS NOT NULL THEN (htc_compute_sweight_ha(t1.cid, t1.z, t1.sweight, t1.ssize)).var -- at least one denom density is NOT NULL, so the ratio1p is NOT NULL either
+				WHEN t2.ratio1p IS NULL THEN NULL::double precision
+				ELSE 0::double precision 
+			END AS var1p
+		FROM w_1p_data AS t1, w_ratio1p AS t2
+	), w_est1p AS (
+		SELECT
+			ratio1p AS point1p, 
+			CASE 
+				WHEN total1p_denom != 0 THEN sum(var1p)::double precision/power(total1p_denom,2)::double precision 
+				ELSE NULL
+			END AS var1p,
+			sum(ssize) AS ssize
+		FROM w_est1p_stratum
+		GROUP BY ratio1p, total1p_denom
+	), w_json AS (
+			SELECT array_to_json(array_agg(row_to_json(t))) as est_info from
+			(
+				SELECT 
+					t1.stratum AS stratum_id,
+					t2.stratum,
+					' || _variable_nom || ' AS variable_nom,
+					' || _variable_denom || ' AS variable_denom,
+					sum(cluster_in_cell) AS sunits_in_cell,
+					count(*) FILTER (WHERE ldsity_nom != 0) AS sunits_ldsity_nom_nonzero,
+					count(*) FILTER (WHERE ldsity_denom != 0) AS sunits_ldsity_denom_nonzero,
+					count(*) FILTER (WHERE ldsity_nom != 0 OR ldsity_denom != 0) AS sunits_ldsity_nonzero
+				FROM w_clusters AS t1
+				INNER JOIN sdesign.t_stratum AS t2 ON t1.stratum = t2.id
+				GROUP BY t1.stratum, t2.stratum
+			) AS t
+	), w_means_sigma AS (
+		SELECT 
+			0 AS mean, -- the residual zvariable has zero mean by its definition
+			sum(sweight*power(t1.ldsity_nom - t1.ldsity_denom*t2.ratio1p,2))/sum(sweight) AS mean2,
+			sum(sweight*power(t1.ldsity_nom - t1.ldsity_denom*t2.ratio1p,3))/sum(sweight) AS mean3,
+			power(sum(sweight*power(t1.ldsity_nom - t1.ldsity_denom*t2.ratio1p,2))/sum(sweight), 0.5) AS sigma
+		FROM w_clusters AS t1 CROSS JOIN w_ratio1p AS t2
+	)
+	SELECT
+		point1p, 
+		var1p,
+		CASE 
+			WHEN point1p IS NOT NULL AND sigma != 0 THEN ceil(25*power((mean3 - 3*mean*power(sigma,2) - power(mean,3))/power(sigma,3),2))::DOUBLE PRECISION
+			WHEN point1p IS NULL THEN -2 
+			ELSE -1::DOUBLE PRECISION -- all cluster local densities are equal, no variance of local densities at all
+		END AS min_ssize, 
+		ssize::BIGINT AS act_ssize,
+		est_info
+	FROM w_est1p, w_json, w_means_sigma;';
+END IF;
+
+-- RAISE NOTICE '%', _complete_query;
+RETURN QUERY EXECUTE _complete_query;
 END;
 $BODY$
-  LANGUAGE plpgsql STABLE
-;
+LANGUAGE plpgsql STABLE;
 
-COMMENT ON FUNCTION @extschema@.fn_1p1p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate. 
-Negative min_ssize has error code meaning, see https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes for comment.';
+COMMENT ON FUNCTION nfiesta.fn_1p1p_ratio_var(integer, integer) IS 
+'For the input arguments corresponding to the ids of single-phase total configurations '
+'of a ratio estimator (one for nominator and the other for denominator), the function '
+'calculates the single-phase total, its variance and minimum sample size. Negative mimimum '
+'sample size indicates one of the specific situations, see '
+'https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes.';

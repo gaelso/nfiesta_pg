@@ -228,12 +228,12 @@ alter table nfiesta.t_variable_hierarchy enable trigger trg__t_variable_hierarch
 
 -------------------------------------------------------------------------TEST DATA MANIPULATION--------------------------------------------------------
 -- not allowed only one record from available dataset (for plot)
-delete from nfiesta.t_target_data where id = 710;
+delete from nfiesta.t_target_data where plot = 486 and is_latest = false;
 
 -- additivity fail when delete
-delete from nfiesta.t_target_data where id = 5;
+delete from nfiesta.t_target_data where plot = 5 and available_datasets = 3;
 
-update nfiesta.t_target_data SET value = 13 where id = 3 or id = 4;
+update nfiesta.t_target_data SET value = 13 where (plot = 5 and available_datasets = 4) or (plot = 5 and available_datasets = 1);
 
 alter table nfiesta.t_target_data disable trigger trg__target_data__pr_upd;
 update nfiesta.t_target_data SET value = 13 where plot = 6 and available_datasets in (1, 3);

@@ -20,6 +20,9 @@ where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_ce
 and not is_latest;
 */
 
+DROP INDEX IF EXISTS sdesign.idx__cm_cluster2panel_mapping__panel;
+DROP INDEX IF EXISTS sdesign.idx__f_p_plot__cluster;
+
 DROP FOREIGN TABLE csv.plot_target_data;
 
 \set afile :srcdir '/sql/csv/plot_target_data.csv'
@@ -357,3 +360,6 @@ select
 from nfiesta.t_aux_total
 where estimation_cell = 27
 order by estimation_cell, variable, is_latest;
+
+CREATE INDEX idx__cm_cluster2panel_mapping__panel ON sdesign.cm_cluster2panel_mapping USING btree (panel) INCLUDE (cluster, sampling_weight_ha);
+CREATE INDEX idx__f_p_plot__cluster ON sdesign.f_p_plot USING btree (cluster) INCLUDE (gid);
