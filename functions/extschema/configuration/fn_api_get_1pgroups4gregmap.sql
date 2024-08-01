@@ -77,7 +77,7 @@ RETURN QUERY EXECUTE '
 WITH w_reg2conf AS MATERIALIZED (
 	SELECT DISTINCT -- distinct filters duplicate records for cells intersectiong more strata (we need to follow strata combinations only) 
 		$1 AS estimation_period,
-		array_agg(t3.stratum) OVER (PARTITION BY t1.estimation_cell, t2.variable) AS strata_combination,
+		array_agg(t3.stratum) OVER (PARTITION BY t1.estimation_cell, t2.variable) AS strata_combination, -- partition does not include estimation_period because there is only one, and it include variable to avoid duplicates
 		t1.estimation_cell,
 		t2.variable
 	FROM
@@ -125,7 +125,7 @@ WHERE panel_refyearset_group IS NOT NULL
 -- at the same time the WHERE is needed in order to avoid duplicate records (one with NULL group, the other NOT NULL but still incomplete) for groups with
 -- partial configuration for some cells or for some variables only
 )
-SELECT 
+SELECT DISTINCT
 -- here by left JOIN we get records for all strata_cominations no matter if 1p configurations exists for the corresponding cells and variables, 
 --potentially with NULL groups (no 1p configs at all for any cell and any desired variable within the given stratum)
 	t3.id AS estimation_period_id,
@@ -133,21 +133,21 @@ SELECT
 	coalesce(t3.label_en, t3.label)::VARCHAR(200) AS estimation_period_label_en,
     t3.description AS estimation_period_description,
 	coalesce(t3.description_en, t3.description) AS estimation_period_description_en,
-	array_agg(t6.id) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS country_id,
-	array_agg(t6.label::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS country_label,
-	array_agg(t6.label_en::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS country_label_en,
-	array_agg(t6.description) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS country_description,
-	array_agg(t6.description_en) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS country_description_en,
-	array_agg(t5.id) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS strata_set_id,
-	array_agg(t5.strata_set::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS strata_set_label,
-	array_agg(t5.strata_set::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS strata_set_label_en,
-	array_agg(t5.label::TEXT) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS strata_set_description,
-	array_agg(t5.label::TEXT) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS strata_set_description_en,
-	array_agg(t1.strata_combination) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS stratum,
-	array_agg(t4.stratum::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS stratum_label,
-	array_agg(t4.stratum::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS stratum_label_en,
-	array_agg(t4.label::TEXT) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS stratum_description,
-	array_agg(t4.label::TEXT) OVER (PARTITION BY t1.strata_combination ORDER BY t1.strata_combination) AS stratum_description_en,
+	array_agg(t6.id) OVER (PARTITION BY t1.strata_combination) AS country_id,
+	array_agg(t6.label::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination) AS country_label,
+	array_agg(t6.label_en::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination) AS country_label_en,
+	array_agg(t6.description) OVER (PARTITION BY t1.strata_combination) AS country_description,
+	array_agg(t6.description_en) OVER (PARTITION BY t1.strata_combination) AS country_description_en,
+	array_agg(t5.id) OVER (PARTITION BY t1.strata_combination) AS strata_set_id,
+	array_agg(t5.strata_set::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination) AS strata_set_label,
+	array_agg(t5.strata_set::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination) AS strata_set_label_en,
+	array_agg(t5.label::TEXT) OVER (PARTITION BY t1.strata_combination) AS strata_set_description,
+	array_agg(t5.label::TEXT) OVER (PARTITION BY t1.strata_combination) AS strata_set_description_en,
+	array_agg(t1.stratum) OVER (PARTITION BY t1.strata_combination) AS stratum,
+	array_agg(t4.stratum::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination) AS stratum_label,
+	array_agg(t4.stratum::VARCHAR(200)) OVER (PARTITION BY t1.strata_combination) AS stratum_label_en,
+	array_agg(t4.label::TEXT) OVER (PARTITION BY t1.strata_combination) AS stratum_description,
+	array_agg(t4.label::TEXT) OVER (PARTITION BY t1.strata_combination) AS stratum_description_en,
 	t7.id AS panel_refyearset_group_id,
 	t7.label AS panel_refyearset_group_label,
 	coalesce(t7.label_en, t7.label)  AS panel_refyearset_group_label_en,
@@ -155,7 +155,7 @@ SELECT
 	coalesce(t7.description_en, t7.description) AS panel_refyearset_group_description_en,
 	t2.complete_group
 FROM 
-	(SELECT DISTINCT estimation_period, strata_combination FROM w_no_desired_reg_estimates) AS t1
+	(SELECT estimation_period, strata_combination, unnest(strata_combination) AS stratum FROM w_no_desired_reg_estimates) AS t1 -- the unnest is necessary to get all arrays in the same order
 LEFT JOIN
 	w_conf1p_agg AS t2
 	ON t1.strata_combination = t2.strata_combination
@@ -185,7 +185,7 @@ COMMENT ON FUNCTION  nfiesta.fn_api_get_1pgroups4regtotal(INT, INT[], INT[]) IS
 'been configured, together with a Bollean indicator saying whether the existing '
 'single-phase configurations using the given group cover all desired regression estimates '
 'considering a subset of cells for estimation intersecting (not just touching) any ' 
-'stratum in the combinaion and considering the list of variables.';
+'stratum in the combination and considering the list of variables.';
 
 /* tests
 -- test NULL for _estimation_period argument
@@ -215,7 +215,7 @@ SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[1,44,45,46,47,48,49,
 -- cells of one stratum three variables, complete group
 SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
 
--- cells of one stratum, one variable without configuration added to three with configuration making the group incomplete
+-- cells of one stratum, one variable without configuration added to the former three making the group incomplete
 SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3,-1]);
 
 -- cells of one stratum, one variable without configuration, no group given (NULL)
