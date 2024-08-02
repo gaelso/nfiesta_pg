@@ -33,7 +33,9 @@ RETURNS TABLE(
 			nominator_model_description TEXT,
 			nominator_model_description_en TEXT,
 			nominator_model_sigma BOOLEAN, 
-			all_estimates_configurable BOOLEAN
+			all_estimates_configurable BOOLEAN,
+			total_estimate_conf_nominator INT[],
+			total_estimate_conf_denominator INT[]
 	)
 AS
 $function$
@@ -99,8 +101,8 @@ RETURN QUERY EXECUTE '
 		ON vnom.ord = vdenom.ord
 	), w_greg_map_totals_conf AS MATERIALIZED (
 		SELECT 
-			t1.id AS total_estimate_conf_single,
-			t2.id AS total_estimate_conf_greg_map,
+			array_agg(t2.id) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) AS total_estimate_conf_nominator,
+			array_agg(t1.id) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) AS total_estimate_conf_denominator,
 			t1.estimation_period,
 			t1.estimation_cell,
 			t1.panel_refyearset_group,
@@ -178,7 +180,9 @@ RETURN QUERY EXECUTE '
 			model_description AS denominator_model_description,
 			model_description_en AS denominator_model_description_en,
 			model_sigma AS denominator_model_sigma,
-			all_estimates_configurable
+			all_estimates_configurable,
+			total_estimate_conf_nominator,
+			total_estimate_conf_denominator
 	FROM 
 		 w_greg_map_totals_conf' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
 END;
@@ -190,7 +194,7 @@ COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap2single_configs4ratio(INT, INT[],
 'For input estimation period, estimation cells, nominator and denominator variables '
 'the function returns combinations of panel-refyearset group, param. area type, force synthetic '
 '(allways FALSE due to the design-based single-phase total in the denominator), model and sigma '
-'of already configured single-phase (nominator) and matching GREG-map (denominator) totals. The '
+'of already configured single-phase (denominator) and matching GREG-map (nominator) totals. The '
 'parameter all_estimates_configurable is TRUE if the corresponding ratio can be configured for '
 'all input combinations of estimation cell, nominator variable and denominator variable.';
 
@@ -225,9 +229,10 @@ SELECT FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- one uncomplete config, INSPIRE 50x50 km param area type, common panel refyearset group (19) exists for cells 55 and 69, but not including cell 57
+-- the other uncomplete config for using strata set as param area
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- one complete config is obtained if cell 57 is dropped from the above input
+-- one complete and one uncomplete config is obtained if cell 57 is dropped from the above input
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[55,69], ARRAY[1,2,3], ARRAY[3,3,3]);
 
 -- two complete configs, two param area types: INSPIRE 50x50 km and the whole strata set 

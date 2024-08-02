@@ -33,7 +33,9 @@ RETURNS TABLE(
 			denominator_model_description TEXT,
 			denominator_model_description_en TEXT,
 			denominator_model_sigma BOOLEAN, 
-			all_estimates_configurable BOOLEAN
+			all_estimates_configurable BOOLEAN,
+			total_estimate_conf_nominator INT[],
+			total_estimate_conf_denominator INT[]
 	)
 AS
 $function$
@@ -104,6 +106,8 @@ RETURN QUERY EXECUTE '
 		ON vnom.ord = vdenom.ord
 	), w_greg_map_totals_conf AS MATERIALIZED (
 		SELECT 
+			array_agg(t1.id) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) AS total_estimate_conf_nominator,
+			array_agg(t2.id) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) AS total_estimate_conf_denominator,
 			t1.id AS total_estimate_conf_single,
 			t2.id AS total_estimate_conf_greg_map,
 			t1.estimation_period,
@@ -183,7 +187,9 @@ RETURN QUERY EXECUTE '
 			model_description AS denominator_model_description,
 			model_description_en AS denominator_model_description_en,
 			model_sigma AS denominator_model_sigma,
-			all_estimates_configurable
+			all_estimates_configurable,
+			total_estimate_conf_nominator,
+			total_estimate_conf_denominator
 	FROM 
 		 w_greg_map_totals_conf' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
 END;
