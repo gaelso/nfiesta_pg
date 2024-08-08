@@ -202,7 +202,6 @@ COMMENT ON FUNCTION  nfiesta.fn_api_get_1pgroups4gregmap(INT, INT[], INT[]) IS
 'considering a subset of cells for estimation intersecting (not just touching) any ' 
 'stratum in the combination and considering the list of variables.';
 
-
 /* tests
 -- test NULL for _estimation_period argument
 SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
@@ -1136,55 +1135,55 @@ BEGIN
 
 -- testing input arguments if not NULL
 IF _estimation_period IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _estimation_period INT must not be NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _estimation_period INT must not be NULL!';
 END IF;
 
 IF _estimation_cells IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _estimation_cells INT[] must not be NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be NULL!';
 END IF;
 
 IF _variables_nom IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_nom INT[] must not be NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_nom INT[] must not be NULL!';
 END IF;
 
 IF _variables_denom IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_denom INT[] must not be NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_denom INT[] must not be NULL!';
 END IF;
 
 -- checking input arrays if they do not contain NULL
 IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
 END IF;
 
 IF (SELECT array_position(_variables_nom, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
 END IF;
 
 IF (SELECT array_position(_variables_denom, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_denom INT[] must not be an array containing NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!';
 END IF;
 
 -- checking one cell collection within input argument _estimation_cells 
 IF (SELECT count(DISTINCT estimation_cell_collection) FROM nfiesta.c_estimation_cell WHERE ARRAY[id] <@ _estimation_cells) IS DISTINCT FROM 1 THEN 
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!';
 END IF;
 
 -- checking input arrays if they do not contain NULL
 IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
 END IF; 
 
 IF (SELECT array_position(_variables_nom, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
 END IF; 
 
 IF (SELECT array_position(_variables_denom, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function argument _variables_denom INT[] must not be an array containing NULL!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!';
 END IF; 
 
 -- check equality of lengths of _variables_nom and _variables_denom
 IF (SELECT array_length(_variables_nom, 1) != array_length(_variables_denom, 1)) THEN
-	RAISE EXCEPTION 'fn_api_get_regtotal_configs4regtotals_ratio: Function arguments _variables_nom INT[] and _variables_denom INT[] must be arrays of the same lengths!';
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function arguments _variables_nom INT[] and _variables_denom INT[] must be arrays of the same lengths!';
 END IF; 
 
 RETURN QUERY EXECUTE '
@@ -1355,6 +1354,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY
 -- two complete configs, one force true, the other false, two param area types: INSPIRE 50x50 km and strata set 
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
 */
+
 -- </function>
 
 -- new function to safe the desired ratio configuration involving the GREG-map
