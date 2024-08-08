@@ -1,0 +1,265 @@
+-- Copyright 2017, 2024 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+/*
+tests of API functions for the GUI congiguration of ratios involving GREG-map total estimates
+*/
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for fn_api_get_gregmap_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- test NULL for _estimation_period argument
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(NULL, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _estimation_period INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 6 at RAISE
+-- test NULL for _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 10 at RAISE
+-- test NULL for _variables_nom argument
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], NULL, ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _variables_nom INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 14 at RAISE
+-- test NULL for _variables_denom argument
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], NULL);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _variables_denom INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 18 at RAISE
+-- test for NULL as an element of _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 23 at RAISE
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 23 at RAISE
+-- test for NULL as an element of _variables_nom argument
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 27 at RAISE
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 27 at RAISE
+-- test for NULL as an element of _variables_denom argument
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,NULL]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 31 at RAISE
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3]::int[], ARRAY[NULL]::int[]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 31 at RAISE
+-- test if estimation cells belong to one estimation cell collection (adding 1 to the valid array _estimation_cells, 1 
+-- belongs to another collection but the same stratum
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 36 at RAISE
+-- test if _variables_nom and _variables_denom have equal lengths
+SELECT FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
+ERROR:  fn_api_get_gregmap_configs4ratio: Function arguments _variables_nom INT[] and _variables_denom INT[] must be arrays of the same lengths!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 54 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- two complete configs, one force true, the other false, INSPIRE 50x50 km param area type
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
+ panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | param_area_type_id | param_area_type_label | param_area_type_label_en | param_area_type_description | param_area_type_description_en | force_synthetic | nominator_model_id | nominator_model_label | nominator_model_label_en | nominator_model_description | nominator_model_description_en | nominator_model_sigma | denominator_model_id | denominator_model_label | denominator_model_label_en | denominator_model_description | denominator_model_description_en | denominator_model_sigma | all_estimates_configurable |     total_estimate_conf_nominator     |    total_estimate_conf_denominator    
+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+--------------------+-----------------------+--------------------------+-----------------------------+--------------------------------+-----------------+--------------------+-----------------------+--------------------------+-----------------------------+--------------------------------+-----------------------+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+-------------------------+----------------------------+---------------------------------------+---------------------------------------
+                        19 | no_of_panels: 2;01-01-2011-12-31-2014 |                                 | no_of_panels: 2;01-01-2011-12-31-2014 |                                       |                  1 | INSPIRE 50x50 km      | INSPIRE 50x50 km         | INSPIRE grid 50x50 km.      | INSPIRE grid 50x50 km.         | f               |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     |                    1 | forest from OLIL        | forest from OLIL           | forest from OLIL              | forest from OLIL                 | f                       | t                          | {634,618,620,622,612,614,616,630,632} | {634,622,622,622,616,616,616,634,634}
+                        19 | no_of_panels: 2;01-01-2011-12-31-2014 |                                 | no_of_panels: 2;01-01-2011-12-31-2014 |                                       |                  1 | INSPIRE 50x50 km      | INSPIRE 50x50 km         | INSPIRE grid 50x50 km.      | INSPIRE grid 50x50 km.         | t               |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     |                    1 | forest from OLIL        | forest from OLIL           | forest from OLIL              | forest from OLIL                 | f                       | t                          | {631,615,619,617,621,629,611,633,613} | {633,615,621,621,621,633,615,633,615}
+(2 rows)
+
+-- two complete configs, one force true, the other false, two param area types: INSPIRE 50x50 km and strata set 
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
+ panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | param_area_type_id | param_area_type_label | param_area_type_label_en |    param_area_type_description    |  param_area_type_description_en   | force_synthetic | nominator_model_id | nominator_model_label | nominator_model_label_en | nominator_model_description | nominator_model_description_en | nominator_model_sigma | denominator_model_id | denominator_model_label | denominator_model_label_en | denominator_model_description | denominator_model_description_en | denominator_model_sigma | all_estimates_configurable | total_estimate_conf_nominator | total_estimate_conf_denominator 
+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+--------------------+-----------------------+--------------------------+-----------------------------------+-----------------------------------+-----------------+--------------------+-----------------------+--------------------------+-----------------------------+--------------------------------+-----------------------+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+-------------------------+----------------------------+-------------------------------+---------------------------------
+                        25 | no_of_panels: 3;01-01-2011-12-31-2015 |                                 | no_of_panels: 3;01-01-2011-12-31-2015 |                                       |                  3 | strata set            | strata set               | Area covering all the strata set. | Area covering all the strata set. | f               |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     |                    1 | forest from OLIL        | forest from OLIL           | forest from OLIL              | forest from OLIL                 | f                       | t                          | {687,689,691}                 | {691,691,691}
+                        25 | no_of_panels: 3;01-01-2011-12-31-2015 |                                 | no_of_panels: 3;01-01-2011-12-31-2015 |                                       |                  1 | INSPIRE 50x50 km      | INSPIRE 50x50 km         | INSPIRE grid 50x50 km.            | INSPIRE grid 50x50 km.            | f               |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     |                    1 | forest from OLIL        | forest from OLIL           | forest from OLIL              | forest from OLIL                 | f                       | t                          | {686,688,690}                 | {690,690,690}
+(2 rows)
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for fn_api_get_single2gregmap_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- test NULL for _estimation_period argument
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(NULL, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _estimation_period INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 6 at RAISE
+-- test NULL for _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 10 at RAISE
+-- test NULL for _variables_nom argument
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], NULL, ARRAY[3,3,3]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _variables_nom INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 14 at RAISE
+-- test NULL for _variables_denom argument
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], NULL);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _variables_denom INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 18 at RAISE
+-- test for NULL as an element of _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 23 at RAISE
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 23 at RAISE
+-- test for NULL as an element of _variables_nom argument
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 27 at RAISE
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 27 at RAISE
+-- test for NULL as an element of _variables_denom argument
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,NULL]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 31 at RAISE
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3]::int[], ARRAY[NULL]::int[]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 31 at RAISE
+-- test if estimation cells belong to one estimation cell collection (adding 1 to the valid array _estimation_cells, 1 
+-- belongs to another collection but the same stratum
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function argument _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 36 at RAISE
+-- test if _variables_nom and _variables_denom have equal lengths
+SELECT FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
+ERROR:  fn_api_get_single2gregmap_configs4ratio: Function arguments _variables_nom INT[] and _variables_denom INT[] must be arrays of the same lengths!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_single2gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 54 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- one uncomplete config, INSPIRE 50x50 km param area type, common panel refyearset group (19) exists for cells 55 and 69, but not including cell 57
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
+ panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | denominator_param_area_type_id | denominator_param_area_type_label | denominator_param_area_type_label_en | denominator_param_area_type_description | denominator_param_area_type_description_en | denominator_force_synthetic | denominator_model_id | denominator_model_label | denominator_model_label_en | denominator_model_description | denominator_model_description_en | denominator_model_sigma | all_estimates_configurable | total_estimate_conf_nominator | total_estimate_conf_denominator 
+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+--------------------------------+-----------------------------------+--------------------------------------+-----------------------------------------+--------------------------------------------+-----------------------------+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+-------------------------+----------------------------+-------------------------------+---------------------------------
+                        19 | no_of_panels: 2;01-01-2011-12-31-2014 |                                 | no_of_panels: 2;01-01-2011-12-31-2014 |                                       |                              1 | INSPIRE 50x50 km                  | INSPIRE 50x50 km                     | INSPIRE grid 50x50 km.                  | INSPIRE grid 50x50 km.                     | f                           |                    1 | forest from OLIL        | forest from OLIL           | forest from OLIL              | forest from OLIL                 | f                       | f                          | {217,218,219,273,274,275}     | {622,622,622,634,634,634}
+(1 row)
+
+-- one complete config is obtained if cell 57 is dropped from the above input
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[55,69], ARRAY[1,2,3], ARRAY[3,3,3]);
+ panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | denominator_param_area_type_id | denominator_param_area_type_label | denominator_param_area_type_label_en | denominator_param_area_type_description | denominator_param_area_type_description_en | denominator_force_synthetic | denominator_model_id | denominator_model_label | denominator_model_label_en | denominator_model_description | denominator_model_description_en | denominator_model_sigma | all_estimates_configurable | total_estimate_conf_nominator | total_estimate_conf_denominator 
+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+--------------------------------+-----------------------------------+--------------------------------------+-----------------------------------------+--------------------------------------------+-----------------------------+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+-------------------------+----------------------------+-------------------------------+---------------------------------
+                        19 | no_of_panels: 2;01-01-2011-12-31-2014 |                                 | no_of_panels: 2;01-01-2011-12-31-2014 |                                       |                              1 | INSPIRE 50x50 km                  | INSPIRE 50x50 km                     | INSPIRE grid 50x50 km.                  | INSPIRE grid 50x50 km.                     | f                           |                    1 | forest from OLIL        | forest from OLIL           | forest from OLIL              | forest from OLIL                 | f                       | t                          | {217,218,219,273,274,275}     | {622,622,622,634,634,634}
+(1 row)
+
+-- two complete configs, two param area types: INSPIRE 50x50 km and the whole strata set 
+SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
+ panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | denominator_param_area_type_id | denominator_param_area_type_label | denominator_param_area_type_label_en | denominator_param_area_type_description | denominator_param_area_type_description_en | denominator_force_synthetic | denominator_model_id | denominator_model_label | denominator_model_label_en | denominator_model_description | denominator_model_description_en | denominator_model_sigma | all_estimates_configurable | total_estimate_conf_nominator | total_estimate_conf_denominator 
+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+--------------------------------+-----------------------------------+--------------------------------------+-----------------------------------------+--------------------------------------------+-----------------------------+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+-------------------------+----------------------------+-------------------------------+---------------------------------
+                        25 | no_of_panels: 3;01-01-2011-12-31-2015 |                                 | no_of_panels: 3;01-01-2011-12-31-2015 |                                       |                              1 | INSPIRE 50x50 km                  | INSPIRE 50x50 km                     | INSPIRE grid 50x50 km.                  | INSPIRE grid 50x50 km.                     | f                           |                    1 | forest from OLIL        | forest from OLIL           | forest from OLIL              | forest from OLIL                 | f                       | t                          | {397,398,399}                 | {690,690,690}
+                        25 | no_of_panels: 3;01-01-2011-12-31-2015 |                                 | no_of_panels: 3;01-01-2011-12-31-2015 |                                       |                              3 | strata set                        | strata set                           | Area covering all the strata set.       | Area covering all the strata set.          | f                           |                    1 | forest from OLIL        | forest from OLIL           | forest from OLIL              | forest from OLIL                 | f                       | t                          | {397,398,399}                 | {691,691,691}
+(2 rows)
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests forfn_api_get_gregmap2single_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- test NULL for _estimation_period argument
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(NULL, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _estimation_period INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 6 at RAISE
+-- test NULL for _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _estimation_cells INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 10 at RAISE
+-- test NULL for _variables_nom argument
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], NULL, ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _variables_nom INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 14 at RAISE
+-- test NULL for _variables_denom argument
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], NULL);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _variables_denom INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 18 at RAISE
+-- test for NULL as an element of _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 23 at RAISE
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 23 at RAISE
+-- test for NULL as an element of _variables_nom argument
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 27 at RAISE
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 27 at RAISE
+-- test for NULL as an element of _variables_denom argument
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,NULL]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 31 at RAISE
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3]::int[], ARRAY[NULL]::int[]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 31 at RAISE
+-- test if _variables_nom and _variables_denom have equal lengths
+SELECT FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
+ERROR:  fn_api_get_gregmap2single_configs4ratio: Function arguments _variables_nom INT[] and _variables_denom INT[] must be arrays of the same lengths!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap2single_configs4ratio(integer,integer[],integer[],integer[]) line 49 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- one uncomplete config, INSPIRE 50x50 km param area type, common panel refyearset group (19) exists for cells 55 and 69, but not including cell 57
+-- the other uncomplete config for using strata set as param area
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
+ panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | nominator_param_area_type_id | nominator_param_area_type_label | nominator_param_area_type_label_en | nominator_param_area_type_description | nominator_param_area_type_description_en | nominator_force_synthetic | nominator_model_id | nominator_model_label | nominator_model_label_en | nominator_model_description | nominator_model_description_en | nominator_model_sigma | all_estimates_configurable | total_estimate_conf_nominator | total_estimate_conf_denominator 
+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+------------------------------+---------------------------------+------------------------------------+---------------------------------------+------------------------------------------+---------------------------+--------------------+-----------------------+--------------------------+-----------------------------+--------------------------------+-----------------------+----------------------------+-------------------------------+---------------------------------
+                        19 | no_of_panels: 2;01-01-2011-12-31-2014 |                                 | no_of_panels: 2;01-01-2011-12-31-2014 |                                       |                            3 | strata set                      | strata set                         | Area covering all the strata set.     | Area covering all the strata set.        | f                         |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     | f                          | {726}                         | {219}
+                        19 | no_of_panels: 2;01-01-2011-12-31-2014 |                                 | no_of_panels: 2;01-01-2011-12-31-2014 |                                       |                            1 | INSPIRE 50x50 km                | INSPIRE 50x50 km                   | INSPIRE grid 50x50 km.                | INSPIRE grid 50x50 km.                   | f                         |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     | f                          | {622,620,618,634,632,630}     | {219,219,219,275,275,275}
+(2 rows)
+
+-- one complete and one uncomplete config is obtained if cell 57 is dropped from the above input
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[55,69], ARRAY[1,2,3], ARRAY[3,3,3]);
+ panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | nominator_param_area_type_id | nominator_param_area_type_label | nominator_param_area_type_label_en | nominator_param_area_type_description | nominator_param_area_type_description_en | nominator_force_synthetic | nominator_model_id | nominator_model_label | nominator_model_label_en | nominator_model_description | nominator_model_description_en | nominator_model_sigma | all_estimates_configurable | total_estimate_conf_nominator | total_estimate_conf_denominator 
+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+------------------------------+---------------------------------+------------------------------------+---------------------------------------+------------------------------------------+---------------------------+--------------------+-----------------------+--------------------------+-----------------------------+--------------------------------+-----------------------+----------------------------+-------------------------------+---------------------------------
+                        19 | no_of_panels: 2;01-01-2011-12-31-2014 |                                 | no_of_panels: 2;01-01-2011-12-31-2014 |                                       |                            3 | strata set                      | strata set                         | Area covering all the strata set.     | Area covering all the strata set.        | f                         |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     | f                          | {726}                         | {219}
+                        19 | no_of_panels: 2;01-01-2011-12-31-2014 |                                 | no_of_panels: 2;01-01-2011-12-31-2014 |                                       |                            1 | INSPIRE 50x50 km                | INSPIRE 50x50 km                   | INSPIRE grid 50x50 km.                | INSPIRE grid 50x50 km.                   | f                         |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     | t                          | {622,620,618,634,632,630}     | {219,219,219,275,275,275}
+(2 rows)
+
+-- two complete configs, two param area types: INSPIRE 50x50 km and the whole strata set 
+SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
+ panel_refyearset_group_id |     panel_refyearset_group_label      | panel_refyearset_group_label_en |  panel_refyearset_group_description   | panel_refyearset_group_description_en | nominator_param_area_type_id | nominator_param_area_type_label | nominator_param_area_type_label_en | nominator_param_area_type_description | nominator_param_area_type_description_en | nominator_force_synthetic | nominator_model_id | nominator_model_label | nominator_model_label_en | nominator_model_description | nominator_model_description_en | nominator_model_sigma | all_estimates_configurable | total_estimate_conf_nominator | total_estimate_conf_denominator 
+---------------------------+---------------------------------------+---------------------------------+---------------------------------------+---------------------------------------+------------------------------+---------------------------------+------------------------------------+---------------------------------------+------------------------------------------+---------------------------+--------------------+-----------------------+--------------------------+-----------------------------+--------------------------------+-----------------------+----------------------------+-------------------------------+---------------------------------
+                        25 | no_of_panels: 3;01-01-2011-12-31-2015 |                                 | no_of_panels: 3;01-01-2011-12-31-2015 |                                       |                            3 | strata set                      | strata set                         | Area covering all the strata set.     | Area covering all the strata set.        | f                         |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     | t                          | {691,689,687}                 | {399,399,399}
+                        25 | no_of_panels: 3;01-01-2011-12-31-2015 |                                 | no_of_panels: 3;01-01-2011-12-31-2015 |                                       |                            1 | INSPIRE 50x50 km                | INSPIRE 50x50 km                   | INSPIRE grid 50x50 km.                | INSPIRE grid 50x50 km.                   | f                         |                  1 | forest from OLIL      | forest from OLIL         | forest from OLIL            | forest from OLIL               | f                     | t                          | {690,688,686}                 | {399,399,399}
+(2 rows)
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_save_ratio_config(_total_estimate_conf_nominator INT, _total_estimate_conf_denominator INT)
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- test NULL for _total_estimate_conf_nominator
+SELECT * FROM nfiesta.fn_api_save_ratio_config(NULL,1);
+ERROR:  fn_api_save_ratio_config: Function argument _total_estimate_conf_nominator INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 11 at RAISE
+-- test NULL for _total_estimate_conf_denominator
+SELECT * FROM nfiesta.fn_api_save_ratio_config(1,NULL);
+ERROR:  fn_api_save_ratio_config: Function argument _total_estimate_conf_denominator INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 15 at RAISE
+-- test for non existing _total_estimate_conf_nominator (among records of t_total_estimate_conf)
+SELECT * FROM nfiesta.fn_api_save_ratio_config(-1,1);
+ERROR:  fn_api_save_ratio_config: There is no total configuration corresponding to the function argument _total_estimate_conf_nominator: -1 !
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 20 at RAISE
+-- test for non existing _total_estimate_conf_denominator (among records of t_total_estimate_conf)
+SELECT * FROM nfiesta.fn_api_save_ratio_config(1,-1);
+ERROR:  fn_api_save_ratio_config: There is no total configuration corresponding to the function argument _total_estimate_conf_denominator: -1!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 24 at RAISE
+-- trying to configure a ratio of totals, with different sets of panels (panel_refyearset_groups 14 and 15)
+SELECT * FROM nfiesta.fn_api_save_ratio_config(1,5);
+ERROR:  fn_api_save_ratio_config: The set of panels between the nominator and the denominator do not match! Such ratio estimators have not yet benn implemented!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 49 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- save a configuration of a ratio of forest to non-forest within the same cell and using the same panel_refyearset_group and return new config id
+SELECT * FROM nfiesta.fn_api_save_ratio_config(1,2);
+ fn_api_save_ratio_config 
+--------------------------
+                     1652
+(1 row)
+
+-- skip already existing configuration and return NULL
+SELECT * FROM nfiesta.fn_api_save_ratio_config(1,2);
+NOTICE:  fn_api_save_ratio_config: An identical ratio configuration already exists! Saving the same configuration has been skipped.
+ fn_api_save_ratio_config 
+--------------------------
+                         
+(1 row)
+

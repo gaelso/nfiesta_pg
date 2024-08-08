@@ -11,7 +11,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 
 -- renaming function fn_api_get_1pgroups4regtotal to fn_api_get_1pgroups4gregmap and change of its logic and output (the new version works by strata-combinations).
-DROP FUNCTION nfiesta.fn_api_get_1pgroups4regtotal(INT, INT[], INT[])
+DROP FUNCTION nfiesta.fn_api_get_1pgroups4regtotal(INT, INT[], INT[]);
 -- <function name="nfiesta.fn_api_get_1pgroups4gregmap" schema="extschema" src="functions/extschema/configuration/fn_api_get_1pgroups4gregmap.sql">
 -- Copyright 2017, 2024 ÚHÚL
 --
@@ -202,6 +202,7 @@ COMMENT ON FUNCTION  nfiesta.fn_api_get_1pgroups4gregmap(INT, INT[], INT[]) IS
 'considering a subset of cells for estimation intersecting (not just touching) any ' 
 'stratum in the combination and considering the list of variables.';
 
+
 /* tests
 -- test NULL for _estimation_period argument
 SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
@@ -239,7 +240,7 @@ SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[44,45,46,47,48,49,50,
 -- </function>
 
 -- renaming function fn_api_save_greg_map_total_config to fn_api_save_greg_maptotal_config
-DROP FUNCTION nfiesta.fn_api_save_greg_map_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN)
+DROP FUNCTION nfiesta.fn_api_save_greg_map_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN);
 -- <function name="nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN)" schema="extschema" src="functions/extschema/configuration/fn_api_save_gregmap_total_config.sql">
 --
 -- Copyright 2017, 2024 ÚHÚL
