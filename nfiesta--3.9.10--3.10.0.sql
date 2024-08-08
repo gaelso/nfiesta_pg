@@ -11,7 +11,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 
 -- renaming function fn_api_get_1pgroups4regtotal to fn_api_get_1pgroups4gregmap and change of its logic and output (the new version works by strata-combinations).
-DROP FUNCTION nfiesta.fn_api_get_1pgroups4regtotal(INT, INT[], INT[]))
+DROP FUNCTION nfiesta.fn_api_get_1pgroups4regtotal(INT, INT[], INT[])
 -- <function name="nfiesta.fn_api_get_1pgroups4gregmap" schema="extschema" src="functions/extschema/configuration/fn_api_get_1pgroups4gregmap.sql">
 -- Copyright 2017, 2024 ÚHÚL
 --
