@@ -11,11 +11,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_2p_est_configuration(integer, regclass)
+-- Function: nfiesta.fn_2p_est_configuration(integer, regclass)
 
---DROP FUNCTION @extschema@.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean);
+--DROP FUNCTION nfiesta.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_2p_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
+CREATE OR REPLACE FUNCTION nfiesta.fn_2p_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
 RETURNS integer
 AS
 $function$
@@ -40,19 +40,19 @@ BEGIN
 -- otherwise the configuration cannot be done (sometimes the g_betas cannot be computed)
 -- so this prevents to configure non-computable estimates
 
-IF (SELECT count(*) FROM @extschema@.t_g_beta WHERE aux_conf = $5) = 0
+IF (SELECT count(*) FROM nfiesta.t_g_beta WHERE aux_conf = $5) = 0
 THEN
-	RAISE EXCEPTION 'G-betas for required aux_conf (%) are not available (cell=%, period=%). The computation of it was not run or is not able to compute (mostly the problem of matrix inversion).', _aux_conf, _estimation_cell, _estimation_period;
+	RAISE EXCEPTION 'fn_2p_est_configuration: G-betas for required aux_conf (%) are not available (cell=%, period=%). The computation of it was not run or is not able to compute (mostly the problem of matrix inversion).', _aux_conf, _estimation_cell, _estimation_period;
 END IF;
 
 SELECT estimate_date_begin, estimate_date_end
-FROM @extschema@.c_estimation_period
+FROM nfiesta.c_estimation_period
 WHERE id = _estimation_period
 INTO _estimate_date_begin, _estimate_date_end;
 
 IF _estimate_date_begin IS NULL OR _estimate_date_end IS NULL
 THEN
-	RAISE EXCEPTION 'At leats one of the estimate period dates (%, %) is NULL!', _estimate_date_begin, _estimate_date_end;
+	RAISE EXCEPTION 'fn_2p_est_configuration: At least one of the estimate period dates (%, %) is NULL!', _estimate_date_begin, _estimate_date_end;
 END IF;
 
 
@@ -63,22 +63,22 @@ _target_label := (
 						concat(coalesce(((t2.metadata->'en')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 					'x,',''),
 			       	',x','') AS label
-		FROM		@extschema@.t_variable AS t1
-		LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
-		LEFT JOIN	@extschema@.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
-		LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
-		LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
+		FROM		nfiesta.t_variable AS t1
+		LEFT JOIN 	nfiesta.c_target_variable AS t2 ON t1.target_variable = t2.id
+		LEFT JOIN	nfiesta.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
+		LEFT JOIN	nfiesta.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
+		LEFT JOIN	nfiesta.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 		WHERE
 			t1.id = _target_variable
 		);
 
-_param_area := (SELECT param_area FROM @extschema@.t_aux_conf WHERE id = $5);
-_model := (SELECT model FROM @extschema@.t_aux_conf WHERE id = $5);
-_param_area_code := (SELECT param_area_code FROM @extschema@.f_a_param_area WHERE gid = _param_area);
-_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = $1);
+_param_area := (SELECT param_area FROM nfiesta.t_aux_conf WHERE id = $5);
+_model := (SELECT model FROM nfiesta.t_aux_conf WHERE id = $5);
+_param_area_code := (SELECT param_area_code FROM nfiesta.f_a_param_area WHERE gid = _param_area);
+_cell := (SELECT label FROM nfiesta.c_estimation_cell WHERE id = $1);
 
 -- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
-PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
+PERFORM setval('nfiesta.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM nfiesta.t_total_estimate_conf), FALSE);
 
 	-- test on param_area_coverage
 		SELECT
@@ -86,7 +86,7 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 		FROM
 			sdesign.t_stratum AS t1
 		INNER JOIN
-			@extschema@.f_a_param_area AS t2
+			nfiesta.f_a_param_area AS t2
 		ON
 			-- buffered stratum?
 			-- no, if only buffer of the stratum would intersect the cell, 
@@ -105,9 +105,9 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 		SELECT
 			array_agg(t1.panel ORDER BY t1.panel)
 		FROM
-			@extschema@.t_panel_refyearset_group AS t1
+			nfiesta.t_panel_refyearset_group AS t1
 		INNER JOIN
-			@extschema@.t_aux_conf AS t2
+			nfiesta.t_aux_conf AS t2
 		ON	t1.panel_refyearset_group = t2.panel_refyearset_group
 		WHERE
 			t2.id = _aux_conf
@@ -135,12 +135,12 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 			ON
 				t8.reference_year_set = t9.id
 			INNER JOIN
-				@extschema@.t_available_datasets AS t6
+				nfiesta.t_available_datasets AS t6
 			ON
 				t2.id = t6.panel AND
 				t9.id = t6.reference_year_set
 			INNER JOIN
-				@extschema@.t_variable AS t7
+				nfiesta.t_variable AS t7
 			ON
 				t6.variable = t7.id
 			WHERE
@@ -170,19 +170,19 @@ PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(
 
 		IF _panels != _panels_aux OR _panels IS NULL
 		THEN
-			RAISE EXCEPTION 'Not all panels coming from g_beta have available target variable! aux_conf: %, panels: %, panels_aux: %',
+			RAISE EXCEPTION 'fn_2p_est_configuration: Not all panels coming from g_beta have available target variable! aux_conf: %, panels: %, panels_aux: %',
 			_aux_conf, _panels, _panels_aux;
 		END IF;
 
-		_panel_refyearset_group := (SELECT @extschema@.fn_get_panel_refyearset_group(_panels, _refyearsets));
+		_panel_refyearset_group := (SELECT nfiesta.fn_get_panel_refyearset_group(_panels, _refyearsets));
 
 		IF _panel_refyearset_group IS NULL
 		THEN
-			_panel_refyearset_group := (SELECT @extschema@.fn_save_panel_refyearset_group(_panels, _refyearsets));
+			_panel_refyearset_group := (SELECT nfiesta.fn_save_panel_refyearset_group(_panels, _refyearsets));
 		END IF;
 
 -- insert into table t_total_estimate_conf
-INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, variable, phase_estimate_type, force_synthetic, aux_conf, panel_refyearset_group)
+INSERT INTO nfiesta.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, variable, phase_estimate_type, force_synthetic, aux_conf, panel_refyearset_group)
 VALUES
 	($1, $2, concat('GREG-map;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $4, 2, $6, $5, _panel_refyearset_group)
 ON CONFLICT (estimation_cell, estimation_period, variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0), panel_refyearset_group)
@@ -193,18 +193,18 @@ INTO _total_estimate_conf;
 IF _total_estimate_conf IS NOT NULL
 THEN
 	-- insert into table t_estimate_conf
-	INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+	INSERT INTO nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 	SELECT 1, _total_estimate_conf, NULL;
 
 	IF	(
 			SELECT
 				array_agg(t_variable.id ORDER BY t_variable.id)
-			FROM @extschema@.t_aux_total
-			INNER JOIN @extschema@.t_variable 		ON (t_aux_total.variable = t_variable.id)
-			INNER JOIN @extschema@.c_estimation_cell 	ON (t_aux_total.estimation_cell = c_estimation_cell.id)
-			INNER JOIN @extschema@.t_model_variables 	ON t_model_variables.variable = t_variable.id
-			INNER JOIN @extschema@.t_model 			ON t_model.id = t_model_variables.model
-			INNER JOIN @extschema@.t_aux_conf 		ON t_aux_conf.model = t_model_variables.model
+			FROM nfiesta.t_aux_total
+			INNER JOIN nfiesta.t_variable 		ON (t_aux_total.variable = t_variable.id)
+			INNER JOIN nfiesta.c_estimation_cell 	ON (t_aux_total.estimation_cell = c_estimation_cell.id)
+			INNER JOIN nfiesta.t_model_variables 	ON t_model_variables.variable = t_variable.id
+			INNER JOIN nfiesta.t_model 			ON t_model.id = t_model_variables.model
+			INNER JOIN nfiesta.t_aux_conf 		ON t_aux_conf.model = t_model_variables.model
 			WHERE 	c_estimation_cell.id = $1 AND
 				t_aux_conf.id = $5 AND
 				t_aux_total.is_latest
@@ -213,25 +213,24 @@ THEN
 		!= (
 			SELECT
 				array_agg(t_model_variables.variable order by variable)
-			FROM @extschema@.t_aux_conf
-			INNER JOIN @extschema@.t_model ON t_model.id = t_aux_conf.model
-			INNER JOIN @extschema@.t_model_variables ON t_model_variables.model = t_model.id
+			FROM nfiesta.t_aux_conf
+			INNER JOIN nfiesta.t_model ON t_model.id = t_aux_conf.model
+			INNER JOIN nfiesta.t_model_variables ON t_model_variables.model = t_model.id
 			WHERE t_aux_conf.id = $5
 		)
 	THEN
 		RAISE EXCEPTION 'fn_2p_est_configuration: t_aux_total not found! (total_estimate_conf: %)', _total_estimate_conf;
 	END IF;
 ELSE
-	RAISE NOTICE 'Required configuration already exists!';
+	RAISE NOTICE 'fn_2p_est_configuration: Required configuration already exists!';
 END IF;
 
-
 RETURN _total_estimate_conf;
-
 
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
---COMMENT ON FUNCTION @extschema@.fn_2p_est_configuration() IS '.';
+COMMENT ON FUNCTION nfiesta.fn_2p_est_configuration() IS 
+'The function saves configuration of GREG-map total into t_total_estimate_conf and into t_estimate_conf.';

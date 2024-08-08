@@ -41,7 +41,7 @@ END IF;
 
 -- checking input arrays if they do not contain NULL
 IF (SELECT array_position(_panels, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_group4panel_refyearset_combinations:: Function argument _panels INT[] must not be an array containing NULL!';
+	RAISE EXCEPTION 'fn_api_get_group4panel_refyearset_combinations: Function argument _panels INT[] must not be an array containing NULL!';
 END IF;
 
 IF (SELECT array_position(_refyearsets, NULL) IS NOT NULL) AND (SELECT array_length(array_positions(_refyearsets, NULL),1) != array_length(_refyearsets,1)) THEN
