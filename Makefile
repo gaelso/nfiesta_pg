@@ -154,7 +154,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.9.5--3.9.6.sql \
 	nfiesta--3.9.6--3.9.7.sql \
 	nfiesta--3.9.7--3.9.8.sql \
-	nfiesta--3.9.8--3.9.9.sql
+	nfiesta--3.9.8--3.9.9.sql \
+	nfiesta--3.9.9--3.10.0.sql
 
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
 
@@ -174,7 +175,8 @@ installcheck-all:
 	make installcheck-rpa
 	make installcheck-fst-add
 	make installcheck-etl
-	make installcheck-api-regrest
+	make installcheck-gregmap-total-config-api
+	make installcheck-gregmap-ratio-config-api
 
 installcheck-sdesign:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;" -c "create database contrib_regression_nfiesta_sdesign template contrib_regression_nfiesta;"
@@ -212,9 +214,13 @@ installcheck-etl:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;" -c "create database contrib_regression_nfiesta_etl template contrib_regression_nfiesta_data_gen;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_etl" REGRESS="etl_fce"
 	
-installcheck-api-regrest:
-	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_api_regrest;" -c "create database contrib_regression_nfiesta_api_regrest template contrib_regression_nfiesta_fst_2p;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_api_regrest" REGRESS="fst_regr_total_config_api"
+installcheck-gregemap-total-config-api:
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_gregemap_total_config_api;" -c "create database contrib_regression_nfiesta_gregmap_total_config_api template contrib_regression_nfiesta_fst_2p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_gregmap_total_config_api" REGRESS="fst_gregmap_total_config_api"
+
+installcheck-gregemap-ratio-config-api:
+        psql -d postgres -c "drop database if exists contrib_regression_nfiesta_gregemap_ratio_config_api;" -c "create database contrib_regression_nfiesta_gregmap_ratio_config_api template contrib_regression_nfiesta_gregmap_total_config_api;"
+        make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_gregmap_ratio_config_api" REGRESS="fst_gregmap_ratio_config_api"
 
 csv-export:
 	psql --quiet --no-psqlrc contrib_regression_nfiesta_data -f sql/csv/create_csv.sql && \
