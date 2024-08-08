@@ -15,41 +15,41 @@ tests of API functions for the GUI congiguration of regression estimates
 */
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_get_1pgroups4regtotal(INT, INT[], INT[])
+-- tests for function nfiesta.fn_api_get_1pgroups4gregmap(INT, INT[], INT[])
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(NULL, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
 
 -- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, NULL, ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, NULL, ARRAY[1,2,3]);
 
 -- test NULL for _variables argument
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], NULL);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], NULL);
 
 -- test for NULL as an element of _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,NULL,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[NULL], ARRAY[1,2,3]);
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[NULL]::int[], ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[44,45,46,47,NULL,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[NULL], ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[NULL]::int[], ARRAY[1,2,3]);
 
 -- test for NULL as an element of _variables argument
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL,2,NULL]);
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]);
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]::int[]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL,2,NULL]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[NULL]::int[]);
 
 -- test if estimation cells belong to one estimation cell collection (adding 1 to the valid array _estimation_cells, 1 
 -- belongs to another collection but the same stratum
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- cells of one stratum three variables, complete group
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3]);
 
 -- cells of one stratum, one variable without configuration added to three with configuration making the group incomplete
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3,-1]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3,-1]);
 
 -- cells of one stratum, one variable without configuration, no group given (NULL)
-SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[-1]);
+SELECT * FROM nfiesta.fn_api_get_1pgroups4gregmap(1, ARRAY[44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[-1]);
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 -- tests for function nfiesta.fn_api_get_group4panel_refyearset_combinations(_panels integer[], _refyearsets integer[])
@@ -244,49 +244,49 @@ SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[2,3
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,7], ARRAY[2,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_save_greg_map_total_config(_estimation_period INT, _estimation_cell INT, _variable INT,  
+-- tests for function nfiesta.fn_api_save_gregmap_total_config(_estimation_period INT, _estimation_cell INT, _variable INT,  
 --	_panel_refyearset_group INT, _working_model INT, _sigma BOOLEAN, _param_area_type INT, _force_synthetic BOOLEAN)
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(NULL,55,1,19,1,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(NULL,55,1,19,1,FALSE,3,FALSE);
 
 -- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,NULL,1,19,1,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,NULL,1,19,1,FALSE,3,FALSE);
 
 -- test NULL for _variable argument
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,NULL,19,1,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,NULL,19,1,FALSE,3,FALSE);
 
 -- test NULL for _panel_refyearset_group argument
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,NULL,1,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,NULL,1,FALSE,3,FALSE);
 
 -- test NULL for _working_model argument
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,NULL,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,NULL,FALSE,3,FALSE);
 
 -- test NULL for _sigma argument
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,NULL,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,NULL,3,FALSE);
 
 -- test NULL for _param_area_type argument
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,NULL,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,NULL,FALSE);
 
 -- test NULL for _force_synthetic argument
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,3,NULL);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,NULL);
 
 -- test for an invalid group of panel and reference-year set combinations - no panels  found
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,-1,1,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,-1,1,FALSE,3,FALSE);
 
 -- test for a group of panel and reference-year set combinations that has no equivaent in t_aux_conf (with no reference year sets attached)
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,33,1,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,33,1,FALSE,3,FALSE);
 
 -- test for a parametrisation area not matching the estimation cell
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,2,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,2,FALSE);
 
 -- test for missing aux configuration - no one has sigma TRUE
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,TRUE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,TRUE,3,FALSE);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- save a configuration with force_synthetic = FALSE  
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,FALSE);
 
 -- save a configuration with force_synthetic = TRUE  
-SELECT * FROM nfiesta.fn_api_save_greg_map_total_config(1,55,1,19,1,FALSE,3,TRUE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,TRUE);
