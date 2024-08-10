@@ -139,7 +139,8 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION  nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN) IS 
-'This is a wrapper API function saving the configuration of GREG estimates of total that use auxiliary data in the form of maps.';
+'This is a wrapper API function saving the configuration of GREG estimates of total that use auxiliary data in the '
+'form of maps.';
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -221,12 +221,21 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[], INT[]) IS 
-'For input estimation period, estimation cells, nominator and denominator variables '
-'the function returns combinations of panel-refyearset group, param. area type, force synthetic, '
-'model and sigma of already configured GREG-map totals, so a GREG-map ratio of these two totals '
-'can be configured. The parameter all_estimates_configurable is TRUE if such a ratio can be '
-'configured for all input combinations of estimation cell, nominator variable and denominator '
-'variable.';
+'For input estimation period, estimation cells, nominator and denominator variables the function returns '
+'valid combinations of panel-refyearset group, param. area type, force synthetic, model and sigma of already '
+'configured GREG-map totals that can be combined in the denominator and nominator of the ratio. Only ratios '
+'of GREG-map totals using the same group of panel and reference-year set combinations, an identical value of ' 
+'force_synthetic (both the nominator and denominator must use the same inference, either model-based or design-based), '
+'and the same type of parametrisation region (meaning that the actual parametrisation regions of nominator '
+'and denominator of the ratio always match). Note that the function combines the elements of the input arrays ' 
+'_variables_nom and _variables_denom (considering their order) to obtain the desired set of estimates. These two ' 
+'input arrays must have an equal length, and their elements must be ordered, so each combination of their elements '
+'on the same position corresponds to one desired combination of variables in the nominator and the denominator of ' 
+'the ratio. The output parameter all_estimates_configurable is TRUE if such a ratio can be configured for all input '
+'combinations of estimation cell, nominator variable and denominator variable. The output parameters '
+'total_estimate_conf_nominator and total_estimate_conf_denominator are ordered arrays of identifiers of existing ' 
+'GREG-map configurations (record ids of the table nfiesta.t_total_estimate_conf) for the nominator and denominator ' 
+'respectively.';
 
 /* tests
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------

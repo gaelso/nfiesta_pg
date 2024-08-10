@@ -180,12 +180,11 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION  nfiesta.fn_api_get_1pgroups4gregmap(INT, INT[], INT[]) IS 
-'Function returns list of strata combinations found among the set of estimation cells '
-'and panel refyearset groups for which single-phase estimates of total have already '
-'been configured, together with a Bollean indicator saying whether the existing '
-'single-phase configurations using the given group cover all desired regression estimates '
-'considering a subset of cells for estimation intersecting (not just touching) any ' 
-'stratum in the combination and considering the list of variables.';
+'This function returns list of distinct strata combinations and panel refyearset groups ' 
+'with a Boolean indicator saying whether there is a single-phase total configuration (using '
+'the given panel refyearset group) for each GREG-map total estimate in the set of desired '
+'estimates (a cartesian product of the subset of estimation cells intersecting all strata '
+'of the given strata combination and the desired list of variables).';
 
 /* tests
 -- test NULL for _estimation_period argument
