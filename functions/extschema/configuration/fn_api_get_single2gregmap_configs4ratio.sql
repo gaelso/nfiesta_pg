@@ -198,12 +198,19 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION  nfiesta.fn_api_get_single2gregmap_configs4ratio(INT, INT[], INT[], INT[]) IS 
-'For input estimation period, estimation cells, nominator and denominator variables '
-'the function returns combinations of panel-refyearset group, param. area type, force synthetic '
-'(allways FALSE due to design-based single-phase total in the nominator), model and sigma of already '
-'configured single-phase (nominator) and matching GREG-map (denominator) totals. The parameter '
-'all_estimates_configurable is TRUE if the corresponding ratio can be configured for all input '
-'combinations of estimation cell, nominator variable and denominator variable.';
+'For input estimation period, estimation cells, nominator and denominator variables the function returns ' 
+'combinations of panel-refyearset group, type of parametrisation area, force_synthetic (always FALSE due '
+'to the design-based single-phase total in the denominator and avoidance of mixed-minference), working model ' 
+'and sigma of already configured GREG-map (denominator) and the corresponding single-phase (nominator) total ' 
+'estimates. The parameter all_estimates_configurable is TRUE if the corresponding ratio can be configured for '
+'all input combinations of estimation cell, nominator variable and denominator variable. The functuion combines ' 
+'the elements of the input arrays variables_nom and variables_denom (considering their order) to obtain the ' 
+'desired set of estimates. These two input arrays must have an equal length, and their elements must be ordered, ' 
+'so each combination of their elements on the same position corresponds to one desired combination of variables ' 
+'in the nominator and the denominator of the ratio. The output parameters total_estimate_conf_nominator and ' 
+'total_estimate_conf_denominator are ordered arrays of identifiers of existing GREG-map or single-phase ' 
+'configurations (record ids of the table nfiesta.t_total_estimate_conf) for the nominator and denominator '
+'respectively.';
 
 /* tests
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------

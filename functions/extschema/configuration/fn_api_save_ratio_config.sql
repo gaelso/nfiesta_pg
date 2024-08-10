@@ -92,10 +92,10 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION nfiesta.fn_api_save_ratio_config(INT, INT) IS 
-'The function saves configuration of a ratio estimator into the t_estimate_conf table. '
-'It presumes existence of total configurations for the nominator as well as the '
-'the enominator of the ratio. Any type of total estimators can be combined in the '
-'nominator and the denominator as long as they use the same group of panels.';
+'The function saves configuration of a ratio estimator into the nfiesta.t_estimate_conf table. '
+'It presumes existence of total configurations for the nominator as well as the denominator of ' 
+'the ratio. Any type of total estimators can be combined in the nominator and the denominator as '
+'long as they use the same group of panels.';
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------

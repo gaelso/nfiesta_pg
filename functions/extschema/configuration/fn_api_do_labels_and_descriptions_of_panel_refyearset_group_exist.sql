@@ -11,10 +11,10 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT)
---DROP FUNCTION @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT);
+-- Function: nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT)
+--DROP FUNCTION nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	IN _label VARCHAR(200), IN _label_en VARCHAR(200), IN _description TEXT, IN _description_en TEXT,
 	OUT _label_unique BOOLEAN, OUT _label_en_unique BOOLEAN, OUT _description_unique BOOLEAN, OUT _description_en_unique BOOLEAN)
 AS
@@ -37,17 +37,17 @@ IF _description_en IS NULL THEN
 	RAISE EXCEPTION 'fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist: Function argument _description_en TEXT must not be NULL!';
 END IF;
 
-SELECT EXISTS(SELECT id FROM @extschema@.c_panel_refyearset_group WHERE label = _label) INTO _label_unique;
-SELECT EXISTS(SELECT id FROM @extschema@.c_panel_refyearset_group WHERE label_en = _label_en) INTO _label_en_unique;
-SELECT EXISTS(SELECT id FROM @extschema@.c_panel_refyearset_group WHERE description = _description) INTO _description_unique;
-SELECT EXISTS(SELECT id FROM @extschema@.c_panel_refyearset_group WHERE description_en = _description_en) INTO _description_en_unique;
+SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE label = _label) INTO _label_unique;
+SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE label_en = _label_en) INTO _label_en_unique;
+SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE description = _description) INTO _description_unique;
+SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE description_en = _description_en) INTO _description_en_unique;
 
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT) IS 
+COMMENT ON FUNCTION nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT) IS 
 'For each of the function arguments (label, label_en, description, description_en) the function checks '
 'whether a record with identical value of the argument exists in the codelis of groups of panel and '
 'reference-year combinations. The function returns four Booleans. The TRUE value indicate that a group '
@@ -55,41 +55,41 @@ COMMENT ON FUNCTION @extschema@.fn_api_do_labels_and_descriptions_of_panel_refye
 
 /*
  
- SELECT * FROM @extschema@.c_panel_refyearset_group;
+ SELECT * FROM nfiesta.c_panel_refyearset_group;
  
- UPDATE @extschema@.c_panel_refyearset_group 
+ UPDATE nfiesta.c_panel_refyearset_group 
  SET label_en = label;
  
-  UPDATE @extschema@.c_panel_refyearset_group 
+  UPDATE nfiesta.c_panel_refyearset_group 
  SET description_en = description;
  
  
 -- testing false inputs
 
 -- passing NULL for _label
-SELECT * FROM @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	NULL, 'no_of_panels: 2;01-01-2011-12-31-2014', 'no_ofa_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014');
 
 -- passing NULL for _label_en
-SELECT * FROM @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	'no_of_panels: 2;01-01-2011-12-31-2014', NULL, 'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014');
 
 -- passing NULL for _description
-SELECT * FROM @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014', NULL, 'no_of_panels: 2;01-01-2011-12-31-2014');
 
 -- passing NULL for _description
-SELECT * FROM @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014', NULL);
 
 -- testing valid inputs
 
 -- all found, all TRUE
-SELECT * FROM @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014');
 	
 -- first found (TRUE), the rest FALSE
-SELECT * FROM @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	'no_of_panels: 2;01-01-2011-12-31-2014', 'no_label_en', 'no_description', 'no_description_en');
 	
 */

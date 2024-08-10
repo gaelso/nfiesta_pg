@@ -10,10 +10,10 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 
--- Function: @extschema@.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[])
--- DROP FUNCTION @extschema@.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[]);
+-- Function: nfiesta.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[])
+-- DROP FUNCTION nfiesta.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[]);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_wmodels_sigma_paramtypes(_panels INT[], _estimation_cells INT[])
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_wmodels_sigma_paramtypes(_panels INT[], _estimation_cells INT[])
 RETURNS TABLE(
 	working_model_id INT,
 	working_model_label VARCHAR(200),
@@ -52,7 +52,7 @@ IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
 END IF;
 
 -- checking one cell collection within input parameter _estimation_cells 
-IF (SELECT count(DISTINCT estimation_cell_collection) FROM @extschema@.c_estimation_cell WHERE ARRAY[id] <@ _estimation_cells) IS DISTINCT FROM 1 THEN 
+IF (SELECT count(DISTINCT estimation_cell_collection) FROM nfiesta.c_estimation_cell WHERE ARRAY[id] <@ _estimation_cells) IS DISTINCT FROM 1 THEN 
 	RAISE EXCEPTION 'fn_api_get_wmodels_sigma_paramtypes: Function argument _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!';
 END IF;
 
@@ -62,9 +62,9 @@ WITH w_eligible_panel_groups AS MATERIALIZED (
 		t1.panel_refyearset_group,
 		array_agg(t2.panel) AS panels_aux
 	FROM 
-		(SELECT DISTINCT panel_refyearset_group FROM @extschema@.t_aux_conf) AS t1
+		(SELECT DISTINCT panel_refyearset_group FROM nfiesta.t_aux_conf) AS t1
 	INNER JOIN
-		@extschema@.t_panel_refyearset_group AS t2
+		nfiesta.t_panel_refyearset_group AS t2
 	ON t1.panel_refyearset_group = t2.panel_refyearset_group  
 	GROUP BY t1.panel_refyearset_group
 	HAVING array_agg(t2.panel) <@ $1 AND $1 <@ array_agg(t2.panel)
@@ -79,15 +79,15 @@ WITH w_eligible_panel_groups AS MATERIALIZED (
 		count(*) OVER (PARTITION BY t1.model, t1.sigma, t4.param_area_type) AS no_of_cells_covered,
 		count(*) OVER (PARTITION BY t1.model, t1.sigma, t4.param_area_type) = array_length($2,1) AS all_cells_covered
 	FROM 
-		@extschema@.t_aux_conf AS t1
+		nfiesta.t_aux_conf AS t1
 	INNER JOIN
 		w_eligible_panel_groups AS t2
 		ON t1.panel_refyearset_group = t2.panel_refyearset_group
 	INNER JOIN 
-		@extschema@.cm_cell2param_area_mapping AS t3
+		nfiesta.cm_cell2param_area_mapping AS t3
 	ON t1.param_area = t3.param_area AND ARRAY[t3.estimation_cell] <@  $2
 	INNER JOIN 
-		@extschema@.f_a_param_area AS t4
+		nfiesta.f_a_param_area AS t4
 		ON t1.param_area = t4.gid
 )
 SELECT DISTINCT
@@ -107,10 +107,10 @@ SELECT DISTINCT
 FROM 
 		w_eligible_models_sigma_paramtypes AS t1
 INNER JOIN
-		@extschema@.t_model AS t2
+		nfiesta.t_model AS t2
 		ON t1.model = t2.id
 INNER JOIN 
-		@extschema@.c_param_area_type AS t3
+		nfiesta.c_param_area_type AS t3
 		ON t1.param_area_type = t3.id;' USING _panels, _estimation_cells;
 
 END;
@@ -118,39 +118,39 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION  @extschema@.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[]) IS 
+COMMENT ON FUNCTION  nfiesta.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[]) IS 
 'For the input arrays of panels and estimation cells the function returns '
 'a table with alternative combinations of working model, sigma and parameterisation '
-'area type for which the regression estimates of total can be configured. Each ' 
+'area type, for which the regression estimates of total can be configured. Each ' 
 'record in the output table corresponds to a set of existing records in the table ' 
-'@extschema@.t_aux_conf.' ;
+'nfiesta.t_aux_conf.' ;
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function @extschema@.fn_api_get_wmodels_sigma_paramtypes(_panels INT[], _estimation_cells INT[])
+-- tests for function nfiesta.fn_api_get_wmodels_sigma_paramtypes(_panels INT[], _estimation_cells INT[])
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _panels argument
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(NULL, ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(NULL, ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
 
 -- test NULL for _estimation_cell argument
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], NULL);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], NULL);
 
 -- test for NULL as an element of _panels
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,NULL], ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[NULL], ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[NULL]::int[], ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,NULL], ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[NULL], ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[NULL]::int[], ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
 
 -- test for NULL as an element of _estimation_cells
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL,55,56,60,61,67,68,69,70,75,76,77,83]);
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL]);
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL]::int[]);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL,55,56,60,61,67,68,69,70,75,76,77,83]);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL]);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL]::int[]);
 
 -- test if estimation cells belong to one estimation cell collection (adding 1 to the valid array _estimation_cells
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[1,55,56,60,61,67,68,69,70,75,76,77,83]);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[1,55,56,60,61,67,68,69,70,75,76,77,83]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
-SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,56,60,61,67,68,69,70,75,76,77,83]);
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,56,60,61,67,68,69,70,75,76,77,83]);
 
 
 -------------------------------------------------------- helping code ---------------------------------------------------------------------------------
@@ -159,18 +159,18 @@ SELECT * FROM @extschema@.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[
 		t2.estimation_cell_collection,
 		array_agg(t1.estimation_cell) AS estimation_cells 
 	FROM 
-		@extschema@.cm_cell2param_area_mapping AS t1
+		nfiesta.cm_cell2param_area_mapping AS t1
 	INNER JOIN 
-		@extschema@.c_estimation_cell AS t2
+		nfiesta.c_estimation_cell AS t2
 	ON t1.estimation_cell = t2.id
 	GROUP BY param_area, t2.estimation_cell_collection
 
 	
-	SELECT * FROM @extschema@.fn_api_get_1pgroups4regtotal(1,ARRAY[77,83], ARRAY[1,2,3]) -- 16
-	SELECT * FROM @extschema@.fn_api_get_1pgroups4regtotal(1,ARRAY[11,12,13,14,15,16], ARRAY[1,2,3]) -- 18
-	SELECT * FROM @extschema@.fn_api_get_1pgroups4regtotal(1,ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83], ARRAY[1,2,3]) -- 14, 16, 19
+	SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1,ARRAY[77,83], ARRAY[1,2,3]) -- 16
+	SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1,ARRAY[11,12,13,14,15,16], ARRAY[1,2,3]) -- 18
+	SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1,ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83], ARRAY[1,2,3]) -- 14, 16, 19
 	
-	SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[16]) -- 1
-	SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[18]) -- 7
-	SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[14,16,19]) -- 1,2
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[16]) -- 1
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[18]) -- 7
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[14,16,19]) -- 1,2
 */
