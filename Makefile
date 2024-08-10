@@ -177,8 +177,7 @@ installcheck-all:
 	make installcheck-rpa
 	make installcheck-fst-add
 	make installcheck-etl
-	make installcheck-gregmap-total-config-api
-	make installcheck-gregmap-ratio-config-api
+	make installcheck-gregmap-config-api
 
 installcheck-sdesign:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;" -c "create database contrib_regression_nfiesta_sdesign template contrib_regression_nfiesta;"
@@ -216,9 +215,9 @@ installcheck-etl:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;" -c "create database contrib_regression_nfiesta_etl template contrib_regression_nfiesta_data_gen;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_etl" REGRESS="etl_fce"
 	
-installcheck-gregmap-total-config-api:
-	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_gregmap_total_config_api;" "drop database if exists contrib_regression_nfiesta_gregmap_ratio_config_api;" -c "drop database if exists contrib_regression_nfiesta_gregmap_config_api;" -c "create database contrib_regression_nfiesta_gregmap_config_api template contrib_regression_nfiesta_fst_2p;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_gregmap_total_config_api" REGRESS="fst_gregmap_total_config_api fst_gregmap_ratio_config_api"
+installcheck-gregmap-config-api:
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_gregmap_total_config_api;" -c "drop database if exists contrib_regression_nfiesta_gregmap_ratio_config_api;" -c "drop database if exists contrib_regression_nfiesta_gregmap_config_api;" -c "create database contrib_regression_nfiesta_gregmap_config_api template contrib_regression_nfiesta_fst_2p;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_gregmap_config_api" REGRESS="fst_gregmap_total_config_api fst_gregmap_ratio_config_api"
 
 csv-export:
 	psql --quiet --no-psqlrc contrib_regression_nfiesta_data -f sql/csv/create_csv.sql && \
