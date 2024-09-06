@@ -45,9 +45,9 @@ RETURNS TABLE (
 	reference_year_set_description_en TEXT,
 	reference_date_begin DATE,
 	reference_date_end DATE,
-	panel_fully_within_estimation_period BOOLEAN,
-	share_of_panel_intersected_by_estimation_period FLOAT,
-	share_of_estimation_period_intersected_by_panel FLOAT,
+	refyearset_fully_within_estimation_period BOOLEAN,
+	share_of_refyearset_intersected_by_estimation_period FLOAT,
+	share_of_estimation_period_intersected_by_refyearset FLOAT,
 	ssize INT,
 	max_ssize_within_estimation_period BOOLEAN
 )
@@ -181,7 +181,7 @@ SELECT  estimation_cell FROM w_panels_containing_data
 SELECT array_agg(estimation_cell ORDER BY estimation_cell) FROM w_cells_with_no_data INTO _cells_with_no_data;
 
 IF _cells_with_no_data <@ $1 AND _cells_with_no_data @> $1 THEN 
-	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: For the combination of input variables and estimation cells there are no plot data!';
+	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: For the combination of input variables and estimation cells there is no plot data!';
 END IF;
 
 IF _cells_with_no_data IS NOT NULL THEN 
@@ -265,7 +265,7 @@ SELECT
 		coalesce(t2.reference_date_end, t4.reference_date_end) AS reference_date_end,
 		CASE WHEN coalesce(t2.reference_date_begin, t3.reference_date_begin) >= $3 AND coalesce(t2.reference_date_end, t4.reference_date_end) <= $4 THEN TRUE
 		ELSE FALSE
-		END AS panel_fully_within_estimation_period,
+		END AS refyearset_fully_within_estimation_period,
 		tsrange(coalesce(t2.reference_date_begin, t3.reference_date_begin), coalesce(t2.reference_date_end, t4.reference_date_end)) AS data_range,
 		tsrange($3, $4) estimation_period_range,
 		tsrange(coalesce(t2.reference_date_begin, t3.reference_date_begin), coalesce(t2.reference_date_end, t4.reference_date_end))*tsrange($3, $4) AS intersection_range		
@@ -310,19 +310,19 @@ SELECT
 	t6.label::TEXT AS reference_year_set_description_en,
 	t1.reference_date_begin,
 	t1.reference_date_end,
-	t1.panel_fully_within_estimation_period,
+	t1.refyearset_fully_within_estimation_period,
 	CASE WHEN isempty(intersection_range) = FALSE THEN
 		round((EXTRACT(DAYS FROM (upper(intersection_range) - lower(intersection_range))) / EXTRACT(DAYS FROM (upper(data_range) - lower(data_range))))::NUMERIC,1)::FLOAT -- interval of reference period
 	ELSE
 		0::FLOAT
-	END AS share_of_panel_intersected_by_estimation_period,
+	END AS share_of_refyearset_intersected_by_estimation_period,
 	CASE WHEN isempty(intersection_range) = FALSE THEN
 		round((EXTRACT(DAYS FROM (upper(intersection_range) - lower(intersection_range))) / EXTRACT(DAYS FROM (upper(estimation_period_range) - lower(estimation_period_range))))::NUMERIC, 1)::FLOAT
 		ELSE 0::FLOAT 
-	END AS share_of_estimation_period_intersected_by_panel,
+	END AS share_of_estimation_period_intersected_by_refyearset,
 	t5.plot_count AS ssize,
 	CASE 
-		WHEN max(t5.plot_count) OVER (PARTITION BY t1.estimation_cells, t1.country, t1.strata_set, t1.stratum, t1.panel_fully_within_estimation_period) = t5.plot_count THEN TRUE 
+		WHEN max(t5.plot_count) OVER (PARTITION BY t1.estimation_cells, t1.country, t1.strata_set, t1.stratum, t1.refyearset_fully_within_estimation_period) = t5.plot_count THEN TRUE 
 		ELSE FALSE 
 	END AS max_ssize_within_estimation_period 
 FROM 
@@ -349,9 +349,9 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE) IS 
 'This function returns unique sets of panel and reference yearset pairs by combinations of estimation cells. '
-'Based on this data the user chooses panels and reference yearsets for each group of cells interseting specific ' 
+'Based on this data the user chooses panels and reference yearsets for each group of cells intersecting specific ' 
 'combination of countries, strata sets and strata. The panels and reference yearsets fully within the estimation '
-'period (panel_fully_within_estmation_period = TRUE) and with the maximum sample size '
+'period (refyearset_fully_within_estmation_period = TRUE) and with the maximum sample size '
 '(max_ssize_within_estimation_period = TRUE) are to be preselcted by nFIESTA GUI.';
 
 /* tests
@@ -394,5 +394,11 @@ SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[146, 147
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014');
 
 ------------------------------------------------ helping code ---------------------------------------------------------------------------------
+-- point 1 according to the wiki specs of single-phase configuration, https://gitlab.com/nfiesta/nfiesta_gui/-/wikis/Use-case-for-configuration-of-single-phase-totals-and-ratios
+SELECT DISTINCT country_label, strata_set_label, stratum_label, panel_label, reference_year_set_label, refyearset_fully_within_estimation_period, max_ssize_within_estimation_period 
+FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014');
 
+-- point 2 according to the wiki specs of single-phase configuration, https://gitlab.com/nfiesta/nfiesta_gui/-/wikis/Use-case-for-configuration-of-single-phase-totals-and-ratios   
+SELECT DISTINCT estimation_cells, country_label, strata_set_label, stratum_label
+FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014');
 */
