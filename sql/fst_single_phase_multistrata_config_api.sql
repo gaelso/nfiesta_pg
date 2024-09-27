@@ -82,3 +82,14 @@ DELETE FROM nfiesta.t_total_estimate_conf WHERE id = 3;
 
 -- save a configuration of single phase total
 SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,14, ARRAY[14]);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests of API nfiesta.fn_api_get_panel_refyearset_group4stratum 
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- testing invalid inputs
+-- passing NULL for _stratum
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(NULL);
+
+-- testing valid inputs
+-- get groups for stratum 2 (id), three groups 14, 19, 21
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(2);
