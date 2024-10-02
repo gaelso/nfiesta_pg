@@ -49,7 +49,7 @@ RETURNS TABLE (
 	share_of_refyearset_intersected_by_estimation_period FLOAT,
 	share_of_estimation_period_intersected_by_refyearset FLOAT,
 	ssize INT,
-	max_ssize_within_estimation_period BOOLEAN
+	max_ssize_within_estimation_period_and_refyearset BOOLEAN
 )
 AS
 $function$
@@ -322,9 +322,9 @@ SELECT
 	END AS share_of_estimation_period_intersected_by_refyearset,
 	t5.plot_count AS ssize,
 	CASE 
-		WHEN max(t5.plot_count) OVER (PARTITION BY t1.estimation_cells, t1.country, t1.strata_set, t1.stratum, t1.refyearset_fully_within_estimation_period) = t5.plot_count THEN TRUE 
+		WHEN max(t5.plot_count) OVER (PARTITION BY t1.estimation_cells, t1.country, t1.strata_set, t1.stratum, t1.refyearset_fully_within_estimation_period, t1.reference_year_set) = t5.plot_count THEN TRUE 
 		ELSE FALSE 
-	END AS max_ssize_within_estimation_period 
+	END AS max_ssize_within_estimation_period_and_refyearset 
 FROM 
 	w_data_options_with_ranges AS t1
 INNER JOIN 
@@ -352,7 +352,7 @@ COMMENT ON FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], I
 'Based on this data the user chooses panels and reference yearsets for each group of cells intersecting specific ' 
 'combination of countries, strata sets and strata. The panels and reference yearsets fully within the estimation '
 'period (refyearset_fully_within_estmation_period = TRUE) and with the maximum sample size '
-'(max_ssize_within_estimation_period = TRUE) are to be preselcted by nFIESTA GUI.';
+'(max_ssize_within_estimation_period_and_refyearset = TRUE) are to be preselected by nFIESTA GUI.';
 
 /* tests
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
