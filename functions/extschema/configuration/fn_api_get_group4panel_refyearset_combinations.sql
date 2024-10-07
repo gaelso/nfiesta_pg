@@ -70,7 +70,7 @@ INNER JOIN
 	nfiesta.c_panel_refyearset_group AS t2
 	ON t1.panel_refyearset_group = t2.id
 WHERE 
-	t1.panels <@ $1 AND t1.panels @> $1 AND t1.refyearsets <@ $2 AND t1.refyearsets @> $2;' USING _panels, _refyearsets; -- comparison of arrays independent on their ordering
+	t1.panels <@ $1 AND t1.panels @> $1 AND  t1.refyearsets <@ $2 AND t1.refyearsets @> $2;' USING _panels, _refyearsets; -- comparison of arrays independent on their ordering
 END;
 $function$
 LANGUAGE plpgsql
