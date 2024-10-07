@@ -51,10 +51,21 @@ IF (SELECT array_position(_panel_refyearset_groups_by_strata, NULL) IS NOT NULL)
 	RAISE EXCEPTION 'fn_api_save_single_phase_total_config: Function argument _panel_refyearset_groups_by_strata INT[] must not be an array containing NULL!';
 END IF;
 
--- insert single phase total configurations into t_total_estimate_conf and t_estimate_conf by calling an internal non-api function, the function returns id of 
--- of the nwe record in nfiesta.t_total_estimate_conf
-SELECT nfiesta.fn_1p_est_configuration(_aggregate_panel_refyearset_group, _estimation_cell, _estimation_period, 'API-GUI configuration', _variable) INTO _total_estimate_conf;
-
+SELECT id FROM nfiesta.t_total_estimate_conf WHERE 
+	estimation_cell = _estimation_cell AND 
+	estimation_period = _estimation_period AND 
+	variable = _variable AND 
+	phase_estimate_type = 1 AND
+	panel_refyearset_group = _aggregate_panel_refyearset_group
+INTO _total_estimate_conf; 
+	
+IF _total_estimate_conf IS NULL THEN 
+	-- insert single phase total configurations into t_total_estimate_conf and t_estimate_conf by calling an internal non-api function, the function returns id of 
+	-- of the nwe record in nfiesta.t_total_estimate_conf
+	SELECT nfiesta.fn_1p_est_configuration(_aggregate_panel_refyearset_group, _estimation_cell, _estimation_period, 'API-GUI configuration', _variable) INTO _total_estimate_conf;
+ELSE 
+	RAISE WARNING 'fn_api_save_single_phase_total_config: An identical configuration of single-phase estimate exists for the estimation cell (id = %) and variable (id = %)', _estimation_cell, _variable;
+END IF;
 
 UPDATE nfiesta.t_total_estimate_conf 
 SET panel_refyearset_groups_by_strata = _panel_refyearset_groups_by_strata
@@ -92,26 +103,26 @@ SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,NULL, ARRAY[14
 SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1, 1, 3, 14, NULL);
 SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1, 1, 3, 14, ARRAY[NULL::int]);
 
--- raises exception on an attempt to save a duplicate configuration to t_total_estimate_conf
-SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3, 14, ARRAY[14]);
-
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- first delete the existing configurations and results
 DELETE FROM nfiesta.t_result WHERE id IN (3, 511);
 DELETE FROM nfiesta.t_estimate_conf WHERE id IN (3, 511);
-DELETE FROM nfiesta.t_total_estimate_conf WHERE id = 3;
+DELETE FROM nfiesta.t_total_estimate_conf WHERE id IN (3, 728);
 
 -- save a configuration of single phase total
+SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,14, ARRAY[14]);
+
+-- trying to save the same single-phase config the second time suceeds but raises a warning (the insert to t_total_estimate_conf is actually skipped)
 SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,14, ARRAY[14]);
 
 ------------------------------------------------ helping code ---------------------------------------------------------------------------------
 -- helping code
 SELECT * FROM nfiesta.t_total_estimate_conf WHERE estimation_cell = 1 AND variable = 3; -- estimation period 1, panel refyearset group 14
 
-SELECT * FROM nfiesta.t_estimate_conf WHERE total_estimate_conf = 728 -- 3 -- AND denominator IS NULL;
+SELECT * FROM nfiesta.t_estimate_conf WHERE total_estimate_conf = 728 -- 1654 -- AND denominator IS NULL;
 
-SELECT * FROM nfiesta.t_result WHERE estimate_conf = 1655 -- 3;
-SELECT * FROM nfiesta.t_result WHERE estimate_conf = 511;
+SELECT * FROM nfiesta.t_result WHERE estimate_conf = 1654 -- 3;
+SELECT * FROM nfiesta.t_result WHERE estimate_conf = 1654;
 
 DELETE FROM nfiesta.t_result WHERE id IN (3, 511);
 DELETE FROM nfiesta.t_estimate_conf WHERE id IN (1655) -- (3, 511);

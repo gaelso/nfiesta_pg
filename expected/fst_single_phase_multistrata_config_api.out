@@ -159,18 +159,6 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_single_phase_total_config(intege
 SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1, 1, 3, 14, ARRAY[NULL::int]);
 ERROR:  fn_api_save_single_phase_total_config: Function argument _panel_refyearset_groups_by_strata INT[] must not be an array containing NULL!
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_single_phase_total_config(integer,integer,integer,integer,integer[]) line 29 at RAISE
--- raises exception on an attempt to save a duplicate configuration to t_total_estimate_conf
-SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3, 14, ARRAY[14]);
-ERROR:  duplicate key value violates unique constraint "uidx__t_total_estimate_conf__all_columns"
-DETAIL:  Key (estimation_cell, estimation_period, variable, phase_estimate_type, COALESCE(force_synthetic, false), COALESCE(aux_conf, 0), panel_refyearset_group)=(1, 1, 3, 1, f, 0, 14) already exists.
-CONTEXT:  SQL statement "INSERT INTO nfiesta.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, 
-							variable, phase_estimate_type, aux_conf, panel_refyearset_group)
-	VALUES
-		(_estimation_cell, _estimation_period, concat('1p;T=',_target_label,';Cell=',_cell,_note), _variable, 1, NULL, _panel_refyearset_group)
-	RETURNING id"
-PL/pgSQL function nfiesta.fn_1p_est_configuration(integer,integer,integer,character varying,integer) line 42 at SQL statement
-SQL statement "SELECT nfiesta.fn_1p_est_configuration(_aggregate_panel_refyearset_group, _estimation_cell, _estimation_period, 'API-GUI configuration', _variable)"
-PL/pgSQL function nfiesta.fn_api_save_single_phase_total_config(integer,integer,integer,integer,integer[]) line 34 at SQL statement
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- first delete the existing configurations and results
 DELETE FROM nfiesta.t_result WHERE id IN (3, 511);
@@ -178,6 +166,14 @@ DELETE FROM nfiesta.t_estimate_conf WHERE id IN (3, 511);
 DELETE FROM nfiesta.t_total_estimate_conf WHERE id = 3;
 -- save a configuration of single phase total
 SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,14, ARRAY[14]);
+ fn_api_save_single_phase_total_config 
+---------------------------------------
+                                   728
+(1 row)
+
+-- trying to save the same single-phase config the second time suceeds but raises a warning (the insert to t_total_estimate_conf is actually skipped)
+SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,14, ARRAY[14]);
+WARNING:  fn_api_save_single_phase_total_config: An identical configuration of single-phase estimate exists for the estimation cell (id = 1) and variable (id = 3)
  fn_api_save_single_phase_total_config 
 ---------------------------------------
                                    728

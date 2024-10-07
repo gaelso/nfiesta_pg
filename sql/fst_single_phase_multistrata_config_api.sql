@@ -71,9 +71,6 @@ SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,NULL, ARRAY[14
 SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1, 1, 3, 14, NULL);
 SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1, 1, 3, 14, ARRAY[NULL::int]);
 
--- raises exception on an attempt to save a duplicate configuration to t_total_estimate_conf
-SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3, 14, ARRAY[14]);
-
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- first delete the existing configurations and results
 DELETE FROM nfiesta.t_result WHERE id IN (3, 511);
@@ -81,6 +78,9 @@ DELETE FROM nfiesta.t_estimate_conf WHERE id IN (3, 511);
 DELETE FROM nfiesta.t_total_estimate_conf WHERE id = 3;
 
 -- save a configuration of single phase total
+SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,14, ARRAY[14]);
+
+-- trying to save the same single-phase config the second time suceeds but raises a warning (the insert to t_total_estimate_conf is actually skipped)
 SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,14, ARRAY[14]);
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
