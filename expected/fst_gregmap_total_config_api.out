@@ -235,7 +235,7 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_do_labels_and_descriptions_of_panel_r
 SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014', 'no_of_panels: 2;01-01-2011-12-31-2014');
 NOTICE:  identifier "fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist" will be truncated to "fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exi"
- _label_unique | _label_en_unique | _description_unique | _description_en_unique 
+ _label_exists | _label_en_exists | _description_exists | _description_en_exists 
 ---------------+------------------+---------------------+------------------------
  t             | f                | t                   | f
 (1 row)
@@ -245,7 +245,7 @@ NOTICE:  identifier "fn_api_do_labels_and_descriptions_of_panel_refyearset_group
 SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	'no_of_panels: 2;01-01-2011-12-31-2014', 'no_label_en', 'no_description', 'no_description_en');
 NOTICE:  identifier "fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist" will be truncated to "fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exi"
- _label_unique | _label_en_unique | _description_unique | _description_en_unique 
+ _label_exists | _label_en_exists | _description_exists | _description_en_exists 
 ---------------+------------------+---------------------+------------------------
  t             | f                | f                   | f
 (1 row)
