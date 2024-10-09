@@ -71,8 +71,14 @@ SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,NUL
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,NULL,3]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
--- existing group No 23
+-- existing group id = 23
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,5,7], ARRAY[2,3,3]);
+
+-- testing the dependence on the order of arrays, should give the same group id = 23
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[7,5,1], ARRAY[3,3,2]);
+
+-- should give no group because the ordered pairs of panel and refyearset do not match group id = 23
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,5,7], ARRAY[3,2,3]);
 
 -- existing group No 10
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[NULL,NULL,NULL]::int[]);
