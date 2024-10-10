@@ -16,7 +16,7 @@
 
 -- DROP FUNCTION IF EXISTS @extschema@.fn_etl_update_area_domain_label(integer, character varying, varchar) CASCADE;
 
-create or replace function @extschema@.fn_etl_update_area_domain_label
+create or replace function nfiesta.fn_etl_update_area_domain_label
 (
 	_area_domain		integer,
 	_national_language	character varying(2),
@@ -26,7 +26,9 @@ returns text
 as
 $$
 declare
-		_res	text;
+		_column							text;
+		_atomic_area_domain_category	integer;
+		_res							text;
 begin
 		if _area_domain is null
 		then
@@ -45,21 +47,120 @@ begin
 		-----------------------------------------
 		if	(
 			select count(cad.*) is distinct from 1
-			from @extschema@.c_area_domain as cad
+			from nfiesta.c_area_domain as cad
 			where cad.id = _area_domain
 			)
 		then
 			raise exception 'Error 04: fn_etl_update_area_domain_label: Input argument _area_domain (ID) = % is not present in c_area_domain table!',_area_domain;
 		end if;
 		-----------------------------------------
+		if	(
+			select cad.atomic = false
+			from nfiesta.c_area_domain as cad
+			where cad.id = _area_domain
+			)
+		then
+			raise exception 'Error 05: fn_etl_update_area_domain_label: Input argument _area_domain (ID) = % is not ATOMIC area domain!',_area_domain;
+		end if;			
+		-----------------------------------------
+		-- UPDATE label of ATOMIC area domain
 		if _national_language = 'en'::varchar
 		then
-			update @extschema@.c_area_domain set label_en = _label where id = _area_domain;
+			update nfiesta.c_area_domain set label_en = _label where id = _area_domain;
+
+			_column := 'label_en';
 		else
-			update @extschema@.c_area_domain set label = _label where id = _area_domain;
+			update nfiesta.c_area_domain set label = _label where id = _area_domain;
+
+			_column := 'label';
 		end if;
 		-----------------------------------------
-		_res := concat('The label of area domain [c_area_domain.id = ',_area_domain,'] for language element = "',_national_language,'" was changed.');
+		-- UPDATE label of NON-ATOMIC area domain
+		select cadc.id from nfiesta.c_area_domain_category as cadc
+		where cadc.area_domain = _area_domain order by cadc.id limit 1
+		into _atomic_area_domain_category;
+
+		if _atomic_area_domain_category is null
+		then
+			raise exception 'Error 06: fn_etl_update_area_domain_label: For input argument _area_domain (ID) = % not exists any category in c_area_domain_category table!',_area_domain;
+		end if;
+	
+		execute
+		'
+		with
+		w1 as	(
+				select * from nfiesta.cm_area_domain_category where area_domain_category in
+				(select area_domain_category from nfiesta.cm_area_domain_category where atomic_category = $1)
+				)
+		,w2 as	(
+				select
+						w1.id,
+						w1.area_domain_category, 			-- id_target_db of non-atomic category 
+						w1.atomic_category,						-- id_target_db of atomic category
+						t1.area_domain, 						-- id_target_db of atomic type
+						t1.'|| _column ||' as label_category,	-- label atomic category
+						t2.'|| _column ||' as label_type		-- label atomic type
+				from
+						w1
+						inner join nfiesta.c_area_domain_category as t1 on w1.atomic_category = t1.id
+						inner join nfiesta.c_area_domain as t2 on t1.area_domain = t2.id
+				)
+		---------
+		,w3 as	(
+				select
+						id,
+						area_domain,
+						string_to_array('|| _column ||','';'') as label_category 
+				from
+						nfiesta.c_area_domain_category
+				where
+						id in (select w2.area_domain_category from w2)
+				)
+		,w4 as	(
+				select
+						w3.*,
+						(select array_agg(t.res order by t.res) from (select generate_series(1,array_length(w3.label_category,1)) as res) as t) as id_order
+				from
+						w3
+				)
+		,w5 as	(
+				select
+						w4.id,
+						w4.area_domain,
+						unnest(w4.label_category) as label_category,
+						unnest(w4.id_order) as id_order
+				from
+						w4
+				)
+		--------
+		,w6 as	(
+				select w2.*, w5.area_domain as area_domain_non_atomic, w5.id_order from w2 inner join w5
+				on w2.area_domain_category = w5.id and w2.label_category = w5.label_category
+				)
+		,w7 as	(
+				select distinct w6.area_domain_non_atomic, w6.label_type, w6.id_order from w6
+				)
+		,w8 as	(
+				select
+						w7.area_domain_non_atomic,
+						array_agg(w7.label_type order by w7.id_order) as label_type,
+						array_agg(w7.id_order order by w7.id_order) as id_order
+				from
+						w7 group by w7.area_domain_non_atomic
+				)
+		,w9 as	(
+				select
+						w8.area_domain_non_atomic,
+						array_to_string(w8.label_type,'';'') as label4update
+				from
+						w8
+				)
+		update nfiesta.c_area_domain set '|| _column ||' = w9.label4update
+		from w9 where c_area_domain.id = w9.area_domain_non_atomic;
+		'
+		using _atomic_area_domain_category;
+		-----------------------------------------
+		_res := concat('The label of area domain [c_area_domain.id = ',_area_domain,'] for language element = "',_national_language,'" was changed. The update was done for ATOMIC and NON-ATOMIC area domains.');
 		-----------------------------------------
 		return _res;
 end;
@@ -70,6 +171,6 @@ cost 100
 security invoker;
 
 comment on function @extschema@.fn_etl_update_area_domain_label(integer, character varying, varchar) is
-'The tunction updates an area domain label in c_area_domain table for given area domain.';
+'The tunction updates a area domain label in c_area_domain table for given area domain.';
 
 grant execute on function @extschema@.fn_etl_update_area_domain_label(integer, character varying, varchar) to public;
