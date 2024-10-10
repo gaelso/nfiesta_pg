@@ -57,20 +57,30 @@ WITH w_groups_agg AS MATERIALIZED (
 	FROM 
 		nfiesta.t_panel_refyearset_group AS t1
 	GROUP BY t1.panel_refyearset_group
+), w_input_arrays_ordered AS MATERIALIZED (
+SELECT 
+	array_agg(panels.id ORDER BY panels.id, refyearsets.id) AS panels,
+	array_agg(refyearsets.id ORDER BY panels.id, refyearsets.id) AS refyearsets
+FROM 
+	unnest($1) WITH ORDINALITY panels (id, ord)
+FULL JOIN 
+	unnest($2) WITH ORDINALITY refyearsets (id, ord)
+ON panels.ord = refyearsets.ord
 )
 SELECT 
-	t2.id,
-	t2.label,
-	t2.label_en,
-	t2.description,
-	t2.description_en
+	t3.id,
+	t3.label,
+	t3.label_en,
+	t3.description,
+	t3.description_en
 FROM 
 	w_groups_agg AS t1
 INNER JOIN
-	nfiesta.c_panel_refyearset_group AS t2
-	ON t1.panel_refyearset_group = t2.id
-WHERE 
-	t1.panels <@ $1 AND t1.panels @> $1 AND  t1.refyearsets <@ $2 AND t1.refyearsets @> $2;' USING _panels, _refyearsets; -- comparison of arrays independent on their ordering
+	w_input_arrays_ordered AS t2
+ON t1.panels = t2.panels AND t1.refyearsets = t2.refyearsets
+INNER JOIN
+	nfiesta.c_panel_refyearset_group AS t3
+ON t1.panel_refyearset_group = t3.id;' USING _panels, _refyearsets; -- comparison of arrays independent on their ordering
 END;
 $function$
 LANGUAGE plpgsql
@@ -99,18 +109,33 @@ SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5
 -- pasisng NULL within _panels
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,NULL,5], ARRAY[2,3,3]);
 
--- pasisng NULL within _refyearsets
+-- passing NULL within _refyearsets
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,NULL,3]);
 
 -- valid inputs
 
--- existing group No 13
+-- existing group id = 23
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,5,7], ARRAY[2,3,3]);
 
--- existing group No 10
+-- testing the dependence on the order of arrays, should give the same group id = 23
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[7,5,1], ARRAY[3,3,2]);
+
+-- should give no group as the ordered pairs of panel and refyearset do not match group id = 23
+SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,5,7], ARRAY[3,2,3]);
+
+-- existing group id = 10
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[NULL,NULL,NULL]::int[]);
 
 -- non existing group, no records retrieved
 SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5], ARRAY[2,3,3]);
 
+-- helping code
+SELECT 
+	array_agg(panels.id ORDER BY panels.id, refyearsets.id) AS panels,
+	array_agg(refyearsets.id ORDER BY panels.id, refyearsets.id) AS refyearsets
+FROM 
+	unnest(ARRAY[3,1,5]) WITH ORDINALITY panels (id, ord)
+FULL JOIN 
+	unnest(ARRAY[30, 10, 50]) WITH ORDINALITY refyearsets (id, ord)
+ON panels.ord = refyearsets.ord 
 */

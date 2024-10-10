@@ -12,11 +12,11 @@
 --
 
 -- Function: nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT)
---DROP FUNCTION nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT);
+-- DROP FUNCTION nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT);
 
 CREATE OR REPLACE FUNCTION nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(
 	IN _label VARCHAR(200), IN _label_en VARCHAR(200), IN _description TEXT, IN _description_en TEXT,
-	OUT _label_unique BOOLEAN, OUT _label_en_unique BOOLEAN, OUT _description_unique BOOLEAN, OUT _description_en_unique BOOLEAN)
+	OUT _label_exists BOOLEAN, OUT _label_en_exists BOOLEAN, OUT _description_exists BOOLEAN, OUT _description_en_exists BOOLEAN)
 AS
 $function$
 BEGIN
@@ -37,10 +37,10 @@ IF _description_en IS NULL THEN
 	RAISE EXCEPTION 'fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist: Function argument _description_en TEXT must not be NULL!';
 END IF;
 
-SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE label = _label) INTO _label_unique;
-SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE label_en = _label_en) INTO _label_en_unique;
-SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE description = _description) INTO _description_unique;
-SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE description_en = _description_en) INTO _description_en_unique;
+SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE label = _label) INTO _label_exists;
+SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE label_en = _label_en) INTO _label_en_exists;
+SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE description = _description) INTO _description_exists;
+SELECT EXISTS(SELECT id FROM nfiesta.c_panel_refyearset_group WHERE description_en = _description_en) INTO _description_en_exists;
 
 END;
 $function$
@@ -50,7 +50,7 @@ PARALLEL SAFE;
 COMMENT ON FUNCTION nfiesta.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exist(VARCHAR(200), VARCHAR(200), TEXT, TEXT) IS 
 'For each of the function arguments (label, label_en, description, description_en) the function checks '
 'whether a record with identical value of the argument exists in the codelis of groups of panel and '
-'reference-year combinations. The function returns four Booleans. The TRUE value indicate that a group '
+'reference-year combinations. The function returns four Booleans. The TRUE value indicates that a group '
 'with the same value of the respective argument was found, otherwise FALSE is returned.';
 
 /*
