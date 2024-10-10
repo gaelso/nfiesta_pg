@@ -16,7 +16,7 @@
 
 -- DROP FUNCTION IF EXISTS @extschema@.fn_etl_update_sub_population_label(integer, character varying, varchar) CASCADE;
 
-create or replace function nfiesta.fn_etl_update_sub_population_label
+create or replace function @extschema@.fn_etl_update_sub_population_label
 (
 	_sub_population		integer,
 	_national_language	character varying(2),
@@ -47,7 +47,7 @@ begin
 		-----------------------------------------
 		if	(
 			select count(csp.*) is distinct from 1
-			from nfiesta.c_sub_population as csp
+			from @extschema@.c_sub_population as csp
 			where csp.id = _sub_population
 			)
 		then
@@ -56,7 +56,7 @@ begin
 		-----------------------------------------
 		if	(
 			select csp.atomic = false
-			from nfiesta.c_sub_population as csp
+			from @extschema@.c_sub_population as csp
 			where csp.id = _sub_population
 			)
 		then
@@ -66,17 +66,17 @@ begin
 		-- UPDATE label of ATOMIC sub population
 		if _national_language = 'en'::varchar
 		then
-			update nfiesta.c_sub_population set label_en = _label where id = _sub_population;
+			update @extschema@.c_sub_population set label_en = _label where id = _sub_population;
 
 			_column := 'label_en';
 		else
-			update nfiesta.c_sub_population set label = _label where id = _sub_population;
+			update @extschema@.c_sub_population set label = _label where id = _sub_population;
 
 			_column := 'label';
 		end if;
 		-----------------------------------------
 		-- UPDATE label of NON-ATOMIC sub population
-		select cspc.id from nfiesta.c_sub_population_category as cspc
+		select cspc.id from @extschema@.c_sub_population_category as cspc
 		where cspc.sub_population = _sub_population order by cspc.id limit 1
 		into _atomic_sub_population_category;
 
@@ -89,8 +89,8 @@ begin
 		'
 		with
 		w1 as	(
-				select * from nfiesta.cm_sub_population_category where sub_population_category in
-				(select sub_population_category from nfiesta.cm_sub_population_category where atomic_category = $1)
+				select * from @extschema@.cm_sub_population_category where sub_population_category in
+				(select sub_population_category from @extschema@.cm_sub_population_category where atomic_category = $1)
 				)
 		,w2 as	(
 				select
@@ -102,8 +102,8 @@ begin
 						t2.'|| _column ||' as label_type		-- label atomic type
 				from
 						w1
-						inner join nfiesta.c_sub_population_category as t1 on w1.atomic_category = t1.id
-						inner join nfiesta.c_sub_population as t2 on t1.sub_population = t2.id
+						inner join @extschema@.c_sub_population_category as t1 on w1.atomic_category = t1.id
+						inner join @extschema@.c_sub_population as t2 on t1.sub_population = t2.id
 				)
 		---------
 		,w3 as	(
@@ -112,7 +112,7 @@ begin
 						sub_population,
 						string_to_array('|| _column ||','';'') as label_category 
 				from
-						nfiesta.c_sub_population_category
+						@extschema@.c_sub_population_category
 				where
 						id in (select w2.sub_population_category from w2)
 				)
@@ -155,7 +155,7 @@ begin
 				from
 						w8
 				)
-		update nfiesta.c_sub_population set '|| _column ||' = w9.label4update
+		update @extschema@.c_sub_population set '|| _column ||' = w9.label4update
 		from w9 where c_sub_population.id = w9.sub_population_non_atomic;
 		'
 		using _atomic_sub_population_category;

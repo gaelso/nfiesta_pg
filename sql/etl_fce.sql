@@ -1223,7 +1223,6 @@ select * from nfiesta.fn_etl_check_sub_population_categories4sub_populations
 );
 
 
-
 -- check_area_domains4etl
 select * from nfiesta.fn_etl_check_area_domains4etl(1,array[300],'land registry TEST','cs',null::integer[]) order by id;
 select * from nfiesta.fn_etl_check_area_domains4etl(1,array[300],'land registry TEST','cs',array[1]) order by id;

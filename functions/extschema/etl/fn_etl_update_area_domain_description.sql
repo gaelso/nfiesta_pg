@@ -56,7 +56,7 @@ begin
 		-----------------------------------------
 		if	(
 			select cad.atomic = false
-			from nfiesta.c_area_domain as cad
+			from @extschema@.c_area_domain as cad
 			where cad.id = _area_domain
 			)
 		then
@@ -76,7 +76,7 @@ begin
 		end if;
 		-----------------------------------------
 		-- UPDATE description of NON-ATOMIC area domain
-		select cadc.id from nfiesta.c_area_domain_category as cadc
+		select cadc.id from @extschema@.c_area_domain_category as cadc
 		where cadc.area_domain = _area_domain order by cadc.id limit 1
 		into _atomic_area_domain_category;
 
@@ -89,8 +89,8 @@ begin
 		'
 		with
 		w1 as	(
-				select * from nfiesta.cm_area_domain_category where area_domain_category in
-				(select area_domain_category from nfiesta.cm_area_domain_category where atomic_category = $1)
+				select * from @extschema@.cm_area_domain_category where area_domain_category in
+				(select area_domain_category from @extschema@.cm_area_domain_category where atomic_category = $1)
 				)
 		,w2 as	(
 				select
@@ -102,8 +102,8 @@ begin
 						t2.'|| _column ||' as description_type		-- description atomic type
 				from
 						w1
-						inner join nfiesta.c_area_domain_category as t1 on w1.atomic_category = t1.id
-						inner join nfiesta.c_area_domain as t2 on t1.area_domain = t2.id
+						inner join @extschema@.c_area_domain_category as t1 on w1.atomic_category = t1.id
+						inner join @extschema@.c_area_domain as t2 on t1.area_domain = t2.id
 				)
 		---------
 		,w3 as	(
@@ -112,7 +112,7 @@ begin
 						area_domain,
 						string_to_array('|| _column ||','';'') as description_category 
 				from
-						nfiesta.c_area_domain_category
+						@extschema@.c_area_domain_category
 				where
 						id in (select w2.area_domain_category from w2)
 				)
@@ -155,7 +155,7 @@ begin
 				from
 						w8
 				)
-		update nfiesta.c_area_domain set '|| _column ||' = w9.description4update
+		update @extschema@.c_area_domain set '|| _column ||' = w9.description4update
 		from w9 where c_area_domain.id = w9.area_domain_non_atomic;
 		'
 		using _atomic_area_domain_category;

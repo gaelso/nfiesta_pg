@@ -20,7 +20,9 @@ where plot in (select plot from nfiesta.cm_plot2cell_mapping where estimation_ce
 and not is_latest;
 */
 DROP INDEX IF EXISTS sdesign.idx__cm_cluster2panel_mapping__panel;
+NOTICE:  index "idx__cm_cluster2panel_mapping__panel" does not exist, skipping
 DROP INDEX IF EXISTS sdesign.idx__f_p_plot__cluster;
+NOTICE:  index "idx__f_p_plot__cluster" does not exist, skipping
 DROP FOREIGN TABLE csv.plot_target_data;
 \set afile :srcdir '/sql/csv/plot_target_data.csv'
 CREATE FOREIGN TABLE csv.plot_target_data (
