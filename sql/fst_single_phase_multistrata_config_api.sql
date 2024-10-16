@@ -51,6 +51,9 @@ SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19
 -- test data of nfiesta, test for INSPIRE 50 km cells and forest variables (altogether, coniferous, broadleaved)
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014');
 
+-- same as above + the lower _cell_area_tolerance cmpared to its DEFAULT (-3) eventually leading to a longer list of cells included in the warning.
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014', -1);
+
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 -- tests for function nfiesta.fn_api_save_single_phase_total_config
 -------------------------------------------------------------------------------------------------------------------------------------------------------
