@@ -25,6 +25,9 @@ sudo make install
 make installcheck
 cd ..
 cd nfiesta_sdesign
+# create folder not created automatically by tests
+mkdir results
+mkdir results/sdesign4nfiesta
 sudo make install
 # not possible to run test in this directory (absolute path to data CSV files)
 cd ../..
