@@ -165,7 +165,9 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.12.1--3.13.0.sql \
 	nfiesta--3.13.0--3.13.1.sql \
 	nfiesta--3.13.1--3.13.2.sql \
-	nfiesta--3.13.2--3.13.3.sql
+	nfiesta--3.13.2--3.13.3.sql \
+	nfiesta--3.13.3--3.14.0.sql \
+	nfiesta--3.14.0--3.14.1.sql
 
 
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
@@ -190,7 +192,7 @@ installcheck-all:
 
 installcheck-sdesign:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;" -c "create database contrib_regression_nfiesta_sdesign template contrib_regression_nfiesta;"
-	cd deps/nfiesta_sdesign && make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_sdesign" REGRESS="csv fn_import_data check_data check_triggers"
+	cd deps/nfiesta_sdesign && make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_sdesign" REGRESS="sdesign4nfiesta/csv sdesign4nfiesta/fn_import_data sdesign4nfiesta/check_data sdesign4nfiesta/check_triggers"
 
 installcheck-data:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data;" -c "create database contrib_regression_nfiesta_data template contrib_regression_nfiesta_sdesign;"

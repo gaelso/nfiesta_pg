@@ -13,9 +13,10 @@
 --
 
 -- Function: nfiesta.nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE)
--- DROP FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE);
+-- DROP FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, INT);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(_estimation_cells INT[], _variables INT[], _estimate_date_begin DATE, _estimate_date_end DATE)
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(_estimation_cells INT[], _variables INT[], _estimate_date_begin DATE, _estimate_date_end DATE, 
+_cell_coverage_tolerance INT DEFAULT -3)
 RETURNS TABLE (
 	estimation_cells INT[], 
 	country_id INT,
@@ -54,11 +55,9 @@ RETURNS TABLE (
 AS
 $function$
 DECLARE
-_ecell	INT;
-_ecell_area_m2 DOUBLE PRECISION;
-_cell_area_covered_by_strata_m2 DOUBLE PRECISION;
+_unsampled_cells INT[];
+_partially_sampled_cells INT[];
 _cells_with_no_data INT[];
-
 
 BEGIN
 -- checking input arguments for NULL
@@ -92,54 +91,76 @@ IF (SELECT array_position(_variables, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Function argument _variables INT[] must not be an array containing NULL!';
 END IF;
 
+-- check if the estimation cell is intersected by any strata 
+WITH w AS (
+	SELECT unnest(ARRAY[1,2,3]) AS unsampled_cells 
+	EXCEPT 
+	SELECT estimation_cell AS unsampled_cells FROM nfiesta.t_stratum_in_estimation_cell
+)
+SELECT array_agg(unsampled_cells ORDER BY unsampled_cells) AS unsampled_cells FROM w INTO _unsampled_cells;
+
+IF _unsampled_cells IS NOT NULL THEN
+	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Estimation cell(s) (id = %) is(are) not intersected by any sampling stratum.', _unsampled_cells;
+END IF;
+
 -- checking if estimation cells are fully covered by sampling strata
-FOREACH _ecell IN ARRAY $1
-LOOP
-	-- cell's total area		
-	-- cell geometry can be divided into smaller blocks, thats why sum() 
-	SELECT sum(st_area(geom)) FROM nfiesta.f_a_cell WHERE estimation_cell = _ecell INTO _ecell_area_m2;
-
-	-- check if the estimation cell is intersected by any strata 
-	IF NOT EXISTS (SELECT id FROM nfiesta.t_stratum_in_estimation_cell WHERE estimation_cell = _ecell) THEN
-		RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Estimation cell (id = %) is not intersected by any sampling stratum.', _ecell;
-	END IF;
-	
-	-- test if the whole estimation cell is covered by strata
-	-- the logic must folow stratasets because two stratasets may ne positioned one on top of the other within the same country, so the sum of the strata area must
-	-- exclude overlaps strata of different stratasets within the same country   
-	WITH w_strataset_area AS MATERIALIZED ( 
-		SELECT 
-			t3.country AS country_id,
-			t2.strata_set AS strata_set_id,
-			sum(t1.area_m2) AS strataset_area_in_cell
-		FROM 
-			nfiesta.t_stratum_in_estimation_cell AS t1 
-		INNER JOIN 
-			sdesign.t_stratum AS t2
-		ON t1.estimation_cell = _ecell AND t1.stratum = t2.id
-		INNER JOIN
-			sdesign.t_strata_set AS t3
-		ON t2.strata_set = t3.id
-		GROUP BY t3.country, t2.strata_set 
-	), w_max_strataset_area AS MATERIALIZED ( -- here we filter the records according to the maximum area covered by one single strataset within a country
-		SELECT 
-			t1.country_id,
-			max(strataset_area_in_cell) AS max_strataset_area_in_cell
-		FROM 
-			w_strataset_area AS t1
-		GROUP BY t1.country_id
-	)
+-- cells' total areas		
+-- cell geometry can be divided into smaller blocks, thats why sum() 
+WITH w_cell_area AS MATERIALIZED (
 	SELECT 
-		sum(max_strataset_area_in_cell) AS cell_area_covered_by_strata
-	FROM
-		w_max_strataset_area
-	INTO  _cell_area_covered_by_strata_m2;
+		estimation_cell,
+		sum(st_area(geom)) AS cell_area 
+	FROM 
+		nfiesta.f_a_cell 
+	WHERE ARRAY[estimation_cell] <@ $1
+	GROUP BY estimation_cell
+), 
+-- test if the whole estimation cell is covered by strata
+-- the logic must folow stratasets because two stratasets may ne positioned one on top of the other within the same country, so the sum of the strata area must
+-- exclude overlaps strata of different stratasets within the same country   
+w_strataset_areas_by_cell AS MATERIALIZED ( 
+	SELECT 
+		t1.estimation_cell,
+		t3.country AS country_id,
+		t2.strata_set AS strata_set_id,
+		sum(t1.area_m2) AS strataset_area_in_cell
+	FROM 
+		nfiesta.t_stratum_in_estimation_cell AS t1 
+	INNER JOIN 
+		sdesign.t_stratum AS t2
+	ON ARRAY[t1.estimation_cell] <@ $1 AND t1.stratum = t2.id
+	INNER JOIN
+		sdesign.t_strata_set AS t3
+	ON t2.strata_set = t3.id
+	GROUP BY t1.estimation_cell, t3.country, t2.strata_set 
+), w_max_strataset_area_by_cell AS MATERIALIZED ( -- here we filter the records according to the maximum area covered by one single strataset within a country
+	SELECT 
+		t1.estimation_cell,
+		t1.country_id,
+		max(t1.strataset_area_in_cell) AS max_strataset_area_in_cell
+	FROM 
+		 w_strataset_areas_by_cell  AS t1
+	GROUP BY t1.estimation_cell, t1.country_id
+), w_cell_area_sampled AS MATERIALIZED (
+SELECT
+	t1.estimation_cell, 
+	sum(max_strataset_area_in_cell) AS cell_area_sampled
+FROM	
+	w_max_strataset_area_by_cell AS t1
+GROUP BY t1.estimation_cell
+)
+SELECT 
+	array_agg(t1.estimation_cell ORDER BY t1.estimation_cell) AS partially_sampled_cells
+FROM 
+	w_cell_area AS t1
+	INNER JOIN
+	w_cell_area_sampled AS t2
+	ON t1.estimation_cell = t2.estimation_cell
+WHERE t1.cell_area > t2.cell_area_sampled AND abs(t1.cell_area - t2.cell_area_sampled)::numeric / t1.cell_area::numeric > power(10, $5) INTO _partially_sampled_cells;
 
-	IF round(_cell_area_covered_by_strata_m2::NUMERIC, 0) < round(_ecell_area_m2::NUMERIC, 0) THEN
-		RAISE WARNING 'fn_api_get_data_options4single_phase_config: The estimation cell (id = %) is not fully covered by sampling strata.', _ecell;
-	END IF;
-
-END LOOP;
+IF _partially_sampled_cells IS NOT NULL THEN
+	RAISE WARNING 'fn_api_get_data_options4single_phase_config: The estimation cell(s) (id = %) is(are) not fully covered by sampling strata.', _partially_sampled_cells;
+END IF;
 
 -- check if data of all variables is available for all input cells
 WITH w_strata_in_cell AS MATERIALIZED (
@@ -152,7 +173,7 @@ SELECT DISTINCT -- some cells may have more than one intersection geometry with 
 	nfiesta.t_stratum_in_estimation_cell AS t1
 INNER JOIN
 	sdesign.t_stratum AS t2
-	ON ARRAY[t1.estimation_cell] && $1  AND t1.stratum = t2.id 
+	ON ARRAY[t1.estimation_cell] <@ $1  AND t1.stratum = t2.id 
 INNER JOIN
 	sdesign.t_strata_set AS t3
 ON t2.strata_set = t3.id 
@@ -169,7 +190,7 @@ INNER JOIN
 ON t1.stratum = t2.stratum
 INNER JOIN 
 	nfiesta.t_available_datasets AS t3
-ON ARRAY[t3.variable] && $2 AND t3.panel = t2.id
+ON ARRAY[t3.variable] <@ $2 AND t3.panel = t2.id
 GROUP BY t1.country, t1.strata_set, t1.stratum, t2.id, t3.reference_year_set, t1.estimation_cell
 HAVING array_agg(t3.variable ORDER BY t3.variable) <@ $2 AND array_agg(t3.variable ORDER BY t3.variable) @> $2  
 -- we only accept panels and reference yearsets with data available for all _variables 
@@ -181,7 +202,7 @@ SELECT  estimation_cell FROM w_panels_containing_data
 SELECT array_agg(estimation_cell ORDER BY estimation_cell) FROM w_cells_with_no_data INTO _cells_with_no_data;
 
 IF _cells_with_no_data <@ $1 AND _cells_with_no_data @> $1 THEN 
-	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: For the combination of input variables and estimation cells there is no plot data!';
+	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: For the combination of input variables and estimation cells there is no plot data at all!';
 END IF;
 
 IF _cells_with_no_data IS NOT NULL THEN 
@@ -347,7 +368,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE) IS 
+COMMENT ON FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, INT) IS 
 'This function returns unique sets of panel and reference yearset pairs by combinations of estimation cells. '
 'Based on this data the user chooses panels and reference yearsets for each group of cells intersecting specific ' 
 'combination of countries, strata sets and strata. The panels and reference yearsets fully within the estimation '
@@ -392,6 +413,9 @@ SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[146, 147
 
 -- test data of nfiesta, test for INSPIRE 50 km cells and forest variables (altogether, coniferous, broadleaved)
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014');
+
+-- same as above + the lower _cell_area_tolerance, leading to a longer list of cells included in the warning.
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014', -8);
 
 ------------------------------------------------ helping code ---------------------------------------------------------------------------------
 -- point 1 according to the wiki specs of single-phase configuration, https://gitlab.com/nfiesta/nfiesta_gui/-/wikis/Use-case-for-configuration-of-single-phase-totals-and-ratios
