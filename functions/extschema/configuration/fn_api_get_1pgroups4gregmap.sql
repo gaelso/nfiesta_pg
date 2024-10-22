@@ -164,7 +164,7 @@ INNER JOIN
 	ON t1.estimation_period = t3.id
 INNER JOIN 
 	sdesign.t_stratum AS t4
-	ON t1.strata_combination <@ ARRAY[t4.id]
+	ON t1.stratum = t4.id
 INNER JOIN 
 	sdesign.t_strata_set AS t5
 	ON t4.strata_set = t5.id
