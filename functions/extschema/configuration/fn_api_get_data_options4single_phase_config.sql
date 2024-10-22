@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta.nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE)
--- DROP FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, INT);
+-- Function: nfiesta.nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, DOUBLE PRECISION)
+-- DROP FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, DOUBLE PRECISION);
 
 CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(_estimation_cells INT[], _variables INT[], _estimate_date_begin DATE, _estimate_date_end DATE, 
-_cell_coverage_tolerance INT DEFAULT -3)
+_cell_coverage_tolerance DOUBLE PRECISION DEFAULT 1E-3)
 RETURNS TABLE (
 	estimation_cells INT[], 
 	country_id INT,
@@ -91,6 +91,10 @@ IF (SELECT array_position(_variables, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Function argument _variables INT[] must not be an array containing NULL!';
 END IF;
 
+IF _cell_coverage_tolerance >= 1 OR _cell_coverage_tolerance <= 0  THEN
+	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Function argument _cell_coverage_tolerance (%) DOUBLE PRECISION must be within the range (0;1)!', _cell_coverage_tolerance;
+END IF;
+
 -- check if the estimation cell is intersected by any strata 
 WITH w AS (
 	SELECT unnest(ARRAY[1,2,3]) AS unsampled_cells 
@@ -156,7 +160,7 @@ FROM
 	INNER JOIN
 	w_cell_area_sampled AS t2
 	ON t1.estimation_cell = t2.estimation_cell
-WHERE t1.cell_area > t2.cell_area_sampled AND abs(t1.cell_area - t2.cell_area_sampled)::numeric / t1.cell_area::numeric > power(10, $5) INTO _partially_sampled_cells;
+WHERE t1.cell_area > t2.cell_area_sampled AND abs(t1.cell_area - t2.cell_area_sampled)::numeric / t1.cell_area::numeric > $5 INTO _partially_sampled_cells;
 
 IF _partially_sampled_cells IS NOT NULL THEN
 	RAISE WARNING 'fn_api_get_data_options4single_phase_config: The estimation cell(s) (id = %) is(are) not fully covered by sampling strata.', _partially_sampled_cells;
@@ -368,7 +372,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, INT) IS 
+COMMENT ON FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, DOUBLE PRECISION) IS 
 'This function returns unique sets of panel and reference yearset pairs by combinations of estimation cells. '
 'Based on this data the user chooses panels and reference yearsets for each group of cells intersecting specific ' 
 'combination of countries, strata sets and strata. The panels and reference yearsets fully within the estimation '
@@ -399,7 +403,19 @@ SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], A
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '1-Jan-2016');
 
 -- test of _estimate_date_begin equal _estimate_date_end
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '1-Jan-2016');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '31-Dec-2017');
+
+-- test for valid range of _cell_coverage_tolerance, exception because tolerance higher than 1 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 1E3);
+
+-- test for valid range of _cell_coverage_tolerance, exception because tolerance equals 1 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 1);
+
+-- test for valid range of _cell_coverage_tolerance, exception becase tolerance equals 0 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 0);
+
+-- test for valid range of _cell_coverage_tolerance, exception because tolerance equals -1 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', -1);
 
 -- test of no data situation for all estimation cells
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3, -1], '1-Jan-2011', '31-Dec-2014');
@@ -415,7 +431,7 @@ SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[146, 147
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014');
 
 -- same as above + the lower _cell_area_tolerance, leading to a longer list of cells included in the warning.
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014', -8);
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014', 1E-8);
 
 ------------------------------------------------ helping code ---------------------------------------------------------------------------------
 -- point 1 according to the wiki specs of single-phase configuration, https://gitlab.com/nfiesta/nfiesta_gui/-/wikis/Use-case-for-configuration-of-single-phase-totals-and-ratios
