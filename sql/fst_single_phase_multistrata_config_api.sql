@@ -36,7 +36,19 @@ SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], A
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '1-Jan-2016');
 
 -- test of _estimate_date_begin equal _estimate_date_end
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '1-Jan-2016');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '31-Dec-2017');
+
+-- test for valid range of _cell_coverage_tolerance, exception because tolerance higher than 1 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 1E3);
+
+-- test for valid range of _cell_coverage_tolerance, exception because tolerance equals 1 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 1);
+
+-- test for valid range of _cell_coverage_tolerance, exception becase tolerance equals 0 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 0);
+
+-- test for valid range of _cell_coverage_tolerance, exception because tolerance equals -1 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', -1);
 
 -- test of no data situation for all estimation cells
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3, -1], '1-Jan-2011', '31-Dec-2014');
@@ -51,8 +63,8 @@ SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19
 -- test data of nfiesta, test for INSPIRE 50 km cells and forest variables (altogether, coniferous, broadleaved)
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014');
 
--- same as above + the lower _cell_area_tolerance cmpared to its DEFAULT (-3) eventually leading to a longer list of cells included in the warning.
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014', -1);
+-- same as above + the lower _cell_area_tolerance compared to its DEFAULT (-3) eventually leading to a longer list of cells included in the warning.
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014', 1E-8);
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 -- tests for function nfiesta.fn_api_save_single_phase_total_config

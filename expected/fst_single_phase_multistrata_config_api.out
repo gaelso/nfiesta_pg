@@ -16,40 +16,56 @@
 --test NULL for _estimation_cells argument
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (NULL, ARRAY[1], '1-Jan-2016', '31-Dec-2017');
 ERROR:  fn_api_get_data_options4single_phase_config: Function argument _estimation_cells INT[] must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,integer) line 10 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 10 at RAISE
 -- test for NULL within _estimation_cells
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144, NULL], ARRAY[1], '1-Jan-2016', '31-Dec-2017');
 ERROR:  fn_api_get_data_options4single_phase_config: Function argument _estimation_cells INT[] must not be an array containing NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,integer) line 31 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 31 at RAISE
 -- test NULL for _variables argument
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], NULL, '1-Jan-2016', '31-Dec-2017');
 ERROR:  fn_api_get_data_options4single_phase_config: Function argument _variables INT[] must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,integer) line 26 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 26 at RAISE
 -- test for NULL within _variables
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1, NULL], '1-Jan-2016', '31-Dec-2017');
 ERROR:  fn_api_get_data_options4single_phase_config: Function argument _variables INT[] must not be an array containing NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,integer) line 36 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 36 at RAISE
 -- test NULL for _estimate_date_begin
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], NULL, '31-Dec-2017');
 ERROR:  fn_api_get_data_options4single_phase_config: Function argument _estimate_date_begin DATE must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,integer) line 14 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 14 at RAISE
 -- test NULL for _estimate_date_end
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', NULL);
 ERROR:  fn_api_get_data_options4single_phase_config: Function argument _estimate_date_end DATE must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,integer) line 18 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 18 at RAISE
 -- test of _estimate_date_begin after _estimate_date_end
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '1-Jan-2016');
 ERROR:  fn_api_get_data_options4single_phase_config: Function argument _estimate_date_begin must be less than _estimate_date_end!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,integer) line 22 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 22 at RAISE
 -- test of _estimate_date_begin equal _estimate_date_end
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '1-Jan-2016');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '31-Dec-2017');
 ERROR:  fn_api_get_data_options4single_phase_config: Function argument _estimate_date_begin must be less than _estimate_date_end!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,integer) line 22 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 22 at RAISE
+-- test for valid range of _cell_coverage_tolerance, exception because tolerance higher than 1 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 1E3);
+ERROR:  fn_api_get_data_options4single_phase_config: Function argument _cell_coverage_tolerance (1000) DOUBLE PRECISION must be within the range (0;1)!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 40 at RAISE
+-- test for valid range of _cell_coverage_tolerance, exception because tolerance equals 1 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 1);
+ERROR:  fn_api_get_data_options4single_phase_config: Function argument _cell_coverage_tolerance (1) DOUBLE PRECISION must be within the range (0;1)!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 40 at RAISE
+-- test for valid range of _cell_coverage_tolerance, exception becase tolerance equals 0 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 0);
+ERROR:  fn_api_get_data_options4single_phase_config: Function argument _cell_coverage_tolerance (0) DOUBLE PRECISION must be within the range (0;1)!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 40 at RAISE
+-- test for valid range of _cell_coverage_tolerance, exception because tolerance equals -1 
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', -1);
+ERROR:  fn_api_get_data_options4single_phase_config: Function argument _cell_coverage_tolerance (-1) DOUBLE PRECISION must be within the range (0;1)!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 40 at RAISE
 -- test of no data situation for all estimation cells
 SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3, -1], '1-Jan-2011', '31-Dec-2014');
 WARNING:  fn_api_get_data_options4single_phase_config: The estimation cell(s) (id = {17,18,19,20,21,22,24,25,26,27,29,30,31,32,33,34,35,36,38,39,40,41,42,43}) is(are) not fully covered by sampling strata.
 ERROR:  fn_api_get_data_options4single_phase_config: For the combination of input variables and estimation cells there is no plot data at all!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,integer) line 150 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_data_options4single_phase_config(integer[],integer[],date,date,double precision) line 154 at RAISE
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- test for NUTS0 CZ in pathfinder_ds_1_5 DB - 52 records returned, warning saying cell ins not fully covered by strata (Slovakia missing)
 -- SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017');
@@ -86,9 +102,9 @@ WARNING:  fn_api_get_data_options4single_phase_config: The estimation cell(s) (i
  {41,42}          |          3 | CZ            | CZ               | Czechia             | Czechia                |             2 | MS               | MS                  | Moravian and Silesian region | Moravian and Silesian region |          5 | NFRD14        | NFRD14           | NFRD14 - Karpatský              | NFRD14 - Karpatský              |        7 | NFRD14- 1plot, s2a | NFRD14- 1plot, s2a | NFRD14- 1 s2a center plot within cluster | NFRD14- 1 s2a center plot within cluster |                     3 | 2011 - 2015              | 2011 - 2015                 | NFI2 (2011-2015)               | NFI2 (2011-2015)                  | 01-01-2011           | 12-31-2015         | f                                         |                                                  0.8 |                                                    1 |  1814 | t
 (24 rows)
 
--- same as above + the lower _cell_area_tolerance cmpared to its DEFAULT (-3) eventually leading to a longer list of cells included in the warning.
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014', -1);
-WARNING:  fn_api_get_data_options4single_phase_config: The estimation cell(s) (id = {17,18,19,20,21,22,24,25,26,29,30,31,32,33,34,35,38,39,40,41,42,43}) is(are) not fully covered by sampling strata.
+-- same as above + the lower _cell_area_tolerance compared to its DEFAULT (-3) eventually leading to a longer list of cells included in the warning.
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014', 1E-8);
+WARNING:  fn_api_get_data_options4single_phase_config: The estimation cell(s) (id = {17,18,19,20,21,22,24,25,26,27,29,30,31,32,33,34,35,36,38,39,40,41,42,43}) is(are) not fully covered by sampling strata.
  estimation_cells | country_id | country_label | country_label_en | country_description | country_description_en | strata_set_id | strata_set_label | strata_set_label_en |    strata_set_description    |  strata_set_description_en   | stratum_id | stratum_label | stratum_label_en |       stratum_description       |     stratum_description_en      | panel_id |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set_id | reference_year_set_label | reference_year_set_label_en | reference_year_set_description | reference_year_set_description_en | reference_date_begin | reference_date_end | refyearset_fully_within_estimation_period | share_of_refyearset_intersected_by_estimation_period | share_of_estimation_period_intersected_by_refyearset | ssize | max_ssize_within_estimation_period_and_refyearset 
 ------------------+------------+---------------+------------------+---------------------+------------------------+---------------+------------------+---------------------+------------------------------+------------------------------+------------+---------------+------------------+---------------------------------+---------------------------------+----------+--------------------+--------------------+------------------------------------------+------------------------------------------+-----------------------+--------------------------+-----------------------------+--------------------------------+-----------------------------------+----------------------+--------------------+-------------------------------------------+------------------------------------------------------+------------------------------------------------------+-------+---------------------------------------------------
  {17,18,19,20,21} |          3 | CZ            | CZ               | Czechia             | Czechia                |             1 | CM border        | CM border           | Czechia-Moravia border       | Czechia-Moravia border       |          2 | NFRD7         | NFRD7            | NFRD7 - Českomoravské vrchoviny | NFRD7 - Českomoravské vrchoviny |        2 | NFRD7- 2plots      | NFRD7- 2plots      | NFRD7- 2 plots within rotated cluster    | NFRD7- 2 plots within rotated cluster    |                     2 | 2011 - 2014              | 2011 - 2014                 | NFI2 (2011-2014)               | NFI2 (2011-2014)                  | 01-01-2011           | 12-31-2014         | t                                         |                                                    1 |                                                    1 |  4030 | t
