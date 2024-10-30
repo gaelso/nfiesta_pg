@@ -1318,3 +1318,31 @@ select * from nfiesta.fn_etl_get_sub_population_categories4roller(1,1,array[1]);
 select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',null::boolean);
 select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',true);
 select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',false);
+
+
+-- get_area_domains4required_range
+select * from nfiesta.fn_etl_get_area_domains4required_range
+(
+'{"country" : "CZ", "target_variable" : 1, "etl_ids" : [4], "refyearset2panel_mapping" : [{"panel" : "NFRD12- 2plots", "reference_year_set" : "2001 - 2004"}, {"panel" : "NFRD12- 2plots", "reference_year_set" : "2011 - 2014"}]}'::json
+);
+
+
+-- get_ad_categories4required_range
+select * from nfiesta.fn_etl_get_ad_categories4required_range
+(
+'{"country" : "CZ", "target_variable" : 1, "etl_ids" : [4], "refyearset2panel_mapping" : [{"panel" : "NFRD12- 2plots", "reference_year_set" : "2001 - 2004"}, {"panel" : "NFRD12- 2plots", "reference_year_set" : "2011 - 2014"}]}'::json
+,1
+);
+
+-- get_sub_populations4required_range
+select * from nfiesta.fn_etl_get_sub_populations4required_range
+(
+'{"country" : "CZ", "target_variable" : 5, "etl_ids" : [0], "refyearset2panel_mapping" : [{"panel" : "NFRD11- 1plot, s2a", "reference_year_set" : "2011 - 2015"}, {"panel" : "NFRD11- 1plot, s2a", "reference_year_set" : "2011 - 2015"}]}'::json
+);
+
+-- get_sp_categories4required_range
+select * from nfiesta.fn_etl_get_sp_categories4required_range
+(
+'{"country" : "CZ", "target_variable" : 5, "etl_ids" : [0], "refyearset2panel_mapping" : [{"panel" : "NFRD11- 1plot, s2a", "reference_year_set" : "2011 - 2015"}, {"panel" : "NFRD11- 1plot, s2a", "reference_year_set" : "2011 - 2015"}]}'::json
+,1
+);

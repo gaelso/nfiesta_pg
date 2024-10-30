@@ -42493,3 +42493,47 @@ select * from nfiesta.fn_etl_get_topics4target_variable(1,'cs',false);
   2 | productive indicators                      | Indicators of productivity. |                                            |                           | f
 (2 rows)
 
+-- get_area_domains4required_range
+select * from nfiesta.fn_etl_get_area_domains4required_range
+(
+'{"country" : "CZ", "target_variable" : 1, "etl_ids" : [4], "refyearset2panel_mapping" : [{"panel" : "NFRD12- 2plots", "reference_year_set" : "2001 - 2004"}, {"panel" : "NFRD12- 2plots", "reference_year_set" : "2011 - 2014"}]}'::json
+);
+ id |       label        |                description                |      label_en      |              description_en               | atomic 
+----+--------------------+-------------------------------------------+--------------------+-------------------------------------------+--------
+  1 | land registry TEST | Land use indicated by land registry TEST. | land registry TEST | Land use indicated by land registry TEST. | t
+(1 row)
+
+-- get_ad_categories4required_range
+select * from nfiesta.fn_etl_get_ad_categories4required_range
+(
+'{"country" : "CZ", "target_variable" : 1, "etl_ids" : [4], "refyearset2panel_mapping" : [{"panel" : "NFRD12- 2plots", "reference_year_set" : "2001 - 2004"}, {"panel" : "NFRD12- 2plots", "reference_year_set" : "2011 - 2014"}]}'::json
+,1
+);
+ id |   label    |                         description                         |  label_en  |                       description_en                        
+----+------------+-------------------------------------------------------------+------------+-------------------------------------------------------------
+  1 | forest     | Forest area indicated by land registry. (CZ. PUPFL)         | forest     | Forest area indicated by land registry.
+  2 | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL). | non-forest | Non-forest area indicated by land registry (CZ. non-PUPFL).
+(2 rows)
+
+-- get_sub_populations4required_range
+select * from nfiesta.fn_etl_get_sub_populations4required_range
+(
+'{"country" : "CZ", "target_variable" : 5, "etl_ids" : [0], "refyearset2panel_mapping" : [{"panel" : "NFRD11- 1plot, s2a", "reference_year_set" : "2011 - 2015"}, {"panel" : "NFRD11- 1plot, s2a", "reference_year_set" : "2011 - 2015"}]}'::json
+);
+ id |            label             |          description           |           label_en           |         description_en         | atomic 
+----+------------------------------+--------------------------------+------------------------------+--------------------------------+--------
+  1 | coniferous or deciduous TEST | Coniferous or deciduous. TEST. | coniferous or deciduous TEST | Coniferous or deciduous. TEST. | t
+(1 row)
+
+-- get_sp_categories4required_range
+select * from nfiesta.fn_etl_get_sp_categories4required_range
+(
+'{"country" : "CZ", "target_variable" : 5, "etl_ids" : [0], "refyearset2panel_mapping" : [{"panel" : "NFRD11- 1plot, s2a", "reference_year_set" : "2011 - 2015"}, {"panel" : "NFRD11- 1plot, s2a", "reference_year_set" : "2011 - 2015"}]}'::json
+,1
+);
+ id |      label      |   description    |    label_en     |  description_en  
+----+-----------------+------------------+-----------------+------------------
+  1 | coniferous TEST | Coniferous TEST. | coniferous TEST | Coniferous TEST.
+  2 | deciduous       | Deciduous.       | deciduous       | Deciduous.
+(2 rows)
+
