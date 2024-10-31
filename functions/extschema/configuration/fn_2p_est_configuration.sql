@@ -77,9 +77,6 @@ _model := (SELECT model FROM nfiesta.t_aux_conf WHERE id = $5);
 _param_area_code := (SELECT param_area_code FROM nfiesta.f_a_param_area WHERE gid = _param_area);
 _cell := (SELECT label FROM nfiesta.c_estimation_cell WHERE id = $1);
 
--- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
-PERFORM setval('nfiesta.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM nfiesta.t_total_estimate_conf), FALSE);
-
 	-- test on param_area_coverage
 		SELECT
 			array_agg(t1.id ORDER BY t1.id)
@@ -232,5 +229,5 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta.fn_2p_est_configuration() IS 
+COMMENT ON FUNCTION nfiesta.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean) IS 
 'The function saves configuration of GREG-map total into t_total_estimate_conf and into t_estimate_conf.';
