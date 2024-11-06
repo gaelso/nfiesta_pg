@@ -71,9 +71,6 @@ BEGIN
 					'Such ratio estimators have not yet benn implemented!';
 	END IF;
 	
-	-- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
-	PERFORM setval('nfiesta.t_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM nfiesta.t_estimate_conf), FALSE);
-
 	-- insert into table t_estimate_conf
 	INSERT INTO nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 	VALUES(2, _total_estimate_conf_nominator, _total_estimate_conf_denominator)

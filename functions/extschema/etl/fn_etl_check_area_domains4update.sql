@@ -74,52 +74,38 @@ begin
 						w3
 						inner join @extschema@.c_area_domain as cad
 						on w3.area_domain_target = cad.id
-				)
+				)				
 		,w5 as	(
 				select
 						w4.*,
-						string_to_array(w4.label_source,';') as array_label_source,
-						string_to_array(w4.description_source,';') as array_description_source,
-						string_to_array(w4.label_en_source,';') as array_label_en_source,
-						string_to_array(w4.description_en_source,';') as array_description_en_source,
-						string_to_array(w4.label_target,';') as array_label_target,
-						string_to_array(w4.description_target,';') as array_description_target,
-						string_to_array(w4.label_en_target,';') as array_label_en_target,
-						string_to_array(w4.description_en_target,';') as array_description_en_target
+						case when w4.label_source = w4.label_target then true else false end as check_label,
+						case when w4.description_source = w4.description_target then true else false end as check_description,
+						case when w4.label_en_source = w4.label_en_target then true else false end as check_label_en,
+						case when w4.description_en_source = w4.description_en_target then true else false end as check_description_en
 				from
 						w4
 				)
-		,w6 as	(
-				select
-						w5.*,
-						@extschema@.fn_etl_array_compare(w5.array_label_source,w5.array_label_target) as check_label,
-						@extschema@.fn_etl_array_compare(w5.array_description_source,w5.array_description_target) as check_description,
-						@extschema@.fn_etl_array_compare(w5.array_label_en_source,w5.array_label_en_target) as check_label_en,
-						@extschema@.fn_etl_array_compare(w5.array_description_en_source,w5.array_description_en_target) as check_description_en
-				from
-						w5
-				)
 		select
-				w6.area_domain_target as area_domain,
-				w6.label_source,
-				w6.description_source,
-				w6.label_en_source,
-				w6.description_en_source,
-				w6.label_target,
-				w6.description_target,
-				w6.label_en_target,
-				w6.description_en_target,
-				w6.check_label,
-				w6.check_description,
-				w6.check_label_en,
-				w6.check_description_en
+				w5.area_domain_target as area_domain,
+				w5.label_source,
+				w5.description_source,
+				w5.label_en_source,
+				w5.description_en_source,
+				w5.label_target,
+				w5.description_target,
+				w5.label_en_target,
+				w5.description_en_target,
+				w5.check_label,
+				w5.check_description,
+				w5.check_label_en,
+				w5.check_description_en
 		from
-				w6
+				w5
 		where
-				w6.check_label = false or
-				w6.check_description = false or
-				w6.check_label_en = false or
-				w6.check_description_en = false;
+				w5.check_label = false or
+				w5.check_description = false or
+				w5.check_label_en = false or
+				w5.check_description_en = false;
 end;
 $$
 language plpgsql

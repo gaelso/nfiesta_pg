@@ -42007,27 +42007,27 @@ select * from nfiesta.c_area_domain order by id;
 (2 rows)
 
 select * from nfiesta.fn_etl_update_area_domain_label(1,'cs','land registry TEST');
-                             fn_etl_update_area_domain_label                              
-------------------------------------------------------------------------------------------
- The label of area domain [c_area_domain.id = 1] for language element = "cs" was changed.
+                                                           fn_etl_update_area_domain_label                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ The label of area domain [c_area_domain.id = 1] for language element = "cs" was changed. The update was done for ATOMIC and NON-ATOMIC area domains.
 (1 row)
 
 select * from nfiesta.fn_etl_update_area_domain_label(1,'en','land registry TEST');
-                             fn_etl_update_area_domain_label                              
-------------------------------------------------------------------------------------------
- The label of area domain [c_area_domain.id = 1] for language element = "en" was changed.
+                                                           fn_etl_update_area_domain_label                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ The label of area domain [c_area_domain.id = 1] for language element = "en" was changed. The update was done for ATOMIC and NON-ATOMIC area domains.
 (1 row)
 
 select * from nfiesta.fn_etl_update_area_domain_description(1,'cs','Land use indicated by land registry TEST.');
-                             fn_etl_update_area_domain_description                              
-------------------------------------------------------------------------------------------------
- The description of area domain [c_area_domain.id = 1] for language element = "cs" was changed.
+                                                           fn_etl_update_area_domain_description                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The description of area domain [c_area_domain.id = 1] for language element = "cs" was changed. The update was done for ATOMIC and NON-ATOMIC area domains.
 (1 row)
 
 select * from nfiesta.fn_etl_update_area_domain_description(1,'en','Land use indicated by land registry TEST.');
-                             fn_etl_update_area_domain_description                              
-------------------------------------------------------------------------------------------------
- The description of area domain [c_area_domain.id = 1] for language element = "en" was changed.
+                                                           fn_etl_update_area_domain_description                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The description of area domain [c_area_domain.id = 1] for language element = "en" was changed. The update was done for ATOMIC and NON-ATOMIC area domains.
 (1 row)
 
 select * from nfiesta.c_area_domain order by id;
@@ -42066,27 +42066,27 @@ select * from nfiesta.c_area_domain_category order by id;
 (6 rows)
 
 select * from nfiesta.fn_etl_update_area_domain_category_label(3,'cs','state TEST');
-                                  fn_etl_update_area_domain_category_label                                  
-------------------------------------------------------------------------------------------------------------
- The label of area domain category [c_area_domain_category.id = 3] for language element = "cs" was changed.
+                                                                     fn_etl_update_area_domain_category_label                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The label of area domain category [c_area_domain_category.id = 3] for language element = "cs" was changed. The update was done for ATOMIC and NON-ATOMIC area domain categories.
 (1 row)
 
 select * from nfiesta.fn_etl_update_area_domain_category_label(3,'en','state TEST');
-                                  fn_etl_update_area_domain_category_label                                  
-------------------------------------------------------------------------------------------------------------
- The label of area domain category [c_area_domain_category.id = 3] for language element = "en" was changed.
+                                                                     fn_etl_update_area_domain_category_label                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The label of area domain category [c_area_domain_category.id = 3] for language element = "en" was changed. The update was done for ATOMIC and NON-ATOMIC area domain categories.
 (1 row)
 
 select * from nfiesta.fn_etl_update_area_domain_category_description(3,'cs','State TEST.');
-                                  fn_etl_update_area_domain_category_description                                  
-------------------------------------------------------------------------------------------------------------------
- The description of area domain category [c_area_domain_category.id = 3] for language element = "cs" was changed.
+                                                                     fn_etl_update_area_domain_category_description                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The description of area domain category [c_area_domain_category.id = 3] for language element = "cs" was changed. The update was done for ATOMIC and NON-ATOMIC area domain categories.
 (1 row)
 
 select * from nfiesta.fn_etl_update_area_domain_category_description(3,'en','State TEST.');
-                                  fn_etl_update_area_domain_category_description                                  
-------------------------------------------------------------------------------------------------------------------
- The description of area domain category [c_area_domain_category.id = 3] for language element = "en" was changed.
+                                                                     fn_etl_update_area_domain_category_description                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The description of area domain category [c_area_domain_category.id = 3] for language element = "en" was changed. The update was done for ATOMIC and NON-ATOMIC area domain categories.
 (1 row)
 
 select * from nfiesta.c_area_domain_category order by id;
@@ -42124,35 +42124,35 @@ select * from nfiesta.c_sub_population order by id;
 (3 rows)
 
 select * from nfiesta.fn_etl_update_sub_population_label(1,'cs','coniferous or deciduous TEST');
-                               fn_etl_update_sub_population_label                               
-------------------------------------------------------------------------------------------------
- The label of sub population [c_sub_population.id = 1] for language element = "cs" was changed.
+                                                              fn_etl_update_sub_population_label                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The label of sub population [c_sub_population.id = 1] for language element = "cs" was changed. The update was done for ATOMIC and NON-ATOMIC sub populations.
 (1 row)
 
 select * from nfiesta.fn_etl_update_sub_population_label(1,'en','coniferous or deciduous TEST');
-                               fn_etl_update_sub_population_label                               
-------------------------------------------------------------------------------------------------
- The label of sub population [c_sub_population.id = 1] for language element = "en" was changed.
+                                                              fn_etl_update_sub_population_label                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The label of sub population [c_sub_population.id = 1] for language element = "en" was changed. The update was done for ATOMIC and NON-ATOMIC sub populations.
 (1 row)
 
 select * from nfiesta.fn_etl_update_sub_population_description(1,'cs','Coniferous or deciduous. TEST.');
-                               fn_etl_update_sub_population_description                               
-------------------------------------------------------------------------------------------------------
- The description of sub population [c_sub_population.id = 1] for language element = "cs" was changed.
+                                                              fn_etl_update_sub_population_description                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The description of sub population [c_sub_population.id = 1] for language element = "cs" was changed. The update was done for ATOMIC and NON-ATOMIC sub populations.
 (1 row)
 
 select * from nfiesta.fn_etl_update_sub_population_description(1,'en','Coniferous or deciduous. TEST.');
-                               fn_etl_update_sub_population_description                               
-------------------------------------------------------------------------------------------------------
- The description of sub population [c_sub_population.id = 1] for language element = "en" was changed.
+                                                              fn_etl_update_sub_population_description                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The description of sub population [c_sub_population.id = 1] for language element = "en" was changed. The update was done for ATOMIC and NON-ATOMIC sub populations.
 (1 row)
 
 select * from nfiesta.c_sub_population order by id;
- id |                                             label                                              |                                             description                                              |                                            label_en                                            |                                            description_en                                            | atomic 
-----+------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------+--------
-  1 | coniferous or deciduous TEST                                                                   | Coniferous or deciduous. TEST.                                                                       | coniferous or deciduous TEST                                                                   | Coniferous or deciduous. TEST.                                                                       | t
-  2 | group of 14 woody species (according to Annex to Decree 84/1996 Coll.)                         | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).                          | group of 14 woody species (according to Annex to Decree 84/1996 Coll.)                         | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).                          | t
-  3 | coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | Coniferous or deciduous.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | coniferous or deciduous;group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | Coniferous or deciduous.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | f
+ id |                                                label                                                |                                                description                                                 |                                              label_en                                               |                                               description_en                                               | atomic 
+----+-----------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------+--------
+  1 | coniferous or deciduous TEST                                                                        | Coniferous or deciduous. TEST.                                                                             | coniferous or deciduous TEST                                                                        | Coniferous or deciduous. TEST.                                                                             | t
+  2 | group of 14 woody species (according to Annex to Decree 84/1996 Coll.)                              | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).                                | group of 14 woody species (according to Annex to Decree 84/1996 Coll.)                              | The group of 14 woody species (according to Annex to Decree 84/1996 Coll.).                                | t
+  3 | coniferous or deciduous TEST;group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | Coniferous or deciduous. TEST.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | coniferous or deciduous TEST;group of 14 woody species (according to Annex to Decree 84/1996 Coll.) | Coniferous or deciduous. TEST.;The group of 14 woody species (according to Annex to Decree 84/1996 Coll.). | f
 (3 rows)
 
 -- check_sub_population_categories4update
@@ -42208,62 +42208,62 @@ select * from nfiesta.c_sub_population_category order by id;
 (30 rows)
 
 select * from nfiesta.fn_etl_update_sub_population_category_label(1,'cs','coniferous TEST');
-                                   fn_etl_update_sub_population_category_label                                    
-------------------------------------------------------------------------------------------------------------------
- The label of sub population category [c_sub_population_category.id = 1] for language element = "cs" was changed.
+                                                                        fn_etl_update_sub_population_category_label                                                                        
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The label of sub population category [c_sub_population_category.id = 1] for language element = "cs" was changed. The update was done for ATOMIC and NON-ATOMIC sub population categories.
 (1 row)
 
 select * from nfiesta.fn_etl_update_sub_population_category_label(1,'en','coniferous TEST');
-                                   fn_etl_update_sub_population_category_label                                    
-------------------------------------------------------------------------------------------------------------------
- The label of sub population category [c_sub_population_category.id = 1] for language element = "en" was changed.
+                                                                        fn_etl_update_sub_population_category_label                                                                        
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The label of sub population category [c_sub_population_category.id = 1] for language element = "en" was changed. The update was done for ATOMIC and NON-ATOMIC sub population categories.
 (1 row)
 
 select * from nfiesta.fn_etl_update_sub_population_category_description(1,'cs','Coniferous TEST.');
-                                  fn_etl_update_sub_population_category_description                                  
----------------------------------------------------------------------------------------------------------------------
- The description of area domain category [c_sub_population_category.id = 1] for language element = "cs" was changed.
+                                                                      fn_etl_update_sub_population_category_description                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The description of area domain category [c_sub_population_category.id = 1] for language element = "cs" was changed. The update was done for ATOMIC and NON-ATOMIC sub population categories.
 (1 row)
 
 select * from nfiesta.fn_etl_update_sub_population_category_description(1,'en','Coniferous TEST.');
-                                  fn_etl_update_sub_population_category_description                                  
----------------------------------------------------------------------------------------------------------------------
- The description of area domain category [c_sub_population_category.id = 1] for language element = "en" was changed.
+                                                                      fn_etl_update_sub_population_category_description                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ The description of area domain category [c_sub_population_category.id = 1] for language element = "en" was changed. The update was done for ATOMIC and NON-ATOMIC sub population categories.
 (1 row)
 
 select * from nfiesta.c_sub_population_category order by id;
- id | sub_population |             label              |           description            |            label_en            |          description_en          
-----+----------------+--------------------------------+----------------------------------+--------------------------------+----------------------------------
-  1 |              1 | coniferous TEST                | Coniferous TEST.                 | coniferous TEST                | Coniferous TEST.
-  2 |              1 | deciduous                      | Deciduous.                       | deciduous                      | Deciduous.
-  3 |              2 | norway spruce                  | Norway spruce.                   | norway spruce                  | Norway spruce.
-  4 |              2 | european silver fir            | European silver fir.             | european silver fir            | European silver fir.
-  5 |              2 | scots pine                     | Scots pine.                      | scots pine                     | Scots pine.
-  6 |              2 | european larch                 | European larch.                  | european larch                 | European larch.
-  7 |              2 | other coniferous               | Other coniferous.                | other coniferous               | Other coniferous.
-  8 |              2 | european beech                 | European beech.                  | european beech                 | European beech.
-  9 |              2 | oak species                    | Oak species.                     | oak species                    | Oak species.
- 10 |              2 | uropean hornbeam               | European hornbeam.               | european hornbeam              | European hornbeam.
- 11 |              2 | maple species                  | Maple species.                   | maple species                  | Maple species.
- 12 |              2 | ash species                    | Ash species.                     | ash species                    | Ash species.
- 13 |              2 | alder species                  | Alder species.                   | alder species                  | Alder species.
- 14 |              2 | birch species                  | Birch species.                   | birch species                  | Birch species.
- 15 |              2 | other hardwood broad           | Other hardwood broad.            | other hardwood broad           | Other hardwood broad.
- 16 |              2 | other softwood broad           | Other softwood broad.            | other softwood broad           | Other softwood broad.
- 17 |              3 | coniferous;norway spruce       | Coniferous.;Norway spruce.       | coniferous;norway spruce       | Coniferous.;Norway spruce.
- 18 |              3 | coniferous;european silver fir | Coniferous.;European silver fir. | coniferous;european silver fir | Coniferous.;European silver fir.
- 19 |              3 | coniferous;scots pine          | Coniferous.;Scots pine.          | coniferous;scots pine          | Coniferous.;Scots pine.
- 20 |              3 | coniferous;european larch      | Coniferous.;European larch.      | coniferous;european larch      | Coniferous.;European larch.
- 21 |              3 | coniferous;other coniferous    | Coniferous.;Other coniferous.    | coniferous;other coniferous    | Coniferous.;Other coniferous.
- 22 |              3 | deciduous;european beech       | Deciduous.;European beech.       | deciduous;european beech       | Deciduous.;European beech.
- 23 |              3 | deciduous;oak species          | Deciduous.;Oak species.          | deciduous;oak species          | Deciduous.;Oak species.
- 24 |              3 | deciduous;uropean hornbeam     | Deciduous.;European hornbeam.    | deciduous;european hornbeam    | Deciduous.;European hornbeam.
- 25 |              3 | deciduous;maple species        | Deciduous.;Maple species.        | deciduous;maple species        | Deciduous.;Maple species.
- 26 |              3 | deciduous;ash species          | Deciduous.;Ash species.          | deciduous;ash species          | Deciduous.;Ash species.
- 27 |              3 | deciduous;alder species        | Deciduous.;Alder species.        | deciduous;alder species        | Deciduous.;Alder species.
- 28 |              3 | deciduous;birch species        | Deciduous.;Birch species.        | deciduous;birch species        | Deciduous.;Birch species.
- 29 |              3 | deciduous;other hardwood broad | Deciduous.;Other hardwood broad. | deciduous;other hardwood broad | Deciduous.;Other hardwood broad.
- 30 |              3 | deciduous;other softwood broad | Deciduous.;Other softwood broad. | deciduous;other softwood broad | Deciduous.;Other softwood broad.
+ id | sub_population |                label                |              description              |              label_en               |            description_en             
+----+----------------+-------------------------------------+---------------------------------------+-------------------------------------+---------------------------------------
+  1 |              1 | coniferous TEST                     | Coniferous TEST.                      | coniferous TEST                     | Coniferous TEST.
+  2 |              1 | deciduous                           | Deciduous.                            | deciduous                           | Deciduous.
+  3 |              2 | norway spruce                       | Norway spruce.                        | norway spruce                       | Norway spruce.
+  4 |              2 | european silver fir                 | European silver fir.                  | european silver fir                 | European silver fir.
+  5 |              2 | scots pine                          | Scots pine.                           | scots pine                          | Scots pine.
+  6 |              2 | european larch                      | European larch.                       | european larch                      | European larch.
+  7 |              2 | other coniferous                    | Other coniferous.                     | other coniferous                    | Other coniferous.
+  8 |              2 | european beech                      | European beech.                       | european beech                      | European beech.
+  9 |              2 | oak species                         | Oak species.                          | oak species                         | Oak species.
+ 10 |              2 | uropean hornbeam                    | European hornbeam.                    | european hornbeam                   | European hornbeam.
+ 11 |              2 | maple species                       | Maple species.                        | maple species                       | Maple species.
+ 12 |              2 | ash species                         | Ash species.                          | ash species                         | Ash species.
+ 13 |              2 | alder species                       | Alder species.                        | alder species                       | Alder species.
+ 14 |              2 | birch species                       | Birch species.                        | birch species                       | Birch species.
+ 15 |              2 | other hardwood broad                | Other hardwood broad.                 | other hardwood broad                | Other hardwood broad.
+ 16 |              2 | other softwood broad                | Other softwood broad.                 | other softwood broad                | Other softwood broad.
+ 17 |              3 | coniferous TEST;norway spruce       | Coniferous TEST.;Norway spruce.       | coniferous TEST;norway spruce       | Coniferous TEST.;Norway spruce.
+ 18 |              3 | coniferous TEST;european silver fir | Coniferous TEST.;European silver fir. | coniferous TEST;european silver fir | Coniferous TEST.;European silver fir.
+ 19 |              3 | coniferous TEST;scots pine          | Coniferous TEST.;Scots pine.          | coniferous TEST;scots pine          | Coniferous TEST.;Scots pine.
+ 20 |              3 | coniferous TEST;european larch      | Coniferous TEST.;European larch.      | coniferous TEST;european larch      | Coniferous TEST.;European larch.
+ 21 |              3 | coniferous TEST;other coniferous    | Coniferous TEST.;Other coniferous.    | coniferous TEST;other coniferous    | Coniferous TEST.;Other coniferous.
+ 22 |              3 | deciduous;european beech            | Deciduous.;European beech.            | deciduous;european beech            | Deciduous.;European beech.
+ 23 |              3 | deciduous;oak species               | Deciduous.;Oak species.               | deciduous;oak species               | Deciduous.;Oak species.
+ 24 |              3 | deciduous;uropean hornbeam          | Deciduous.;European hornbeam.         | deciduous;european hornbeam         | Deciduous.;European hornbeam.
+ 25 |              3 | deciduous;maple species             | Deciduous.;Maple species.             | deciduous;maple species             | Deciduous.;Maple species.
+ 26 |              3 | deciduous;ash species               | Deciduous.;Ash species.               | deciduous;ash species               | Deciduous.;Ash species.
+ 27 |              3 | deciduous;alder species             | Deciduous.;Alder species.             | deciduous;alder species             | Deciduous.;Alder species.
+ 28 |              3 | deciduous;birch species             | Deciduous.;Birch species.             | deciduous;birch species             | Deciduous.;Birch species.
+ 29 |              3 | deciduous;other hardwood broad      | Deciduous.;Other hardwood broad.      | deciduous;other hardwood broad      | Deciduous.;Other hardwood broad.
+ 30 |              3 | deciduous;other softwood broad      | Deciduous.;Other softwood broad.      | deciduous;other softwood broad      | Deciduous.;Other softwood broad.
 (30 rows)
 
 -- check_area_domain_categories4area_domains
@@ -42425,10 +42425,10 @@ select * from nfiesta.fn_etl_check_sub_population_categories4etl
 ) order by id;
  id | sub_population_category | etl_id |             label              |           description            |            label_en            |          description_en          | check_label 
 ----+-------------------------+--------+--------------------------------+----------------------------------+--------------------------------+----------------------------------+-------------
-  1 | {403,301}               |     17 | coniferous;norway spruce       | Coniferous.;Norway spruce.       | coniferous;norway spruce       | Coniferous.;Norway spruce.       | t
+  1 | {403,301}               |        |                                |                                  |                                |                                  | 
   2 | {403,302}               |        |                                |                                  |                                |                                  | 
   3 | {403,303}               |        |                                |                                  |                                |                                  | 
-  4 | {403,304}               |     20 | coniferous;european larch      | Coniferous.;European larch.      | coniferous;european larch      | Coniferous.;European larch.      | t
+  4 | {403,304}               |        |                                |                                  |                                |                                  | 
   5 | {403,305}               |        |                                |                                  |                                |                                  | 
   6 | {404,306}               |     22 | deciduous;european beech       | Deciduous.;European beech.       | deciduous;european beech       | Deciduous.;European beech.       | t
   7 | {404,307}               |        |                                |                                  |                                |                                  | 

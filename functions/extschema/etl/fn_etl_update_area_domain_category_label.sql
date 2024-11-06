@@ -26,7 +26,9 @@ returns text
 as
 $$
 declare
-		_res	text;
+		_column						text;
+		_label_category_original	varchar;
+		_res						text;
 begin
 		if _area_domain_category is null
 		then
@@ -52,14 +54,97 @@ begin
 			raise exception 'Error 04: fn_etl_update_area_domain_category_label: Input argument _area_domain_category (ID) = % is not present in c_area_domain_category table!',_area_domain_category;
 		end if;
 		-----------------------------------------
+		if	(
+			select cad.atomic = false
+			from @extschema@.c_area_domain as cad
+			where cad.id = (select cadc.area_domain from @extschema@.c_area_domain_category as cadc where cadc.id = _area_domain_category)
+			)
+		then
+			raise exception 'Error 05: fn_etl_update_area_domain_category_label: Input argument _area_domain_category (ID) = % is not category from ATOMIC area domain!',_area_domain_category;
+		end if;
+		-----------------------------------------
+		-- UPDATE label of ATOMIC area domain category
 		if _national_language = 'en'::varchar
 		then
+			_column := 'label_en';
+			select cadc.label_en from @extschema@.c_area_domain_category as cadc where cadc.id = _area_domain_category into _label_category_original;
 			update @extschema@.c_area_domain_category set label_en = _label where id = _area_domain_category;
 		else
+			_column := 'label';
+			select cadc.label from @extschema@.c_area_domain_category as cadc where cadc.id = _area_domain_category into _label_category_original;
 			update @extschema@.c_area_domain_category set label = _label where id = _area_domain_category;
 		end if;
 		-----------------------------------------
-		_res := concat('The label of area domain category [c_area_domain_category.id = ',_area_domain_category,'] for language element = "',_national_language,'" was changed.');
+		-- UPDATE label of NON-ATOMIC area domain category
+		execute
+		'
+		with
+		w1 as	(
+				select * from @extschema@.cm_area_domain_category where area_domain_category in
+				(select area_domain_category from @extschema@.cm_area_domain_category where atomic_category = $1)
+				)
+		,w2 as	(
+				select
+						w1.id,
+						w1.area_domain_category,	 																		-- id_target_db of non-atomic category 
+						w1.atomic_category,																					-- id_target_db of atomic category
+						t1.'|| _column ||' as label_category_updated,														-- label atomic category updated
+						case when w1.atomic_category = $1 then $2 else t1.'|| _column ||' end as label_category_original	-- label atomic category original
+				from
+						w1
+						inner join @extschema@.c_area_domain_category as t1 on w1.atomic_category = t1.id
+				)				
+		---------
+		,w3 as	(
+				select
+						id,
+						string_to_array('|| _column ||','';'') as label_category 
+				from
+						@extschema@.c_area_domain_category
+				where
+						id in (select w2.area_domain_category from w2)
+				)
+		,w4 as	(
+				select
+						w3.*,
+						(select array_agg(t.res order by t.res) from (select generate_series(1,array_length(w3.label_category,1)) as res) as t) as id_order
+				from
+						w3
+				)
+		,w5 as	(
+				select
+						w4.id,
+						unnest(w4.label_category) as label_category,
+						unnest(w4.id_order) as id_order
+				from
+						w4
+				)
+		--------
+		,w6 as	(
+				select w2.*, w5.id_order from w2 inner join w5
+				on w2.area_domain_category = w5.id and w2.label_category_original = w5.label_category
+				)		
+		,w7 as	(
+				select
+						w6.area_domain_category,
+						array_agg(w6.label_category_updated order by w6.id_order) as label_category,
+						array_agg(w6.id_order order by w6.id_order) as id_order
+				from
+						w6 group by w6.area_domain_category
+				)
+		,w8 as	(
+				select
+						w7.area_domain_category,
+						array_to_string(w7.label_category,'';'') as label4update
+				from
+						w7
+				)
+		update @extschema@.c_area_domain_category set '|| _column ||' = w8.label4update
+		from w8 where c_area_domain_category.id = w8.area_domain_category;
+		'
+		using _area_domain_category, _label_category_original;
+		-----------------------------------------
+		_res := concat('The label of area domain category [c_area_domain_category.id = ',_area_domain_category,'] for language element = "',_national_language,'" was changed. The update was done for ATOMIC and NON-ATOMIC area domain categories.');
 		-----------------------------------------
 		return _res;
 end;

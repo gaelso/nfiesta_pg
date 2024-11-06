@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_1p_est_configuration(integer, integer, integer, varchar, integer)
+-- Function: nfiesta.fn_1p_est_configuration(integer, integer, integer, varchar, integer)
 
---DROP FUNCTION @extschema@.fn_1p_est_configuration(integer, integer, integer, character varying, integer);
+--DROP FUNCTION nfiesta.fn_1p_est_configuration(integer, integer, integer, character varying, integer);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_1p_est_configuration(
+CREATE OR REPLACE FUNCTION nfiesta.fn_1p_est_configuration(
 		_panel_refyearset_group integer, 
 		_estimation_cell integer, _estimation_period integer, 
 		_note varchar, _variable integer)
@@ -37,11 +37,11 @@ BEGIN
 							concat(coalesce(((t2.metadata->'en')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 						'x,',''),
 					',x','') AS label
-			FROM		@extschema@.t_variable AS t1
-			LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
-			LEFT JOIN	@extschema@.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
-			LEFT JOIN	@extschema@.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
-			LEFT JOIN	@extschema@.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
+			FROM		nfiesta.t_variable AS t1
+			LEFT JOIN 	nfiesta.c_target_variable AS t2 ON t1.target_variable = t2.id
+			LEFT JOIN	nfiesta.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
+			LEFT JOIN	nfiesta.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
+			LEFT JOIN	nfiesta.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
 			WHERE
 				t1.id = _variable
 			);
@@ -49,21 +49,18 @@ BEGIN
 	/*
 	_change_variable := (
 			SELECT		CASE WHEN t3.id = 2 THEN true ELSE false END
-			FROM 		@extschema@.t_variable AS t1
-			LEFT JOIN 	@extschema@.c_target_variable AS t2 ON t1.target_variable = t2.id
-			LEFT JOIN	@extschema@.c_state_or_change AS t3 ON t2.state_or_change = t3.id
+			FROM 		nfiesta.t_variable AS t1
+			LEFT JOIN 	nfiesta.c_target_variable AS t2 ON t1.target_variable = t2.id
+			LEFT JOIN	nfiesta.c_state_or_change AS t3 ON t2.state_or_change = t3.id
 			WHERE t1.id = _variable
 			);
 	*/
 		
 
-	_cell := (SELECT label FROM @extschema@.c_estimation_cell WHERE id = _estimation_cell);
-
-	-- reset sequence (usually when previous atempt to configure fails, the sequence remains shifted)
-	PERFORM setval('@extschema@.t_total_estimate_conf_id_seq', (SELECT coalesce(max(id),0)+1 FROM @extschema@.t_total_estimate_conf), FALSE);
-
+	_cell := (SELECT label FROM nfiesta.c_estimation_cell WHERE id = _estimation_cell);
+	
 	-- insert into table t_total_estimate_conf
-	INSERT INTO @extschema@.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, 
+	INSERT INTO nfiesta.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, 
 							variable, phase_estimate_type, aux_conf, panel_refyearset_group)
 	VALUES
 		(_estimation_cell, _estimation_period, concat('1p;T=',_target_label,';Cell=',_cell,_note), _variable, 1, NULL, _panel_refyearset_group)
@@ -71,7 +68,7 @@ BEGIN
 	INTO _total_estimate_conf;
 
 	-- insert into table t_estimate_conf
-	INSERT INTO @extschema@.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+	INSERT INTO nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
 	SELECT 1, _total_estimate_conf, NULL;
 
 	RETURN _total_estimate_conf;
@@ -80,4 +77,4 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_est_configuration(integer,integer,integer,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';
+COMMENT ON FUNCTION nfiesta.fn_1p_est_configuration(integer,integer,integer,varchar,integer) IS 'Function makes the estimate configuration present in the database - provides inserts into the all necessary tables.';
