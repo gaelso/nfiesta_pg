@@ -246,15 +246,59 @@ begin
 						w7
 						inner join @extschema@.c_area_domain as cad on w7.adt_id = cad.id
 				)
-		select
-				w8.adt_id as id,
-				w8.adt_label as label,
-				w8.description,
-				w8.adt_label_en as label_en,
-				w8.description_en,
-				w8.atomic
-		from
-				w8;
+		---------
+		,w9 as	(
+				select
+						w8.adt_id as id,
+						w8.adt_label as label,
+						w8.description,
+						w8.adt_label_en as label_en,
+						w8.description_en,
+						w8.atomic
+				from
+						w8
+				)
+		,w10 as	(select * from w9 where w9.atomic = true)
+		,w11 as (select * from w9 where w9.atomic = false)
+		,w12 as	(
+				select
+						w11.id as id_type,
+						w11.label_en as label_type,
+						t1.id as id_category,
+						t1.label_en as label_category
+				from
+						w11
+						inner join	(
+									select cadc.* from @extschema@.c_area_domain_category as cadc
+									where cadc.area_domain in (select w11.id from w11)
+									) as t1
+						on
+							w11.id = t1.area_domain
+				)
+		,w13 as (
+				select
+						w12.*,
+						t1.atomic_category,
+						t2.area_domain as id_type_atomic
+				from
+						w12
+						inner join	(
+									select cmadc.* from @extschema@.cm_area_domain_category as cmadc
+									where cmadc.area_domain_category in (select w12.id_category from w12)
+									) as t1
+						on
+							w12.id_category = t1.area_domain_category
+							
+						inner join @extschema@.c_area_domain_category as t2 on t1.atomic_category = t2.id
+				)
+		,w14 as	(
+				select cad.* from @extschema@.c_area_domain as cad
+				where cad.id in (select w13.id_type_atomic from w13)
+				and cad.id not in (select w10.id from w10)
+				)
+		select w10.id, w10.label, w10.description, w10.label_en, w10.description_en, w10.atomic from w10 union all
+		select w14.id, w14.label, w14.description, w14.label_en, w14.description_en, w14.atomic from w14 union all
+		select w11.id, w11.label, w11.description, w11.label_en, w11.description_en, w11.atomic from w11;
 end;
 $$
 language plpgsql

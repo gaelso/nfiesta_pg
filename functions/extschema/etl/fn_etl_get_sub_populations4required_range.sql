@@ -246,15 +246,59 @@ begin
 						w7
 						inner join @extschema@.c_sub_population as csp on w7.spt_id = csp.id
 				)
-		select
-				w8.spt_id as id,
-				w8.spt_label as label,
-				w8.description,
-				w8.spt_label_en as label_en,
-				w8.description_en,
-				w8.atomic
-		from
-				w8;
+		---------
+		,w9 as	(
+				select
+						w8.spt_id as id,
+						w8.spt_label as label,
+						w8.description,
+						w8.spt_label_en as label_en,
+						w8.description_en,
+						w8.atomic
+				from
+						w8
+				)
+		,w10 as	(select * from w9 where w9.atomic = true)
+		,w11 as (select * from w9 where w9.atomic = false)
+		,w12 as	(
+				select
+						w11.id as id_type,
+						w11.label_en as label_type,
+						t1.id as id_category,
+						t1.label_en as label_category
+				from
+						w11
+						inner join	(
+									select cspc.* from @extschema@.c_sub_population_category as cspc
+									where cspc.sub_population in (select w11.id from w11)
+									) as t1
+						on
+							w11.id = t1.sub_population
+				)
+		,w13 as (
+				select
+						w12.*,
+						t1.atomic_category,
+						t2.sub_population as id_type_atomic
+				from
+						w12
+						inner join	(
+									select cmspc.* from @extschema@.cm_sub_population_category as cmspc
+									where cmspc.sub_population_category in (select w12.id_category from w12)
+									) as t1
+						on
+							w12.id_category = t1.sub_population_category
+							
+						inner join @extschema@.c_sub_population_category as t2 on t1.atomic_category = t2.id
+				)
+		,w14 as	(
+				select csp.* from @extschema@.c_sub_population as csp
+				where csp.id in (select w13.id_type_atomic from w13)
+				and csp.id not in (select w10.id from w10)
+				)
+		select w10.id, w10.label, w10.description, w10.label_en, w10.description_en, w10.atomic from w10 union all
+		select w14.id, w14.label, w14.description, w14.label_en, w14.description_en, w14.atomic from w14 union all
+		select w11.id, w11.label, w11.description, w11.label_en, w11.description_en, w11.atomic from w11;
 end;
 $$
 language plpgsql
