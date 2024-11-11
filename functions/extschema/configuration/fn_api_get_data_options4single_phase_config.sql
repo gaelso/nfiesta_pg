@@ -97,7 +97,7 @@ END IF;
 
 -- check if the estimation cell is intersected by any strata 
 WITH w AS (
-	SELECT unnest(ARRAY[1,2,3]) AS unsampled_cells 
+	SELECT unnest(_estimation_cells) AS unsampled_cells 
 	EXCEPT 
 	SELECT estimation_cell AS unsampled_cells FROM nfiesta.t_stratum_in_estimation_cell
 )
