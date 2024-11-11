@@ -233,7 +233,6 @@ begin
 						case when adc_id is null then 0 else adc_id end as adc_id
 				from
 						w4
-							where w4.adt_id not in (select unnest(_etl_ids)) -- except ETL IDs !!!
 				)
 		,w6 as	( -- adding label of panel and reference year set
 				select
@@ -310,9 +309,20 @@ begin
 				where cad.id in (select w13.id_type_atomic from w13)
 				and cad.id not in (select w10.id from w10)
 				)
-		select w10.id, w10.label, w10.description, w10.label_en, w10.description_en, w10.atomic from w10 union all
-		select w14.id, w14.label, w14.description, w14.label_en, w14.description_en, w14.atomic from w14 union all
-		select w11.id, w11.label, w11.description, w11.label_en, w11.description_en, w11.atomic from w11;
+        ,w15 as (
+		        select w10.id, w10.label, w10.description, w10.label_en, w10.description_en, w10.atomic from w10 union all
+		        select w14.id, w14.label, w14.description, w14.label_en, w14.description_en, w14.atomic from w14 union all
+		        select w11.id, w11.label, w11.description, w11.label_en, w11.description_en, w11.atomic from w11;
+                )
+		select
+				w15.id,
+				w15.label,
+				w15.description,
+				w15.label_en,
+				w15.description_en,
+				w15.atomic
+		from
+				w15 where w15.id not in (select unnest(_etl_ids)); -- except ETL IDs !!!
 end;
 $$
 language plpgsql
@@ -550,7 +560,6 @@ begin
 						case when adc_id is null then 0 else adc_id end as adc_id
 				from
 						w4
-							where w4.spt_id not in (select unnest(_etl_ids)) -- except ETL IDs !!!
 				)
 		,w6 as	( -- adding label of panel and reference year set
 				select
@@ -627,9 +636,20 @@ begin
 				where csp.id in (select w13.id_type_atomic from w13)
 				and csp.id not in (select w10.id from w10)
 				)
-		select w10.id, w10.label, w10.description, w10.label_en, w10.description_en, w10.atomic from w10 union all
-		select w14.id, w14.label, w14.description, w14.label_en, w14.description_en, w14.atomic from w14 union all
-		select w11.id, w11.label, w11.description, w11.label_en, w11.description_en, w11.atomic from w11;
+		,w15 as	(
+				select w10.id, w10.label, w10.description, w10.label_en, w10.description_en, w10.atomic from w10 union all
+				select w14.id, w14.label, w14.description, w14.label_en, w14.description_en, w14.atomic from w14 union all
+				select w11.id, w11.label, w11.description, w11.label_en, w11.description_en, w11.atomic from w11
+				)
+		select
+				w15.id,
+				w15.label,
+				w15.description,
+				w15.label_en,
+				w15.description_en,
+				w15.atomic
+		from
+				w15 where w15.id not in (select unnest(_etl_ids)); -- except ETL IDs !!!
 end;
 $$
 language plpgsql
