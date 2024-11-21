@@ -251,6 +251,7 @@ csv-export:
 purge-db:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign_cz;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data_gen;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_upd;"
