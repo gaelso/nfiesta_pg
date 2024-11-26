@@ -152,52 +152,52 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_combinations4gro
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- group 23
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[23]);
- panel | reference_year_set |               label_panel                | label_refyear_set | cluster_count | plot_count 
--------+--------------------+------------------------------------------+-------------------+---------------+------------
-     1 |                  2 | NFRD12- 2 plots within rotated cluster   | NFI2 (2011-2014)  |          2062 |       4124
-     5 |                  3 | NFRD13- 1 s2a center plot within cluster | NFI2 (2011-2015)  |          1226 |       1226
-     7 |                  3 | NFRD14- 1 s2a center plot within cluster | NFI2 (2011-2015)  |          1814 |       1814
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                  2 | 2011 - 2014      | 2011 - 2014         | NFI2 (2011-2014)       | NFI2 (2011-2014)          |          2062 |       4124
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1226 |       1226
+     7 | NFRD14- 1plot, s2a | NFRD14- 1plot, s2a | NFRD14- 1 s2a center plot within cluster | NFRD14- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1814 |       1814
 (3 rows)
 
 -- group 10 (no reference year sets)
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[10]);
- panel | reference_year_set |               label_panel                | label_refyear_set | cluster_count | plot_count 
--------+--------------------+------------------------------------------+-------------------+---------------+------------
-     1 |                    | NFRD12- 2 plots within rotated cluster   |                   |          2062 |       4124
-     2 |                    | NFRD7- 2 plots within rotated cluster    |                   |          2015 |       4030
-     5 |                    | NFRD13- 1 s2a center plot within cluster |                   |          1226 |       1226
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                    |                  |                     |                        |                           |          2062 |       4124
+     2 | NFRD7- 2plots      | NFRD7- 2plots      | NFRD7- 2 plots within rotated cluster    | NFRD7- 2 plots within rotated cluster    |                    |                  |                     |                        |                           |          2015 |       4030
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                    |                  |                     |                        |                           |          1226 |       1226
 (3 rows)
 
 -- group 20
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20]);
- panel | reference_year_set |               label_panel                | label_refyear_set | cluster_count | plot_count 
--------+--------------------+------------------------------------------+-------------------+---------------+------------
-     1 |                  2 | NFRD12- 2 plots within rotated cluster   | NFI2 (2011-2014)  |          2062 |       4124
-     5 |                  3 | NFRD13- 1 s2a center plot within cluster | NFI2 (2011-2015)  |          1226 |       1226
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                  2 | 2011 - 2014      | 2011 - 2014         | NFI2 (2011-2014)       | NFI2 (2011-2014)          |          2062 |       4124
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1226 |       1226
 (2 rows)
 
 -- groups 20 and 23, note combination 1 (panel) and 2 (refyearset) included only once in the function output
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20,23]);
- panel | reference_year_set |               label_panel                | label_refyear_set | cluster_count | plot_count 
--------+--------------------+------------------------------------------+-------------------+---------------+------------
-     1 |                  2 | NFRD12- 2 plots within rotated cluster   | NFI2 (2011-2014)  |          2062 |       4124
-     5 |                  3 | NFRD13- 1 s2a center plot within cluster | NFI2 (2011-2015)  |          1226 |       1226
-     7 |                  3 | NFRD14- 1 s2a center plot within cluster | NFI2 (2011-2015)  |          1814 |       1814
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                  2 | 2011 - 2014      | 2011 - 2014         | NFI2 (2011-2014)       | NFI2 (2011-2014)          |          2062 |       4124
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1226 |       1226
+     7 | NFRD14- 1plot, s2a | NFRD14- 1plot, s2a | NFRD14- 1 s2a center plot within cluster | NFRD14- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1814 |       1814
 (3 rows)
 
 -- non-existing group, no records
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20]);
- panel | reference_year_set | label_panel | label_refyear_set | cluster_count | plot_count 
--------+--------------------+-------------+-------------------+---------------+------------
+ panel | panel_label | panel_label_en | panel_description | panel_description_en | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+-------------+----------------+-------------------+----------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
 (0 rows)
 
  -- combination of non-existing and existing group, records of the existing returned
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20, 23]);
- panel | reference_year_set |               label_panel                | label_refyear_set | cluster_count | plot_count 
--------+--------------------+------------------------------------------+-------------------+---------------+------------
-     1 |                  2 | NFRD12- 2 plots within rotated cluster   | NFI2 (2011-2014)  |          2062 |       4124
-     5 |                  3 | NFRD13- 1 s2a center plot within cluster | NFI2 (2011-2015)  |          1226 |       1226
-     7 |                  3 | NFRD14- 1 s2a center plot within cluster | NFI2 (2011-2015)  |          1814 |       1814
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                  2 | 2011 - 2014      | 2011 - 2014         | NFI2 (2011-2014)       | NFI2 (2011-2014)          |          2062 |       4124
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1226 |       1226
+     7 | NFRD14- 1plot, s2a | NFRD14- 1plot, s2a | NFRD14- 1 s2a center plot within cluster | NFRD14- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1814 |       1814
 (3 rows)
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------

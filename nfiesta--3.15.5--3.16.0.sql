@@ -11,26 +11,41 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 
 DROP FUNCTION IF EXISTS @extschema@.fn_api_get_panel_refyearset_combinations4groups(integer[]);
+DROP FUNCTION IF EXISTS @extschema@.fn_api_show_panel_refyearset_groups();
+DROP FUNCTION IF EXISTS @extschema@.fn_api_get_panel_refyearset_group(integer);
 -- <function name="fn_api_get_panel_refyearset_combinations4groups" schema="extschema" src="functions/extschema/configuration/fn_api_get_panel_refyearset_combinations4groups.sql">
 --
 -- Copyright 2017, 2024 ÚHÚL
 --
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European CommISsion - subsequent versions of the EUPL (the "Licence");
+-- You may not use thIS work except in compliance with the Licence.
 -- You may obtain a copy of the Licence at:
 --
 -- https://joinup.ec.europa.eu/software/page/eupl
 --
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- Unless required by applicable law or agreed to in writing, software dIStributed under the Licence IS dIStributed on an "AS IS" basIS,
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
+-- See the Licence for the specific language governing permISsions and limitations under the Licence.
 --
 
 -- Function: @extschema@.fn_api_get_panel_refyearset_combinations4groups(integer[])
 --DROP FUNCTION @extschema@.fn_api_get_panel_refyearset_combinations4groups(integer[]);
 
 CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_panel_refyearset_combinations4groups(_panel_refyearset_groups INT[])
-RETURNS TABLE (panel INT, reference_year_set INT, label_panel VARCHAR(120), label_refyear_set VARCHAR(120), cluster_count INT, plot_count INT)
+RETURNS TABLE (
+	panel INT, 
+	panel_label VARCHAR(200), 
+	panel_label_en VARCHAR(200), 
+	panel_description TEXT, 
+	panel_description_en TEXT, 
+	reference_year_set INT, 
+	refyearset_label VARCHAR(200), 
+	refyearset_label_en VARCHAR(200), 
+	refyearset_description TEXT, 
+	refyearset_description_en TEXT,
+	cluster_count INT, 
+	plot_count INT
+)
 AS
 $function$
 BEGIN
@@ -52,15 +67,30 @@ WITH w AS (
 )
 SELECT 
 	t1.id AS panel,
-	case 
-		when w.reference_year_set is null then null
-		else w.reference_year_set
-	end AS reference_year_set,
-	t1.label AS label_panel,
-	case
-		when w.reference_year_set is null then null
-		else (select label from sdesign.t_reference_year_set where id = w.reference_year_set)
-	end AS label_refyear_set,
+	t1.panel AS panel_label,
+	t1.panel AS panel_label_en, 
+	t1.label::text AS panel_description, 
+	t1.label::text AS panel_description_en, 
+	CASE 
+		WHEN w.reference_year_set IS NULL THEN NULL
+		ELSE w.reference_year_set
+	END AS reference_year_set, 
+	CASE
+		WHEN w.reference_year_set IS NULL THEN NULL
+		ELSE (SELECT reference_year_set FROM sdesign.t_reference_year_set WHERE id = w.reference_year_set)
+	END AS refyearset_label,
+	CASE
+		WHEN w.reference_year_set IS NULL THEN NULL
+		ELSE (SELECT reference_year_set FROM sdesign.t_reference_year_set WHERE id = w.reference_year_set)
+	END AS refyearset_label_en, 
+	CASE
+		WHEN w.reference_year_set IS NULL THEN NULL
+		ELSE (SELECT label::text FROM sdesign.t_reference_year_set WHERE id = w.reference_year_set)
+	END AS refyearset_description, 
+	CASE
+		WHEN w.reference_year_set IS NULL THEN NULL
+		ELSE (SELECT label::text FROM sdesign.t_reference_year_set WHERE id = w.reference_year_set)
+	END AS refyearset_description_en,
 	t1.cluster_count,
 	t1.plot_count
 FROM sdesign.t_panel AS t1
@@ -72,9 +102,10 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION @extschema@.fn_api_get_panel_refyearset_combinations4groups(integer[]) IS 
-'The function returns table of panels, reference-year sets, panels labels, reference-year sets labels, '
-'cluster counts on panels and plot counts on panels belonging to any group of panels and reference year '
-'set combinations passed as an argument. Only distinct pairs of panel and reference-year sets are returned.';
+'The function returns ids, labels and description of panels and reference-year sets belonging '
+'to the group(s) entered as an input argument. It also returns the number of clusters (cluster_count) '
+'and plots (plot_count) from sdesign.t_panel of all panels in the group(s).';
+
 /*
 -- testing false inputs
 
@@ -98,15 +129,15 @@ SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[
 -- groups 20 and 23, note combination 1 (panel) and 2 (refyearset) included only once in the function output
 SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20,23]);
 
--- non-existing group, no records
+-- non-exISting group, no records
 SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20]);
 
- -- combination of non-existing and existing group, records of the existing returned
+ -- combination of non-exISting and exISting group, records of the exISting returned
 SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20, 23]);
 */
 -- </function>
 
--- <function name="fn_api_show_panel_refyearset_groups" schema="extschema" src="functions/extschema/configuration/fn_api_show_panel_refyearset_groups.sql">
+-- <function name="fn_api_get_list_of_panel_refyearset_groups" schema="extschema" src="functions/extschema/configuration/fn_api_get_list_of_panel_refyearset_groups.sql">
 --
 -- Copyright 2017, 2024 ÚHÚL
 --
@@ -121,10 +152,10 @@ SELECT * FROM @extschema@.fn_api_get_panel_refyearset_combinations4groups(ARRAY[
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_api_show_panel_refyearset_groups()
---DROP FUNCTION @extschema@.fn_api_show_panel_refyearset_groups();
+-- Function: @extschema@.fn_api_get_list_of_panel_refyearset_groups()
+--DROP FUNCTION @extschema@.fn_api_get_list_of_panel_refyearset_groups();
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_api_show_panel_refyearset_groups()
+CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_list_of_panel_refyearset_groups()
  RETURNS TABLE(id INT, label VARCHAR(200), description TEXT, label_en VARCHAR(200), description_en TEXT)
  LANGUAGE plpgsql
 AS $function$
@@ -138,100 +169,18 @@ SELECT
 	label_en,
 	description_en
 FROM @extschema@.c_panel_refyearset_group
-ORDER BY id;';
+ORDER BY label, label_en;';
 END;
 $function$
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_api_show_panel_refyearset_groups() IS 
-'The function returns table with informations about groups of panels and reference-year sets from lookup table '
-'c_panel_refyearset_group. The table contains id, label, description, label_en, description_en.';
+COMMENT ON FUNCTION @extschema@.fn_api_get_list_of_panel_refyearset_groups() IS 
+'The function returns id, label, description, label_en, description_en from nfiesta.c_panel_refyearset_group '
+'of all groups of panel and reference-year set combinations.';
 
 /*
 -- testing
-SELECT * FROM @extschema@.fn_api_show_panel_refyearset_groups();
-*/
--- </function>
-
--- <function name="fn_api_get_panel_refyearset_group" schema="extschema" src="functions/extschema/configuration/fn_api_get_panel_refyearset_group.sql">
---
--- Copyright 2017, 2024 ÚHÚL
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
---
-
--- Function: @extschema@.fn_api_get_panel_refyearset_group(integer)
---DROP FUNCTION @extschema@.fn_api_get_panel_refyearset_group(integer);
-
-CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_panel_refyearset_group(_id INT)
- RETURNS TABLE(id INT, IblClusterCountCaption INT, IblPlotCountCaption INT, label VARCHAR(200), description TEXT, label_en VARCHAR(200), description_en TEXT)
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-
-IF _id IS NULL THEN
-	RAISE EXCEPTION 'Error 01: fn_api_get_panel_refyearset_group: Function argument _id INT must not be NULL!';
-END IF;
-
-RETURN QUERY EXECUTE ' 
-WITH w1 AS (
-	SELECT panel
-	FROM @extschema@.t_panel_refyearset_group
-	WHERE panel_refyearset_group = $1
-)
-, w2 AS (
-	SELECT 
-		Sum (cluster_count)::int AS iblClusterCountCaption,
-		Sum (plot_count)::int AS iblPlotCountCaption
-	FROM sdesign.t_panel
-	WHERE id IN (SELECT panel FROM w1)
-)
-SELECT 
-	id,
-	iblClusterCountCaption,
-	iblPlotCountCaption,
-	label,
-	description,
-	label_en,
-	description_en
-FROM @extschema@.c_panel_refyearset_group,w2
-WHERE id = $1;' USING _id;
-END;
-$function$
-;
-
-COMMENT ON FUNCTION @extschema@.fn_api_get_panel_refyearset_group(INT) IS 
-'The function returns table with information about selected group of panels and reference-year sets. The table contains '
-'id, iblClusterCountCaption (sum of cluster count), iblPlotCountCaption (sum of plot count), label, description, '
-'label_en and description_en.';
-
-/*
--- testing false inputs
-
--- passing NULL for _id
-SELECT * FROM @extschema@.fn_api_get_panel_refyearset_group(NULL);
-
--- testing valid inputs
-
--- group 23
-SELECT * FROM @extschema@.fn_api_get_panel_refyearset_group(23);
-
--- group 10 (no reference year sets)
-SELECT * FROM @extschema@.fn_api_get_panel_refyearset_group(10);
-
--- group 20
-SELECT * FROM @extschema@.fn_api_get_panel_refyearset_group(20);
-
--- non-existing group, no records
-SELECT * FROM @extschema@.fn_api_get_panel_refyearset_group(-20);
+SELECT * FROM @extschema@.fn_api_get_list_of_panel_refyearset_groups();
 */
 -- </function>
 

@@ -11,10 +11,10 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_api_show_panel_refyearset_groups()
---DROP FUNCTION @extschema@.fn_api_show_panel_refyearset_groups();
+-- Function: @extschema@.fn_api_get_list_of_panel_refyearset_groups()
+--DROP FUNCTION @extschema@.fn_api_get_list_of_panel_refyearset_groups();
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_api_show_panel_refyearset_groups()
+CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_list_of_panel_refyearset_groups()
  RETURNS TABLE(id INT, label VARCHAR(200), description TEXT, label_en VARCHAR(200), description_en TEXT)
  LANGUAGE plpgsql
 AS $function$
@@ -28,16 +28,16 @@ SELECT
 	label_en,
 	description_en
 FROM @extschema@.c_panel_refyearset_group
-ORDER BY id;';
+ORDER BY label, label_en;';
 END;
 $function$
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_api_show_panel_refyearset_groups() IS 
-'The function returns table with informations about groups of panels and reference-year sets from lookup table '
-'c_panel_refyearset_group. The table contains id, label, description, label_en, description_en.';
+COMMENT ON FUNCTION @extschema@.fn_api_get_list_of_panel_refyearset_groups() IS 
+'The function returns id, label, description, label_en, description_en from nfiesta.c_panel_refyearset_group '
+'of all groups of panel and reference-year set combinations.';
 
 /*
 -- testing
-SELECT * FROM @extschema@.fn_api_show_panel_refyearset_groups();
+SELECT * FROM @extschema@.fn_api_get_list_of_panel_refyearset_groups();
 */
