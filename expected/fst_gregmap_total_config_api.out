@@ -143,61 +143,61 @@ SELECT * FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(ARRAY[1,2,5
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- passing NULL for _panel_refyearset_groups
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(NULL);
-ERROR:  fn_api_get_panel_refyearset_combinations4groups: Function argument __panel_refyearset_groups INT[] must not be NULL!
+ERROR:  Error 01: fn_api_get_panel_refyearset_combinations4groups: Function argument _panel_refyearset_groups INT[] must not be NULL!
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_combinations4groups(integer[]) line 5 at RAISE
 -- passing an _panel_refyearset_groups containing NULL
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[23, 10, NULL]);
-ERROR:  fn_api_get_panel_refyearset_combinations4groups: Function argument _panel_refyearset_groups INT[] must not be an array containing NULL!
+ERROR:  Error 02: fn_api_get_panel_refyearset_combinations4groups: Function argument _panel_refyearset_groups INT[] must not be an array containing NULL!
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_combinations4groups(integer[]) line 10 at RAISE
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- group 23
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[23]);
- panel | reference_year_set 
--------+--------------------
-     1 |                  2
-     5 |                  3
-     7 |                  3
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                  2 | 2011 - 2014      | 2011 - 2014         | NFI2 (2011-2014)       | NFI2 (2011-2014)          |          2062 |       4124
+     7 | NFRD14- 1plot, s2a | NFRD14- 1plot, s2a | NFRD14- 1 s2a center plot within cluster | NFRD14- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1814 |       1814
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1226 |       1226
 (3 rows)
 
 -- group 10 (no reference year sets)
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[10]);
- panel | reference_year_set 
--------+--------------------
-     1 |                   
-     2 |                   
-     5 |                   
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                    |                  |                     |                        |                           |          1226 |       1226
+     2 | NFRD7- 2plots      | NFRD7- 2plots      | NFRD7- 2 plots within rotated cluster    | NFRD7- 2 plots within rotated cluster    |                    |                  |                     |                        |                           |          2015 |       4030
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                    |                  |                     |                        |                           |          2062 |       4124
 (3 rows)
 
 -- group 20
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20]);
- panel | reference_year_set 
--------+--------------------
-     1 |                  2
-     5 |                  3
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                  2 | 2011 - 2014      | 2011 - 2014         | NFI2 (2011-2014)       | NFI2 (2011-2014)          |          2062 |       4124
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1226 |       1226
 (2 rows)
 
 -- groups 20 and 23, note combination 1 (panel) and 2 (refyearset) included only once in the function output
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[20,23]);
- panel | reference_year_set 
--------+--------------------
-     1 |                  2
-     5 |                  3
-     7 |                  3
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                  2 | 2011 - 2014      | 2011 - 2014         | NFI2 (2011-2014)       | NFI2 (2011-2014)          |          2062 |       4124
+     7 | NFRD14- 1plot, s2a | NFRD14- 1plot, s2a | NFRD14- 1 s2a center plot within cluster | NFRD14- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1814 |       1814
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1226 |       1226
 (3 rows)
 
 -- non-existing group, no records
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20]);
- panel | reference_year_set 
--------+--------------------
+ panel | panel_label | panel_label_en | panel_description | panel_description_en | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+-------------+----------------+-------------------+----------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
 (0 rows)
 
  -- combination of non-existing and existing group, records of the existing returned
 SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[-20, 23]);
- panel | reference_year_set 
--------+--------------------
-     1 |                  2
-     5 |                  3
-     7 |                  3
+ panel |    panel_label     |   panel_label_en   |            panel_description             |           panel_description_en           | reference_year_set | refyearset_label | refyearset_label_en | refyearset_description | refyearset_description_en | cluster_count | plot_count 
+-------+--------------------+--------------------+------------------------------------------+------------------------------------------+--------------------+------------------+---------------------+------------------------+---------------------------+---------------+------------
+     1 | NFRD12- 2plots     | NFRD12- 2plots     | NFRD12- 2 plots within rotated cluster   | NFRD12- 2 plots within rotated cluster   |                  2 | 2011 - 2014      | 2011 - 2014         | NFI2 (2011-2014)       | NFI2 (2011-2014)          |          2062 |       4124
+     7 | NFRD14- 1plot, s2a | NFRD14- 1plot, s2a | NFRD14- 1 s2a center plot within cluster | NFRD14- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1814 |       1814
+     5 | NFRD13- 1plot, s2a | NFRD13- 1plot, s2a | NFRD13- 1 s2a center plot within cluster | NFRD13- 1 s2a center plot within cluster |                  3 | 2011 - 2015      | 2011 - 2015         | NFI2 (2011-2015)       | NFI2 (2011-2015)          |          1226 |       1226
 (3 rows)
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
