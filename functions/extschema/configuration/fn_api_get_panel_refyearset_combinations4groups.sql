@@ -54,30 +54,16 @@ SELECT
 	t1.panel AS panel_label_en, 
 	t1.label::text AS panel_description, 
 	t1.label::text AS panel_description_en, 
-	CASE 
-		WHEN w.reference_year_set IS NULL THEN NULL
-		ELSE w.reference_year_set
-	END AS reference_year_set, 
-	CASE
-		WHEN w.reference_year_set IS NULL THEN NULL
-		ELSE (SELECT reference_year_set FROM sdesign.t_reference_year_set WHERE id = w.reference_year_set)
-	END AS refyearset_label,
-	CASE
-		WHEN w.reference_year_set IS NULL THEN NULL
-		ELSE (SELECT reference_year_set FROM sdesign.t_reference_year_set WHERE id = w.reference_year_set)
-	END AS refyearset_label_en, 
-	CASE
-		WHEN w.reference_year_set IS NULL THEN NULL
-		ELSE (SELECT label::text FROM sdesign.t_reference_year_set WHERE id = w.reference_year_set)
-	END AS refyearset_description, 
-	CASE
-		WHEN w.reference_year_set IS NULL THEN NULL
-		ELSE (SELECT label::text FROM sdesign.t_reference_year_set WHERE id = w.reference_year_set)
-	END AS refyearset_description_en,
+	t2.id AS reference_year_set,
+	t2.reference_year_set AS refyearset_label,
+	t2.reference_year_set AS refyearset_label_en, 
+	t2.label::text AS refyearset_description, 
+	t2.label::text AS refyearset_description_en, 	
 	t1.cluster_count,
 	t1.plot_count
 FROM sdesign.t_panel AS t1
-JOIN w ON t1.id = w.panel;' USING _panel_refyearset_groups;
+JOIN w ON t1.id = w.panel
+LEFT JOIN sdesign.t_reference_year_set AS t2 ON t2.id = w.reference_year_set;' USING _panel_refyearset_groups;
 
 END;
 $function$
