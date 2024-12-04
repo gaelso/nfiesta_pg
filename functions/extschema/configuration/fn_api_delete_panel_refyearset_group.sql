@@ -36,7 +36,7 @@ IF EXISTS (SELECT * FROM @extschema@.t_total_estimate_conf WHERE panel_refyearse
 	RAISE EXCEPTION 'Error 04: fn_api_delete_panel_refyearset_group: Panel with reference year set group id = % is referenced from table @extschema@.t_total_estimate_conf and cannot be deleted.', $1;
 END IF;
 
-DELETE FROM @extschema@.t_panel_refyearset_group WHERE id = _id;
+DELETE FROM @extschema@.t_panel_refyearset_group WHERE panel_refyearset_group = _id;
 RAISE NOTICE 'Deleting rows from @extschema@.t_panel_refyearset_group with panel_refyearset_group = %.', $1;
 
 DELETE FROM @extschema@.c_panel_refyearset_group WHERE id = _id;

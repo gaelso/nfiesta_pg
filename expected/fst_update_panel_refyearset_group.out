@@ -66,16 +66,20 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_panel_refyearset_group(integer
 -- update selected panel refyearset group
 SELECT * FROM nfiesta.fn_api_update_panel_refyearset_group(NULL,NULL,NULL,NULL,NULL);
 ERROR:  Error 01: fn_api_update_panel_refyearset_group: Function argument _id INT must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_panel_refyearset_group(integer,character varying,text,character varying,text) line 12 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_panel_refyearset_group(integer,character varying,text,character varying,text) line 6 at RAISE
 SELECT * FROM nfiesta.fn_api_update_panel_refyearset_group(10,NULL,NULL,NULL,NULL);
 ERROR:  Error 02: fn_api_update_panel_refyearset_group: Function argument _label VARCHAR(200) must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_panel_refyearset_group(integer,character varying,text,character varying,text) line 16 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_panel_refyearset_group(integer,character varying,text,character varying,text) line 10 at RAISE
 SELECT * FROM nfiesta.fn_api_update_panel_refyearset_group(1,'no_of_panels: 1;{1}','no_of_panels: 1;{1}','new_label_en','new_description_en');
-ERROR:  Error 07: fn_api_update_panel_refyearset_group: Function argument _label VARCHAR(200) already exists in table nfiesta.c_panel_refyearset_group.
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_panel_refyearset_group(integer,character varying,text,character varying,text) line 42 at RAISE
+NOTICE:  Updating row in nfiesta.c_panel_refyearset_group with id = 1.
+ fn_api_update_panel_refyearset_group 
+--------------------------------------
+ 
+(1 row)
+
 SELECT * FROM nfiesta.fn_api_update_panel_refyearset_group(-20,'new_label','new_description','new_label_en','new_description_en');
 ERROR:  Error 06: fn_api_update_panel_refyearset_group: Panel with reference year set group id = -20 does not exist in table nfiesta.c_panel_refyearset_group and cannot be updated.
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_panel_refyearset_group(integer,character varying,text,character varying,text) line 32 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_panel_refyearset_group(integer,character varying,text,character varying,text) line 26 at RAISE
 SELECT * FROM nfiesta.fn_api_update_panel_refyearset_group(25,'new_label_33','new_description_33','new_label_en_33','new_description_en_33');
 NOTICE:  Updating row in nfiesta.c_panel_refyearset_group with id = 25.
  fn_api_update_panel_refyearset_group 
