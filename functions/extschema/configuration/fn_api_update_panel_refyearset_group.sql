@@ -19,12 +19,6 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_api_update_panel_refyearset_group (_id
  LANGUAGE plpgsql
 AS $function$
 
-DECLARE
-_label_exi		BOOLEAN;
-_description_exi		BOOLEAN;
-_label_en_exi		BOOLEAN;
-_description_en_exi		BOOLEAN;
-
 BEGIN
 
 IF _id IS NULL THEN
@@ -51,31 +45,19 @@ IF NOT EXISTS (SELECT * FROM @extschema@.c_panel_refyearset_group WHERE id = _id
 	RAISE EXCEPTION 'Error 06: fn_api_update_panel_refyearset_group: Panel with reference year set group id = % does not exist in table @extschema@.c_panel_refyearset_group and cannot be updated.', $1;
 END IF;
 
-SELECT _label_exists, _description_exists, _label_en_exists, _description_en_exists
-FROM @extschema@.fn_api_do_labels_and_descriptions_of_panel_refyearset_group_exi(_label, _label_en, _description, _description_en) 
-INTO _label_exi, _description_exi, _label_en_exi, _description_en_exi;
-
-IF 
-	_label_exi = TRUE 
-THEN
+IF _id <> (SELECT id FROM @extschema@.c_panel_refyearset_group WHERE label = _label) THEN
 	RAISE EXCEPTION 'Error 07: fn_api_update_panel_refyearset_group: Function argument _label VARCHAR(200) already exists in table @extschema@.c_panel_refyearset_group.';
 END IF;
 
-IF
-	_description_exi = TRUE
-THEN
+IF _id <> (SELECT id FROM @extschema@.c_panel_refyearset_group WHERE description = _description) THEN
 	RAISE EXCEPTION 'Error 08: fn_api_update_panel_refyearset_group: Function argument _description TEXT already exists in table @extschema@.c_panel_refyearset_group.';
 END IF;
 
-IF
-	_label_en_exi = TRUE
-THEN
+IF _id <> (SELECT id FROM @extschema@.c_panel_refyearset_group WHERE label_en = _label_en) THEN
 	RAISE EXCEPTION 'Error 09: fn_api_update_panel_refyearset_group: Function argument _label_en VARCHAR(200) already exists in table @extschema@.c_panel_refyearset_group.';
 END IF;
 
-IF
-	_description_en_exi = TRUE 
-THEN
+IF _id <> (SELECT id FROM @extschema@.c_panel_refyearset_group WHERE description_en = _description_en) THEN
 	RAISE EXCEPTION 'Error 10: fn_api_update_panel_refyearset_group: Function argument _description_en TEXT already exists in table @extschema@.c_panel_refyearset_group.';
 END IF;
 
@@ -103,7 +85,7 @@ COMMENT ON FUNCTION @extschema@.fn_api_update_panel_refyearset_group(INT, VARCHA
 SELECT * FROM @extschema@.fn_api_update_panel_refyearset_group(NULL,NULL,NULL,NULL,NULL);
 SELECT * FROM @extschema@.fn_api_update_panel_refyearset_group(10,NULL,NULL,NULL,NULL);
 
--- existing _label and _description
+-- existing _label and _description of the same id as input _id
 SELECT * FROM @extschema@.fn_api_update_panel_refyearset_group(1,'no_of_panels: 1;{1}','no_of_panels: 1;{1}','new_label_en','new_description_en');
 
 -- non-existing group, no records
