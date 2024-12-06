@@ -270,8 +270,9 @@ purge-db:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_api_regrest;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_gregmap_config_api;"
 
+PG_MAJOR_VERSION := $(shell pg_config --version | sed -E 's/PostgreSQL ([0-9]+).*/\1/')
 purge:
-	rm -rf /usr/share/postgresql/12/extension/nfiesta.control /usr/share/postgresql/12/nfiesta_pg_dir
+	rm -rf /usr/share/postgresql/$(PG_MAJOR_VERSION)/extension/nfiesta.control /usr/share/postgresql/$(PG_MAJOR_VERSION)/$(MODULEDIR)
 
 # postgres build stuff
 PG_CONFIG = pg_config
