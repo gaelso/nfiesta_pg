@@ -18,7 +18,6 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_api_before_delete_panel_refyearset_gro
 	_id INT, 
 	out _t_aux_conf_exi boolean, out _t_total_estimate_conf_exi boolean
 )
- RETURNS record
  LANGUAGE plpgsql
 AS $function$
 BEGIN
