@@ -1,0 +1,176 @@
+---------------------------------
+-- get all estimation periods
+---------------------------------
+SELECT * FROM nfiesta.fn_api_get_list_of_estimation_periods();
+ id | estimate_date_begin | estimate_date_end | label | description | label_en | description_en | default_in_olap 
+----+---------------------+-------------------+-------+-------------+----------+----------------+-----------------
+  1 | 01-01-2011          | 12-31-2015        | NFI2  | NFI2 cycle  |          |                | f
+(1 row)
+
+
+---------------------------------
+-- check DB dependencies
+---------------------------------
+-- testing false inputs
+-----------------------
+-- passing NULL for _id
+SELECT * FROM nfiesta.fn_api_before_delete_estimation_period(NULL);
+ERROR:  Error 01: fn_api_before_delete_estimation_period: Function argument _id INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_before_delete_estimation_period(integer) line 5 at RAISE
+-- non-existing group, no records
+SELECT * FROM nfiesta.fn_api_before_delete_estimation_period(-20);
+ERROR:  Error 02: fn_api_before_delete_estimation_period: Estimation period id = -20 does not exist in table nfiesta.c_estimation_period and cannot be deleted.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_before_delete_estimation_period(integer) line 9 at RAISE
+-- testing valid inputs
+-----------------------
+-- estimation period 1
+SELECT * FROM nfiesta.fn_api_before_delete_estimation_period(1);
+ _t_total_estimate_conf_exi 
+----------------------------
+ t
+(1 row)
+
+
+------------------------------------------
+-- delete selected estimation period
+------------------------------------------
+-- testing false inputs
+-----------------------
+-- passing NULL for _id
+SELECT * FROM nfiesta.fn_api_delete_estimation_period(NULL);
+ERROR:  Error 01: fn_api_delete_estimation_period: Function argument _id INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_estimation_period(integer) line 5 at RAISE
+-- non-existing group, no records
+SELECT * FROM nfiesta.fn_api_delete_estimation_period(-20);
+ERROR:  Error 02: fn_api_delete_estimation_period: Estimation period with id = -20 does not exist in table nfiesta.c_estimation_period and cannot be deleted.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_estimation_period(integer) line 9 at RAISE
+-- testing valid inputs
+-----------------------
+SELECT * FROM nfiesta.fn_api_delete_estimation_period(1);
+ERROR:  Error 03: fn_api_delete_estimation_period: Period with reference year set group id = 1 is referenced from table nfiesta.t_total_estimate_conf and cannot be deleted.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_estimation_period(integer) line 13 at RAISE
+
+------------------------------------------
+-- update selected estimation period
+------------------------------------------
+-- testing false inputs
+-----------------------
+-- passing NULL for arguments
+SELECT * FROM nfiesta.fn_api_update_estimation_period(NULL,NULL,NULL,NULL,NULL,NULL);
+ERROR:  Error 01: fn_api_update_estimation_period: Function argument _id INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_estimation_period(integer,character varying,text,character varying,text,boolean) line 6 at RAISE
+SELECT * FROM nfiesta.fn_api_update_estimation_period(10,NULL,NULL,NULL,NULL,NULL);
+ERROR:  Error 02: fn_api_update_estimation_period: Function argument _label VARCHAR(200) must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_estimation_period(integer,character varying,text,character varying,text,boolean) line 10 at RAISE
+-- non-existing group, no records
+SELECT * FROM nfiesta.fn_api_update_estimation_period(-20,'new_label','new_description','new_label_en','new_description_en',false);
+ERROR:  Error 06: fn_api_update_estimation_period: Estimation period with id = -20 does not exist in table nfiesta.c_estimation_period and cannot be updated.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_estimation_period(integer,character varying,text,character varying,text,boolean) line 26 at RAISE
+-- testing valid inputs
+-----------------------
+-- existing _label and _description of the same id as input _id
+SELECT * FROM nfiesta.fn_api_update_estimation_period(1,'NFI2','NFI2','new_label_en','new_description_en',true);
+NOTICE:  Updating row in nfiesta.c_estimation_period with id = 1.
+ fn_api_update_estimation_period 
+---------------------------------
+ 
+(1 row)
+
+-- group 1
+SELECT * FROM nfiesta.fn_api_update_estimation_period(1,'new_label_1','new_description_1','new_label_en_1','new_description_en_1',true);
+NOTICE:  Updating row in nfiesta.c_estimation_period with id = 1.
+ fn_api_update_estimation_period 
+---------------------------------
+ 
+(1 row)
+
+
+----------------------------------------------
+-- check existing labels and descriptions
+----------------------------------------------
+-- testing false inputs
+-----------------------
+-- passing NULL for _label
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(
+	NULL, 'new_label_en_1', 'new_description_1', 'new_description_en_1');
+ERROR:  Error 01: fn_api_do_labels_and_descriptions_of_estimation_period_exist: Function argument _label VARCHAR(200) must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(character varying,character varying,text,text) line 5 at RAISE
+-- passing NULL for _label_en
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(
+	'new_label_1', NULL, 'new_description_1', 'new_description_en_1');
+ERROR:  Error 02: fn_api_do_labels_and_descriptions_of_estimation_period_exist: Function argument _label_en VARCHAR(200) must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(character varying,character varying,text,text) line 9 at RAISE
+-- passing NULL for _description
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(
+	'new_label_1', 'new_label_en_1', NULL, 'new_description_en_1');
+ERROR:  Error 03: fn_api_do_labels_and_descriptions_of_estimation_period_exist: Function argument _description TEXT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(character varying,character varying,text,text) line 13 at RAISE
+-- passing NULL for _description
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(
+	'new_label_1', 'new_label_en_1', 'new_description_1', NULL);
+ERROR:  Error 04: fn_api_do_labels_and_descriptions_of_estimation_period_exist: Function argument _description_en TEXT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(character varying,character varying,text,text) line 17 at RAISE
+-- testing valid inputs
+-----------------------
+-- all found, all TRUE
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(
+	'new_label_1', 'new_label_en_1', 'new_description_1', 'new_description_en_1');
+ _label_exists | _label_en_exists | _description_exists | _description_en_exists 
+---------------+------------------+---------------------+------------------------
+ t             | t                | t                   | t
+(1 row)
+
+-- first found (TRUE), the rest FALSE
+SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exist(
+	'new_label_1', 'no_label_en', 'no_description', 'no_description_en');
+ _label_exists | _label_en_exists | _description_exists | _description_en_exists 
+---------------+------------------+---------------------+------------------------
+ t             | f                | f                   | f
+(1 row)
+
+
+------------------------------------------
+-- save new estimation period
+------------------------------------------
+-- testing invalid inputs 
+-------------------------
+-- test NULL for _estimate_date_begin argument
+SELECT * FROM nfiesta.fn_api_save_estimation_period(NULL, '2015-12-31', 'nejaky label', 'nejaky description', 'some label en', 'some description_en', NULL);
+ERROR:  Error 01: fn_api_save_estimation_period: Function argument _estimate_date_begin DATE must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_estimation_period(date,date,character varying,text,character varying,text,boolean) line 8 at RAISE
+-- test NULL for _estimate_date_end argument
+SELECT * FROM nfiesta.fn_api_save_estimation_period('2011-01-01', NULL, 'nejaky label', 'nejaky description', 'some label en', 'some description_en', NULL);
+ERROR:  Error 02: fn_api_save_estimation_period: Function argument _estimate_date_end DATE must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_estimation_period(date,date,character varying,text,character varying,text,boolean) line 12 at RAISE
+-- passing NULL for _label
+SELECT * FROM nfiesta.fn_api_save_estimation_period('2011-01-01', '2015-12-31', NULL, 'nejaky description', 'some label en', 'some description_en', NULL);
+ERROR:  Error 03: fn_api_save_estimation_period: Function argument _label VARCHAR(200) must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_estimation_period(date,date,character varying,text,character varying,text,boolean) line 16 at RAISE
+-- passing NULL for _description
+SELECT * FROM nfiesta.fn_api_save_estimation_period('2011-01-01', '2015-12-31', 'nejaky label', NULL, 'some label en', 'some description_en', NULL);
+ERROR:  Error 04: fn_api_save_estimation_period: Function argument _description TEXT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_estimation_period(date,date,character varying,text,character varying,text,boolean) line 20 at RAISE
+-- passing NULL for _label_en
+SELECT * FROM nfiesta.fn_api_save_estimation_period('2011-01-01', '2015-12-31', 'nejaky label', 'nejaky description', NULL, 'some description_en', NULL);
+ERROR:  Error 05: fn_api_save_estimation_period: Function argument _label_en VARCHAR(200) must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_estimation_period(date,date,character varying,text,character varying,text,boolean) line 25 at RAISE
+-- passing NULL for _description_en
+SELECT * FROM nfiesta.fn_api_save_estimation_period('2011-01-01', '2015-12-31', 'nejaky label', 'nejaky description', 'some label en', NULL, NULL);
+ERROR:  Error 06: fn_api_save_estimation_period: Function argument _description_en TEXT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_estimation_period(date,date,character varying,text,character varying,text,boolean) line 29 at RAISE
+-- test if saving a estimation period with begin date and end date already used 
+SELECT * FROM nfiesta.fn_api_save_estimation_period('2011-01-01', '2015-12-31', 'nejaky label', 'nejaky description', 'some label en', 'some description_en', false);
+ERROR:  duplicate key value violates unique constraint "ukey__c_estimation_period__estimate_date_begin_end"
+DETAIL:  Key (estimate_date_begin, estimate_date_end)=(01-01-2011, 12-31-2015) already exists.
+CONTEXT:  SQL statement "INSERT INTO nfiesta.c_estimation_period (estimate_date_begin, estimate_date_end, label, description, label_en, description_en, default_in_olap)
+SELECT _estimate_date_begin, _estimate_date_end, _label, _description, _label_en, _description_en, _default_in_olap
+RETURNING id"
+PL/pgSQL function nfiesta.fn_api_save_estimation_period(date,date,character varying,text,character varying,text,boolean) line 32 at SQL statement
+-- testing valid inputs
+-----------------------
+SELECT * FROM nfiesta.fn_api_save_estimation_period('2016-01-01', '2020-12-31', 'NIL3', '3. cyklus NIL', 'NFI3', '3rd cycle of czech NFI', true);
+ fn_api_save_estimation_period 
+-------------------------------
+                             3
+(1 row)
+

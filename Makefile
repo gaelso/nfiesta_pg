@@ -174,7 +174,9 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.15.2--3.15.3.sql \
 	nfiesta--3.15.3--3.15.4.sql \
 	nfiesta--3.15.4--3.15.5.sql	\
-	nfiesta--3.15.5--3.16.0.sql
+	nfiesta--3.15.5--3.16.0.sql \
+	nfiesta--3.16.0--3.16.1.sql \
+	nfiesta--3.16.1--3.17.0.sql
 
 
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
@@ -198,6 +200,7 @@ installcheck-all:
 	make installcheck-etl
 	make installcheck-gregmap-config-api
 	make installcheck-update-panel-group
+	make installcheck-manage-estimation-period
 
 installcheck-sdesign:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;" -c "create database contrib_regression_nfiesta_sdesign template contrib_regression_nfiesta;"
@@ -247,6 +250,10 @@ installcheck-update-panel-group:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_update_panel_group;" -c "create database contrib_regression_nfiesta_update_panel_group template contrib_regression_nfiesta_gregmap_config_api;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_update_panel_group" REGRESS="fst_update_panel_refyearset_group"
 
+installcheck-manage-estimation-period:
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_manage_estimation_period;" -c "create database contrib_regression_nfiesta_manage_estimation_period template contrib_regression_nfiesta_gregmap_config_api;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_manage_estimation_period" REGRESS="fst_manage_estimation_period"
+
 csv-export:
 	psql --quiet --no-psqlrc contrib_regression_nfiesta_data -f sql/csv/create_csv.sql && \
 	cp sql/csv/plot_auxiliary_data.csv sql/csv/plot_auxiliary_data_before.csv && \
@@ -269,8 +276,9 @@ purge-db:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_api_regrest;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_gregmap_config_api;"
 
+PG_MAJOR_VERSION := $(shell pg_config --version | sed -E 's/PostgreSQL ([0-9]+).*/\1/')
 purge:
-	rm -rf /usr/share/postgresql/12/extension/nfiesta.control /usr/share/postgresql/12/nfiesta_pg_dir
+	rm -rf /usr/share/postgresql/$(PG_MAJOR_VERSION)/extension/nfiesta.control /usr/share/postgresql/$(PG_MAJOR_VERSION)/$(MODULEDIR)
 
 # postgres build stuff
 PG_CONFIG = pg_config
