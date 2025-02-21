@@ -24,7 +24,11 @@ _panels INT[];
 _null_refyearsets INT[]; 
 _panel_group_aux INT[];
 _param_area INT[];
+_param_area_code VARCHAR(100);
 _aux_conf INT[];
+_estimation_cell_label VARCHAR(20);
+_target_label VARCHAR;
+_total_estimate_conf INT;
 
 BEGIN
 -- testing input parameters if not NULL
@@ -113,7 +117,7 @@ IF array_length(_param_area,1) > 1 THEN
 END IF;
 
 SELECT 
-	array_agg(id) 
+	array_agg(id)
 FROM 
 	nfiesta.t_aux_conf AS t1
 WHERE 
@@ -131,7 +135,86 @@ IF array_length(_aux_conf,1) > 1 THEN
 	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: More than one matching auxiliary configuration found! The configuration process cannot proceed!';
 END IF;
 
-RETURN nfiesta.fn_2p_est_configuration(_estimation_cell, _estimation_period, 'API-GUI configuration', _variable, _aux_conf[1], _force_synthetic);
+-- RETURN nfiesta.fn_2p_est_configuration(_estimation_cell, _estimation_period, 'API-GUI configuration', _variable, _aux_conf[1], _force_synthetic);
+
+_param_area_code := (SELECT param_area_code FROM nfiesta.f_a_param_area WHERE gid = _param_area[1]);
+_estimation_cell_label := (SELECT label FROM nfiesta.c_estimation_cell WHERE id = _estimation_cell);
+
+-- create the label of estimate
+_target_label := (
+		SELECT		replace(
+					replace(
+						concat(coalesce(((t2.metadata->'en')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
+					'x,',''),
+			       	',x','') AS label
+		FROM		nfiesta.t_variable AS t1
+		LEFT JOIN 	nfiesta.c_target_variable AS t2 ON t1.target_variable = t2.id
+		LEFT JOIN	nfiesta.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
+		LEFT JOIN	nfiesta.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
+		LEFT JOIN	nfiesta.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
+		WHERE
+			t1.id = _variable
+		);
+
+-- insert into table t_total_estimate_conf
+INSERT INTO nfiesta.t_total_estimate_conf (
+	estimation_cell, 
+	estimation_period, 
+	total_estimate_conf, 
+	variable, 
+	phase_estimate_type, 
+	force_synthetic, 
+	aux_conf, 
+	panel_refyearset_group)
+VALUES (
+	_estimation_cell,  
+	_estimation_period, 
+	concat('GREG-map;T=',_target_label,';C=',_estimation_cell_label,';PA=',_param_area_code, ';m=', _working_model, 'API-GUI configuration'), 
+	_variable, 
+	2, 
+	_force_synthetic, 
+	_aux_conf[1], 
+	_panel_refyearset_group)
+ON CONFLICT (estimation_cell, estimation_period, variable, phase_estimate_type, coalesce(force_synthetic, false), coalesce(aux_conf, 0), panel_refyearset_group)
+DO NOTHING
+RETURNING id
+INTO _total_estimate_conf;
+
+IF _total_estimate_conf IS NOT NULL
+THEN
+	-- insert into table t_estimate_conf
+	INSERT INTO nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+	SELECT 1, _total_estimate_conf, NULL;
+	
+	-- check for existance of auxiliary total in t_aux_total
+	IF	(
+			SELECT
+				array_agg(t_variable.id ORDER BY t_variable.id)
+			FROM nfiesta.t_aux_total
+			INNER JOIN nfiesta.t_variable ON (t_aux_total.variable = t_variable.id AND t_aux_total.is_latest)
+			INNER JOIN nfiesta.c_estimation_cell ON (t_aux_total.estimation_cell = c_estimation_cell.id AND c_estimation_cell.id = _estimation_cell)
+			INNER JOIN nfiesta.t_model_variables ON t_model_variables.variable = t_variable.id
+			INNER JOIN nfiesta.t_model ON t_model.id = t_model_variables.model
+			INNER JOIN nfiesta.t_aux_conf ON t_aux_conf.model = t_model_variables.model AND t_aux_conf.id = _aux_conf[1]
+		)
+		!= (
+			SELECT
+				array_agg(t_model_variables.variable ORDER BY variable)
+			FROM nfiesta.t_aux_conf
+			INNER JOIN nfiesta.t_model ON t_model.id = t_aux_conf.model AND t_aux_conf.id = _aux_conf[1]
+			INNER JOIN nfiesta.t_model_variables ON t_model_variables.model = t_model.id
+		)
+	THEN
+		RAISE EXCEPTION 'fn_api_save_gregmap_total_config:: The total of one or more auxiliary variables is not available! (_estimation_cell: %, model: %)',
+			_estimation_cell, _model;
+	END IF;
+ELSE
+	RAISE NOTICE 'fn_api_save_gregmap_total_config: This GREG-map configuration already exists (estimation_period: %, estimation_cell: %, variable: %, 
+	panel_refyearset_group: %, working_model: %, sigma: %, param_are_type: %, force_synthetic: %)!', 
+	_estimation_period, _estimation_cell, _variable, _panel_refyearset_group, _working_model, _sigma, _param_area_type, _force_synthetic;
+END IF;
+
+RETURN _total_estimate_conf;
 
 END;
 $function$
@@ -139,8 +222,7 @@ LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION  nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN) IS 
-'This is a wrapper API function saving the configuration of GREG estimates of total that use auxiliary data in the '
-'form of maps.';
+'This API function saves the configuration of GREG-map total estimates.';
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------
