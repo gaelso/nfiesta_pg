@@ -16,20 +16,20 @@
 
 --DROP FUNCTION nfiesta.fn_api_save_ratio_config(INT, INT);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_save_ratio_config(_total_estimate_conf_nominator INT, _total_estimate_conf_denominator INT)
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_save_ratio_config(_total_estimate_conf_numerator INT, _total_estimate_conf_denominator INT)
 RETURNS INT
 AS
 $function$
 DECLARE
 _estimate_conf INT;
-_nom_panels INT[];
+_numerator_panels INT[];
 _denom_panels INT[];
 
 BEGIN
 	
 	-- testing input parameters if not NULL
-	IF _total_estimate_conf_nominator IS NULL THEN
-		RAISE EXCEPTION 'fn_api_save_ratio_config: Function argument _total_estimate_conf_nominator INT must not be NULL!';
+	IF _total_estimate_conf_numerator IS NULL THEN
+		RAISE EXCEPTION 'fn_api_save_ratio_config: Function argument _total_estimate_conf_numerator INT must not be NULL!';
 	END IF;	
 	
 	IF _total_estimate_conf_denominator IS NULL THEN
@@ -38,7 +38,7 @@ BEGIN
 	
 	-- testing for exsistence of total configurations
 	IF NOT EXISTS (SELECT id FROM nfiesta.t_total_estimate_conf WHERE id = $1) THEN
-			RAISE EXCEPTION 'fn_api_save_ratio_config: There is no total configuration corresponding to the function argument _total_estimate_conf_nominator: % !', _total_estimate_conf_nominator;
+			RAISE EXCEPTION 'fn_api_save_ratio_config: There is no total configuration corresponding to the function argument _total_estimate_conf_numerator: % !', _total_estimate_conf_numerator;
 	END IF;	
 
 	IF NOT EXISTS (SELECT id FROM nfiesta.t_total_estimate_conf WHERE id = $2) THEN
@@ -46,8 +46,8 @@ BEGIN
 	END IF;	
 
 
-	-- testing the equality of panel groups between nominator and denominator (can be relased provided the ratio estimator functions are updated)
-    -- to permit for unequal sets of panels in the nominator and denominator.
+	-- testing the equality of panel groups between numerator and denominator (can be relased provided the ratio estimator functions are updated)
+    -- to permit for unequal sets of panels in the numerator and denominator.
 	SELECT 
 		array_agg(panel ORDER BY panel ASC) 
 	FROM
@@ -55,7 +55,7 @@ BEGIN
 	INNER JOIN
 		nfiesta.t_panel_refyearset_group AS t2
 	ON t1.id  = $1 AND t1.panel_refyearset_group = t2.id
-	INTO _nom_panels;
+	INTO _numerator_panels;
 
 		SELECT 
 		array_agg(panel ORDER BY panel ASC) 
@@ -66,14 +66,14 @@ BEGIN
 	ON t1.id  = $2 AND t1.panel_refyearset_group = t2.id
 	INTO _denom_panels;
 
-	IF _nom_panels <> _denom_panels THEN
-	RAISE EXCEPTION 'fn_api_save_ratio_config: The set of panels between the nominator and the denominator do not match! '
+	IF _numerator_panels <> _denom_panels THEN
+	RAISE EXCEPTION 'fn_api_save_ratio_config: The set of panels between the numerator and the denominator do not match! '
 					'Such ratio estimators have not yet benn implemented!';
 	END IF;
 	
 	-- insert into table t_estimate_conf
 	INSERT INTO nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
-	VALUES(2, _total_estimate_conf_nominator, _total_estimate_conf_denominator)
+	VALUES(2, _total_estimate_conf_numerator, _total_estimate_conf_denominator)
 	ON CONFLICT (total_estimate_conf, coalesce(denominator,0)) DO NOTHING
 	RETURNING id INTO _estimate_conf;
 	
@@ -90,22 +90,22 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION nfiesta.fn_api_save_ratio_config(INT, INT) IS 
 'The function saves configuration of a ratio estimator into the nfiesta.t_estimate_conf table. '
-'It presumes existence of total configurations for the nominator as well as the denominator of ' 
-'the ratio. Any type of total estimators can be combined in the nominator and the denominator as '
+'It presumes existence of total configurations for the numerator as well as the denominator of ' 
+'the ratio. Any type of total estimators can be combined in the numerator and the denominator as '
 'long as they use the same group of panels.';
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_save_ratio_config(_total_estimate_conf_nominator INT, _total_estimate_conf_denominator INT)
+-- tests for function nfiesta.fn_api_save_ratio_config(_total_estimate_conf_numerator INT, _total_estimate_conf_denominator INT)
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
--- test NULL for _total_estimate_conf_nominator
+-- test NULL for _total_estimate_conf_numerator
 SELECT * FROM nfiesta.fn_api_save_ratio_config(NULL,1);
 
 -- test NULL for _total_estimate_conf_denominator
 SELECT * FROM nfiesta.fn_api_save_ratio_config(1,NULL);
 
--- test for non existing _total_estimate_conf_nominator (among records of t_total_estimate_conf)
+-- test for non existing _total_estimate_conf_numerator (among records of t_total_estimate_conf)
 SELECT * FROM nfiesta.fn_api_save_ratio_config(-1,1);
 
 -- test for non existing _total_estimate_conf_denominator (among records of t_total_estimate_conf)
