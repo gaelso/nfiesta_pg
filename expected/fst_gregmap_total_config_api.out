@@ -422,51 +422,51 @@ SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,7], ARRAY[2,3],
 -- test NULL for _estimation_period argument
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(NULL,55,1,19,1,FALSE,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: Function argument _estimation_period INT must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 12 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 16 at RAISE
 -- test NULL for _estimation_cell argument
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,NULL,1,19,1,FALSE,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: Function argument _estimation_cell INT must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 16 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 20 at RAISE
 -- test NULL for _variable argument
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,NULL,19,1,FALSE,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: Function argument _variable INT must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 20 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 24 at RAISE
 -- test NULL for _panel_refyearset_group argument
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,NULL,1,FALSE,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: Function argument _panel_refyearset_group INT must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 24 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 28 at RAISE
 -- test NULL for _working_model argument
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,NULL,FALSE,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: Function argument _working_model INT must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 28 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 32 at RAISE
 -- test NULL for _sigma argument
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,NULL,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: Function argument _sigma BOOLEAN must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 32 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 36 at RAISE
 -- test NULL for _param_area_type argument
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,NULL,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: Function argument _param_area_type INT must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 36 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 40 at RAISE
 -- test NULL for _force_synthetic argument
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,NULL);
 ERROR:  fn_api_save_gregmap_total_config: Function argument _force_synthetic BOOLEAN must not be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 40 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 44 at RAISE
 -- test for an invalid group of panel and reference-year set combinations - no panels  found
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,-1,1,FALSE,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: No panels found for the chosen group of panels and reference-year set combinations (function argument _panel_refyearset_group). The configuration process cannot proceed!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 47 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 51 at RAISE
 -- test for a group of panel and reference-year set combinations that has no equivaent in t_aux_conf (with no reference year sets attached)
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,33,1,FALSE,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: No panels found for the chosen group of panels and reference-year set combinations (function argument _panel_refyearset_group). The configuration process cannot proceed!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 47 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 51 at RAISE
 -- test for a parametrisation area not matching the estimation cell
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,2,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: No parameteristion area matching the combination of estimation cell (_estimation_cell) and paramatrisation area type (_param_area_type) found! The configuration process cannot proceed!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 86 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 90 at RAISE
 -- test for missing aux configuration - no one has sigma TRUE
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,TRUE,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: No matching auxiliary configuration found! The configuration process cannot proceed!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 107 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 112 at RAISE
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- save a configuration with force_synthetic = FALSE  
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,FALSE);
@@ -480,5 +480,90 @@ SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,TRUE)
  fn_api_save_gregmap_total_config 
 ----------------------------------
                               727
+(1 row)
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_get_wmodels_and_paramtypes(INT, INT[], INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- passing NULL for _estmation_cells
+SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(NULL);
+ERROR:  Error 01: fn_api_get_wmodels_and_paramtypes: Function argument _estmation_cells INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_wmodels_and_paramtypes(integer[]) line 5 at RAISE
+-- passing an _estmation_cells containing NULL
+SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(ARRAY[1, 2, NULL]);
+ERROR:  Error 02: fn_api_get_wmodels_and_paramtypes: Function argument _estmation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_wmodels_and_paramtypes(integer[]) line 10 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+  -- combination for three cells
+SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(ARRAY[1,2,3]);
+ model_id |   model_label    |  model_label_en  | model_description | model_description_en | pram_area_type_id | param_area_type_label | param_area_type_label_en |  param_area_type_description   | param_area_type_description_en | param_area_id | n_cells | cells 
+----------+------------------+------------------+-------------------+----------------------+-------------------+-----------------------+--------------------------+--------------------------------+--------------------------------+---------------+---------+-------
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 1 | INSPIRE 50x50 km      | INSPIRE 50x50 km         | INSPIRE grid 50x50 km.         | INSPIRE grid 50x50 km.         |            17 |       2 | {2,2}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum. | Area covering all the stratum. |            30 |       2 | {1,1}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum. | Area covering all the stratum. |            31 |       2 | {2,2}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum. | Area covering all the stratum. |            32 |       2 | {3,3}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum. | Area covering all the stratum. |            50 |       2 | {1,1}
+(5 rows)
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_save_aux_config(INT, INT[], INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- passing NULL for _model
+SELECT * FROM nfiesta.fn_api_save_aux_config(NULL, 1, TRUE, 1);
+ERROR:  Error 01: fn_api_save_aux_config: Function argument _model must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_aux_config(integer,integer,boolean,integer,text) line 8 at RAISE
+-- passing NULL for _param_area
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, NULL,  TRUE, 1);
+ERROR:  Error 02: fn_api_save_aux_config: Function argument _param_area must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_aux_config(integer,integer,boolean,integer,text) line 12 at RAISE
+-- passing NULL for _sigma 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, 1,  NULL, 1);
+ERROR:  Error 03: fn_api_save_aux_config: Function argument _sigma must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_aux_config(integer,integer,boolean,integer,text) line 16 at RAISE
+-- passing NULL for _panel_refyearset_group 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, 1,  TRUE, NULL);
+ERROR:  Error 04: fn_api_save_aux_config: Function argument _panel_refyearset_group must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_aux_config(integer,integer,boolean,integer,text) line 20 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+ -- without description, default description - function name 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,TRUE,1);
+ fn_api_save_aux_config 
+------------------------
+                     50
+(1 row)
+
+SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
+ id | param_area | model |      description       | sigma | panel_refyearset_group 
+----+------------+-------+------------------------+-------+------------------------
+ 50 |          1 |     1 | fn_api_save_aux_config | t     |                      1
+(1 row)
+
+-- specific description 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,FALSE,1, 'test call');
+ fn_api_save_aux_config 
+------------------------
+                     51
+(1 row)
+
+SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
+ id | param_area | model | description | sigma | panel_refyearset_group 
+----+------------+-------+-------------+-------+------------------------
+ 51 |          1 |     1 | test call   | f     |                      1
+(1 row)
+
+-- repated insert show the existing record and raises notice
+SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,FALSE,1, 'test call');
+NOTICE:  The record of t_aux_total with param_area=1, model=1, sigma=f and panel_refyearset_group=1 exists. The id of current record (51) will be returned.
+ fn_api_save_aux_config 
+------------------------
+                     51
+(1 row)
+
+SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
+ id | param_area | model | description | sigma | panel_refyearset_group 
+----+------------+-------+-------------+-------+------------------------
+ 51 |          1 |     1 | test call   | f     |                      1
 (1 row)
 
