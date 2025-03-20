@@ -296,3 +296,46 @@ SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,FALSE
 
 -- save a configuration with force_synthetic = TRUE  
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,TRUE);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_get_wmodels_and_paramtypes(INT, INT[], INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- passing NULL for _estmation_cells
+SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(NULL);
+
+-- passing an _estmation_cells containing NULL
+SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(ARRAY[1, 2, NULL]);
+
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+  -- combination for three cells
+SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(ARRAY[1,2,3]);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_save_aux_config(INT, INT[], INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- passing NULL for _model
+SELECT * FROM nfiesta.fn_api_save_aux_config(NULL, 1, TRUE, 1);
+
+-- passing NULL for _param_area
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, NULL,  TRUE, 1);
+
+-- passing NULL for _sigma 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, 1,  NULL, 1);
+
+-- passing NULL for _panel_refyearset_group 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, 1,  TRUE, NULL);
+
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+ -- without description, default description - function name 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,TRUE,1);
+SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
+
+-- specific description 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,FALSE,1, 'test call');
+SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
+
+-- repated insert show the existing record and raises notice
+SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,FALSE,1, 'test call');
+SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;

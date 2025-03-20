@@ -93,7 +93,7 @@ IF array_length(_panel_group_aux,1) > 1 THEN
 	'reference-year set combinations (function argument _panel_refyearset_group) found! The configuration process cannot proceed!';
 END IF;
 
--- determine parameterisation areas beonging to the input _param_area_type and containing the cell  
+-- determine parameterisation areas belonging to the input _param_area_type and containing the cell  
 SELECT 
 	array_agg(gid)
 FROM 
@@ -123,7 +123,8 @@ FROM
 WHERE 
 	sigma = _sigma AND	
 	model = _working_model AND 
-	panel_refyearset_group = _panel_group_aux[1] AND
+	-- either a group without refyearsets or with refyearsets is found in t_aux_total, the option witout is kept for unit test compatibility
+	(panel_refyearset_group = _panel_group_aux[1] OR panel_refyearset_group = _panel_refyearset_group)  AND 
 	param_area = _param_area[1]
 INTO _aux_conf;
 
