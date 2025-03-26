@@ -2742,7 +2742,7 @@ begin
 							else
 								_res_id_pair := _res_id_pair || _array_id[i];
 								--_etl_id := _etl_id || _sub_population_etl_id[1];
-								_res_id_pair_etl_id := _res_id_pair_etl_id || _area_domain_etl_id[1];	
+								_res_id_pair_etl_id := _res_id_pair_etl_id || _sub_population_etl_id[1];	
 							end if;	
 						
 							_etl_id := _etl_id || _sub_population_etl_id[1]; -- IDs input + IDs label types are equal
