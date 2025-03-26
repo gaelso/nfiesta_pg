@@ -32,6 +32,7 @@ declare
 		_res_id_manually_type_equal_not					integer[];
 		_res_id_manually_type_equal_not_final			integer[];	
 		_res_id_pair									integer[];
+		_res_id_pair_etl_id								integer[];
 		_sub_population_i								integer[];
 		_label_en_type_i								varchar;
 		_sub_population_etl_id							integer[];
@@ -55,6 +56,7 @@ declare
 		_res											json;
 
 		_array_id_only_for_mapping						integer[];
+		_array_id_only_for_mapping_etl_id				integer[];
 begin
 		if _sub_populations is null
 		then
@@ -92,8 +94,14 @@ begin
 				from
 						w2
 				)
-		select array_agg(w3.id order by w3.id) as id from w3 where w3.etl_id > 0 -- SP had been ETLed
-		into _array_id_only_for_mapping;
+		select
+				array_agg(w3.id order by w3.id) as id,
+				array_agg(w3.etl_id order by w3.id) as etl_id
+		from
+				w3 where w3.etl_id > 0 -- SP had been ETLed
+		into
+				_array_id_only_for_mapping,
+				_array_id_only_for_mapping_etl_id;
 		----------------------------------------------------------------------------------
 		----------------------------------------------------------------------------------
 		if _array_id is not null
@@ -121,6 +129,7 @@ begin
 				_res_id_manually_type_equal := array[0];
 				_res_id_manually_type_equal_not := array[0];
 				_res_id_pair := array[0];
+				_res_id_pair_etl_id := array[0];
 
 				for i in 1..array_length(_array_id,1) -- The first cycle over TYPEs
 				loop
@@ -278,7 +287,8 @@ begin
 								_res_id_manually_type_equal := _res_id_manually_type_equal || _array_id[i]; -- must stay here
 							else
 								_res_id_pair := _res_id_pair || _array_id[i];
-								--_etl_id := _etl_id || _sub_population_etl_id[1];		
+								--_etl_id := _etl_id || _sub_population_etl_id[1];
+								_res_id_pair_etl_id := _res_id_pair_etl_id || _area_domain_etl_id[1];	
 							end if;	
 						
 							_etl_id := _etl_id || _sub_population_etl_id[1]; -- IDs input + IDs label types are equal
@@ -491,7 +501,11 @@ begin
 
 				with
 				w1 as	(select unnest(_array_id) as id)
-				,w2 as	(select unnest(_res_id_pair) as id_pair)
+				,w2 as	(
+						select
+								unnest(_res_id_pair) as id_pair,
+								unnest(_res_id_pair_etl_id) as etl_id
+						)
 				,w3 as	(select unnest(_res_id_transfer) as id_transfer)
 				,w4 as	(select w2.* from w2 where w2.id_pair is distinct from 0)
 				,w5 as	(select w3.* from w3 where w3.id_transfer is distinct from 0)
@@ -500,7 +514,8 @@ begin
 								w1.id,
 								case when w5.id_transfer is null then false else true end as auto_transfer,
 								case when w4.id_pair is null then false else true end as auto_pair,
-								false as auto_mapping
+								false as auto_mapping,
+								w4.etl_id
 						from
 								w1
 								left join w5 on w1.id = w5.id_transfer
@@ -509,22 +524,32 @@ begin
 								by w1.id
 						)
 				,w7 as	(
-						select unnest(_array_id_only_for_mapping) as id, false as auto_transfer, false as auto_pair, true as auto_mapping
+						select
+								unnest(_array_id_only_for_mapping) as id,
+								unnest(_array_id_only_for_mapping_etl_id) as etl_id,
+								false as auto_transfer,
+								false as auto_pair,
+								true as auto_mapping
 						)
 				,w8 as	(
-						select w6.id, w6.auto_transfer, w6.auto_pair, w6.auto_mapping from w6 union all
-						select w7.id, w7.auto_transfer, w7.auto_pair, w7.auto_mapping from w7
+						select w6.id, w6.etl_id, w6.auto_transfer, w6.auto_pair, w6.auto_mapping from w6 union all
+						select w7.id, w7.etl_id, w7.auto_transfer, w7.auto_pair, w7.auto_mapping from w7
 						)
-				select json_agg(json_build_object('id',w8.id,'auto_transfer',w8.auto_transfer,'auto_pair',w8.auto_pair,'auto_mapping',w8.auto_mapping)) from w8
+				select json_agg(json_build_object('id',w8.id,'etl_id',w8.etl_id,'auto_transfer',w8.auto_transfer,'auto_pair',w8.auto_pair,'auto_mapping',w8.auto_mapping)) from w8
 				into _res;
 
 			end if;
 		else
 			with
 			w1 as	(
-					select unnest(_array_id_only_for_mapping) as id, false as auto_transfer, false as auto_pair, true as auto_mapping
+					select
+							unnest(_array_id_only_for_mapping) as id,
+							unnest(_array_id_only_for_mapping_etl_id) as etl_id,
+							false as auto_transfer,
+							false as auto_pair,
+							true as auto_mapping
 					)
-			select json_agg(json_build_object('id',w1.id,'auto_transfer',w1.auto_transfer,'auto_pair',w1.auto_pair,'auto_mapping',w1.auto_mapping)) from w1
+			select json_agg(json_build_object('id',w1.id,'etl_id',w1.etl_id,'auto_transfer',w1.auto_transfer,'auto_pair',w1.auto_pair,'auto_mapping',w1.auto_mapping)) from w1
 			into _res;					
 		end if;
 	
