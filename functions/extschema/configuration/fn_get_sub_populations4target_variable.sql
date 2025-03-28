@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2022 ÚHÚL
+-- Copyright 2017, 2025 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -12,11 +12,12 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_get_sub_populations4target_variable(integer, integer)
---DROP FUNCTION @extschema@.fn_get_sub_populations4target_variable(integer, integer);
-CREATE OR REPLACE FUNCTION @extschema@.fn_get_sub_populations4target_variable(
+-- Function: nfiesta.fn_get_sub_populations4target_variable(integer, integer, boolean)
+--DROP FUNCTION nfiesta.fn_get_sub_populations4target_variable(integer, integer, boolean);
+CREATE OR REPLACE FUNCTION nfiesta.fn_get_sub_populations4target_variable(
 		_target_variable integer, 
-		_numerator_sub_population integer DEFAULT NULL::int)
+		_numerator_sub_population integer DEFAULT NULL::int,
+		_sub_population_subset boolean default TRUE)
 RETURNS TABLE (
 	id integer,
 	label varchar,
@@ -35,7 +36,7 @@ END IF;
 
 IF _target_variable IS NOT NULL 
 THEN
-	IF NOT EXISTS (SELECT * FROM @extschema@.c_target_variable AS t1 WHERE t1.id = _target_variable)
+	IF NOT EXISTS (SELECT * FROM nfiesta.c_target_variable AS t1 WHERE t1.id = _target_variable)
 	THEN
 		RAISE EXCEPTION 'Specified target_variable (%) does not exist in table c_target_variable!', _target_variable;
 	END IF;
@@ -43,9 +44,14 @@ END IF;
 
 IF _numerator_sub_population IS NOT NULL AND _numerator_sub_population != 0
 THEN
-	IF NOT EXISTS (SELECT * FROM @extschema@.c_sub_population AS t1 WHERE t1.id = _numerator_sub_population)
+	IF NOT EXISTS (SELECT * FROM nfiesta.c_sub_population AS t1 WHERE t1.id = _numerator_sub_population)
 	THEN RAISE EXCEPTION 'Given sub population (%) does not exist in table c_sub_population!', _numerator_sub_population;
 	END IF;
+END IF;
+
+IF _sub_population_subset IS FALSE
+THEN
+	_numerator_sub_population = NULL;
 END IF;
 
 RETURN QUERY EXECUTE
@@ -54,10 +60,10 @@ RETURN QUERY EXECUTE
 				t1.target_variable,
 				variable_superior,
 				variable
-			FROM @extschema@.t_variable AS t1
-			LEFT JOIN @extschema@.t_variable_hierarchy AS t2
+			FROM nfiesta.t_variable AS t1
+			LEFT JOIN nfiesta.t_variable_hierarchy AS t2
 			ON t1.id = t2.variable
-			LEFT JOIN @extschema@.c_sub_population_category AS t3
+			LEFT JOIN nfiesta.c_sub_population_category AS t3
 			ON t1.sub_population_category = t3.id
 			WHERE 	t1.target_variable = $1 AND 		-- first used as a nominator and second as denominator
 				-- this condition is applied when the target variable is selected as a denominator
@@ -73,7 +79,7 @@ RETURN QUERY EXECUTE
 				t2.variable_superior,
 				t2.variable
 			FROM w_variables AS t1
-			LEFT JOIN @extschema@.t_variable_hierarchy AS t2
+			LEFT JOIN nfiesta.t_variable_hierarchy AS t2
 			ON t1.variable_superior = t2.variable
 			WHERE t2.variable IS NOT NULL
 		)
@@ -86,18 +92,18 @@ RETURN QUERY EXECUTE
 				t5.id AS id_cat, t5.label AS category
 			FROM w_variables AS t1
 			LEFT JOIN
-				@extschema@.t_variable AS t2
+				nfiesta.t_variable AS t2
 			ON 
 				t1.variable_superior = t2.id
 			LEFT JOIN
-				@extschema@.c_sub_population_category AS t3
+				nfiesta.c_sub_population_category AS t3
 			ON t2.sub_population_category = t3.id
 			LEFT JOIN
-				@extschema@.t_variable AS t4
+				nfiesta.t_variable AS t4
 			ON 
 				t1.variable = t4.id
 			LEFT JOIN
-				@extschema@.c_sub_population_category AS t5
+				nfiesta.c_sub_population_category AS t5
 			ON t4.sub_population_category = t5.id
 		),
 		w_union AS (
@@ -119,7 +125,7 @@ RETURN QUERY EXECUTE
 				coalesce(t2.label_en, t3.label_en) AS label_en,
 				coalesce(t2.description_en, t3.description_en) AS description_en
 			FROM w_distinct AS t1
-			LEFT JOIN @extschema@.c_sub_population AS t2
+			LEFT JOIN nfiesta.c_sub_population AS t2
 			ON t1.sub_population = t2.id
 			LEFT JOIN
 				(SELECT
@@ -141,4 +147,29 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_get_sub_populations4target_variable(integer,integer) IS 'Function returns table with sub populations constrained by the availability for a given target variable and optionally by a given sub population of numerator if the target variable comes in the meaning of the denominator.';
+COMMENT ON FUNCTION nfiesta.fn_get_sub_populations4target_variable(integer,integer,boolean) IS 
+'Function returns table with sub populations constrained by the availability for a given target variable and optionally '
+'by a given sub population of numerator if the target variable comes in the meaning of the denominator. '
+'If the parameter _sub_population_subset is FALSE, then the full list of sub populations is returned as if it was called with _sub_population NULL.';
+
+/*
+-- testing false inputs
+-- non-existing target variable
+SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(500);
+
+-- non-existing sub population
+SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,500);
+
+-- testing valid inputs
+-- passing NULL for target variable
+SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(NULL);
+
+-- target variable 1
+SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1);
+
+-- target variable 1, numerator sub population 1
+SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,1);
+
+-- target variable 1, numerator sub population 1, _sub_population_subset FALSE
+SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,1,FALSE);
+*/
