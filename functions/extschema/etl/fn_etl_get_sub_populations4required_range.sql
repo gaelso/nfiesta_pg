@@ -297,7 +297,7 @@ begin
 				)
 		,w15 as	(
 				select w10.id, w10.label, w10.description, w10.label_en, w10.description_en, w10.atomic from w10 union all
-				select w14.id, w14.label, w14.description, w14.label_en, w14.description_en, w14.atomic from w14 union all
+				--select w14.id, w14.label, w14.description, w14.label_en, w14.description_en, w14.atomic from w14 union all
 				select w11.id, w11.label, w11.description, w11.label_en, w11.description_en, w11.atomic from w11
 				)
 		select
