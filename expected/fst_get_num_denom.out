@@ -69,10 +69,10 @@ WARNING:  Target variable is NULL.
 
 SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(6);
 ERROR:  Specified target_variable (6) does not exist in table c_target_variable!
-CONTEXT:  PL/pgSQL function nfiesta.fn_get_sub_populations4target_variable(integer,integer) line 13 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_sub_populations4target_variable(integer,integer,boolean) line 13 at RAISE
 SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,3);
 ERROR:  Given sub population (3) does not exist in table c_sub_population!
-CONTEXT:  PL/pgSQL function nfiesta.fn_get_sub_populations4target_variable(integer,integer) line 20 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_sub_populations4target_variable(integer,integer,boolean) line 20 at RAISE
 -- ok
 SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(4);
  id | label | description | label_en | description_en 
@@ -105,6 +105,13 @@ SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,1);
  id | label | description | label_en | description_en 
 ----+-------+-------------+----------+----------------
 (0 rows)
+
+-- target variable 1, numerator sub population 1, _sub_population_subset FALSE
+SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,1,FALSE);
+ id |     label     |  description   |  label_en  | description_en 
+----+---------------+----------------+------------+----------------
+  0 | bez rozlišení | Bez rozlišení. | altogether | Altogether.
+(1 row)
 
 --------------
 -- fn_get_area_sub_population_categories
@@ -139,13 +146,13 @@ SELECT * FROM nfiesta.fn_get_area_sub_population_categories(1,100,NULL);
 -- test on input parameters
 SELECT * FROM nfiesta.fn_get_num_denom_variables(array[1,10],array[3]);
 ERROR:  Not all of numerator variables are present in table t_variable.
-CONTEXT:  PL/pgSQL function nfiesta.fn_get_num_denom_variables(integer[],integer[]) line 10 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_num_denom_variables(integer[],integer[],boolean) line 13 at RAISE
 SELECT * FROM nfiesta.fn_get_num_denom_variables(array[1,2],array[10]);
 ERROR:  Not all of denominator variables are present in table t_variable.
-CONTEXT:  PL/pgSQL function nfiesta.fn_get_num_denom_variables(integer[],integer[]) line 15 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_num_denom_variables(integer[],integer[],boolean) line 18 at RAISE
 SELECT * FROM nfiesta.fn_get_num_denom_variables(array[1,2],array[1,2,3]);
 ERROR:  Given array of denominator variables must be shorter (or equal) then given array of numerator variables.
-CONTEXT:  PL/pgSQL function nfiesta.fn_get_num_denom_variables(integer[],integer[]) line 20 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_num_denom_variables(integer[],integer[],boolean) line 26 at RAISE
 -- ok
 SELECT * FROM nfiesta.fn_get_num_denom_variables(array[1,2,3],array[3]);
  variable_numerator | variable_denominator 
@@ -163,15 +170,24 @@ SELECT * FROM nfiesta.fn_get_num_denom_variables(array[1,2,3]);
                   3 |                     
 (3 rows)
 
+-- numerator target variable 1,2,3, denominator target variable 3, _sub_population_subset FALSE
+SELECT * FROM nfiesta.fn_get_num_denom_variables(ARRAY[1,2,3],ARRAY[3],FALSE);
+ variable_numerator | variable_denominator 
+--------------------+----------------------
+                  1 |                    3
+                  2 |                    3
+                  3 |                    3
+(3 rows)
+
 --------------
 -- fn_get_attribute_categories4target_variable
 --------------
 SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(NULL,1,NULL,1,NULL,NULL);
 ERROR:  Target variable for numerator is NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer) line 4 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer,boolean) line 4 at RAISE
 SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1,6,NULL,1,NULL,NULL);
 ERROR:  Given numerator area domain (6) does not exist in table c_area_domain!
-CONTEXT:  PL/pgSQL function nfiesta.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer) line 15 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer,boolean) line 15 at RAISE
 -- ok
 -- total
 SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1,1,NULL,NULL,NULL,NULL);
@@ -215,4 +231,11 @@ SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1,1,0,1,0,0);
                   2 |                    3 | non-forest / bez rozlišení    | Non-forest area indicated by land registry (CZ. non-PUPFL). / Bez rozlišení. | non-forest / altogether | Non-forest area indicated by land registry (CZ. non-PUPFL). / Altogether.
                   3 |                    3 | bez rozlišení / bez rozlišení | Bez rozlišení. / Bez rozlišení.                                              | altogether / altogether | Altogether. / Altogether.
 (3 rows)
+
+-- target variable 1, numerator sub population 1, denominator sub population 1, _sub_population_subset FALSE
+SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1,NULL,NULL,1,NULL,NULL,FALSE);
+ nominator_variable | denominator_variable |             label             |           description           |        label_en         |      description_en       
+--------------------+----------------------+-------------------------------+---------------------------------+-------------------------+---------------------------
+                  3 |                    3 | bez rozlišení / bez rozlišení | Bez rozlišení. / Bez rozlišení. | altogether / altogether | Altogether. / Altogether.
+(1 row)
 

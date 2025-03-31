@@ -31,6 +31,8 @@ SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(4,1);
 SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(2);
 SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(2,0);
 SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,1);
+-- target variable 1, numerator sub population 1, _sub_population_subset FALSE
+SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,1,FALSE);
 
 --------------
 -- fn_get_area_sub_population_categories
@@ -53,6 +55,9 @@ SELECT * FROM nfiesta.fn_get_num_denom_variables(array[1,2],array[1,2,3]);
 SELECT * FROM nfiesta.fn_get_num_denom_variables(array[1,2,3],array[3]);
 SELECT * FROM nfiesta.fn_get_num_denom_variables(array[1,2,3]);
 
+-- numerator target variable 1,2,3, denominator target variable 3, _sub_population_subset FALSE
+SELECT * FROM nfiesta.fn_get_num_denom_variables(ARRAY[1,2,3],ARRAY[3],FALSE);
+
 --------------
 -- fn_get_attribute_categories4target_variable
 --------------
@@ -66,4 +71,7 @@ SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1,1,0,NULL,NUL
 -- ratio
 SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1,1,NULL,1,NULL,NULL);
 SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1,1,0,1,0,0);
+
+-- target variable 1, numerator sub population 1, denominator sub population 1, _sub_population_subset FALSE
+SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1,NULL,NULL,1,NULL,NULL,FALSE);
 
