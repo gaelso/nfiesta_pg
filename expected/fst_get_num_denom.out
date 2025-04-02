@@ -102,9 +102,10 @@ SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(2,0);
 (1 row)
 
 SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,1);
- id | label | description | label_en | description_en 
-----+-------+-------------+----------+----------------
-(0 rows)
+ id |     label     |  description   |  label_en  | description_en 
+----+---------------+----------------+------------+----------------
+  0 | bez rozlišení | Bez rozlišení. | altogether | Altogether.
+(1 row)
 
 -- target variable 1, numerator sub population 1, _sub_population_subset FALSE
 SELECT * FROM nfiesta.fn_get_sub_populations4target_variable(1,1,FALSE);
