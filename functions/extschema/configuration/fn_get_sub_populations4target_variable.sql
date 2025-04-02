@@ -65,14 +65,7 @@ RETURN QUERY EXECUTE
 			ON t1.id = t2.variable
 			LEFT JOIN nfiesta.c_sub_population_category AS t3
 			ON t1.sub_population_category = t3.id
-			WHERE 	t1.target_variable = $1 AND 		-- first used as a nominator and second as denominator
-				-- this condition is applied when the target variable is selected as a denominator
-				-- and the user defined an sub_population for nominator
-				-- the principle is to find a common sorting for both variables (nom and denom)
-				CASE 	WHEN $2 IS NOT NULL AND $2 != 0 THEN t3.sub_population = $2 
-					WHEN $2 = 0 THEN t1.sub_population_category IS NULL 
-				ELSE true 
-				END
+			WHERE 	t1.target_variable = $1 
 			UNION ALL
 			SELECT
 				t1.target_variable,
@@ -89,7 +82,9 @@ RETURN QUERY EXECUTE
 				t1.variable_superior, t1.variable, 
 				t3.sub_population AS sub_population_sup, t5.sub_population, 
 				t3.id AS id_cat_sup, t3.label AS category_sup,
-				t5.id AS id_cat, t5.label AS category
+				t5.id AS id_cat, t5.label AS category,
+				array_agg(DISTINCT coalesce(t7.sub_population,t3.sub_population,0)) AS sub_populations_sup,
+				array_agg(DISTINCT coalesce(t9.sub_population,t5.sub_population,0)) AS sub_populations
 			FROM w_variables AS t1
 			LEFT JOIN
 				nfiesta.t_variable AS t2
@@ -105,17 +100,55 @@ RETURN QUERY EXECUTE
 			LEFT JOIN
 				nfiesta.c_sub_population_category AS t5
 			ON t4.sub_population_category = t5.id
+			LEFT JOIN
+				nfiesta.cm_sub_population_category AS t6
+			ON t3.id = t6.sub_population_category
+			LEFT JOIN
+				nfiesta.c_sub_population_category AS t7
+			ON t6.atomic_category = t7.id
+			LEFT JOIN
+				nfiesta.cm_sub_population_category AS t8
+			ON t5.id = t8.sub_population_category
+			LEFT JOIN
+				nfiesta.c_sub_population_category AS t9
+			ON t8.atomic_category = t9.id
+			GROUP BY
+				t1.target_variable, t1.variable_superior, t1.variable,
+				t3.sub_population, t5.sub_population,
+				t3.id, t3.label, t5.id, t5.label		
 		),
 		w_union AS (
-			SELECT	target_variable, variable_superior AS variable,  sub_population_sup AS sub_population
+			SELECT	target_variable, variable_superior AS variable,  sub_population_sup AS sub_population,
+				sub_populations_sup AS sub_populations
 			FROM	w_attr_types
 			UNION ALL
-			SELECT	target_variable, variable,  sub_population
+			SELECT	target_variable, variable,  sub_population, sub_populations
 			FROM	w_attr_types
 		)
 		,w_distinct AS (
-			SELECT DISTINCT target_variable, sub_population
+			SELECT DISTINCT target_variable, sub_population, sub_populations
 			FROM w_union
+		),
+		w_numerator AS (
+			SELECT
+				coalesce(array_agg(distinct t4.sub_population order by t4.sub_population),array[0])  AS sub_populations
+			FROM
+				nfiesta.c_sub_population AS t1
+			INNER JOIN
+				nfiesta.c_sub_population_category AS t2
+			ON
+				t1.id = t2.sub_population
+			INNER JOIN
+				nfiesta.cm_sub_population_category AS t3
+			ON t2.id = t3.sub_population_category
+			INNER JOIN
+				nfiesta.c_sub_population_category AS t4
+			ON t3.atomic_category = t4.id
+			WHERE 
+				CASE 	WHEN $2 IS NOT NULL AND $2 != 0 THEN t1.id = $2
+					WHEN $2 = 0 THEN t1.id IS NULL 
+				ELSE true 
+				END
 		)
 		,w_final AS (
 			SELECT 
@@ -136,6 +169,10 @@ RETURN QUERY EXECUTE
 					''Altogether.'' AS description_en
 				) AS t3
 			ON coalesce(t1.sub_population,0) = t3.id
+			WHERE 
+				CASE WHEN $2 IS NOT NULL THEN t1.sub_populations <@ (SELECT sub_populations FROM w_numerator) OR t1.sub_populations = ''{0}''
+				ELSE true
+				END
 		)
 		SELECT id, label, description, label_en, description_en 
 		FROM w_final
