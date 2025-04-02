@@ -131,7 +131,7 @@ RETURN QUERY EXECUTE
 		),
 		w_numerator AS (
 			SELECT
-				coalesce(array_agg(distinct t4.sub_population order by t4.sub_population),array[0])  AS sub_populations
+				array_agg(distinct coalesce(t4.sub_population,t2.sub_population,0)) AS sub_populations
 			FROM
 				nfiesta.c_sub_population AS t1
 			INNER JOIN
