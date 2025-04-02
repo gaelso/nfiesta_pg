@@ -52,9 +52,10 @@ SELECT * FROM nfiesta.fn_get_area_domains4target_variable(2,0);
 (1 row)
 
 SELECT * FROM nfiesta.fn_get_area_domains4target_variable(2,1);
- id | label | description | label_en | description_en 
-----+-------+-------------+----------+----------------
-(0 rows)
+ id |     label     |  description   |  label_en  | description_en 
+----+---------------+----------------+------------+----------------
+  0 | bez rozlišení | Bez rozlišení. | altogether | Altogether.
+(1 row)
 
 --------------
 -- fn_get_sub_populations4target_variable
