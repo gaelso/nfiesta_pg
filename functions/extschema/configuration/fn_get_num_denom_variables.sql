@@ -163,7 +163,7 @@ BEGIN
 				THEN
 					(coalesce(t1.sub_population_category,array[0]) && coalesce(t2.sub_population_category,array[0]))
 				ELSE
-					(coalesce(t1.sub_population_category,array[0]) != coalesce(t2.sub_population_category,array[0]))
+					true --(coalesce(t1.sub_population_category,array[0]) != coalesce(t2.sub_population_category,array[0]))
 				END
 				)
 			)
