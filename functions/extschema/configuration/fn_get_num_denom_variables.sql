@@ -119,7 +119,22 @@ BEGIN
 		ORDER BY variable_num';
 	
 	ELSE
-		_category_matching := ', w_final_rest_match AS (
+		_category_matching := '
+		,
+		w_numerator_max AS (
+			SELECT 
+				variable_num, area_domain_category, sub_population_category,
+				sub_population, max(array_length(sub_population,1)) OVER() as max_ln
+			FROM
+				w_numerator
+		),
+		w_numerator_fin AS (
+			SELECT
+				t1.*, t2.*
+			FROM w_numerator AS t1, (select distinct sub_population AS sub_population_max from w_numerator_max where max_ln = array_length(sub_population,1)) AS t2
+
+		)
+		, w_final_rest_match AS (
 		-- for ad the categories from denominator are the subset of the categories from numerator
 		-- for sp there is join between nominator and denominator categories, that have something in common, 
 		-- and cross join between the rest
@@ -134,7 +149,7 @@ BEGIN
 				array_length(t1.sub_population_category,1) AS num_sp_dim,
 				array_length(t2.sub_population_category,1) AS denom_sp_dim
 			FROM
-				w_numerator AS t1
+				w_numerator_fin AS t1
 			INNER JOIN
 				w_denominator AS t2
 			ON
@@ -144,7 +159,7 @@ BEGIN
 				) OR
 				(coalesce(t1.area_domain_category,array[0]) = coalesce(t2.area_domain_category,array[0]) AND 
 
-				CASE WHEN coalesce(t1.sub_population,array[0]) && coalesce(t2.sub_population,array[0])
+				CASE WHEN coalesce(t1.sub_population_max,array[0]) && coalesce(t2.sub_population,array[0])
 				THEN
 					(coalesce(t1.sub_population_category,array[0]) && coalesce(t2.sub_population_category,array[0]))
 				ELSE
