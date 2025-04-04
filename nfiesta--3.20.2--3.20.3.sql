@@ -144,7 +144,10 @@ BEGIN
 		w_numerator_fin AS (
 			SELECT
 				t1.*, t2.*
-			FROM w_numerator AS t1, (select distinct sub_population AS sub_population_max from w_numerator_max where max_ln = array_length(sub_population,1)) AS t2
+			FROM w_numerator AS t1
+			LEFT JOIN
+				(select distinct sub_population AS sub_population_max from w_numerator_max where max_ln = array_length(sub_population,1)) AS t2
+			ON true
 
 		)
 		, w_final_rest_match AS (
