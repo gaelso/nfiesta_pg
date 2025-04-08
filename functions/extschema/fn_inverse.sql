@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2022 ÚHÚL
+-- Copyright 2017, 2025 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -16,31 +16,22 @@
 
 -- DROP FUNCTION @extschema@.fn_inverse(double precision[]);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_inverse(input double precision[][])
+CREATE OR REPLACE FUNCTION @extschema@.fn_inverse(inmat double precision[][])
   RETURNS double precision[][] AS
 $BODY$
-	import numpy as np
-	from scipy import linalg
+	from numpy import linalg
+	import sys
+	#from tabulate import tabulate
 
-	A = np.array(input)
-	try:
-		# using LU decomposition I
-		x = linalg.inv(A)
+	if linalg.cond(inmat) < 1/sys.float_info.epsilon:
+	    i = linalg.inv(inmat)
+	else:
+	    m=inmat #tabulate(inmat, tablefmt="fancy_grid")
+	    d=linalg.det(inmat)
+	    plpy.info(f'''not able to compute inversion of matrix: \n{m}\ndeterminant: {d}\nlinalg.cond:{linalg.cond(inmat):.3e}, 1/sys.float_info.epsilon:{1/sys.float_info.epsilon:.3e}''')
+	    return None
 
-		# using LU decomposition II
-		# B = np.identity(A.shape[0])
-		# x = linalg.solve(A, B)
-		
-		# using QR decomposition
-		# B = np.identity(A.shape[0])
-		# Q, R = linalg.qr(A)
-		# continue with Back substitution
-		# see algorithm 11.2 and 11.3 (page 208) in https://web.stanford.edu/~boyd/vmls/vmls.pdf
-		# maybe it would be appropriate to use https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.solve_triangular.html
-	except Exception:
-		plpy.info("not able to compute inversion of matrix", input)
-		return None
-	return list(x.tolist())
+	return list(i.tolist())
 $BODY$
   LANGUAGE plpython3u VOLATILE STRICT
   COST 100;
