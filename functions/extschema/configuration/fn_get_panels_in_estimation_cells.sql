@@ -239,7 +239,7 @@ WITH w_all_refyearsets AS MATERIALIZED ( -- this CTE is needed to complement ref
 SELECT
 	t1.stratum, t1.stratum_label, t1.panel, t1.panel_label, t1.panel_subset,
 	t1.reference_year_set, t1.reference_year_set_label, t1.reference_date_begin, t1.reference_date_end, t1.reference_year_set_fit, 
-	t1.portion_of_panel_inside, t1.portion_of_period_covered, t1.total,
+	t1.portion_of_panel_inside::double precision, t1.portion_of_period_covered::double precision, t1.total,
 	CASE WHEN t1.total = t1.max_total THEN true ELSE false END AS is_max
 FROM
 	w_max AS t1' USING _estimation_cells, _estimate_date_begin, _estimate_date_end, _target_variable, _stratas_all;
