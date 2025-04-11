@@ -22,8 +22,10 @@ from (
 	) as confs
 ) as est
 ;
-INFO:  ('not able to compute inversion of matrix', [[0.0, 0.0], [0.0, 401.53417404021786]])
-INFO:  ('not able to compute inversion of matrix', [[0.0, 0.0], [0.0, 1198.8580210104155]])
+INFO:  not able to compute inversion of matrix: 
+[[0.0, 0.0], [0.0, 401.53417404021786]]
+INFO:  not able to compute inversion of matrix: 
+[[0.0, 0.0], [0.0, 1198.8580210104155]]
 select aux_conf, count(*), sum(variable) as sum_r, sum(cluster) as sum_c, round(sum(val)::numeric, 10) as sum_val
 from nfiesta.t_g_beta group by aux_conf
 order by aux_conf

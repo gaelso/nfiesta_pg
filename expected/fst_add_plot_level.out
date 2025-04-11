@@ -29958,14 +29958,14 @@ insert into nfiesta.t_auxiliary_data (plot, value, available_datasets, value_ins
 values (8995, 0.7, 41, now(), true), 
 (8995, 0.31, 42, now(), true);
 ERROR:  fn_launch_add_check -- t_additivity_set_plot -- INSERT -- plot level local densities are not additive:
-						variables in additivity set: sup: 5, inf: {13,14} , checked panels: 3, refyearsets: <NULL>,
+						variables in additivity set: sup: 15, inf: {13,14} , checked panels: 3, refyearsets: <NULL>,
 						found err plots: 
 						[
     {
-        "diff": 0.010000000000000009,
+        "diff": 0.08181818181818189,
         "plot": 8994,
-        "ldsity": 1,
-        "variable": 5,
+        "ldsity": 1.1,
+        "variable": 15,
         "ldsity_sum": 1.01,
         "variables_def": [
             13,
@@ -29980,7 +29980,7 @@ ERROR:  fn_launch_add_check -- t_additivity_set_plot -- INSERT -- plot level loc
         "diff": 0.010000000000000009,
         "plot": 8995,
         "ldsity": 1,
-        "variable": 5,
+        "variable": 15,
         "ldsity_sum": 1.01,
         "variables_def": [
             13,
