@@ -1,19 +1,15 @@
-version: "3.9"
 services:
   devbox:
     build:
       context: .
       dockerfile: ../nfiesta_devenv/Dockerfile
-    image: registry.gitlab.com/nfiesta/nfiesta_devenv:pg12
+    image: registry.gitlab.com/nfiesta/nfiesta_devenv:pg16
     ports:
-      - "5432:5432"
+      - "5435:5432"
     container_name: nfiesta_pg_dev
     hostname: nfiesta_pg_dev
-    command: /bin/bash
-    stdin_open: true
-    tty: true
+    command: bash provision.sh
     user: vagrant
-    working_dir: /home/vagrant
+    working_dir: /home/vagrant/nfiesta_pg
     volumes:
-      - ../:/builds/nfiesta
-
+      - ./:/home/vagrant/nfiesta_pg
