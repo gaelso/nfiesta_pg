@@ -185,7 +185,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.20.0--3.20.1.sql \
 	nfiesta--3.20.1--3.20.2.sql \
 	nfiesta--3.20.2--3.20.3.sql \
-	nfiesta--3.20.3--3.20.4.sql
+	nfiesta--3.20.3--3.20.4.sql \
+	nfiesta--3.20.4--3.21.0.sql
 
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
 
@@ -236,7 +237,7 @@ installcheck-fst-1p:
 
 installcheck-fst-2p:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_2p;" -c "create database contrib_regression_nfiesta_fst_2p template contrib_regression_nfiesta_fst_1p;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_2p" REGRESS="fst_2p_gbeta fst_2p_est_conf fst_2p_v_conf_overview fst_2p_data fst_2p_total fst_2p_ratio"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_2p" REGRESS="fst_2p_g_beta fst_2p_est_conf fst_2p_v_conf_overview fst_2p_data fst_2p_total fst_2p_ratio"
 
 installcheck-rpa:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_rpa;" -c "create database contrib_regression_nfiesta_rpa template contrib_regression_nfiesta_fst_2p;"

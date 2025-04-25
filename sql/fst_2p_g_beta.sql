@@ -11,17 +11,23 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
-insert into nfiesta.t_g_beta(aux_conf, variable, cluster, val)
-select conf_id, variable, cluster, val
-from (
-	select conf_id, clock_timestamp() as t_start, (nfiesta.fn_g_beta(conf_id)).*
-	from (
-		select t_aux_conf.id as conf_id, t_aux_conf.description
-		from nfiesta.t_aux_conf
-		order by id
-	) as confs
-) as est
-;
+
+SELECT nfiesta.fn_api_save_g_beta(NULL::int);
+
+SELECT id, nfiesta.fn_api_save_g_beta(id)
+FROM nfiesta.t_aux_conf
+ORDER BY id;
+
+SELECT id, nfiesta.fn_api_save_g_beta(id, true)
+FROM nfiesta.t_aux_conf
+WHERE id = 1
+ORDER BY id;
+
+SELECT id, nfiesta.fn_api_save_g_beta(id, false)
+FROM nfiesta.t_aux_conf
+WHERE id = 1
+ORDER BY id;
+
 select aux_conf, count(*), sum(variable) as sum_r, sum(cluster) as sum_c, round(sum(val)::numeric, 10) as sum_val
 from nfiesta.t_g_beta group by aux_conf
 order by aux_conf
