@@ -11,19 +11,89 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
-insert into nfiesta.t_g_beta(aux_conf, variable, cluster, val)
-select conf_id, variable, cluster, val
-from (
-	select conf_id, clock_timestamp() as t_start, (nfiesta.fn_g_beta(conf_id)).*
-	from (
-		select t_aux_conf.id as conf_id, t_aux_conf.description
-		from nfiesta.t_aux_conf
-		order by id
-	) as confs
-) as est
-;
-INFO:  ('not able to compute inversion of matrix', [[0.0, 0.0], [0.0, 401.53417404021786]])
-INFO:  ('not able to compute inversion of matrix', [[0.0, 0.0], [0.0, 1198.8580210104155]])
+SELECT nfiesta.fn_api_save_g_beta(NULL::int);
+ERROR:  Error 01: fn_api_save_g_beta: Function argument _aux_conf must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_g_beta(integer,boolean) line 8 at RAISE
+SELECT id, nfiesta.fn_api_save_g_beta(id)
+FROM nfiesta.t_aux_conf
+ORDER BY id;
+INFO:  not able to compute inversion of matrix: 
+[[0.0, 0.0], [0.0, 401.53417404021786]]
+INFO:  not able to compute inversion of matrix: 
+[[0.0, 0.0], [0.0, 1198.8580210104155]]
+ id | fn_api_save_g_beta 
+----+--------------------
+  1 | 
+  2 | 
+  3 | 
+  4 | 
+  5 | 
+  6 | 
+  7 | 
+  8 | 
+  9 | 
+ 10 | 
+ 11 | 
+ 12 | 
+ 13 | 
+ 14 | 
+ 15 | 
+ 16 | 
+ 17 | 
+ 18 | 
+ 19 | 
+ 20 | 
+ 21 | 
+ 22 | 
+ 23 | 
+ 24 | 
+ 25 | 
+ 26 | 
+ 27 | 
+ 28 | 
+ 29 | 
+ 30 | 
+ 31 | 
+ 32 | 
+ 33 | 
+ 34 | 
+ 35 | 
+ 36 | 
+ 37 | 
+ 38 | 
+ 39 | 
+ 40 | 
+ 41 | 
+ 42 | 
+ 43 | 
+ 44 | 
+ 45 | 
+ 46 | 
+ 47 | 
+ 48 | 
+ 49 | 
+(49 rows)
+
+SELECT id, nfiesta.fn_api_save_g_beta(id, true)
+FROM nfiesta.t_aux_conf
+WHERE id = 1
+ORDER BY id;
+NOTICE:  G Beta for given _aux_conf(1) already exists. Values will be deleted and recalculated.
+ id | fn_api_save_g_beta 
+----+--------------------
+  1 | 
+(1 row)
+
+SELECT id, nfiesta.fn_api_save_g_beta(id, false)
+FROM nfiesta.t_aux_conf
+WHERE id = 1
+ORDER BY id;
+NOTICE:  G Beta for given _aux_conf(1) already exists. Values will be kept.
+ id | fn_api_save_g_beta 
+----+--------------------
+  1 | 
+(1 row)
+
 select aux_conf, count(*), sum(variable) as sum_r, sum(cluster) as sum_c, round(sum(val)::numeric, 10) as sum_val
 from nfiesta.t_g_beta group by aux_conf
 order by aux_conf
