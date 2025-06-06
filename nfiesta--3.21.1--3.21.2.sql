@@ -182,6 +182,7 @@ GROUP BY stratum
 			FROM w_clusters AS t1 
 			INNER JOIN sdesign.t_stratum AS t2 ON t1.stratum = t2.id
 			GROUP BY t1.stratum, t2.stratum
+			ORDER BY t2.stratum
 		) AS t
 ), w_means_sigma AS (
 	SELECT 
