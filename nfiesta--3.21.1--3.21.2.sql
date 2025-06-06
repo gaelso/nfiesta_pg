@@ -115,8 +115,8 @@ WITH w_npanels AS MATERIALIZED (
 	SELECT
 		t1.stratum,
 		t2.cluster,
-		--t1.reference_year_set,
-		--t4.plots_per_cluster,
+		t1.reference_year_set,
+		t1.plots_per_cluster,
 		t2.sampling_weight_ha/t1.n_panels::numeric as sweight,
 		t3.gid AS plot,
 		CASE 
@@ -133,22 +133,22 @@ WITH w_npanels AS MATERIALIZED (
 	LEFT JOIN nfiesta.t_target_data AS t7 ON t7.available_datasets = t6.id AND t7.plot = t3.gid AND t7.is_latest
 ), w_clusters AS MATERIALIZED (
 	SELECT 
-		stratum,
-		cluster,
-		sweight,
+		t1.stratum,
+		t1.cluster,
+		t1.sweight,
 		-- dividing by number of occurences means averaging over reference yearsets (if cluster and panel is included more than once) 
 		-- and in product also by a nominal number of plots per cluster
-		sum(plot_in_cell*ldsity)/(no_of_occurences::numeric * plots_per_cluster) AS ldsity, 
-		max(plot_in_cell) AS cluster_in_cell
+		sum(t1.plot_in_cell*t1.ldsity)/(t2.no_of_occurences::numeric * t2.plots_per_cluster) AS ldsity, 
+		max(t1.plot_in_cell) AS cluster_in_cell
 	FROM 
 		w_plots AS t1
 	INNER JOIN
 		(SELECT stratum, cluster, plots_per_cluster, count(DISTINCT reference_year_set) AS no_of_occurences 
-		FROM w_config_summary
+		FROM w_plots
 		GROUP BY stratum, cluster, plots_per_cluster
 		) AS t2
 	ON t1.stratum = t2.stratum AND t1.cluster = t2.cluster
-	GROUP BY stratum, cluster, sweight, no_of_occurences, plots_per_cluster
+	GROUP BY t1.stratum, t1.cluster, t1.sweight, t2.no_of_occurences, t2.plots_per_cluster
 ), w_1p_data AS MATERIALIZED (
 	SELECT 
 		stratum,
