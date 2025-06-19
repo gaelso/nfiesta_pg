@@ -1,0 +1,67 @@
+--------------------------------------------------------------------------------;
+--	fn_api_get_json_indicator
+--------------------------------------------------------------------------------;
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_indicator(int);
+
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_indicator(_topic_id int default null)
+	RETURNS TABLE(
+		label_cs text,
+		label_en text,
+		description_cs text,
+		description_en text,
+		target_variables_ids int[])
+	AS
+	$function$
+	
+		WITH cte_target_variable_for_topic AS
+		(
+			SELECT DISTINCT 
+				a.target_variable 				AS target_variable_id
+			FROM 
+				nfiesta.cm_tvariable2topic		AS a
+			WHERE (_topic_id IS NULL) OR (a.topic = _topic_id)
+		)
+			
+		,cte_indicator AS 
+		(
+			SELECT
+				a.id										AS id,
+				a.metadata#>>'{cs,indicator,label}'			AS label_cs,
+				a.metadata#>>'{en,indicator,label}'			AS label_en,
+				a.metadata#>>'{cs,indicator,description}'	AS description_cs,
+				a.metadata#>>'{en,indicator,description}'	AS description_en
+			FROM 
+				nfiesta.c_target_variable					AS a
+			WHERE 
+				((_topic_id IS NULL) OR (a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b)))
+		)
+		
+		SELECT 
+			a.label_cs, 
+			a.label_en, 
+			a.description_cs, 
+			a.description_en,
+			array_agg(a.id) AS target_variables_ids
+		FROM 
+			cte_indicator	AS a
+		GROUP BY 
+			a.label_cs, a.label_en, a.description_cs, a.description_en
+		ORDER BY
+			a.label_cs;
+			
+	$function$
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER;
+
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_indicator(int)
+	IS 'Function returns a list of idicators from json metadata file for selected topic.';
+	
+/*
+	-- Všechny indikátory:
+		SELECT * FROM nfiesta.fn_api_get_json_indicator();
+		
+	-- Indikátory pro zvolený tématický okruh:
+		SELECT * FROM nfiesta.fn_api_get_json_indicator(1);
+*/

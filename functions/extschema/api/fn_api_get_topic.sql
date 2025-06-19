@@ -14,6 +14,7 @@
 		is_empty bool)
 	AS 
 	$function$
+	
 		WITH cte AS
 		(
 			SELECT 
@@ -26,11 +27,20 @@
 			FROM
 				nfiesta.c_topic 				AS a
 		)
+		
 		SELECT
-			id, label_cs, label_en, description_cs, description_en, is_empty
+			a.id, 
+			a.label_cs, 
+			a.label_en, 
+			a.description_cs, 
+			a.description_en, 
+			a.is_empty
 		FROM 
-			cte
-		WHERE (_is_empty IS NULL) OR (is_empty = _is_empty);	
+			cte	AS a
+		WHERE 
+			((_is_empty IS NULL) OR (a.is_empty = _is_empty))
+		ORDER BY a.id;
+		
 	$function$
 	LANGUAGE sql
 	IMMUTABLE
