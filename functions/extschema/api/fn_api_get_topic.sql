@@ -15,7 +15,7 @@
 	AS 
 	$function$
 	
-		WITH cte AS
+		WITH cte_topic AS
 		(
 			SELECT 
 				a.id							AS id,
@@ -36,10 +36,11 @@
 			a.description_en, 
 			a.is_empty
 		FROM 
-			cte	AS a
+			cte_topic AS a
 		WHERE 
 			((_is_empty IS NULL) OR (a.is_empty = _is_empty))
-		ORDER BY a.id;
+		ORDER BY 
+			a.id;
 		
 	$function$
 	LANGUAGE sql

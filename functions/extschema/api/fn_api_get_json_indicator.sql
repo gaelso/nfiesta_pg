@@ -42,7 +42,7 @@
 			a.label_en, 
 			a.description_cs, 
 			a.description_en,
-			array_agg(a.id) AS target_variables_ids
+			array_agg(a.id ORDER BY a.id) AS target_variables_ids
 		FROM 
 			cte_indicator	AS a
 		GROUP BY 
@@ -62,6 +62,6 @@
 	-- Všechny indikátory:
 		SELECT * FROM nfiesta.fn_api_get_json_indicator();
 		
-	-- Indikátory pro zvolený tématický okruh:
+	-- Indikátory pro zvolený tématický okruh (lesní zdroje):
 		SELECT * FROM nfiesta.fn_api_get_json_indicator(1);
 */
