@@ -497,14 +497,17 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_wmodels_and_paramtypes(integer[])
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
   -- combination for three cells
 SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(ARRAY[1,2,3]);
- model_id |   model_label    |  model_label_en  | model_description | model_description_en | pram_area_type_id | param_area_type_label | param_area_type_label_en |  param_area_type_description   | param_area_type_description_en | param_area_id | n_cells | cells 
-----------+------------------+------------------+-------------------+----------------------+-------------------+-----------------------+--------------------------+--------------------------------+--------------------------------+---------------+---------+-------
-        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 1 | INSPIRE 50x50 km      | INSPIRE 50x50 km         | INSPIRE grid 50x50 km.         | INSPIRE grid 50x50 km.         |            17 |       2 | {2,2}
-        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum. | Area covering all the stratum. |            30 |       2 | {1,1}
-        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum. | Area covering all the stratum. |            31 |       2 | {2,2}
-        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum. | Area covering all the stratum. |            32 |       2 | {3,3}
-        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum. | Area covering all the stratum. |            50 |       2 | {1,1}
-(5 rows)
+ model_id |   model_label    |  model_label_en  | model_description | model_description_en | pram_area_type_id | param_area_type_label | param_area_type_label_en |    param_area_type_description    |  param_area_type_description_en   | param_area_id | n_cells | cells 
+----------+------------------+------------------+-------------------+----------------------+-------------------+-----------------------+--------------------------+-----------------------------------+-----------------------------------+---------------+---------+-------
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 1 | INSPIRE 50x50 km      | INSPIRE 50x50 km         | INSPIRE grid 50x50 km.            | INSPIRE grid 50x50 km.            |            17 |       1 | {2}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum.    | Area covering all the stratum.    |            30 |       1 | {1}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum.    | Area covering all the stratum.    |            31 |       1 | {2}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum.    | Area covering all the stratum.    |            32 |       1 | {3}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum.    | Area covering all the stratum.    |            46 |       2 | {2,3}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 2 | stratum               | stratum                  | Area covering all the stratum.    | Area covering all the stratum.    |            50 |       1 | {1}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 3 | strata set            | strata set               | Area covering all the strata set. | Area covering all the strata set. |            28 |       1 | {1}
+        1 | forest from OLIL | forest from OLIL | forest from OLIL  | forest from OLIL     |                 3 | strata set            | strata set               | Area covering all the strata set. | Area covering all the strata set. |            29 |       2 | {2,3}
+(8 rows)
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 -- tests for function nfiesta.fn_api_save_aux_config(INT, INT[], INT[])
