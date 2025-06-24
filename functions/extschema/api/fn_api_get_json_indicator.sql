@@ -4,13 +4,18 @@
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_indicator(int);
 
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_indicator(_topic_id int default null)
-	RETURNS TABLE(
-		label_cs text,
-		label_en text,
-		description_cs text,
-		description_en text,
-		target_variables_ids int[])
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_indicator
+	(
+		_topic_id 				int default null
+	)
+	RETURNS TABLE
+	(
+		label_cs 				text,
+		label_en 				text,
+		description_cs 			text,
+		description_en 			text,
+		target_variable_ids 	int[]
+	)
 	AS
 	$function$
 	
@@ -20,7 +25,7 @@
 				a.target_variable 				AS target_variable_id
 			FROM 
 				nfiesta.cm_tvariable2topic		AS a
-			WHERE (_topic_id IS NULL) OR (a.topic = _topic_id)
+			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
 			
 		,cte_indicator AS 
@@ -42,7 +47,7 @@
 			a.label_en, 
 			a.description_cs, 
 			a.description_en,
-			array_agg(a.id ORDER BY a.id) AS target_variables_ids
+			array_agg(a.id ORDER BY a.id) AS target_variable_ids
 		FROM 
 			cte_indicator	AS a
 		GROUP BY 
@@ -58,10 +63,14 @@
 	COMMENT ON FUNCTION nfiesta.fn_api_get_json_indicator(int)
 	IS 'Function returns a list of idicators from json metadata file for selected topic.';
 	
-/*
+	/*
+	
 	-- Všechny indikátory:
+	
 		SELECT * FROM nfiesta.fn_api_get_json_indicator();
 		
 	-- Indikátory pro zvolený tématický okruh (lesní zdroje):
+	
 		SELECT * FROM nfiesta.fn_api_get_json_indicator(1);
-*/
+		
+	*/

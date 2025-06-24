@@ -4,15 +4,20 @@
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_topic(bool);
 	
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_topic(_is_empty bool default null)
-	RETURNS TABLE(
-		id int,
-		label_cs character varying(120),
-		label_en character varying(120),
-		description_cs text,
-		description_en text,
-		is_empty bool)
-	AS 
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_topic
+	(
+		_is_empty 		bool default null
+	)
+	RETURNS TABLE
+	(
+		id 				int,
+		label_cs 		character varying(120),
+		label_en 		character varying(120),
+		description_cs 	text,
+		description_en 	text,
+		is_empty 		bool
+	)
+	AS
 	$function$
 	
 		WITH cte_topic AS
@@ -51,12 +56,17 @@
 	IS 'Function returns a list of topics.';
 	
 	/*
+	
 	-- Všechny tématické okruhy:
+	
 		SELECT * FROM nfiesta.fn_api_get_topic();
 
-	-- Prázdné tématické okruhu:
+	-- Prázdné tématické okruhy:
+	
 		SELECT * FROM nfiesta.fn_api_get_topic(true);
 	
 	-- Tématické okruhy obsahující cílové proměnné:
+	
 		SELECT * FROM nfiesta.fn_api_get_topic(false);
+		
 	*/
