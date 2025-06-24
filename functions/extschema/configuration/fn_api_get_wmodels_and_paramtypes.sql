@@ -55,8 +55,8 @@ WITH w AS (
 		t6.label_en AS param_area_type_label_en,
 		t6.description AS param_area_type_description, 
 		t6.description_en AS param_area_type_description_en,		
-		count(t4.estimation_cell) OVER (PARTITION BY t7.estimation_cell_collection, t5.gid) AS n_cells_in_param_area, 
-		count(t3.estimation_cell) OVER (PARTITION BY t7.estimation_cell_collection, t5.gid) AS n_desired_cells,
+		count(t4.estimation_cell) OVER (PARTITION BY t7.estimation_cell_collection, t5.gid, t2.model, t2.variable) AS n_cells_in_param_area, 
+		count(t3.estimation_cell) OVER (PARTITION BY t7.estimation_cell_collection, t5.gid, t2.model, t2.variable) AS n_desired_cells,
 		t3.estimation_cell input_cell,
 		t5.gid AS param_area_id
 	FROM nfiesta.t_model AS t1 
