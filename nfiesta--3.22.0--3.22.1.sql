@@ -56,7 +56,7 @@ IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
 END IF;
 
 RETURN QUERY EXECUTE '
-WITH w AS (
+WITH w1 AS (
 	SELECT 
 		t1.id AS model_id, 
 		t1.label AS model_label,
@@ -68,16 +68,18 @@ WITH w AS (
 		t6.label_en AS param_area_type_label_en,
 		t6.description AS param_area_type_description, 
 		t6.description_en AS param_area_type_description_en,		
-		count(t4.estimation_cell) OVER (PARTITION BY t7.estimation_cell_collection, t5.gid, t2.model, t2.variable) AS n_cells_in_param_area, 
-		count(t3.estimation_cell) OVER (PARTITION BY t7.estimation_cell_collection, t5.gid, t2.model, t2.variable) AS n_desired_cells,
+		t4.estimation_cell  cell_in_param_area, 
+		t4.estimation_cell desired_cell,
 		t3.estimation_cell input_cell,
-		t5.gid AS param_area_id
+		t5.gid AS param_area_id,
+		count(t3.variable) OVER (PARTITION BY t1.id, t4.estimation_cell, t4.param_area) AS variables_found, 
+		count(t2.variable) OVER (PARTITION BY t1.id, t4.estimation_cell, t4.param_area) AS variables_model
 	FROM nfiesta.t_model AS t1 
 	INNER JOIN 
 		nfiesta.t_model_variables AS t2 
 		ON t1.id = t2.model 
-	INNER JOIN 
-		nfiesta.t_aux_total AS t3 ON t3.variable = t2.variable AND ARRAY[t3.estimation_cell] <@ $1 
+	LEFT JOIN -- all model variables kept but check if all have totals 
+		nfiesta.t_aux_total AS t3 ON t3.variable = t2.variable AND ARRAY[t3.estimation_cell] <@ ARRAY[1,2,3] 
 	RIGHT JOIN -- get all param areas 
 		nfiesta.cm_cell2param_area_mapping AS t4 ON t3.estimation_cell = t4.estimation_cell 
 	INNER JOIN 
@@ -86,6 +88,39 @@ WITH w AS (
 		nfiesta.c_param_area_type AS t6 ON t6.id = t5.param_area_type 
 	INNER JOIN 
 		nfiesta.c_estimation_cell AS t7 ON t4.estimation_cell = t7.id 
+),
+w AS (
+SELECT 
+	model_id, 
+	model_label,
+	model_label_en, 
+	model_description,
+	model_description_en,
+	pram_area_type_id, 
+	param_area_type_label, 
+	param_area_type_label_en,
+	param_area_type_description, 
+	param_area_type_description_en,		
+	input_cell,
+	param_area_id,
+	count(cell_in_param_area) / variables_model::float AS n_cells_in_param_area, 
+	count(desired_cell) / variables_model::float AS n_desired_cells
+FROM w1 WHERE variables_found != 0 AND variables_found = variables_model 
+GROUP BY 
+	model_id, 
+	model_label,
+	model_label_en, 
+	model_description,
+	model_description_en,
+	pram_area_type_id, 
+	param_area_type_label, 
+	param_area_type_label_en,
+	param_area_type_description, 
+	param_area_type_description_en,
+	input_cell,
+	param_area_id,
+	variables_model,
+	variables_found
 )
 SELECT 
 	model_id, 
@@ -101,7 +136,6 @@ SELECT
 	param_area_id,
 	count(n_desired_cells) AS n_cells,
 	array_agg(input_cell) AS cells
-	-- count(n_desired_cells) = array_length($1, 1) AS all_cells_estimable
 FROM w 
 WHERE model_id IS NOT NULL AND pram_area_type_id IS NOT NULL AND w.n_cells_in_param_area = w.n_desired_cells 
 GROUP BY 
@@ -115,7 +149,7 @@ GROUP BY
 	param_area_type_label_en,
 	param_area_type_description, 
 	param_area_type_description_en,
-	param_area_id;'  USING _estimation_cells;
+	param_area_id;' USING _estimation_cells;
 	
 END;
 $function$
