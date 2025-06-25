@@ -2,13 +2,14 @@
 --	fn_api_get_json_unit
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_unit(int,text,text);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_unit(int,text,text,int[]);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_unit
 	(
 		_topic_id 				int default null,
 		_indicator_en 			text default null,
-		_state_or_change_en 	text default null
+		_state_or_change_en 	text default null,
+		_target_variable_ids 	int[] default null
 	)
 	RETURNS TABLE
 	(
@@ -33,11 +34,11 @@
 		,cte_unit AS 
 		(
 			SELECT
-				a.id									AS id,
-				a.metadata#>>'{cs,unit,label}'			AS label_cs,
-				a.metadata#>>'{en,unit,label}'			AS label_en,
-				a.metadata#>>'{cs,unit,description}'	AS description_cs,
-				a.metadata#>>'{en,unit,description}'	AS description_en
+				a.id													AS id,
+				coalesce(a.metadata#>>'{cs,unit,label}','NULL')			AS label_cs,
+				coalesce(a.metadata#>>'{en,unit,label}','NULL')			AS label_en,
+				coalesce(a.metadata#>>'{cs,unit,description}','NULL')	AS description_cs,
+				coalesce(a.metadata#>>'{en,unit,description}','NULL')	AS description_en
 			FROM 
 				nfiesta.c_target_variable						AS a
 			WHERE 
@@ -51,12 +52,15 @@
 			a.label_en, 
 			a.description_cs, 
 			a.description_en,
-			array_agg(a.id ORDER BY a.id) AS target_variable_ids
+			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
 		FROM 
 			cte_unit AS a
 		GROUP BY 
 			a.label_cs, a.label_en, a.description_cs, a.description_en
+		HAVING 
+			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
+			a.label_cs='NULL',
 			a.label_cs;
 
 	$function$
@@ -64,7 +68,7 @@
 	IMMUTABLE
 	SECURITY INVOKER;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_unit(int,text,text)
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_unit(int,text,text,int[])
 	IS 'Function returns a list of units from json metadata file for selected topic, indicator and target variable type.';
 	
 	/*
@@ -76,6 +80,8 @@
 	-- Jednotky pro zvolený tématický okruh (lesní zdroje):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_unit(1);
+		
+		SELECT * FROM nfiesta.fn_api_get_json_unit(1, null, null, array[1,7]);
 	
 	-- Jednotky pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
 	

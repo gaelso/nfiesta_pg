@@ -2,12 +2,13 @@
 --	fn_api_get_json_state_or_change
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_state_or_change(int,text);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_state_or_change(int,text,int[]);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_state_or_change
 	(
 		_topic_id 				int default null,
-		_indicator_en 			text default null
+		_indicator_en 			text default null,
+		_target_variable_ids 	int[] default null
 	)
 	RETURNS TABLE
 	(
@@ -32,11 +33,11 @@
 		,cte_state_or_change AS 
 		(
 			SELECT
-				a.id											AS id,
-				a.metadata#>>'{cs,state or change,label}'		AS label_cs,
-				a.metadata#>>'{en,state or change,label}'		AS label_en,
-				a.metadata#>>'{cs,state or change,description}'	AS description_cs,
-				a.metadata#>>'{en,state or change,description}'	AS description_en
+				a.id																AS id,
+				coalesce(a.metadata#>>'{cs,state or change,label}','NULL')			AS label_cs,
+				coalesce(a.metadata#>>'{en,state or change,label}','NULL')			AS label_en,
+				coalesce(a.metadata#>>'{cs,state or change,description}','NULL')	AS description_cs,
+				coalesce(a.metadata#>>'{en,state or change,description}','NULL')	AS description_en
 			FROM 
 				nfiesta.c_target_variable						AS a
 			WHERE 
@@ -49,12 +50,15 @@
 			a.label_en, 
 			a.description_cs, 
 			a.description_en,
-			array_agg(a.id ORDER BY a.id) AS target_variable_ids
+			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
 		FROM 
 			cte_state_or_change	AS a
 		GROUP BY 
 			a.label_cs, a.label_en, a.description_cs, a.description_en
+		HAVING 
+			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
+			a.label_cs='NULL',
 			a.label_cs;
 			
 	$function$
@@ -62,7 +66,7 @@
 	IMMUTABLE
 	SECURITY INVOKER;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_state_or_change(int,text)
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_state_or_change(int,text,int[])
 	IS 'Function returns a list of target variable types from json metadata file for selected topic and indicator.';
 	
 	/*
@@ -74,9 +78,11 @@
 	-- Typy cílové proměnné pro zvolený tématický okruh (lesní zdroje):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1);
-	
+		
 	-- Typy cílové proměnné pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, 'growing stock');
+	
+		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, null, array[1,8]);
 		
 	*/

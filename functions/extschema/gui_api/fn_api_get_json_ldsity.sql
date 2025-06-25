@@ -2,14 +2,15 @@
 --	fn_api_get_json_ldsity
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity(int,text,text,text);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity(int,text,text,text,int[]);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_ldsity
 	(
 		_topic_id 				int default null,
 		_indicator_en 			text default null,
 		_state_or_change_en 	text default null,
-		_unit_en 				text default null
+		_unit_en 				text default null,
+		_target_variable_ids 	int[] default null
 	)
 	RETURNS TABLE
 	(
@@ -66,11 +67,11 @@
 		,cte_ldsity AS
 		(
 			SELECT 
-				coalesce(cs.id, en.id) 			AS id,				
-				cs.element#>>'{label}'			AS label_cs,
-				en.element#>>'{label}'			AS label_en,
-				cs.element#>>'{description}'	AS description_cs,
-				en.element#>>'{description}'	AS description_en
+				coalesce(cs.id, en.id) 							AS id,				
+				coalesce(cs.element#>>'{label}','NULL')			AS label_cs,
+				coalesce(en.element#>>'{label}','NULL')			AS label_en,
+				coalesce(cs.element#>>'{description}','NULL')	AS description_cs,
+				coalesce(en.element#>>'{description}','NULL')	AS description_en
 			FROM 
 				cte_ldsity_cs 					AS cs
 			FULL JOIN 
@@ -88,7 +89,10 @@
 			cte_ldsity AS a
 		GROUP BY 
 			a.label_cs, a.label_en, a.description_cs, a.description_en
+		HAVING 
+			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
+			a.label_cs='NULL',
 			a.label_cs;
 
 	$function$
@@ -96,7 +100,7 @@
 	IMMUTABLE
 	SECURITY INVOKER;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity(int,text,text,text)
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity(int,text,text,text,int[])
 	IS 'Function returns a list of local density contibutions from json metadata file for selected topic, indicator, target variable type and unit.';
 	
 	/*
@@ -108,6 +112,8 @@
 	-- Příspěvky lokální hustoty pro zvolený tématický okruh (lesní zdroje):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1);
+		
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1, null, null, null, array[1,3,7]);
 	
 	-- Příspěvky lokální hustoty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
 	

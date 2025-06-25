@@ -2,11 +2,12 @@
 --	fn_api_get_json_indicator
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_indicator(int);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_indicator(int, int[]);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_indicator
 	(
-		_topic_id 				int default null
+		_topic_id 				int default null,
+		_target_variable_ids 	int[] default null
 	)
 	RETURNS TABLE
 	(
@@ -31,15 +32,16 @@
 		,cte_indicator AS 
 		(
 			SELECT
-				a.id										AS id,
-				a.metadata#>>'{cs,indicator,label}'			AS label_cs,
-				a.metadata#>>'{en,indicator,label}'			AS label_en,
-				a.metadata#>>'{cs,indicator,description}'	AS description_cs,
-				a.metadata#>>'{en,indicator,description}'	AS description_en
+				a.id														AS id,
+				coalesce(a.metadata#>>'{cs,indicator,label}','NULL')		AS label_cs,
+				coalesce(a.metadata#>>'{en,indicator,label}','NULL')		AS label_en,
+				coalesce(a.metadata#>>'{cs,indicator,description}','NULL')	AS description_cs,
+				coalesce(a.metadata#>>'{en,indicator,description}','NULL')	AS description_en
 			FROM 
 				nfiesta.c_target_variable					AS a
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b)))
+				
 		)
 		
 		SELECT 
@@ -47,20 +49,23 @@
 			a.label_en, 
 			a.description_cs, 
 			a.description_en,
-			array_agg(a.id ORDER BY a.id) AS target_variable_ids
+			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
 		FROM 
 			cte_indicator	AS a
 		GROUP BY 
 			a.label_cs, a.label_en, a.description_cs, a.description_en
+		HAVING 
+			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
+			a.label_cs='NULL',
 			a.label_cs;
-			
+					
 	$function$
 	LANGUAGE sql
 	IMMUTABLE
 	SECURITY INVOKER;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_indicator(int)
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_indicator(int, int[])
 	IS 'Function returns a list of idicators from json metadata file for selected topic.';
 	
 	/*
@@ -72,5 +77,12 @@
 	-- Indikátory pro zvolený tématický okruh (lesní zdroje):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_indicator(1);
+		
+	-- Indikátory pro zvolený tématický okruh (lesní zdroje) (tv-20 je v okruhu 4)
+	-- a skupinu cílových proměnných:
+	
+		SELECT * FROM nfiesta.fn_api_get_json_indicator(null, array[1,2,20]);
+	
+		SELECT * FROM nfiesta.fn_api_get_json_indicator(1, array[1,2,20]); 
 		
 	*/

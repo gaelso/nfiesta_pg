@@ -2,7 +2,7 @@
 --	fn_api_get_json_area_domain
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_area_domain(int,text,text,text,text,text,text);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_area_domain(int,text,text,text,text,text,text,int[]);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_area_domain
 	(
@@ -12,7 +12,8 @@
 		_unit_en 				text default null,
 		_local_density_en 		text default null,
 		_version_en 			text default null,
-		_definition_variant_en	text default null
+		_definition_variant_en	text default null,
+		_target_variable_ids 	int[] default null
 	)
 	RETURNS TABLE
 	(
@@ -69,11 +70,11 @@
 		,cte_area_domain AS
 		(
 			SELECT 
-				coalesce(cs.id, en.id) 					AS id,				
-				cs.element#>>'{area domain,label}'			AS label_cs,
-				en.element#>>'{area domain,label}'			AS label_en,
-				cs.element#>>'{area domain,description}'	AS description_cs,
-				en.element#>>'{area domain,description}'	AS description_en
+				coalesce(cs.id, en.id) 										AS id,				
+				coalesce(cs.element#>>'{area domain,label}','NULL')			AS label_cs,
+				coalesce(en.element#>>'{area domain,label}','NULL')			AS label_en,
+				coalesce(cs.element#>>'{area domain,description}','NULL')	AS description_cs,
+				coalesce(en.element#>>'{area domain,description}','NULL')	AS description_en
 			FROM 
 				cte_ldsity_cs 				AS cs
 			FULL JOIN 
@@ -95,7 +96,10 @@
 			cte_area_domain AS a
 		GROUP BY 
 			a.label_cs, a.label_en, a.description_cs, a.description_en
+		HAVING 
+			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
+			a.label_cs='NULL',
 			a.label_cs;
 
 	$function$
@@ -103,7 +107,7 @@
 	IMMUTABLE
 	SECURITY INVOKER;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_area_domain(int,text,text,text,text,text,text)
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_area_domain(int,text,text,text,text,text,text,int[])
 	IS 	'Function returns a list of area domains from json metadata file for selected topic, indicator, '
 		'target variable type, unit, local density contribution, version and definition variant.';
 	
@@ -116,6 +120,8 @@
 	-- Plošné domény pro zvolený tématický okruh (lesní zdroje):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1);
+		
+		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1,null,null,null,null,null,null,array[2,8]);
 	
 	--  Plošné domény pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
 	

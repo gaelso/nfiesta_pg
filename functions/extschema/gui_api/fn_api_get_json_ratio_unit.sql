@@ -33,11 +33,12 @@
 				b.description_en				AS denominator_description_en,
 				b.target_variable_ids			AS denominator_target_variable_ids
 			FROM 
-				nfiesta.fn_api_get_json_unit() 	AS a,
-				nfiesta.fn_api_get_json_unit() 	AS b
+				nfiesta.fn_api_get_json_unit(null, null, null, array[_target_variable_id])	AS a,
+				nfiesta.fn_api_get_json_unit() 												AS b
 			WHERE
 				_target_variable_id = ANY(a.target_variable_ids)
 		)
+		
 		,cte_ratio_units AS 
 		(
 			SELECT 
@@ -63,6 +64,30 @@
 			FROM 
 				cte_units AS a
 		)
+		
+		,cte_union AS
+		(
+			-- Jednotka pro úhrn
+			SELECT 
+				a.label_cs,
+				a.label_en,
+				a.description_cs,
+				a.description_en,
+				null AS target_variable_ids
+			FROM
+				nfiesta.fn_api_get_json_unit(null, null, null, array[_target_variable_id]) AS a
+			
+			-- Jednotky pro podíl
+			UNION SELECT
+				b.label_cs,
+				b.label_en,
+				b.description_cs,
+				b.description_en,
+				b.target_variable_ids
+			FROM 
+				cte_ratio_units AS b
+		)
+			
 		SELECT
 			a.label_cs,
 			a.label_en,
@@ -70,8 +95,9 @@
 			a.description_en,
 			a.target_variable_ids
 		FROM 
-			cte_ratio_units AS a
-		ORDER BY
+			cte_union AS a
+		ORDER BY 
+			a.label_cs = '%',
 			a.label_cs;
 		
 	$function$
@@ -88,4 +114,12 @@
 	
 		SELECT * FROM nfiesta.fn_api_get_json_ratio_unit(2);
 		
+	-- Čitatel:
+		
+		SELECT * FROM nfiesta.fn_api_get_json_unit(null, null, null, array[2]);
+	
+	-- Jmenovatel:
+		
+		SELECT * FROM nfiesta.fn_api_get_json_unit(null, null, null, array[1]);
+			
 	*/
