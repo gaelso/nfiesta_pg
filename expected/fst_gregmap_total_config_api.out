@@ -462,7 +462,7 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,int
 -- test for a parametrisation area not matching the estimation cell
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,2,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: No parameteristion area matching the combination of estimation cell (_estimation_cell) and paramatrisation area type (_param_area_type) found! The configuration process cannot proceed!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 90 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_gregmap_total_config(integer,integer,integer,integer,integer,boolean,integer,boolean) line 91 at RAISE
 -- test for missing aux configuration - no one has sigma TRUE
 SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,TRUE,3,FALSE);
 ERROR:  fn_api_save_gregmap_total_config: No matching auxiliary configuration found! The configuration process cannot proceed!
