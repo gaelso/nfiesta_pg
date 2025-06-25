@@ -86,7 +86,7 @@ IF _panels IS NULL THEN
 END IF;
 
 -- this part is obsolete, we save also an identical group of panels and reference yearsets to t_aux_conf  
-/*-- construct array of NULLs with the length corresponfing to _panels
+-- construct array of NULLs with the length corresponfing to _panels
 SELECT 
 	array_agg(NULL::int)::int[]
 FROM 
@@ -96,16 +96,16 @@ INTO _null_refyearsets;
 -- determine the panel group having the same set of panel but no reference-year sets, this should be found in the matching records of t_aux_conf 
 SELECT array_agg(id) FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(_panels, _null_refyearsets) INTO _panel_group_aux; -- panel group 6
 
-IF _panel_group_aux IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No auxiliary group of panels matching the chosen group of panels and '
-	'reference-year set combinations (function argument _panel_refyearset_group) found! The configuration process cannot proceed!';
-END IF;
+--IF _panel_group_aux IS NULL THEN
+--	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No auxiliary group of panels matching the chosen group of panels and '
+--	'reference-year set combinations (function argument _panel_refyearset_group) found! The configuration process cannot proceed!';
+--END IF;
 
-IF array_length(_panel_group_aux,1) > 1 THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: More than one auxiliary group of panels matching the chosen group of panels and '
-	'reference-year set combinations (function argument _panel_refyearset_group) found! The configuration process cannot proceed!';
-END IF;
-*/
+--IF array_length(_panel_group_aux,1) > 1 THEN
+--	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: More than one auxiliary group of panels matching the chosen group of panels and '
+--	'reference-year set combinations (function argument _panel_refyearset_group) found! The configuration process cannot proceed!';
+--END IF;
+
 
 -- determine parameterisation areas belonging to the input _param_area_type and containing the cell  
 SELECT 
@@ -138,7 +138,7 @@ WHERE
 	sigma = _sigma AND	
 	model = _working_model AND 
 	-- either a group without refyearsets or with refyearsets is found in t_aux_total, the option witout is kept for unit test compatibility
-	panel_refyearset_group = _panel_refyearset_group  AND param_area = _param_area[1]
+	(panel_refyearset_group = _panel_group_aux[1] OR panel_refyearset_group = _panel_refyearset_group)  AND param_area = _param_area[1]
 INTO _aux_conf;
 
 IF _aux_conf IS NULL THEN
