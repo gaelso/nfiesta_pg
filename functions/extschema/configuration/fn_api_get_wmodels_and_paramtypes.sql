@@ -66,7 +66,7 @@ WITH w1 AS (
 		nfiesta.t_model_variables AS t2 
 		ON t1.id = t2.model 
 	LEFT JOIN -- all model variables kept but check if all have totals 
-		nfiesta.t_aux_total AS t3 ON t3.variable = t2.variable AND ARRAY[t3.estimation_cell] <@ ARRAY[1,2,3] 
+		nfiesta.t_aux_total AS t3 ON t3.variable = t2.variable AND ARRAY[t3.estimation_cell] <@ _estimation_cells 
 	RIGHT JOIN -- get all param areas 
 		nfiesta.cm_cell2param_area_mapping AS t4 ON t3.estimation_cell = t4.estimation_cell 
 	INNER JOIN 
