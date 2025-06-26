@@ -189,7 +189,10 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.20.4--3.21.0.sql \
 	nfiesta--3.21.0--3.21.1.sql \
 	nfiesta--3.21.1--3.21.2.sql \
-	nfiesta--3.21.2--3.22.0.sql
+	nfiesta--3.21.2--3.22.0.sql \
+	nfiesta--3.22.0--3.22.1.sql \
+	nfiesta--3.22.1--3.22.2.sql \
+	nfiesta--3.22.2--3.22.3.sql
 
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
 
