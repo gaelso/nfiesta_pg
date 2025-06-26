@@ -2,14 +2,17 @@
 --	fn_api_get_json_unit
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_unit(int,text,text,int[]);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_unit(int, text, text, int[], bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_unit
 	(
-		_topic_id 				int default null,
-		_indicator_en 			text default null,
-		_state_or_change_en 	text default null,
-		_target_variable_ids 	int[] default null
+		_topic_id 				int 	default null,
+		_indicator_en 			text 	default null,
+		_state_or_change_en 	text 	default null,
+		_target_variable_ids 	int[] 	default null,
+		_etl					bool 	default false,
+		_etl_id 				int[] 	default null,
+		_national_language 		char(2) default 'cs'
 	)
 	RETURNS TABLE
 	(
@@ -19,6 +22,9 @@
 		description_en 			text,
 		target_variable_ids 	int[]
 	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
 	AS
 	$function$
 	
@@ -30,6 +36,26 @@
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
+		
+		,cte_source AS
+		(
+			SELECT 
+				a.id, 
+				a.metadata 
+			FROM 
+				nfiesta.c_target_variable AS a 
+			WHERE 
+				NOT _etl
+			
+			UNION ALL 
+			SELECT 
+				b.id, 
+				b.metadata 
+			FROM 
+				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
+			WHERE 
+				_etl
+		)
 			
 		,cte_unit AS 
 		(
@@ -40,7 +66,7 @@
 				coalesce(a.metadata#>>'{cs,unit,description}','NULL')	AS description_cs,
 				coalesce(a.metadata#>>'{en,unit,description}','NULL')	AS description_en
 			FROM 
-				nfiesta.c_target_variable						AS a
+				cte_source												AS a
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
@@ -63,12 +89,9 @@
 			a.label_cs='NULL',
 			a.label_cs;
 
-	$function$
-	LANGUAGE sql
-	IMMUTABLE
-	SECURITY INVOKER;
+	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_unit(int,text,text,int[])
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_unit(int, text, text, int[], bool, int[], char(2))
 	IS 'Function returns a list of units from json metadata file for selected topic, indicator and target variable type.';
 	
 	/*
@@ -94,5 +117,10 @@
 	-- Jednotky pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (změnová):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_unit(1, 'growing stock', 'change variable');
+		
+	-- Jednotky pro zvolený tématický okruh (lesní zdroje),
+	-- zdroj ETL funkce:
+	
+		SELECT * FROM nfiesta.fn_api_get_json_unit(1, null, null, null, true);
 
 	*/

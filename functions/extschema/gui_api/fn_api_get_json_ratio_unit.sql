@@ -16,6 +16,9 @@
 		description_en 			text,
 		target_variable_ids 	int[]
 	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
 	AS
 	$function$
 	
@@ -77,7 +80,7 @@
 			FROM
 				nfiesta.fn_api_get_json_unit(null, null, null, array[_target_variable_id]) AS a
 			
-			-- Jednotky pro podíl
+			-- Jednotky pro podíl 
 			UNION SELECT
 				b.label_cs,
 				b.label_en,
@@ -100,10 +103,7 @@
 			a.label_cs = '%',
 			a.label_cs;
 		
-	$function$
-	LANGUAGE sql
-	IMMUTABLE
-	SECURITY INVOKER;
+	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ratio_unit(int)
 	IS 'Function returns a list of ratio units from json metadata file for selected target variable.';

@@ -2,19 +2,22 @@
 --	fn_api_get_json_population
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_population(int,text,text,text,text,text,text,text,int[]);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_population
 	(
-		_topic_id 				int default null,
-		_indicator_en 			text default null,
-		_state_or_change_en 	text default null,
-		_unit_en 				text default null,
-		_local_density_en 		text default null,
-		_version_en 			text default null,
-		_definition_variant		text default null,
-		_area_domain_en			text default null,
-		_target_variable_ids 	int[] default null
+		_topic_id 				int 	default null,
+		_indicator_en 			text 	default null,
+		_state_or_change_en 	text 	default null,
+		_unit_en 				text 	default null,
+		_local_density_en 		text 	default null,
+		_version_en 			text 	default null,
+		_definition_variant		text 	default null,
+		_area_domain_en			text 	default null,
+		_target_variable_ids 	int[] 	default null,
+		_etl					bool 	default false,
+		_etl_id 				int[] 	default null,
+		_national_language 		char(2) default 'cs'
 	)
 	RETURNS TABLE
 	(
@@ -24,6 +27,9 @@
 		description_en 			text,
 		target_variable_ids 	int[]
 	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
 	AS
 	$function$
 
@@ -36,6 +42,26 @@
 			WHERE (_topic_id IS NULL) OR (a.topic = _topic_id)
 		)
 		
+		,cte_source AS
+		(
+			SELECT 
+				a.id, 
+				a.metadata 
+			FROM 
+				nfiesta.c_target_variable AS a 
+			WHERE 
+				NOT _etl
+			
+			UNION ALL 
+			SELECT 
+				b.id, 
+				b.metadata 
+			FROM 
+				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
+			WHERE 
+				_etl
+		)
+		
 		,cte_ldsity_cs AS
 		(
 			SELECT 
@@ -43,7 +69,7 @@
 				b.ordinality,
 				b.element
 			FROM 
-				nfiesta.c_target_variable AS a,
+				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
@@ -59,7 +85,7 @@
 				b.ordinality,
 				b.element
 			FROM 
-				nfiesta.c_target_variable AS a,
+				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
@@ -104,62 +130,64 @@
 			a.label_cs='NULL',
 			a.label_cs;
 
-	$function$
-	LANGUAGE sql
-	IMMUTABLE
-	SECURITY INVOKER;
+	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_population(int,text,text,text,text,text,text,text,int[])
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, int[], char(2))
 	IS 	'Function returns a list of populations from json metadata file for selected topic, indicator, '
 		'target variable type, unit, local density contribution, version, definition variant and area domain.';
 	
 	/*
 	
-	-- Všechny plošné domény:
+	-- Všechny populace:
 	
 		SELECT * FROM nfiesta.fn_api_get_json_population();
 		
-	-- Plošné domény pro zvolený tématický okruh (lesní zdroje):
+	-- Populace pro zvolený tématický okruh (lesní zdroje):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_population(1);
 		
 		SELECT * FROM nfiesta.fn_api_get_json_population(1,null,null,null,null,null,null,null,array[1,7]);
 	
-	--  Plošné domény pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
+	--  Populace pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock');
 	
-	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
+	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable');
 		
-	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
+	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
 	--  a jednotku (m3 s k.):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.');
 	
-	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová),
+	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová),
 	--  jednotku (m3 s k.) a příspěvek lokální hustoty (objem dříví):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume');
 		
-	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
+	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume) a verzi (neuvedena):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume', 'unknown');
 	
-	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
+	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume), verzi (neuvedena) 
 	--  a definiční variantu (harmonizovaný objem, včetně vršku, bez větví):
 
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.', 
 			'wood volume', 'unknown', 'harmonised volume, including stem top, without branches');
 		
-	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
+	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume), verzi (neuvedena),
 	--  definiční variantu (harmonizovaný objem, včetně vršku, bez větví) a plošnou doménu ('přístupný a schůdný les')
 
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.', 
 			'wood volume', 'unknown', 'harmonised volume, including stem top, without branches', 'accessible forest');
 	
+	-- Populace pro zvolený tématický okruh (lesní zdroje),
+	-- zdroj ETL funkce:
+	
+		SELECT * FROM nfiesta.fn_api_get_json_population(1, null, null, null, null, null, null, null, null, true);
+		
 	*/

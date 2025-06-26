@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------;
---	fn_api_get_topic
+--	fn_api_get_topic 
 --------------------------------------------------------------------------------;
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_topic(bool, int[]);
@@ -18,6 +18,9 @@
 		description_en 			text,
 		target_variable_ids		int[]
 	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
 	AS
 	$function$
 	 
@@ -66,10 +69,7 @@
 		ORDER BY 
 			a.id;
 		
-	$function$
-	LANGUAGE sql
-	IMMUTABLE
-	SECURITY INVOKER;
+	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_topic(bool, int[])
 	IS 'Function returns a list of topics.';

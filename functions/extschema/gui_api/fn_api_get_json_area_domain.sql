@@ -2,18 +2,21 @@
 --	fn_api_get_json_area_domain
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_area_domain(int,text,text,text,text,text,text,int[]);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_area_domain(int, text, text, text, text, text, text, int[], bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_area_domain
 	(
-		_topic_id 				int default null,
-		_indicator_en 			text default null,
-		_state_or_change_en 	text default null,
-		_unit_en 				text default null,
-		_local_density_en 		text default null,
-		_version_en 			text default null,
-		_definition_variant_en	text default null,
-		_target_variable_ids 	int[] default null
+		_topic_id 				int 	default null,
+		_indicator_en 			text 	default null,
+		_state_or_change_en 	text 	default null,
+		_unit_en 				text 	default null,
+		_local_density_en 		text 	default null,
+		_version_en 			text 	default null,
+		_definition_variant_en	text 	default null,
+		_target_variable_ids 	int[] 	default null,
+		_etl					bool 	default false,
+		_etl_id 				int[] 	default null,
+		_national_language 		char(2) default 'cs'
 	)
 	RETURNS TABLE
 	(
@@ -23,6 +26,9 @@
 		description_en 			text,
 		target_variable_ids 	int[]
 	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
 	AS
 	$function$
 
@@ -35,6 +41,26 @@
 			WHERE (_topic_id IS NULL) OR (a.topic = _topic_id)
 		)
 		
+		,cte_source AS
+		(
+			SELECT 
+				a.id, 
+				a.metadata 
+			FROM 
+				nfiesta.c_target_variable AS a 
+			WHERE 
+				NOT _etl
+			
+			UNION ALL 
+			SELECT 
+				b.id, 
+				b.metadata 
+			FROM 
+				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
+			WHERE 
+				_etl
+		)
+		
 		,cte_ldsity_cs AS
 		(
 			SELECT 
@@ -42,7 +68,7 @@
 				b.ordinality,
 				b.element
 			FROM 
-				nfiesta.c_target_variable AS a,
+				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
@@ -58,7 +84,7 @@
 				b.ordinality,
 				b.element
 			FROM 
-				nfiesta.c_target_variable AS a,
+				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
@@ -102,12 +128,9 @@
 			a.label_cs='NULL',
 			a.label_cs;
 
-	$function$
-	LANGUAGE sql
-	IMMUTABLE
-	SECURITY INVOKER;
-
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_area_domain(int,text,text,text,text,text,text,int[])
+	$function$;
+	
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_area_domain(int, text, text, text, text, text, text, int[], bool, int[], char(2))
 	IS 	'Function returns a list of area domains from json metadata file for selected topic, indicator, '
 		'target variable type, unit, local density contribution, version and definition variant.';
 	
@@ -159,5 +182,10 @@
 
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock', 'state variable', 'm3 o. b.', 
 			'wood volume', 'unknown', 'volume of stem and branches down to 7 cm o. b., national DBH limits');
+			
+	-- Plošné domény pro zvolený tématický okruh (lesní zdroje),
+	-- zdroj ETL funkce:
+	
+		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, null, null, null, null, null, null, null, true);
 	
 	*/

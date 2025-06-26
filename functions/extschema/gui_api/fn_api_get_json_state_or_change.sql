@@ -2,13 +2,16 @@
 --	fn_api_get_json_state_or_change
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_state_or_change(int,text,int[]);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_state_or_change(int, text, int[], bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_state_or_change
 	(
-		_topic_id 				int default null,
-		_indicator_en 			text default null,
-		_target_variable_ids 	int[] default null
+		_topic_id 				int 	default null,
+		_indicator_en 			text 	default null,
+		_target_variable_ids 	int[] 	default null,
+		_etl					bool 	default false,
+		_etl_id 				int[] 	default null,
+		_national_language 		char(2) default 'cs'
 	)
 	RETURNS TABLE
 	(
@@ -18,6 +21,9 @@
 		description_en 			text,
 		target_variable_ids 	int[]
 	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
 	AS
 	$function$
 	
@@ -29,6 +35,26 @@
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
+		
+		,cte_source AS
+		(
+			SELECT 
+				a.id, 
+				a.metadata 
+			FROM 
+				nfiesta.c_target_variable AS a 
+			WHERE 
+				NOT _etl
+			
+			UNION ALL 
+			SELECT 
+				b.id, 
+				b.metadata 
+			FROM 
+				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
+			WHERE 
+				_etl
+		)
 			
 		,cte_state_or_change AS 
 		(
@@ -39,7 +65,7 @@
 				coalesce(a.metadata#>>'{cs,state or change,description}','NULL')	AS description_cs,
 				coalesce(a.metadata#>>'{en,state or change,description}','NULL')	AS description_en
 			FROM 
-				nfiesta.c_target_variable						AS a
+				cte_source															AS a
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}'))
@@ -61,12 +87,9 @@
 			a.label_cs='NULL',
 			a.label_cs;
 			
-	$function$
-	LANGUAGE sql
-	IMMUTABLE
-	SECURITY INVOKER;
+	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_state_or_change(int,text,int[])
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_state_or_change(int, text, int[], bool, int[], char(2))
 	IS 'Function returns a list of target variable types from json metadata file for selected topic and indicator.';
 	
 	/*
@@ -84,5 +107,10 @@
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, 'growing stock');
 	
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, null, array[1,8]);
+		
+	-- Typy cílové proměnné pro zvolený tématický okruh (lesní zdroje),
+	-- zdroj ETL funkce:
+	
+		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, null, null, true);
 		
 	*/

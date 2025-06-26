@@ -1,13 +1,16 @@
 --------------------------------------------------------------------------------;
---	fn_api_get_json_indicator
+--	fn_api_get_json_indicator 
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_indicator(int, int[]);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_indicator(int, int[], bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_indicator
 	(
-		_topic_id 				int default null,
-		_target_variable_ids 	int[] default null
+		_topic_id 				int 	default null,
+		_target_variable_ids 	int[] 	default null,
+		_etl					bool 	default false,
+		_etl_id 				int[] 	default null,
+		_national_language 		char(2) default 'cs'
 	)
 	RETURNS TABLE
 	(
@@ -17,6 +20,9 @@
 		description_en 			text,
 		target_variable_ids 	int[]
 	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
 	AS
 	$function$
 	
@@ -28,7 +34,27 @@
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
+		
+		,cte_source AS
+		(
+			SELECT 
+				a.id, 
+				a.metadata 
+			FROM 
+				nfiesta.c_target_variable AS a 
+			WHERE 
+				NOT _etl
 			
+			UNION ALL 
+			SELECT 
+				b.id, 
+				b.metadata 
+			FROM 
+				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
+			WHERE 
+				_etl
+		)
+		
 		,cte_indicator AS 
 		(
 			SELECT
@@ -38,7 +64,7 @@
 				coalesce(a.metadata#>>'{cs,indicator,description}','NULL')	AS description_cs,
 				coalesce(a.metadata#>>'{en,indicator,description}','NULL')	AS description_en
 			FROM 
-				nfiesta.c_target_variable					AS a
+				cte_source													AS a
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b)))
 				
@@ -60,12 +86,9 @@
 			a.label_cs='NULL',
 			a.label_cs;
 					
-	$function$
-	LANGUAGE sql
-	IMMUTABLE
-	SECURITY INVOKER;
+	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_indicator(int, int[])
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_indicator(int, int[], bool, int[], char(2))
 	IS 'Function returns a list of idicators from json metadata file for selected topic.';
 	
 	/*
@@ -84,5 +107,11 @@
 		SELECT * FROM nfiesta.fn_api_get_json_indicator(null, array[1,2,20]);
 	
 		SELECT * FROM nfiesta.fn_api_get_json_indicator(1, array[1,2,20]); 
+		
+	
+	-- Indikátory pro zvolený tématický okruh (lesní zdroje),
+	-- zdroj ETL funkce:
+	
+		SELECT * FROM nfiesta.fn_api_get_json_indicator(1, null, true);
 		
 	*/

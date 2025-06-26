@@ -2,15 +2,18 @@
 --	fn_api_get_json_ldsity
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity(int,text,text,text,int[]);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity(int, text, text, text, int[], bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_ldsity
 	(
-		_topic_id 				int default null,
-		_indicator_en 			text default null,
-		_state_or_change_en 	text default null,
-		_unit_en 				text default null,
-		_target_variable_ids 	int[] default null
+		_topic_id 				int 	default null,
+		_indicator_en 			text 	default null,
+		_state_or_change_en 	text 	default null,
+		_unit_en 				text 	default null,
+		_target_variable_ids 	int[] 	default null,
+		_etl					bool 	default false,
+		_etl_id 				int[] 	default null,
+		_national_language 		char(2) default 'cs'
 	)
 	RETURNS TABLE
 	(
@@ -20,6 +23,9 @@
 		description_en 			text,
 		target_variable_ids 	int[]
 	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
 	AS
 	$function$
 
@@ -32,6 +38,26 @@
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
 		
+		,cte_source AS
+		(
+			SELECT 
+				a.id, 
+				a.metadata 
+			FROM 
+				nfiesta.c_target_variable AS a 
+			WHERE 
+				NOT _etl
+			
+			UNION ALL 
+			SELECT 
+				b.id, 
+				b.metadata 
+			FROM 
+				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
+			WHERE 
+				_etl
+		)
+		
 		,cte_ldsity_cs AS
 		(
 			SELECT 
@@ -39,7 +65,7 @@
 				b.ordinality,
 				b.element
 			FROM 
-				nfiesta.c_target_variable AS a,
+				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
@@ -55,7 +81,7 @@
 				b.ordinality,
 				b.element
 			FROM 
-				nfiesta.c_target_variable AS a,
+				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
 			WHERE 
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
@@ -95,12 +121,9 @@
 			a.label_cs='NULL',
 			a.label_cs;
 
-	$function$
-	LANGUAGE sql
-	IMMUTABLE
-	SECURITY INVOKER;
+	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity(int,text,text,text,int[])
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity(int, text, text, text, int[], bool, int[], char(2))
 	IS 'Function returns a list of local density contibutions from json metadata file for selected topic, indicator, target variable type and unit.';
 	
 	/*
@@ -127,5 +150,10 @@
 	-- a jednotku (m3 s k.):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1, 'growing stock', 'state variable', 'm3 o. b.');
+		
+	-- Příspěvky lokální hustoty pro zvolený tématický okruh (lesní zdroje),
+	-- zdroj ETL funkce:
+	
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1, null, null, null, null, true);
 	
 	*/
