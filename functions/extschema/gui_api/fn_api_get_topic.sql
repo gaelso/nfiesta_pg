@@ -2,10 +2,11 @@
 --	fn_api_get_topic 
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_topic(bool, int[]);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_topic(int[], bool, int[]);
 	
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_topic
 	(
+		_id 					int[] default null,
 		_is_empty				bool  default null,
 		_target_variable_ids 	int[] default null
 	)
@@ -51,6 +52,8 @@
 				) AS selected_target_variable_ids
 			FROM
 				nfiesta.c_topic 					AS a
+			WHERE
+				(_id IS NULL) OR (a.id = ANY(_id))
 		)
 		
 		SELECT
@@ -71,7 +74,7 @@
 		
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_topic(bool, int[])
+	COMMENT ON FUNCTION nfiesta.fn_api_get_topic(int[], bool, int[])
 	IS 'Function returns a list of topics.';
 	
 	/*
@@ -80,24 +83,29 @@
 	
 		SELECT * FROM nfiesta.fn_api_get_topic();
 		
+		
+	-- Vybrané tématické okruhy:
+	
+		SELECT * FROM nfiesta.fn_api_get_topic(array[1,2,3]);
+		
 	
 	-- Prázdné tématické okruhy:
 	
-		SELECT * FROM nfiesta.fn_api_get_topic(true);
+		SELECT * FROM nfiesta.fn_api_get_topic(null, true);
 	
 	
 	-- Tématické okruhy obsahující nějaké cílové proměnné:
 	
-		SELECT * FROM nfiesta.fn_api_get_topic(false);
+		SELECT * FROM nfiesta.fn_api_get_topic(null, false);
 		
 	
-	-- Prázdné tématické okruhy a tématické okruhy neobsahující vybrané cílové proměnné:
+	-- Prázdné tématické okruhy + tématické okruhy neobsahující vybrané cílové proměnné:
 	
-		SELECT * FROM nfiesta.fn_api_get_topic(true, array[2,7]);
+		SELECT * FROM nfiesta.fn_api_get_topic(null, true, array[2,7]);
 	
 	
 	-- Tématické okruhy obsahující vybrané cílové proměnné:
 	
-		SELECT * FROM nfiesta.fn_api_get_topic(false, array[2,7]);
+		SELECT * FROM nfiesta.fn_api_get_topic(null, false, array[2,7]);
 		
 	*/
