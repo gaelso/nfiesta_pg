@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2023 ÚHÚL
+-- Copyright 2017-2024 ÚHÚL, 2025 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_2p_total_var(integer)
+-- Function: nfiesta.fn_2p_total_var_fix(integer)
 
--- DROP FUNCTION @extschema@.fn_2p_total_var(integer);
+-- DROP FUNCTION nfiesta.fn_2p_total_var_fix(integer);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_2p_total_var(
+CREATE OR REPLACE FUNCTION nfiesta.fn_2p_total_var_fix(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -40,7 +40,7 @@ BEGIN
 -------------------------------------------------------------------------------
 
 	with w_data AS MATERIALIZED (
-		select * from @extschema@.fn_2p_data(' || conf_id || ') where is_target
+		select * from nfiesta.fn_2p_data_fix(' || conf_id || ') where is_target
 	)
 	, w_I AS MATERIALIZED (
 	        SELECT distinct
@@ -219,18 +219,18 @@ BEGIN
 ) 
 , w_data_agg AS MATERIALIZED (
         SELECT
-		stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+		stratum, attribute, nb_sampling_units,
 		array_agg(cluster order by cluster) as cids,
 		array_agg(ldsity_d order by cluster) as ldsitys,
 		array_agg(phi order by cluster) as residuals,
-		array_agg(sweight order by cluster) as sweights
+		array_agg(sweight_ha order by cluster) as sweights
         FROM
             w_data_phi
-        group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
+        group by stratum, attribute, nb_sampling_units order by attribute
 )
 , w_est1p_stratum AS MATERIALIZED (
         SELECT 
-		stratum, attribute, (htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
+		stratum, attribute, (htc_compute_sweight_ha(coalesce(cids, ARRAY[1]), coalesce(ldsitys, ARRAY[0]), coalesce(sweights, ARRAY[1]), nb_sampling_units::int)).* 
         from w_data_agg
 )
 , w_est1p AS MATERIALIZED (
@@ -240,7 +240,7 @@ BEGIN
 )
 , w_est2p_stratum AS MATERIALIZED (
         SELECT 
-		stratum, attribute, (htc_compute(cids, residuals, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
+		stratum, attribute, (htc_compute_sweight_ha(coalesce(cids, ARRAY[1]), coalesce(residuals, ARRAY[0]), coalesce(sweights, ARRAY[1]), nb_sampling_units::int)).*
         from w_data_agg
 )
 , w_est2p AS MATERIALIZED (
@@ -264,7 +264,7 @@ BEGIN
 , w_minssize AS MATERIALIZED (
 	with
 	w_input as materialized (
-		select attribute, stratum, sweight, phi as in_vec from w_data_phi
+		select attribute, stratum, sweight_ha, phi as in_vec from w_data_phi
 	), w_check as (
 		select count(*) != 1 as notpossible from (select stratum from w_input group by stratum) as t
 	), w_sample_mean as (
@@ -315,5 +315,5 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_2p_total_var(integer) IS 'Function computing total and variance using regression estimate. 
+COMMENT ON FUNCTION nfiesta.fn_2p_total_var_fix(integer) IS 'Function computing total and variance using regression estimate. 
 Negative min_ssize has error code meaning, see https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes for comment.';
