@@ -12,6 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+DROP FUNCTION nfiesta.fn_2p_data(integer);
+
 -- <function name="nfiesta.fn_2p_data" schema="nfiesta" src="functions/extschema/nfiesta.fn_2p_data.sql">
 --
 -- Copyright 2017-2024 ÚHÚL, 2025 NLI
