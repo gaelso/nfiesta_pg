@@ -101,10 +101,15 @@ SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,14, ARRAY[14])
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 -- tests of API nfiesta.fn_api_get_panel_refyearset_group4stratum 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- testing invalid inputs
--- passing NULL for _stratum
-SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(NULL);
 
--- testing valid inputs
--- get groups for stratum 2 (id), three groups 14, 19, 21
-SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(2);
+	-- get all panel ref.year set groups:(14,15,16,17,18,19,20,21,22,23,24,25,26)
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null);
+
+	-- get all panel ref.year set groups for stratum 2: (14,19,21)
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, 2);
+
+	-- get simple (with one stratum) panel ref.year set group for stratum 2: (14)
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, 2);
+
+	-- get compound (with more strata) panel ref.year set groups for stratum 2: (19,21)
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, 2);
