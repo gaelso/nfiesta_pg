@@ -12,6 +12,10 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
+--------------------------------------------------------------------------------;
+--	fn_api_get_panel_refyearset_groups4stratum 
+--------------------------------------------------------------------------------;
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
@@ -111,8 +115,7 @@
 	'The function returns list of groups of panel and reference yearset combinations '
 	'for the stratum identifier passed as input of the function.';
 
-/*
-	-- TESTS:
+	/*
 
 	-- All panel reference year set groups:
 
@@ -143,5 +146,5 @@
 
 	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, 42);
 
-*/
+	*/
 -- </function>
