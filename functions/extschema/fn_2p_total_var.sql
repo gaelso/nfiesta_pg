@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta.fn_2p_total_var_fix(integer)
+-- Function: nfiesta.fn_2p_total_var(integer)
 
--- DROP FUNCTION nfiesta.fn_2p_total_var_fix(integer);
+-- DROP FUNCTION nfiesta.fn_2p_total_var(integer);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_2p_total_var_fix(
+CREATE OR REPLACE FUNCTION nfiesta.fn_2p_total_var(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -40,7 +40,7 @@ BEGIN
 -------------------------------------------------------------------------------
 
 	with w_data AS MATERIALIZED (
-		select * from nfiesta.fn_2p_data_fix(' || conf_id || ') where is_target
+		select * from nfiesta.fn_2p_data(' || conf_id || ') where is_target
 	)
 	, w_I AS MATERIALIZED (
 	        SELECT distinct
@@ -315,5 +315,5 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION nfiesta.fn_2p_total_var_fix(integer) IS 'Function computing total and variance using regression estimate. 
+COMMENT ON FUNCTION nfiesta.fn_2p_total_var(integer) IS 'Function computing total and variance using regression estimate. 
 Negative min_ssize has error code meaning, see https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes for comment.';

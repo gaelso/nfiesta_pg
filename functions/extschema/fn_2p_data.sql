@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta.fn_2p_data_fix(integer)
+-- Function: nfiesta.fn_2p_data(integer)
 
--- DROP FUNCTION nfiesta.fn_2p_data_fix(integer);
+-- DROP FUNCTION nfiesta.fn_2p_data(integer);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_2p_data_fix(
+CREATE OR REPLACE FUNCTION nfiesta.fn_2p_data(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -77,7 +77,7 @@ create temporary table w_configuration ON COMMIT DROP AS (
 	group by w_a.estimation_cell, w_a.model, w_a.sigma, w_a.force_synthetic, w_a.param_area, w_a.target_attributes, 
 		w_a.t_total_estimate_conf__id, w_a.t_total_estimate_conf__panel_refyearset_group, w_a.t_aux_conf__id
 	order by id limit 1
-);' using fn_2p_data_fix.conf_id;
+);' using fn_2p_data.conf_id;
 analyze w_configuration;
 
 execute '
@@ -364,7 +364,7 @@ with w_I AS NOT MATERIALIZED (
 		1 as c,
 		coalesce(w_aux_total.aux_total,
 			nfiesta.fn_raise_notice(
-				format(''fn_2p_data_fix.w_t: t_aux_total not found! (conf_id:%s attribute:%s)'',
+				format(''fn_2p_data.w_t: t_aux_total not found! (conf_id:%s attribute:%s)'',
 					w_cell_selection.conf_id,
 					w_aux_ldsity.attribute),
 				''exception''
@@ -550,4 +550,4 @@ $$
   COST 100
   ROWS 100000;
 
-COMMENT ON FUNCTION nfiesta.fn_2p_data_fix(integer) IS 'Function preparing data for regression estimate.';
+COMMENT ON FUNCTION nfiesta.fn_2p_data(integer) IS 'Function preparing data for regression estimate.';
