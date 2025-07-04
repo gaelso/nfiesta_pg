@@ -15,7 +15,7 @@
 --	fn_api_get_json_ldsity_object
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_object(int, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_object(int, text, text, text, int[], bool, bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_ldsity_object
 	(
@@ -24,6 +24,7 @@
 		_state_or_change_en 	text 	default null,
 		_unit_en 				text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -103,7 +104,7 @@
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
 		
-		,cte_ldsity AS
+		,cte_ldsity_join AS
 		(
 			SELECT 
 				coalesce(cs.id, en.id) 									AS id,				
@@ -116,6 +117,37 @@
 			FULL JOIN 
 				cte_ldsity_en 					AS en
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
+		)
+		
+		,cte_ldsity AS
+		(
+			SELECT 
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_ldsity_join 								AS a
+			WHERE
+				NOT _aggregated
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_ldsity_join									AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
 		)
 		
 		SELECT 
@@ -136,7 +168,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_object(int, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_object(int, text, text, text, int[], bool, bool, int[], char(2))
 	IS 'Function returns a list of local density objects from json metadata file for selected topic, indicator, target variable type and unit.';
 	
 	/*
@@ -151,6 +183,10 @@
 		
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(1, null, null, null, array[1,3,7]);
 	
+	-- Agregované objekty lokální hustoty pro zvolený tématický okruh (biodiverzita lesů):
+	
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(4, null, null, null, null, true);
+		
 	-- Objekty lokální hustoty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(1, 'growing stock');

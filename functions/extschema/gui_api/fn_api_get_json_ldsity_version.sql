@@ -15,7 +15,7 @@
 --	fn_api_get_json_ldsity_version
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_version(int, text, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_version(int, text, text, text, text, int[], bool, bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_ldsity_version
 	(
@@ -25,6 +25,7 @@
 		_unit_en 				text 	default null,
 		_local_density_en 		text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -104,7 +105,7 @@
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
 		
-		,cte_version AS
+		,cte_version_join AS
 		(
 			SELECT 
 				coalesce(cs.id, en.id) 									AS id,				
@@ -119,8 +120,39 @@
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
 			WHERE
 				((_local_density_en IS NULL) OR (_local_density_en = en.element#>>'{label}'))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
 		)
 		
+		,cte_version AS
+		(
+			SELECT 
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_version_join 								AS a
+			WHERE
+				NOT _aggregated
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_version_join								AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
+		)
+			
 		SELECT 
 			a.label_cs, 
 			a.label_en, 
@@ -139,7 +171,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_version(int, text, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_version(int, text, text, text, text, int[], bool, bool, int[], char(2))
 	IS 'Function returns a list of local density versions from json metadata file for selected topic, indicator, target variable type, unit and local density contribution.';
 	
 	/*
@@ -153,6 +185,10 @@
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1);
 		
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, null, null, null, null, array[2,7]);
+		
+	-- Agregované verze lokální hustoty pro zvolený tématický okruh (biodiverzita lesů):
+	
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(4, null, null, null, null, null, true);
 		
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
 	

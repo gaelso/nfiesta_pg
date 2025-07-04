@@ -15,7 +15,7 @@
 --	fn_api_get_json_definition_variant
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_definition_variant(int, text, text, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_definition_variant(int, text, text, text, text, text, int[], bool, bool, int[], char(2));
 	
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_definition_variant
 	(
@@ -26,6 +26,7 @@
 		_local_density_en 		text 	default null,
 		_version_en 			text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -105,7 +106,7 @@
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
 		
-		,cte_definition_variant AS
+		,cte_definition_variant_join AS
 		(
 			SELECT 
 				coalesce(cs.id, en.id) 												AS id,				
@@ -121,6 +122,37 @@
 			WHERE
 				((_local_density_en IS NULL) OR (_local_density_en = en.element#>>'{label}')) AND
 				((_version_en IS NULL) OR (_version_en = en.element#>>'{version,label}'))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
+		)
+		
+		,cte_definition_variant AS
+		(
+			SELECT 
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_definition_variant_join 					AS a
+			WHERE
+				NOT _aggregated
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_definition_variant_join						AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
 		)
 		
 		SELECT 
@@ -141,7 +173,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_definition_variant(int, text, text, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_definition_variant(int, text, text, text, text, text, int[], bool, bool, int[], char(2))
 	IS 	'Function returns a list of definition variants from json metadata file for selected topic, indicator, '
 		'target variable type, unit, local density contribution and version.';
 	
@@ -156,6 +188,10 @@
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1);
 	
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1,null,null,null,null,null,array[2,7]);
+		
+	-- Agregované definiční varianty pro zvolený tématický okruh (biodiverzita lesů):
+	
+		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(4,null,null,null,null,null,null,true);
 	
 	--  Definiční varianty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
 	

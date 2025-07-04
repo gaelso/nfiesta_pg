@@ -15,7 +15,7 @@
 --	fn_api_get_json_population
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_population
 	(
@@ -28,6 +28,7 @@
 		_definition_variant		text 	default null,
 		_area_domain_en			text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -107,7 +108,7 @@
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
 		
-		,cte_population AS
+		,cte_population_join AS
 		(
 			SELECT 
 				coalesce(cs.id, en.id) 										AS id,				
@@ -125,6 +126,37 @@
 				((_version_en IS NULL) 			OR (_version_en = en.element#>>'{version,label}')) AND
 				((_definition_variant IS NULL) 	OR (_definition_variant = en.element#>>'{definition variant,label}')) AND
 				((_area_domain_en IS NULL) 		OR (_area_domain_en = en.element#>>'{area domain,label}'))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
+		)
+		
+		,cte_population AS
+		(
+			SELECT 
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_population_join 							AS a
+			WHERE
+				NOT _aggregated
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_population_join							AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
 		)
 		
 		SELECT 
@@ -145,7 +177,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, bool, int[], char(2))
 	IS 	'Function returns a list of populations from json metadata file for selected topic, indicator, '
 		'target variable type, unit, local density contribution, version, definition variant and area domain.';
 	
@@ -161,6 +193,10 @@
 		
 		SELECT * FROM nfiesta.fn_api_get_json_population(1,null,null,null,null,null,null,null,array[1,7]);
 	
+	-- Agregované populace pro zvolený tématický okruh (biodiverzita lesů):
+	
+		SELECT * FROM nfiesta.fn_api_get_json_population(4,null,null,null,null,null,null,null,null,true);
+
 	--  Populace pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
 	
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock');
