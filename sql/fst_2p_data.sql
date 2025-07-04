@@ -19,14 +19,14 @@ with w_data as (
 )
 , w_agg as (
 	select	estimate_conf, stratum, attribute,
-		nb_sampling_units, sweight_strata_sum, round(lambda_d_plus::numeric, 10) as buffered_area_ha,
+		nb_sampling_units, 
 		sum(cluster) as cids_sum,
 		sum(ldsity_d) as sum__ldsity_d, sum(ldsity_d_plus) as sum__ldsity_d_plus,
 		round(sum(ldsity_res_d)::numeric, 5) as sum__ldsity_res_d, round(sum(ldsity_res_d_plus)::numeric, 5) as sum__ldsity_res_d_plus,
-		sum(sweight) as sweights_sum,
-		round(sum(sweight_strata_sum / (lambda_d_plus * sweight))::numeric, 10) as pix_sum
+		sum(sweight_ha) as sweight_ha_sum,
+		round(sum(pix)::numeric, 10) as pix_sum
 	from w_data
-	group by estimate_conf, stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
+	group by estimate_conf, stratum, attribute, nb_sampling_units
 	order by estimate_conf, stratum, attribute
 )
 select
@@ -35,9 +35,9 @@ select
 	c_area_domain_category.label as area_domain_category_label, c_sub_population_category.label as sub_population_category_label,
 	c_auxiliary_variable_category.label as auxiliary_variable_category_label,
 	param_area_code, model_description, force_synthetic,
-	nb_sampling_units, sweight_strata_sum, buffered_area_ha, cids_sum,
+	nb_sampling_units, cids_sum,
 	sum__ldsity_d, sum__ldsity_d_plus, sum__ldsity_res_d, sum__ldsity_res_d_plus,
-	sweights_sum, pix_sum
+	sweight_ha_sum, pix_sum
 from w_agg
 inner join nfiesta.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
 inner join sdesign.t_stratum on (w_agg.stratum = t_stratum.id)
