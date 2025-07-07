@@ -15,9 +15,9 @@
 --	fn_api_get_json_ratio_unit
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ratio_unit(int);
+	DROP FUNCTION IF EXISTS @extschema@.fn_api_get_json_ratio_unit(int);
 
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_ratio_unit
+	CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_json_ratio_unit
 	(
 		_target_variable_id int
 	)
@@ -49,8 +49,8 @@
 				b.description_en				AS denominator_description_en,
 				b.target_variable_ids			AS denominator_target_variable_ids
 			FROM
-				nfiesta.fn_api_get_json_unit(null, null, null, array[_target_variable_id])	AS a,
-				nfiesta.fn_api_get_json_unit() 												AS b
+				@extschema@.fn_api_get_json_unit(null, null, null, array[_target_variable_id])	AS a,
+				@extschema@.fn_api_get_json_unit() 												AS b
 			WHERE
 				_target_variable_id = ANY(a.target_variable_ids)
 		)
@@ -91,7 +91,7 @@
 				a.description_en,
 				null AS target_variable_ids
 			FROM
-				nfiesta.fn_api_get_json_unit(null, null, null, array[_target_variable_id]) AS a
+				@extschema@.fn_api_get_json_unit(null, null, null, array[_target_variable_id]) AS a
 
 			-- Jednotky pro podíl
 			UNION SELECT
@@ -118,7 +118,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ratio_unit(int)
+	COMMENT ON FUNCTION @extschema@.fn_api_get_json_ratio_unit(int)
 	IS 'Function returns a list of ratio units from json metadata file for selected target variable.';
 
 	/*

@@ -15,9 +15,9 @@
 --	fn_api_get_json_unit
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_unit(int, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS @extschema@.fn_api_get_json_unit(int, text, text, int[], bool, int[], char(2));
 
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_unit
+	CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_json_unit
 	(
 		_topic_id 				int 	default null,
 		_indicator_en 			text 	default null,
@@ -46,7 +46,7 @@
 			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
 			FROM
-				nfiesta.cm_tvariable2topic		AS a
+				@extschema@.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
 
@@ -56,7 +56,7 @@
 				a.id,
 				a.metadata
 			FROM
-				nfiesta.c_target_variable AS a
+				@extschema@.c_target_variable AS a
 			WHERE
 				NOT _etl
 
@@ -65,7 +65,7 @@
 				b.id,
 				b.metadata
 			FROM
-				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
+				@extschema@.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
 			WHERE
 				_etl
 		)
@@ -104,7 +104,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_unit(int, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION @extschema@.fn_api_get_json_unit(int, text, text, int[], bool, int[], char(2))
 	IS 'Function returns a list of units from json metadata file for selected topic, indicator and target variable type.';
 
 	/*

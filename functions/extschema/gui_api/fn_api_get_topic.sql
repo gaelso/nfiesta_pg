@@ -15,9 +15,9 @@
 --	fn_api_get_topic
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_topic(int[], bool, int[]);
+	DROP FUNCTION IF EXISTS @extschema@.fn_api_get_topic(int[], bool, int[]);
 
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_topic
+	CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_topic
 	(
 		_id 					int[] default null,
 		_is_empty				bool  default null,
@@ -50,7 +50,7 @@
 					SELECT
 						array_agg(DISTINCT b.target_variable ORDER BY b.target_variable)
 					FROM
-						nfiesta.cm_tvariable2topic	AS b
+						@extschema@.cm_tvariable2topic	AS b
 				 	WHERE
 				 		(a.id = b.topic)
 				) AS target_variable_ids,
@@ -58,13 +58,13 @@
 					SELECT
 						array_agg(DISTINCT b.target_variable ORDER BY b.target_variable)
 					FROM
-						nfiesta.cm_tvariable2topic	AS b
+						@extschema@.cm_tvariable2topic	AS b
 				 	WHERE
 				 		(a.id = b.topic) AND
 				        ((_target_variable_ids IS NULL) OR (b.target_variable = ANY(_target_variable_ids)))
 				) AS selected_target_variable_ids
 			FROM
-				nfiesta.c_topic 					AS a
+				@extschema@.c_topic 					AS a
 			WHERE
 				(_id IS NULL) OR (a.id = ANY(_id))
 		)
@@ -87,7 +87,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_topic(int[], bool, int[])
+	COMMENT ON FUNCTION @extschema@.fn_api_get_topic(int[], bool, int[])
 	IS 'Function returns a list of topics.';
 
 	/*

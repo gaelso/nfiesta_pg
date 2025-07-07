@@ -15,9 +15,9 @@
 --	fn_api_get_json_population
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, bool, int[], char(2));
+	DROP FUNCTION IF EXISTS @extschema@.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, bool, int[], char(2));
 
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_population
+	CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_json_population
 	(
 		_topic_id 				int 	default null,
 		_indicator_en 			text 	default null,
@@ -52,7 +52,7 @@
 			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
 			FROM
-				nfiesta.cm_tvariable2topic		AS a
+				@extschema@.cm_tvariable2topic		AS a
 			WHERE (_topic_id IS NULL) OR (a.topic = _topic_id)
 		)
 
@@ -62,7 +62,7 @@
 				a.id,
 				a.metadata
 			FROM
-				nfiesta.c_target_variable AS a
+				@extschema@.c_target_variable AS a
 			WHERE
 				NOT _etl
 
@@ -71,7 +71,7 @@
 				b.id,
 				b.metadata
 			FROM
-				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
+				@extschema@.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
 			WHERE
 				_etl
 		)
@@ -186,7 +186,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, bool, int[], char(2))
+	COMMENT ON FUNCTION @extschema@.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, bool, int[], char(2))
 	IS 	'Function returns a list of populations from json metadata file for selected topic, indicator, '
 		'target variable type, unit, local density contribution, version, definition variant and area domain.';
 
