@@ -34,7 +34,7 @@
 	SECURITY INVOKER
 	AS
 	$function$
-	
+
 		WITH cte_units AS
 		(
 			SELECT
@@ -48,43 +48,43 @@
 				b.description_cs 				AS denominator_description_cs,
 				b.description_en				AS denominator_description_en,
 				b.target_variable_ids			AS denominator_target_variable_ids
-			FROM 
+			FROM
 				nfiesta.fn_api_get_json_unit(null, null, null, array[_target_variable_id])	AS a,
 				nfiesta.fn_api_get_json_unit() 												AS b
 			WHERE
 				_target_variable_id = ANY(a.target_variable_ids)
 		)
-		
-		,cte_ratio_units AS 
+
+		,cte_ratio_units AS
 		(
-			SELECT 
-			
+			SELECT
+
 				CASE WHEN(a.numerator_label_cs = a.denominator_label_cs) THEN '%'
 				ELSE concat(a.numerator_label_cs, '/', a.denominator_label_cs)
 				END AS label_cs,
-				
+
 				CASE WHEN(a.numerator_label_en = a.denominator_label_en) THEN '%'
 				ELSE concat(a.numerator_label_en, '/', a.denominator_label_en)
 				END AS label_en,
-				
+
 				CASE WHEN(a.numerator_description_cs = a.denominator_description_cs) THEN 'Procento.'
 				ELSE concat(a.numerator_description_cs, '/', a.denominator_description_cs)
 				END AS description_cs,
-				
+
 				CASE WHEN(a.numerator_description_en = a.denominator_description_en) THEN 'Percent.'
 				ELSE concat(a.numerator_description_en, '/', a.denominator_description_en)
 				END AS description_en,
-				
+
 				a.denominator_target_variable_ids AS target_variable_ids
-			
-			FROM 
+
+			FROM
 				cte_units AS a
 		)
-		
+
 		,cte_union AS
 		(
 			-- Jednotka pro úhrn
-			SELECT 
+			SELECT
 				a.label_cs,
 				a.label_en,
 				a.description_cs,
@@ -92,47 +92,47 @@
 				null AS target_variable_ids
 			FROM
 				nfiesta.fn_api_get_json_unit(null, null, null, array[_target_variable_id]) AS a
-			
-			-- Jednotky pro podíl 
+
+			-- Jednotky pro podíl
 			UNION SELECT
 				b.label_cs,
 				b.label_en,
 				b.description_cs,
 				b.description_en,
 				b.target_variable_ids
-			FROM 
+			FROM
 				cte_ratio_units AS b
 		)
-			
+
 		SELECT
 			a.label_cs,
 			a.label_en,
 			a.description_cs,
 			a.description_en,
 			a.target_variable_ids
-		FROM 
+		FROM
 			cte_union AS a
-		ORDER BY 
+		ORDER BY
 			a.label_cs = '%',
 			a.label_cs;
-		
+
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ratio_unit(int)
 	IS 'Function returns a list of ratio units from json metadata file for selected target variable.';
-	
+
 	/*
-	
+
 	-- Podílové jednotky pro cílovou proměnnou zásoba dříví:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ratio_unit(2);
-		
+
 	-- Čitatel:
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(null, null, null, array[2]);
-	
+
 	-- Jmenovatel:
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(null, null, null, array[1]);
-			
+
 	*/

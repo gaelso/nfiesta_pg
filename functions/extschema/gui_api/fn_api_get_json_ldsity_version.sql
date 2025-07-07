@@ -46,88 +46,87 @@
 
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-		
+
 		,cte_ldsity_cs AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
+
 		,cte_ldsity_en AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
+
 		,cte_version_join AS
 		(
-			SELECT 
-				coalesce(cs.id, en.id) 									AS id,				
+			SELECT
+				coalesce(cs.id, en.id) 									AS id,
 				coalesce(cs.element#>>'{version,label}','NULL')			AS label_cs,
 				coalesce(en.element#>>'{version,label}','NULL')			AS label_en,
 				coalesce(cs.element#>>'{version,description}','NULL')	AS description_cs,
-				coalesce(en.element#>>'{version,description}','NULL')	AS description_en
-			FROM 
+				coalesce(en.element#>>'{version,description}','NULL')	AS description_en,
+				coalesce(en.element#>>'{label}')						AS ldsity_label_en
+			FROM
 				cte_ldsity_cs 				AS cs
-			FULL JOIN 
+			FULL JOIN
 				cte_ldsity_en 				AS en
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
-			WHERE
-				((_local_density_en IS NULL) OR (_local_density_en = en.element#>>'{label}'))
 			ORDER BY
 				coalesce(cs.id, en.id),
 				coalesce(cs.ordinality, en.ordinality)
 		)
-		
+
 		,cte_version AS
 		(
-			SELECT 
+			SELECT
 				a.id											AS id,
 				a.label_cs										AS label_cs,
 				a.label_en										AS label_en,
@@ -137,6 +136,8 @@
 				cte_version_join 								AS a
 			WHERE
 				NOT _aggregated
+			AND
+				((_local_density_en IS NULL) OR (_local_density_en = a.ldsity_label_en))
 
 			UNION ALL
 			SELECT
@@ -151,19 +152,21 @@
 				_aggregated
 			GROUP BY
 				b.id
+			HAVING
+				((_local_density_en IS NULL) OR (_local_density_en = string_agg(b.ldsity_label_en, '+')))
 		)
-			
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_version AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
@@ -173,44 +176,46 @@
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_version(int, text, text, text, text, int[], bool, bool, int[], char(2))
 	IS 'Function returns a list of local density versions from json metadata file for selected topic, indicator, target variable type, unit and local density contribution.';
-	
+
 	/*
-	
+
 	-- Všechny verze lokální hustoty:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version();
-		
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1);
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, null, null, null, null, array[2,7]);
-		
-	-- Agregované verze lokální hustoty pro zvolený tématický okruh (biodiverzita lesů):
-	
-		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(4, null, null, null, null, null, true);
-		
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, 'growing stock');
-	
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, 'growing stock', 'state variable');
-		
-	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
+
+	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	-- a jednotku (m3 s k.):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, 'growing stock', 'state variable', 'm3 o. b.');
-	
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová),
 	-- jednotku (m3 s k.) a příspěvek lokální hustoty (objem dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume');
-		
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, null, null, null, null, null, true);
+
+	-- Agregované verze lokální hustoty pro zvolený tématický okruh (biodiverzita lesů):
+
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(4, null, null, null, null, null, true);
+
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(4, null, null, null, 'dry weight+dry weight', null, true);
 
 	*/

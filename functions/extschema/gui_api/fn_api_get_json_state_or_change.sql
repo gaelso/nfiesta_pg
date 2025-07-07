@@ -39,37 +39,37 @@
 	SECURITY INVOKER
 	AS
 	$function$
-	
+
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-			
-		,cte_state_or_change AS 
+
+		,cte_state_or_change AS
 		(
 			SELECT
 				a.id																AS id,
@@ -77,53 +77,53 @@
 				coalesce(a.metadata#>>'{en,state or change,label}','NULL')			AS label_en,
 				coalesce(a.metadata#>>'{cs,state or change,description}','NULL')	AS description_cs,
 				coalesce(a.metadata#>>'{en,state or change,description}','NULL')	AS description_en
-			FROM 
+			FROM
 				cte_source															AS a
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}'))
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_state_or_change	AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
 			a.label_cs;
-			
+
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_json_state_or_change(int, text, int[], bool, int[], char(2))
 	IS 'Function returns a list of target variable types from json metadata file for selected topic and indicator.';
-	
+
 	/*
-	
+
 	-- Všechny typy cílové proměnné:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change();
-		
+
 	-- Typy cílové proměnné pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1);
-		
+
 	-- Typy cílové proměnné pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, 'growing stock');
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, null, array[1,8]);
-		
+
 	-- Typy cílové proměnné pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, null, null, true);
-		
+
 	*/

@@ -13,11 +13,11 @@
 --
 
 --------------------------------------------------------------------------------;
---	fn_api_get_topic 
+--	fn_api_get_topic
 --------------------------------------------------------------------------------;
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_topic(int[], bool, int[]);
-	
+
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_topic
 	(
 		_id 					int[] default null,
@@ -38,29 +38,29 @@
 	SECURITY INVOKER
 	AS
 	$function$
-	 
+
 		WITH cte_topic AS
 		(
-			SELECT 
+			SELECT
 				a.id								AS id,
 				a.label     						AS label_cs,
 				a.label_en							AS label_en,
-				a.description						AS description_cs,	
+				a.description						AS description_cs,
 				a.description_en 					AS description_en,
 				(
-					SELECT 
-						array_agg(DISTINCT b.target_variable ORDER BY b.target_variable) 
-					FROM 
-						nfiesta.cm_tvariable2topic	AS b 
-				 	WHERE 
+					SELECT
+						array_agg(DISTINCT b.target_variable ORDER BY b.target_variable)
+					FROM
+						nfiesta.cm_tvariable2topic	AS b
+				 	WHERE
 				 		(a.id = b.topic)
 				) AS target_variable_ids,
 				(
-					SELECT 
-						array_agg(DISTINCT b.target_variable ORDER BY b.target_variable) 
-					FROM 
-						nfiesta.cm_tvariable2topic	AS b 
-				 	WHERE 
+					SELECT
+						array_agg(DISTINCT b.target_variable ORDER BY b.target_variable)
+					FROM
+						nfiesta.cm_tvariable2topic	AS b
+				 	WHERE
 				 		(a.id = b.topic) AND
 				        ((_target_variable_ids IS NULL) OR (b.target_variable = ANY(_target_variable_ids)))
 				) AS selected_target_variable_ids
@@ -69,59 +69,59 @@
 			WHERE
 				(_id IS NULL) OR (a.id = ANY(_id))
 		)
-		
+
 		SELECT
-			a.id, 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
-			a.description_en, 
+			a.id,
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
+			a.description_en,
 			a.target_variable_ids
-		FROM 
+		FROM
 			cte_topic AS a
-		WHERE 
-			(_is_empty IS NULL) OR 
+		WHERE
+			(_is_empty IS NULL) OR
 			((_is_empty) AND (a.selected_target_variable_ids IS NULL)) OR
 			((NOT _is_empty) AND (a.selected_target_variable_ids IS NOT NULL))
-		ORDER BY 
+		ORDER BY
 			a.id;
-		
+
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_topic(int[], bool, int[])
 	IS 'Function returns a list of topics.';
-	
+
 	/*
-	
+
 	-- Všechny tématické okruhy:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_topic();
-		
-		
+
+
 	-- Vybrané tématické okruhy:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_topic(array[1,2,3]);
-		
-	
+
+
 	-- Prázdné tématické okruhy:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_topic(null, true);
-	
-	
+
+
 	-- Tématické okruhy obsahující nějaké cílové proměnné:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_topic(null, false);
-		
-	
+
+
 	-- Prázdné tématické okruhy + tématické okruhy neobsahující vybrané cílové proměnné:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_topic(null, true, array[2,7]);
-	
-	
+
+
 	-- Tématické okruhy obsahující vybrané cílové proměnné:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_topic(null, false, array[2,7]);
-		
+
 	*/
 -- </function>
 
@@ -140,7 +140,7 @@
 --
 
 --------------------------------------------------------------------------------;
---	fn_api_get_json_indicator 
+--	fn_api_get_json_indicator
 --------------------------------------------------------------------------------;
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_indicator(int, int[], bool, int[], char(2));
@@ -166,37 +166,37 @@
 	SECURITY INVOKER
 	AS
 	$function$
-	
+
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-		
-		,cte_indicator AS 
+
+		,cte_indicator AS
 		(
 			SELECT
 				a.id														AS id,
@@ -204,57 +204,57 @@
 				coalesce(a.metadata#>>'{en,indicator,label}','NULL')		AS label_en,
 				coalesce(a.metadata#>>'{cs,indicator,description}','NULL')	AS description_cs,
 				coalesce(a.metadata#>>'{en,indicator,description}','NULL')	AS description_en
-			FROM 
+			FROM
 				cte_source													AS a
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b)))
-				
+
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_indicator	AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
 			a.label_cs;
-					
+
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_json_indicator(int, int[], bool, int[], char(2))
 	IS 'Function returns a list of idicators from json metadata file for selected topic.';
-	
+
 	/*
-	
+
 	-- Všechny indikátory:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_indicator();
-		
+
 	-- Indikátory pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_indicator(1);
-		
+
 	-- Indikátory pro zvolený tématický okruh (lesní zdroje) (tv-20 je v okruhu 4)
 	-- a skupinu cílových proměnných:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_indicator(null, array[1,2,20]);
-	
-		SELECT * FROM nfiesta.fn_api_get_json_indicator(1, array[1,2,20]); 
-		
-	
+
+		SELECT * FROM nfiesta.fn_api_get_json_indicator(1, array[1,2,20]);
+
+
 	-- Indikátory pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_indicator(1, null, true);
-		
+
 	*/
 -- </function>
 
@@ -300,37 +300,37 @@
 	SECURITY INVOKER
 	AS
 	$function$
-	
+
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-			
-		,cte_state_or_change AS 
+
+		,cte_state_or_change AS
 		(
 			SELECT
 				a.id																AS id,
@@ -338,55 +338,55 @@
 				coalesce(a.metadata#>>'{en,state or change,label}','NULL')			AS label_en,
 				coalesce(a.metadata#>>'{cs,state or change,description}','NULL')	AS description_cs,
 				coalesce(a.metadata#>>'{en,state or change,description}','NULL')	AS description_en
-			FROM 
+			FROM
 				cte_source															AS a
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}'))
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_state_or_change	AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
 			a.label_cs;
-			
+
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_json_state_or_change(int, text, int[], bool, int[], char(2))
 	IS 'Function returns a list of target variable types from json metadata file for selected topic and indicator.';
-	
+
 	/*
-	
+
 	-- Všechny typy cílové proměnné:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change();
-		
+
 	-- Typy cílové proměnné pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1);
-		
+
 	-- Typy cílové proměnné pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, 'growing stock');
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, null, array[1,8]);
-		
+
 	-- Typy cílové proměnné pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_state_or_change(1, null, null, true);
-		
+
 	*/
 -- </function>
 
@@ -433,37 +433,37 @@
 	SECURITY INVOKER
 	AS
 	$function$
-	
+
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-			
-		,cte_unit AS 
+
+		,cte_unit AS
 		(
 			SELECT
 				a.id													AS id,
@@ -471,25 +471,25 @@
 				coalesce(a.metadata#>>'{en,unit,label}','NULL')			AS label_en,
 				coalesce(a.metadata#>>'{cs,unit,description}','NULL')	AS description_cs,
 				coalesce(a.metadata#>>'{en,unit,description}','NULL')	AS description_en
-			FROM 
+			FROM
 				cte_source												AS a
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}'))
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_unit AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
@@ -499,34 +499,34 @@
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_json_unit(int, text, text, int[], bool, int[], char(2))
 	IS 'Function returns a list of units from json metadata file for selected topic, indicator and target variable type.';
-	
+
 	/*
-	
+
 	-- Všechny jednotky:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit();
-		
+
 	-- Jednotky pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(1);
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(1, null, null, array[1,7]);
-	
+
 	-- Jednotky pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(1, 'growing stock');
-	
+
 	-- Jednotky pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(1, 'growing stock', 'state variable');
-	
+
 	-- Jednotky pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (změnová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(1, 'growing stock', 'change variable');
-		
+
 	-- Jednotky pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(1, null, null, null, true);
 
 	*/
@@ -569,7 +569,7 @@
 	SECURITY INVOKER
 	AS
 	$function$
-	
+
 		WITH cte_units AS
 		(
 			SELECT
@@ -583,43 +583,43 @@
 				b.description_cs 				AS denominator_description_cs,
 				b.description_en				AS denominator_description_en,
 				b.target_variable_ids			AS denominator_target_variable_ids
-			FROM 
+			FROM
 				nfiesta.fn_api_get_json_unit(null, null, null, array[_target_variable_id])	AS a,
 				nfiesta.fn_api_get_json_unit() 												AS b
 			WHERE
 				_target_variable_id = ANY(a.target_variable_ids)
 		)
-		
-		,cte_ratio_units AS 
+
+		,cte_ratio_units AS
 		(
-			SELECT 
-			
+			SELECT
+
 				CASE WHEN(a.numerator_label_cs = a.denominator_label_cs) THEN '%'
 				ELSE concat(a.numerator_label_cs, '/', a.denominator_label_cs)
 				END AS label_cs,
-				
+
 				CASE WHEN(a.numerator_label_en = a.denominator_label_en) THEN '%'
 				ELSE concat(a.numerator_label_en, '/', a.denominator_label_en)
 				END AS label_en,
-				
+
 				CASE WHEN(a.numerator_description_cs = a.denominator_description_cs) THEN 'Procento.'
 				ELSE concat(a.numerator_description_cs, '/', a.denominator_description_cs)
 				END AS description_cs,
-				
+
 				CASE WHEN(a.numerator_description_en = a.denominator_description_en) THEN 'Percent.'
 				ELSE concat(a.numerator_description_en, '/', a.denominator_description_en)
 				END AS description_en,
-				
+
 				a.denominator_target_variable_ids AS target_variable_ids
-			
-			FROM 
+
+			FROM
 				cte_units AS a
 		)
-		
+
 		,cte_union AS
 		(
 			-- Jednotka pro úhrn
-			SELECT 
+			SELECT
 				a.label_cs,
 				a.label_en,
 				a.description_cs,
@@ -627,49 +627,49 @@
 				null AS target_variable_ids
 			FROM
 				nfiesta.fn_api_get_json_unit(null, null, null, array[_target_variable_id]) AS a
-			
-			-- Jednotky pro podíl 
+
+			-- Jednotky pro podíl
 			UNION SELECT
 				b.label_cs,
 				b.label_en,
 				b.description_cs,
 				b.description_en,
 				b.target_variable_ids
-			FROM 
+			FROM
 				cte_ratio_units AS b
 		)
-			
+
 		SELECT
 			a.label_cs,
 			a.label_en,
 			a.description_cs,
 			a.description_en,
 			a.target_variable_ids
-		FROM 
+		FROM
 			cte_union AS a
-		ORDER BY 
+		ORDER BY
 			a.label_cs = '%',
 			a.label_cs;
-		
+
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ratio_unit(int)
 	IS 'Function returns a list of ratio units from json metadata file for selected target variable.';
-	
+
 	/*
-	
+
 	-- Podílové jednotky pro cílovou proměnnou zásoba dříví:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ratio_unit(2);
-		
+
 	-- Čitatel:
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(null, null, null, array[2]);
-	
+
 	-- Jmenovatel:
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_unit(null, null, null, array[1]);
-			
+
 	*/
 -- </function>
 
@@ -691,7 +691,7 @@
 --	fn_api_get_json_ldsity_object_category
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_object_category(int, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_object_category(int, text, text, text, int[], bool, bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_ldsity_object_category
 	(
@@ -700,6 +700,7 @@
 		_state_or_change_en 	text 	default null,
 		_unit_en 				text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -720,91 +721,122 @@
 
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-		
+
 		,cte_ldsity_cs AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
+
 		,cte_ldsity_en AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
-		,cte_ldsity AS
+
+		,cte_ldsity_join AS
 		(
-			SELECT 
-				coalesce(cs.id, en.id) 										AS id,				
+			SELECT
+				coalesce(cs.id, en.id) 										AS id,
 				coalesce(cs.element#>>'{object type label}','NULL')			AS label_cs,
 				coalesce(en.element#>>'{object type label}','NULL')			AS label_en,
 				coalesce(cs.element#>>'{object type description}','NULL')	AS description_cs,
 				coalesce(en.element#>>'{object type description}','NULL')	AS description_en
-			FROM 
+			FROM
 				cte_ldsity_cs 					AS cs
-			FULL JOIN 
+			FULL JOIN
 				cte_ldsity_en 					AS en
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		,cte_ldsity AS
+		(
+			SELECT
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_ldsity_join 								AS a
+			WHERE
+				NOT _aggregated
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_ldsity_join									AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
+		)
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_ldsity AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
@@ -812,39 +844,43 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_object_category(int, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_object_category(int, text, text, text, int[], bool, bool, int[], char(2))
 	IS 'Function returns a list of local density object types from json metadata file for selected topic, indicator, target variable type and unit.';
-	
+
 	/*
-	
+
 	-- Všechny typy objektů lokální hustoty:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object_category();
-		
+
 	-- Typy objektů lokální hustoty pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object_category(1);
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object_category(1, null, null, null, array[1,3,7]);
-	
+
+	-- Agregované typy lokální hustoty pro zvolený tématický okruh (biodiverzita lesů):
+
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object_category(4, null, null, null, null, true);
+
 	-- Typy objektů lokální hustoty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object_category(1, 'growing stock');
-	
+
 	-- Typy objektů lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object_category(1, 'growing stock', 'state variable');
-		
-	-- Typy objektů lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
+
+	-- Typy objektů lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	-- a jednotku (m3 s k.):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object_category(1, 'growing stock', 'state variable', 'm3 o. b.');
-		
+
 	-- Typy objektů lokální hustoty pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object_category(1, null, null, null, null, true);
-	
+
 	*/
 -- </function>
 
@@ -866,7 +902,7 @@
 --	fn_api_get_json_ldsity_object
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_object(int, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_object(int, text, text, text, int[], bool, bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_ldsity_object
 	(
@@ -875,6 +911,7 @@
 		_state_or_change_en 	text 	default null,
 		_unit_en 				text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -895,91 +932,122 @@
 
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-		
+
 		,cte_ldsity_cs AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
+
 		,cte_ldsity_en AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
-		,cte_ldsity AS
+
+		,cte_ldsity_join AS
 		(
-			SELECT 
-				coalesce(cs.id, en.id) 									AS id,				
+			SELECT
+				coalesce(cs.id, en.id) 									AS id,
 				coalesce(cs.element#>>'{object label}','NULL')			AS label_cs,
 				coalesce(en.element#>>'{object label}','NULL')			AS label_en,
 				coalesce(cs.element#>>'{object description}','NULL')	AS description_cs,
 				coalesce(en.element#>>'{object description}','NULL')	AS description_en
-			FROM 
+			FROM
 				cte_ldsity_cs 					AS cs
-			FULL JOIN 
+			FULL JOIN
 				cte_ldsity_en 					AS en
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		,cte_ldsity AS
+		(
+			SELECT
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_ldsity_join 								AS a
+			WHERE
+				NOT _aggregated
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_ldsity_join									AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
+		)
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_ldsity AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
@@ -987,39 +1055,43 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_object(int, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_object(int, text, text, text, int[], bool, bool, int[], char(2))
 	IS 'Function returns a list of local density objects from json metadata file for selected topic, indicator, target variable type and unit.';
-	
+
 	/*
-	
+
 	-- Všechny objekty lokální hustoty:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object();
-		
+
 	-- Objekty lokální hustoty pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(1);
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(1, null, null, null, array[1,3,7]);
-	
+
+	-- Agregované objekty lokální hustoty pro zvolený tématický okruh (biodiverzita lesů):
+
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(4, null, null, null, null, true);
+
 	-- Objekty lokální hustoty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(1, 'growing stock');
-	
+
 	-- Objekty lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(1, 'growing stock', 'state variable');
-		
-	-- Objekty lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
+
+	-- Objekty lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	-- a jednotku (m3 s k.):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(1, 'growing stock', 'state variable', 'm3 o. b.');
-		
+
 	-- Objekty lokální hustoty pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_object(1, null, null, null, null, true);
-	
+
 	*/
 -- </function>
 
@@ -1041,7 +1113,7 @@
 --	fn_api_get_json_ldsity
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity(int, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity(int, text, text, text, int[], bool, bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_ldsity
 	(
@@ -1050,6 +1122,7 @@
 		_state_or_change_en 	text 	default null,
 		_unit_en 				text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -1070,91 +1143,122 @@
 
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-		
+
 		,cte_ldsity_cs AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
+
 		,cte_ldsity_en AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
-		,cte_ldsity AS
+
+		,cte_ldsity_join AS
 		(
-			SELECT 
-				coalesce(cs.id, en.id) 							AS id,				
+			SELECT
+				coalesce(cs.id, en.id) 							AS id,
 				coalesce(cs.element#>>'{label}','NULL')			AS label_cs,
 				coalesce(en.element#>>'{label}','NULL')			AS label_en,
 				coalesce(cs.element#>>'{description}','NULL')	AS description_cs,
 				coalesce(en.element#>>'{description}','NULL')	AS description_en
-			FROM 
-				cte_ldsity_cs 					AS cs
-			FULL JOIN 
-				cte_ldsity_en 					AS en
+			FROM
+				cte_ldsity_cs 									AS cs
+			FULL JOIN
+				cte_ldsity_en 									AS en
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		,cte_ldsity AS
+		(
+			SELECT
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_ldsity_join 								AS a
+			WHERE
+				NOT _aggregated
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_ldsity_join									AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
+		)
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_ldsity AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
@@ -1162,39 +1266,43 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity(int, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity(int, text, text, text, int[], bool, bool, int[], char(2))
 	IS 'Function returns a list of local density contibutions from json metadata file for selected topic, indicator, target variable type and unit.';
-	
+
 	/*
-	
+
 	-- Všechny příspěvky lokální hustoty:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity();
-		
+
 	-- Příspěvky lokální hustoty pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1);
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1, null, null, null, array[1,3,7]);
-	
+
+	-- Agregované příspěvky lokální hustoty pro zvolený tématický okruh (biodiverzita lesů):
+
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity(4, null, null, null, null, true);
+
 	-- Příspěvky lokální hustoty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1, 'growing stock');
-	
+
 	-- Příspěvky lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1, 'growing stock', 'state variable');
-		
-	-- Příspěvky lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
+
+	-- Příspěvky lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	-- a jednotku (m3 s k.):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1, 'growing stock', 'state variable', 'm3 o. b.');
-		
+
 	-- Příspěvky lokální hustoty pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity(1, null, null, null, null, true);
-	
+
 	*/
 -- </function>
 
@@ -1216,7 +1324,7 @@
 --	fn_api_get_json_ldsity_version
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_version(int, text, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_ldsity_version(int, text, text, text, text, int[], bool, bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_ldsity_version
 	(
@@ -1226,6 +1334,7 @@
 		_unit_en 				text 	default null,
 		_local_density_en 		text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -1246,93 +1355,127 @@
 
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE ((_topic_id IS NULL) OR (_topic_id = a.topic))
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-		
+
 		,cte_ldsity_cs AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
+
 		,cte_ldsity_en AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
-		,cte_version AS
+
+		,cte_version_join AS
 		(
-			SELECT 
-				coalesce(cs.id, en.id) 									AS id,				
+			SELECT
+				coalesce(cs.id, en.id) 									AS id,
 				coalesce(cs.element#>>'{version,label}','NULL')			AS label_cs,
 				coalesce(en.element#>>'{version,label}','NULL')			AS label_en,
 				coalesce(cs.element#>>'{version,description}','NULL')	AS description_cs,
-				coalesce(en.element#>>'{version,description}','NULL')	AS description_en
-			FROM 
+				coalesce(en.element#>>'{version,description}','NULL')	AS description_en,
+				coalesce(en.element#>>'{label}')						AS ldsity_label_en
+			FROM
 				cte_ldsity_cs 				AS cs
-			FULL JOIN 
+			FULL JOIN
 				cte_ldsity_en 				AS en
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
-			WHERE
-				((_local_density_en IS NULL) OR (_local_density_en = en.element#>>'{label}'))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		,cte_version AS
+		(
+			SELECT
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_version_join 								AS a
+			WHERE
+				NOT _aggregated
+			AND
+				((_local_density_en IS NULL) OR (_local_density_en = a.ldsity_label_en))
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_version_join								AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
+			HAVING
+				((_local_density_en IS NULL) OR (_local_density_en = string_agg(b.ldsity_label_en, '+')))
+		)
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_version AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
@@ -1340,43 +1483,49 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_version(int, text, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_ldsity_version(int, text, text, text, text, int[], bool, bool, int[], char(2))
 	IS 'Function returns a list of local density versions from json metadata file for selected topic, indicator, target variable type, unit and local density contribution.';
-	
+
 	/*
-	
+
 	-- Všechny verze lokální hustoty:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version();
-		
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1);
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, null, null, null, null, array[2,7]);
-		
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, 'growing stock');
-	
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, 'growing stock', 'state variable');
-		
-	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
+
+	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	-- a jednotku (m3 s k.):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, 'growing stock', 'state variable', 'm3 o. b.');
-	
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová),
 	-- jednotku (m3 s k.) a příspěvek lokální hustoty (objem dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume');
-		
+
 	-- Verze lokální hustoty pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(1, null, null, null, null, null, true);
+
+	-- Agregované verze lokální hustoty pro zvolený tématický okruh (biodiverzita lesů):
+
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(4, null, null, null, null, null, true);
+
+		SELECT * FROM nfiesta.fn_api_get_json_ldsity_version(4, null, null, null, 'dry weight+dry weight', null, true);
 
 	*/
 -- </function>
@@ -1399,8 +1548,8 @@
 --	fn_api_get_json_definition_variant
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_definition_variant(int, text, text, text, text, text, int[], bool, int[], char(2));
-	
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_definition_variant(int, text, text, text, text, text, int[], bool, bool, int[], char(2));
+
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_definition_variant
 	(
 		_topic_id 				int 	default null,
@@ -1410,6 +1559,7 @@
 		_local_density_en 		text 	default null,
 		_version_en 			text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -1430,94 +1580,130 @@
 
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE (_topic_id IS NULL) OR (a.topic = _topic_id)
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-		
+
 		,cte_ldsity_cs AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
+
 		,cte_ldsity_en AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
-		,cte_definition_variant AS
+
+		,cte_definition_variant_join AS
 		(
-			SELECT 
-				coalesce(cs.id, en.id) 												AS id,				
+			SELECT
+				coalesce(cs.id, en.id) 												AS id,
 				coalesce(cs.element#>>'{definition variant,label}','NULL')			AS label_cs,
 				coalesce(en.element#>>'{definition variant,label}','NULL')			AS label_en,
 				coalesce(cs.element#>>'{definition variant,description}','NULL')	AS description_cs,
-				coalesce(en.element#>>'{definition variant,description}','NULL')	AS description_en
-			FROM 
+				coalesce(en.element#>>'{definition variant,description}','NULL')	AS description_en,
+				coalesce(en.element#>>'{label}','NULL')								AS ldsity_label_en,
+				coalesce(en.element#>>'{version,label}','NULL')						AS ldsity_version_label_en
+			FROM
 				cte_ldsity_cs 				AS cs
-			FULL JOIN 
+			FULL JOIN
 				cte_ldsity_en 				AS en
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
-			WHERE
-				((_local_density_en IS NULL) OR (_local_density_en = en.element#>>'{label}')) AND
-				((_version_en IS NULL) OR (_version_en = en.element#>>'{version,label}'))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		,cte_definition_variant AS
+		(
+			SELECT
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_definition_variant_join 					AS a
+			WHERE
+				NOT _aggregated
+			AND
+				((_local_density_en IS NULL) OR (_local_density_en = a.ldsity_label_en)) AND
+				((_version_en IS NULL) OR (_version_en = a.ldsity_version_label_en))
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_definition_variant_join						AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
+			HAVING
+				((_local_density_en IS NULL) OR (_local_density_en = string_agg(b.ldsity_label_en, '+'))) AND
+				((_version_en IS NULL) OR (_version_en = string_agg(b.ldsity_version_label_en, '+')))
+		)
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_definition_variant AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
@@ -1525,49 +1711,55 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_definition_variant(int, text, text, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_definition_variant(int, text, text, text, text, text, int[], bool, bool, int[], char(2))
 	IS 	'Function returns a list of definition variants from json metadata file for selected topic, indicator, '
 		'target variable type, unit, local density contribution and version.';
-	
+
 	/*
-	
+
 	-- Všechny definiční varianty:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant();
-		
+
 	-- Definiční varianty pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1);
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1,null,null,null,null,null,array[2,7]);
-	
+
 	--  Definiční varianty pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1, 'growing stock');
-	
+
 	--  Definiční varianty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1, 'growing stock', 'state variable');
-		
-	--  Definiční varianty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
+
+	--  Definiční varianty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  a jednotku (m3 s k.):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1, 'growing stock', 'state variable', 'm3 o. b.');
-	
+
 	--  Definiční varianty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová),
 	--  jednotku (m3 s k.) a příspěvek lokální hustoty (objem dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume');
-		
+
 	--  Definiční varianty pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume) a verzi (neuvedena):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume', 'unknown');
-		
+
 	-- Definiční varianty pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(1, null, null, null, null, null, null, true);
+
+	-- Agregované definiční varianty pro zvolený tématický okruh (biodiverzita lesů):
+
+		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(4,null,null,null,null,null,null,true);
+
+		SELECT * FROM nfiesta.fn_api_get_json_definition_variant(4, null, null, null, 'dry weight+dry weight', null, null, true);
 
 	*/
 -- </function>
@@ -1590,7 +1782,7 @@
 --	fn_api_get_json_area_domain
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_area_domain(int, text, text, text, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_area_domain(int, text, text, text, text, text, text, int[], bool, bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_area_domain
 	(
@@ -1602,6 +1794,7 @@
 		_version_en 			text 	default null,
 		_definition_variant_en	text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -1622,160 +1815,204 @@
 
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE (_topic_id IS NULL) OR (a.topic = _topic_id)
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-		
+
 		,cte_ldsity_cs AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
+
 		,cte_ldsity_en AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
-		,cte_area_domain AS
+
+		,cte_area_domain_join AS
 		(
-			SELECT 
-				coalesce(cs.id, en.id) 										AS id,				
+			SELECT
+				coalesce(cs.id, en.id) 										AS id,
 				coalesce(cs.element#>>'{area domain,label}','NULL')			AS label_cs,
 				coalesce(en.element#>>'{area domain,label}','NULL')			AS label_en,
 				coalesce(cs.element#>>'{area domain,description}','NULL')	AS description_cs,
-				coalesce(en.element#>>'{area domain,description}','NULL')	AS description_en
-			FROM 
+				coalesce(en.element#>>'{area domain,description}','NULL')	AS description_en,
+				coalesce(en.element#>>'{label}','NULL')						AS ldsity_label_en,
+				coalesce(en.element#>>'{version,label}','NULL')				AS ldsity_version_label_en,
+				coalesce(en.element#>>'{definition variant,label}','NULL')	AS definition_variant_label_en
+			FROM
 				cte_ldsity_cs 				AS cs
-			FULL JOIN 
+			FULL JOIN
 				cte_ldsity_en 				AS en
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
-			WHERE
-				((_local_density_en IS NULL) OR (_local_density_en = en.element#>>'{label}')) AND
-				((_version_en IS NULL) OR (_version_en = en.element#>>'{version,label}')) AND
-				((_definition_variant_en IS NULL) OR (_definition_variant_en = en.element#>>'{definition variant,label}'))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		,cte_area_domain AS
+		(
+			SELECT
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_area_domain_join 							AS a
+			WHERE
+				NOT _aggregated
+			AND
+				((_local_density_en IS NULL) OR (_local_density_en = a.ldsity_label_en)) AND
+				((_version_en IS NULL) OR (_version_en = a.ldsity_version_label_en)) AND
+				((_definition_variant_en IS NULL) OR (_definition_variant_en = a.definition_variant_label_en))
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_area_domain_join							AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
+			HAVING
+				((_local_density_en IS NULL) OR (_local_density_en = string_agg(b.ldsity_label_en, '+'))) AND
+				((_version_en IS NULL) OR (_version_en = string_agg(b.ldsity_version_label_en, '+'))) AND
+				((_definition_variant_en IS NULL) OR (_definition_variant_en = string_agg(b.definition_variant_label_en, '+')))
+		)
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_area_domain AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
 			a.label_cs;
 
 	$function$;
-	
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_area_domain(int, text, text, text, text, text, text, int[], bool, int[], char(2))
+
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_area_domain(int, text, text, text, text, text, text, int[], bool, bool, int[], char(2))
 	IS 	'Function returns a list of area domains from json metadata file for selected topic, indicator, '
 		'target variable type, unit, local density contribution, version and definition variant.';
-	
+
 	/*
-	
+
 	-- Všechny plošné domény:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain();
-		
+
 	-- Plošné domény pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1);
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1,null,null,null,null,null,null,array[2,8]);
-	
+
 	--  Plošné domény pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock');
-	
+
 	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock', 'state variable');
-		
-	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
+
+	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  a jednotku (m3 s k.):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock', 'state variable', 'm3 o. b.');
-	
+
 	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová),
 	--  jednotku (m3 s k.) a příspěvek lokální hustoty (objem dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume');
-		
+
 	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume) a verzi (neuvedena):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume', 'unknown');
-	
+
 	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
-	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume), verzi (neuvedena) 
+	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume), verzi (neuvedena)
 	--  a definiční variantu (harmonizovaný objem, včetně vršku, bez větví):
 
-		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock', 'state variable', 'm3 o. b.', 
+		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock', 'state variable', 'm3 o. b.',
 			'wood volume', 'unknown', 'harmonised volume, including stem top, without branches');
-		
+
 	--  Plošné domény pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
-	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume), verzi (neuvedena) 
+	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume), verzi (neuvedena)
 	--  a definiční variantu (hroubí kmene a větví, bez pařezu, národní limity d13):
 
-		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock', 'state variable', 'm3 o. b.', 
+		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, 'growing stock', 'state variable', 'm3 o. b.',
 			'wood volume', 'unknown', 'volume of stem and branches down to 7 cm o. b., national DBH limits');
-			
+
 	-- Plošné domény pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_area_domain(1, null, null, null, null, null, null, null, true);
-	
+
+	-- Agregované plošné domény pro zvolený tématický okruh (biodiverzita lesů):
+
+		SELECT * FROM nfiesta.fn_api_get_json_area_domain(4,null,null,null,null,null,null,null,true);
+
+		SELECT * FROM nfiesta.fn_api_get_json_area_domain(4,null,null,null,'dry weight+dry weight',null,null,null,true);
+
 	*/
 -- </function>
 
@@ -1797,7 +2034,7 @@
 --	fn_api_get_json_population
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, int[], char(2));
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, bool, int[], char(2));
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_json_population
 	(
@@ -1810,6 +2047,7 @@
 		_definition_variant		text 	default null,
 		_area_domain_en			text 	default null,
 		_target_variable_ids 	int[] 	default null,
+		_aggregated				bool 	default false,
 		_etl					bool 	default false,
 		_etl_id 				int[] 	default null,
 		_national_language 		char(2) default 'cs'
@@ -1830,96 +2068,136 @@
 
 		WITH cte_target_variable_for_topic AS
 		(
-			SELECT DISTINCT 
+			SELECT DISTINCT
 				a.target_variable 				AS target_variable_id
-			FROM 
+			FROM
 				nfiesta.cm_tvariable2topic		AS a
 			WHERE (_topic_id IS NULL) OR (a.topic = _topic_id)
 		)
-		
+
 		,cte_source AS
 		(
-			SELECT 
-				a.id, 
-				a.metadata 
-			FROM 
-				nfiesta.c_target_variable AS a 
-			WHERE 
+			SELECT
+				a.id,
+				a.metadata
+			FROM
+				nfiesta.c_target_variable AS a
+			WHERE
 				NOT _etl
-			
-			UNION ALL 
-			SELECT 
-				b.id, 
-				b.metadata 
-			FROM 
+
+			UNION ALL
+			SELECT
+				b.id,
+				b.metadata
+			FROM
 				nfiesta.fn_etl_get_target_variable(_national_language::varchar, _etl_id) AS b
-			WHERE 
+			WHERE
 				_etl
 		)
-		
+
 		,cte_ldsity_cs AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
+
 		,cte_ldsity_en AS
 		(
-			SELECT 
+			SELECT
 				a.id,
 				b.ordinality,
 				b.element
-			FROM 
+			FROM
 				cte_source AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY AS b(element, ordinality)
-			WHERE 
+			WHERE
 				((_topic_id IS NULL) OR (a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic))) AND
 				((_indicator_en IS NULL) OR (_indicator_en = a.metadata#>>'{en,indicator,label}')) AND
 				((_state_or_change_en IS NULL) OR (_state_or_change_en = a.metadata#>>'{en,state or change,label}')) AND
 				((_unit_en IS NULL) OR (_unit_en = a.metadata#>>'{en,unit,label}'))
 		)
-		
-		,cte_population AS
+
+		,cte_population_join AS
 		(
-			SELECT 
-				coalesce(cs.id, en.id) 										AS id,				
+			SELECT
+				coalesce(cs.id, en.id) 										AS id,
 				coalesce(cs.element#>>'{population,label}','NULL')			AS label_cs,
 				coalesce(en.element#>>'{population,label}','NULL')			AS label_en,
 				coalesce(cs.element#>>'{population,description}','NULL')	AS description_cs,
-				coalesce(en.element#>>'{population,description}','NULL')	AS description_en
-			FROM 
+				coalesce(en.element#>>'{population,description}','NULL')	AS description_en,
+				coalesce(en.element#>>'{label}','NULL')						AS ldsity_label_en,
+				coalesce(en.element#>>'{version,label}','NULL')				AS ldsity_version_label_en,
+				coalesce(en.element#>>'{definition variant,label}','NULL')	AS definition_variant_label_en,
+				coalesce(en.element#>>'{domain,label}','NULL')				AS area_domain_label_en
+			FROM
 				cte_ldsity_cs 				AS cs
-			FULL JOIN 
+			FULL JOIN
 				cte_ldsity_en 				AS en
 			ON ((cs.id = en.id) AND (cs.ordinality = en.ordinality))
-			WHERE
-				((_local_density_en IS NULL) 	OR (_local_density_en = en.element#>>'{label}')) AND
-				((_version_en IS NULL) 			OR (_version_en = en.element#>>'{version,label}')) AND
-				((_definition_variant IS NULL) 	OR (_definition_variant = en.element#>>'{definition variant,label}')) AND
-				((_area_domain_en IS NULL) 		OR (_area_domain_en = en.element#>>'{area domain,label}'))
+			ORDER BY
+				coalesce(cs.id, en.id),
+				coalesce(cs.ordinality, en.ordinality)
 		)
-		
-		SELECT 
-			a.label_cs, 
-			a.label_en, 
-			a.description_cs, 
+
+		,cte_population AS
+		(
+			SELECT
+				a.id											AS id,
+				a.label_cs										AS label_cs,
+				a.label_en										AS label_en,
+				a.description_cs								AS description_cs,
+				a.description_en 								AS description_en
+			FROM
+				cte_population_join 							AS a
+			WHERE
+				NOT _aggregated
+			AND
+				((_local_density_en IS NULL) 	OR (_local_density_en = ldsity_label_en)) AND
+				((_version_en IS NULL) 			OR (_version_en = ldsity_version_label_en)) AND
+				((_definition_variant IS NULL) 	OR (_definition_variant = definition_variant_label_en)) AND
+				((_area_domain_en IS NULL) 		OR (_area_domain_en = area_domain_label_en))
+
+			UNION ALL
+			SELECT
+				b.id											AS id,
+				string_agg(b.label_cs, '+')						AS label_cs,
+				string_agg(b.label_en, '+')						AS label_en,
+				string_agg(b.description_cs, '+')				AS description_cs,
+				string_agg(b.description_en, '+')				AS description_en
+			FROM
+				cte_population_join							AS b
+			WHERE
+				_aggregated
+			GROUP BY
+				b.id
+			HAVING
+				((_local_density_en IS NULL) OR (_local_density_en = string_agg(b.ldsity_label_en, '+'))) AND
+				((_version_en IS NULL) OR (_version_en = string_agg(b.ldsity_version_label_en, '+'))) AND
+				((_definition_variant IS NULL) OR (_definition_variant = string_agg(b.definition_variant_label_en, '+'))) AND
+				((_area_domain_en IS NULL) OR (_area_domain_en = string_agg(b.area_domain_label_en, '+')))
+		)
+
+		SELECT
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
 			a.description_en,
 			array_agg(DISTINCT a.id ORDER BY a.id) AS target_variable_ids
-		FROM 
+		FROM
 			cte_population AS a
-		GROUP BY 
+		GROUP BY
 			a.label_cs, a.label_en, a.description_cs, a.description_en
-		HAVING 
+		HAVING
 			((_target_variable_ids IS NULL) OR (array_agg(a.id) && _target_variable_ids))
 		ORDER BY
 			a.label_cs='NULL',
@@ -1927,63 +2205,69 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, int[], char(2))
+	COMMENT ON FUNCTION nfiesta.fn_api_get_json_population(int, text, text, text, text, text, text, text, int[], bool, bool, int[], char(2))
 	IS 	'Function returns a list of populations from json metadata file for selected topic, indicator, '
 		'target variable type, unit, local density contribution, version, definition variant and area domain.';
-	
+
 	/*
-	
+
 	-- Všechny populace:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_population();
-		
+
 	-- Populace pro zvolený tématický okruh (lesní zdroje):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_population(1);
-		
+
 		SELECT * FROM nfiesta.fn_api_get_json_population(1,null,null,null,null,null,null,null,array[1,7]);
-	
+
 	--  Populace pro zvolený tématický okruh (lesní zdroje) a indikátor (zásoba dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock');
-	
+
 	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví) a typ cílové proměnné (stavová):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable');
-		
-	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová) 
+
+	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  a jednotku (m3 s k.):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.');
-	
+
 	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová),
 	--  jednotku (m3 s k.) a příspěvek lokální hustoty (objem dříví):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume');
-		
+
 	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume) a verzi (neuvedena):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.', 'wood volume', 'unknown');
-	
+
 	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
-	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume), verzi (neuvedena) 
+	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume), verzi (neuvedena)
 	--  a definiční variantu (harmonizovaný objem, včetně vršku, bez větví):
 
-		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.', 
+		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.',
 			'wood volume', 'unknown', 'harmonised volume, including stem top, without branches');
-		
+
 	--  Populace pro zvolený tématický okruh (lesní zdroje), indikátor (zásoba dříví), typ cílové proměnné (stavová)
 	--  jednotku (m3 s k.), příspěvek lokální hustoty (wood volume), verzi (neuvedena),
 	--  definiční variantu (harmonizovaný objem, včetně vršku, bez větví) a plošnou doménu ('přístupný a schůdný les')
 
-		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.', 
+		SELECT * FROM nfiesta.fn_api_get_json_population(1, 'growing stock', 'state variable', 'm3 o. b.',
 			'wood volume', 'unknown', 'harmonised volume, including stem top, without branches', 'accessible forest');
-	
+
 	-- Populace pro zvolený tématický okruh (lesní zdroje),
 	-- zdroj ETL funkce:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_json_population(1, null, null, null, null, null, null, null, null, true);
-		
+
+	-- Agregované populace pro zvolený tématický okruh (biodiverzita lesů):
+
+		SELECT * FROM nfiesta.fn_api_get_json_population(4,null,null,null,null,null,null,null,null,true);
+
+		SELECT * FROM nfiesta.fn_api_get_json_population(4,null,null,null,'dry weight+dry weight',null,null,null,null,true);
+
 	*/
 -- </function>

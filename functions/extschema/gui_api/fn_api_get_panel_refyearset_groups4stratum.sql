@@ -12,7 +12,7 @@
 --
 
 --------------------------------------------------------------------------------;
---	fn_api_get_panel_refyearset_groups4stratum 
+--	fn_api_get_panel_refyearset_groups4stratum
 --------------------------------------------------------------------------------;
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
