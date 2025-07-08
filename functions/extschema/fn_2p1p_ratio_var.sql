@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2022 ÚHÚL
+-- Copyright 2017-2024 ÚHÚL, 2025 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_2p1p_ratio_var(integer, integer)
+-- Function: nfiesta.fn_2p1p_ratio_var(integer, integer)
 
--- DROP FUNCTION @extschema@.fn_2p1p_ratio_var(integer, integer);
+-- DROP FUNCTION nfiesta.fn_2p1p_ratio_var(integer, integer);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_2p1p_ratio_var(
+CREATE OR REPLACE FUNCTION nfiesta.fn_2p1p_ratio_var(
     IN conf_id integer,
     IN conf_id__denom integer
 )
@@ -41,16 +41,16 @@ BEGIN
 -------------------------------------------------------------------------------
 	with w_conf AS MATERIALIZED (
             select nom.id as nom_conf_id, denom.id as denom_conf_id 
-            from (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id || ') as nom 
-            , (select * from @extschema@.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
+            from (select * from nfiesta.t_total_estimate_conf where id = ' || conf_id || ') as nom 
+            , (select * from nfiesta.t_total_estimate_conf where id = ' || conf_id__denom || ') as denom 
         )
 ------------------------------------nominator-----------------------------------
-        , w_data__nom AS MATERIALIZED (
+    , w_data__nom AS MATERIALIZED (
 		select
-			gid, cluster, plots_per_cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus,
+			gid, cluster, plots_per_cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units,
 			ldsity_d, ldsity_d_plus, delta_t__g_beta, ldsity_res_d, ldsity_res_d_plus, pix, sigma, plcount,
-			sweight * (lambda_d_plus/sweight_strata_sum) AS sweight 
-		from (select (@extschema@.fn_2p_data(nom_conf_id)).* from w_conf) as alldata where is_target
+			sweight_ha AS sweight_ha
+		from (select (nfiesta.fn_2p_data(nom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_I__nom AS MATERIALIZED (
 	        SELECT distinct
@@ -180,52 +180,52 @@ BEGIN
                         A.c = B.c
 	)
 	, w_DELTA_T__G_beta__e__nom AS MATERIALIZED (
-                select
-                        B.r,
-                        B.c,
-                        A.val * B.val_D_plus as val -- element-wise product
-                FROM
-                        w_DELTA_T__G_beta__nom as A, w_e__nom as B
-                WHERE
-                        A.c = B.c
+		select
+				B.r,
+				B.c,
+				A.val * B.val_D_plus as val -- element-wise product
+		FROM
+				w_DELTA_T__G_beta__nom as A, w_e__nom as B
+		WHERE
+				A.c = B.c
 	)
 	, w_PHI__nom AS MATERIALIZED (
-            select
-                A.r,
-                A.c AS c,
-                A.val + B.val as val
-                from
-                            w_I_e__nom        		AS A
-                inner join  w_DELTA_T__G_beta__e__nom  	AS B     on (A.r = B.r and A.c = B.c)
+		select
+			A.r,
+			A.c AS c,
+			A.val + B.val as val
+			from
+				w_I_e__nom	AS A
+			inner join  w_DELTA_T__G_beta__e__nom  	AS B     on (A.r = B.r and A.c = B.c)
 		order by r, c
         )
-, w_data_phi__nom AS MATERIALIZED (
-	select w_data__nom.*, w_PHI__nom.val as phi from w_data__nom inner join w_PHI__nom on (cluster = c and attribute = r)
-)
+	, w_data_phi__nom AS MATERIALIZED (
+		select w_data__nom.*, w_PHI__nom.val as phi from w_data__nom inner join w_PHI__nom on (cluster = c and attribute = r)
+	)
 ------------------------------------denominator-----------------------------------
-        , w_data__denom AS MATERIALIZED (
+    , w_data__denom AS MATERIALIZED (
 		select
-			gid, cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus,
+			gid, cluster, cluster_is_in_cell, stratum, attribute, nb_sampling_units,
 			ldsity_d,
-			sweight * (lambda_d_plus/sweight_strata_sum) AS sweight 
-		from (select (@extschema@.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
+			sweight_ha AS sweight_ha
+		from (select (nfiesta.fn_1p_data(denom_conf_id)).* from w_conf) as alldata where is_target
 	)
 	, w_data_agg__denom  AS MATERIALIZED (
 		SELECT
-			stratum, attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+			stratum, attribute, nb_sampling_units,
 			array_agg(cluster order by cluster) as cids,
 			array_agg(ldsity_d order by cluster) as ldsitys,
-			array_agg(sweight order by cluster) as sweights
+			array_agg(sweight_ha order by cluster) as sweights
 		FROM
 			w_data__denom
 			where ldsity_d != 0.0
-			group by stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
+			group by stratum, attribute, nb_sampling_units
 			order by attribute
 	)
 	, w_est1p_stratum__denom  AS MATERIALIZED (
 		SELECT
 			stratum, attribute,
-			htc_compute(cids, ldsitys, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units) as res
+			htc_compute_sweight_ha(coalesce(cids, ARRAY[1]), coalesce(ldsitys, ARRAY[0]), coalesce(sweights, ARRAY[1]), nb_sampling_units::int) as res
 		from w_data_agg__denom
 	)
 	, w_est1p__denom  AS MATERIALIZED (
@@ -256,36 +256,36 @@ BEGIN
 )
 , w_data_1pr_agg AS MATERIALIZED (
         SELECT
-	    stratum, w_ratio_1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+	    stratum, w_ratio_1p.c as attribute, nb_sampling_units,
             array_agg(cluster order by cluster) as cids,
             array_agg(nom.ldsity_d - denom.ldsity_d * w_ratio_1p.val order by cluster) as z,
-            array_agg(sweight order by cluster) as sweights
+            array_agg(sweight_ha order by cluster) as sweights
         FROM
             (select * from w_data_phi__nom order by cluster) as nom
             inner join (select cluster, ldsity_d from w_data__denom) as denom using (cluster)
             inner join w_ratio_1p on (nom.attribute = w_ratio_1p.c)
-	group by stratum, w_ratio_1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
+	group by stratum, w_ratio_1p.c, nb_sampling_units order by attribute
 )
 , w_data_2p1pr_agg AS MATERIALIZED (
         SELECT
-	    stratum, w_ratio_2p1p.c as attribute, nb_sampling_units, sweight_strata_sum, lambda_d_plus as buffered_area_ha,
+	    stratum, w_ratio_2p1p.c as attribute, nb_sampling_units,
             array_agg(cluster order by cluster) as cids,
             array_agg(nom.phi - denom.ldsity_d * w_ratio_2p1p.val order by cluster) as z,
-            array_agg(sweight order by cluster) as sweights
+            array_agg(sweight_ha order by cluster) as sweights
         FROM
             (select * from w_data_phi__nom order by cluster) as nom
             inner join (select cluster, ldsity_d from w_data__denom) as denom using (cluster)
             inner join w_ratio_2p1p on (nom.attribute = w_ratio_2p1p.c)
-	group by stratum, w_ratio_2p1p.c, nb_sampling_units, sweight_strata_sum, buffered_area_ha order by attribute
+	group by stratum, w_ratio_2p1p.c, nb_sampling_units order by attribute
 )
 , w_est1pr_stratum AS MATERIALIZED (
 	SELECT 
-            stratum, attribute, (htc_compute(cids, z, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
+            stratum, attribute, (htc_compute_sweight_ha(coalesce(cids, ARRAY[1]), coalesce(z, ARRAY[0]), coalesce(sweights, ARRAY[1]), nb_sampling_units::int)).* 
 	    from w_data_1pr_agg
 )
 , w_est2p1pr_stratum AS MATERIALIZED (
 	SELECT 
-            stratum, attribute, (htc_compute(cids, z, sweights, buffered_area_ha, sweight_strata_sum, nb_sampling_units)).* 
+            stratum, attribute, (htc_compute_sweight_ha(coalesce(cids, ARRAY[1]), coalesce(z, ARRAY[0]), coalesce(sweights, ARRAY[1]), nb_sampling_units::int)).* 
 	    from w_data_2p1pr_agg
 )
 , w_est1pr AS MATERIALIZED (
@@ -350,7 +350,7 @@ BEGIN
 , w_minssize AS MATERIALIZED (
 	with
 	w_input as materialized (
-		select attribute, stratum, unnest(sweights) as sweight, unnest(z) as in_vec from w_data_2p1pr_agg
+		select attribute, stratum, unnest(sweights_ha) as sweight, unnest(z) as in_vec from w_data_2p1pr_agg
 	), w_check as (
 		select count(*) != 1 as notpossible from (select stratum from w_input group by stratum) as t
 	), w_sample_mean as (
@@ -401,5 +401,5 @@ $BODY$
   LANGUAGE plpgsql STABLE
 ;
 
-COMMENT ON FUNCTION @extschema@.fn_2p1p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate. 
+COMMENT ON FUNCTION nfiesta.fn_2p1p_ratio_var(integer, integer) IS 'Function computing ratio and variance using regression estimate. 
 Negative min_ssize has error code meaning, see https://gitlab.com/nfiesta/nfiesta_pg/-/wikis/Estimates-Calculation#minimal-sample-size-error-codes for comment.';
