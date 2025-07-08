@@ -13,14 +13,14 @@
 --
 
 --------------------------------------------------------------------------------;
---	fn_api_get_panel_refyearset_groups4stratum 
+--	fn_api_get_panel_refyearset_groups4stratum
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
+	DROP FUNCTION IF EXISTS @extschema@.fn_api_get_panel_refyearset_groups4stratum(int);
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
+	DROP FUNCTION IF EXISTS @extschema@.fn_api_get_panel_refyearset_groups4stratum(bool, int);
 
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum
+	CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_panel_refyearset_groups4stratum
 	(
 		_one_stratum			bool 	default null,
 		_stratum_id 			int 	default null
@@ -51,9 +51,9 @@
 				coalesce(a.description_en, a.description)	AS description_en,
 				c.stratum									AS stratum_id
 			FROM
-				nfiesta.c_panel_refyearset_group 	 		AS a
+				@extschema@.c_panel_refyearset_group 	 		AS a
 			INNER JOIN
-				nfiesta.t_panel_refyearset_group 	 		AS b
+				@extschema@.t_panel_refyearset_group 	 		AS b
 			ON
 				(a.id = b.panel_refyearset_group) AND
 				-- if reference year set is NULL the group is used for auxiliaries
@@ -111,7 +111,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int) IS
+	COMMENT ON FUNCTION @extschema@.fn_api_get_panel_refyearset_groups4stratum(bool, int) IS
 	'The function returns list of groups of panel and reference yearset combinations '
 	'for the stratum identifier passed as input of the function.';
 
