@@ -1934,7 +1934,7 @@ BEGIN
 , w_minssize AS MATERIALIZED (
 	with
 	w_input as materialized (
-		select attribute, stratum, unnest(sweights_ha) as sweight, unnest(z) as in_vec from w_data_2p1pr_agg
+		select attribute, stratum, unnest(sweights) as sweight, unnest(z) as in_vec from w_data_2p1pr_agg
 	), w_check as (
 		select count(*) != 1 as notpossible from (select stratum from w_input group by stratum) as t
 	), w_sample_mean as (
@@ -2343,7 +2343,7 @@ BEGIN
 , w_minssize AS MATERIALIZED (
 	with
 	w_input as materialized (
-		select attribute, stratum, unnest(sweights_ha) as sweight, unnest(z) as in_vec from w_data_1p2pr_agg
+		select attribute, stratum, unnest(sweights) as sweight, unnest(z) as in_vec from w_data_1p2pr_agg
 	), w_check as (
 		select count(*) != 1 as notpossible from (select stratum from w_input group by stratum) as t
 	), w_sample_mean as (
