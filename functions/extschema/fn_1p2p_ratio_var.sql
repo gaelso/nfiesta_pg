@@ -285,7 +285,7 @@ BEGIN
 )
 , w_est1p2pr_stratum AS MATERIALIZED (
 	SELECT 
-            stratum, attribute, (htc_compute_sweight_ha(coalesce(cids, ARRAY[1]), coalesce(z, ARRAY[0]), coalesce(sweights, ARRAY[1]), nb_sampling_units::int)).* 
+            stratum, attribute, nb_sampling_units::int, (htc_compute_sweight_ha(coalesce(cids, ARRAY[1]), coalesce(z, ARRAY[0]), coalesce(sweights, ARRAY[1]), nb_sampling_units::int)).* 
 	    from w_data_1p2pr_agg
 )
 , w_est1pr AS MATERIALIZED (
@@ -295,7 +295,7 @@ BEGIN
 )
 , w_est1p2pr AS MATERIALIZED (
 	SELECT
-	    attribute, sum(total) as point_residual, sum(var) AS var1p2p 
+	    attribute, sum(total) as point_residual, sum(var) AS var1p2p, sum(nb_sampling_units) AS ssize  
 	    from w_est1p2pr_stratum group by attribute order by attribute
 )
 , w_1p_ratio_var AS MATERIALIZED (
@@ -348,47 +348,36 @@ BEGIN
 	) as t group by attribute
 )
 , w_minssize AS MATERIALIZED (
-	with
-	w_input as materialized (
-		select attribute, stratum, unnest(sweights) as sweight, unnest(z) as in_vec from w_data_1p2pr_agg
-	), w_check as (
-		select count(*) != 1 as notpossible from (select stratum from w_input group by stratum) as t
-	), w_sample_mean as (
-		select attribute, sum(in_vec) / count(in_vec) as sample_mean_scalar, count(in_vec) as n from w_input group by attribute
-	), w_res_pow_2 as (
-		select attribute, sum(power(in_vec - sample_mean_scalar, 2)) as res_2 from w_input
-			inner join w_sample_mean using (attribute) group by attribute
-	), w_res_pow_3 as (
-		select attribute, sum(power(in_vec - sample_mean_scalar, 3)) as res_3 from w_input
-			inner join w_sample_mean using (attribute) group by attribute
-	), w_g_one as (
-		select attribute, power(n, 0.5) * (res_3 / power(res_2, 1.5)) as g_one from w_sample_mean
-			inner join w_res_pow_2 using (attribute) inner join w_res_pow_3 using (attribute) group by attribute, n, res_2, res_3
-	), w_g_one_big as (
-		select attribute, n, power(n * (n-1), 0.5) / (n - 2) * g_one as g_one_big from w_sample_mean
-			inner join w_g_one using (attribute) group by attribute, n, g_one
-	), w_min_ssize as (
-		select attribute, n, 25 * power(g_one_big, 2) as min_ssize from w_g_one_big group by attribute, n, g_one_big
+	with w_input as materialized (
+		select attribute, unnest(sweights) as sweight, unnest(z) as ldsity from w_data_1p2pr_agg
+	), w_means_sigma as (
+		select 
+			attribute, 
+			sum(sweight*ldsity)/sum(sweight) AS mean,
+			sum(sweight*power(ldsity,2))/sum(sweight) AS mean2,
+			sum(sweight*power(ldsity,3))/sum(sweight) AS mean3,
+			power(sum(sweight*power(ldsity,2))/sum(sweight) - power(sum(sweight*ldsity)/sum(sweight), 2), 0.5) AS sigma
+		from w_input 
+		group by attribute
 	)
-	select
-		attribute,
-		case when notpossible then -3 else
-			case when (res_2 = 0.0) then -1 else
-				case when (select val = 0.0 from w_total_2p__denom) then -2 else
-					(select min_ssize from w_min_ssize)
-				end
-			end
-		end as min_ssize,
-		(select n from w_sample_mean) as act_ssize
-	from w_res_pow_2, w_check
+	select 
+		attribute, 
+		CASE WHEN sigma != 0 
+			THEN ceil(25*power((mean3 - 3*mean*power(sigma,2) - power(mean,3))/power(sigma,3),2))::DOUBLE PRECISION
+			ELSE -1::DOUBLE PRECISION -- all cluster local densities are equal, no variance of local densities at all
+		END AS min_ssize,
+		(select ssize from w_est1p2pr) as act_ssize
+	from w_means_sigma 
+
 )
 select 
-	attribute,
-	point1p, var1p,
-	point1p2p, var1p2p,
-	min_ssize, act_ssize,
-	s_units
-from w_1p2p_ratio_var inner join w_1p_ratio_var using (attribute)
+	w_1p2p_ratio_var.attribute,
+	w_1p_ratio_var.point1p, w_1p_ratio_var.var1p,
+	w_1p2p_ratio_var.point1p2p, w_1p2p_ratio_var.var1p2p,
+	w_minssize.min_ssize, w_minssize.act_ssize,
+	w_units_json.s_units
+from w_1p2p_ratio_var 
+inner join w_1p_ratio_var using (attribute)
 inner join w_units_json using (attribute)
 inner join w_minssize using (attribute)
 ;
