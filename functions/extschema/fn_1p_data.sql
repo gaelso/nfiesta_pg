@@ -99,25 +99,32 @@ w_ldsity_plot AS MATERIALIZED (
 		w_ldsity_plot.sampling_weight,
 		count(*) as plcount,
 		sum(w_ldsity_plot.plot_is_in_cell::int) > 0 as cluster_is_in_cell,
-		sum(w_ldsity_plot.ldsity * plot_is_in_cell::int)/w_ldsity_plot.plots_per_cluster AS ldsity_D,
-		sum(w_ldsity_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_D_plus,
+		sum(w_ldsity_plot.ldsity * plot_is_in_cell::int) / (w_ldsity_plot.plots_per_cluster * count(DISTINCT reference_year_set)::numeric) AS ldsity_D,
+		sum(w_ldsity_plot.ldsity) / (w_ldsity_plot.plots_per_cluster * count(DISTINCT reference_year_set)::numeric) AS ldsity_D_plus,
 		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint) as geom
 	FROM       w_ldsity_plot
 	GROUP BY conf_id, stratum, panel, cluster, sampling_weight, plots_per_cluster, attribute
 	ORDER BY stratum, cluster, attribute
 )
 , w_strata_sum AS MATERIALIZED (
+	with w_strata as (
+		select distinct on (t_panel.stratum, t_panel.id)
+			t_panel.stratum,
+			t_panel.id,
+			t_panel.cluster_count
+		from nfiesta.t_total_estimate_conf
+		inner join nfiesta.t_stratum_in_estimation_cell ON t_stratum_in_estimation_cell.estimation_cell =  t_total_estimate_conf.estimation_cell AND t_total_estimate_conf.id = ' || conf_id || '
+		inner join sdesign.t_stratum ON t_stratum.id =  t_stratum_in_estimation_cell.stratum
+		inner join nfiesta.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
+		inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel AND t_panel.stratum = t_stratum_in_estimation_cell.stratum
+		inner join sdesign.t_cluster_configuration ON t_cluster_configuration.id = t_panel.cluster_configuration  
+	)
 	select
-		t_panel.stratum,
-		sum(t_panel.cluster_count) as nb_sampling_units,
-		count(distinct t_panel.id) as nb_panels
-	from nfiesta.t_total_estimate_conf
-	inner join nfiesta.t_stratum_in_estimation_cell ON t_stratum_in_estimation_cell.estimation_cell =  t_total_estimate_conf.estimation_cell AND t_total_estimate_conf.id = ' || conf_id || '
-	inner join sdesign.t_stratum ON t_stratum.id =  t_stratum_in_estimation_cell.stratum
-	inner join nfiesta.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
-	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel AND t_panel.stratum = t_stratum_in_estimation_cell.stratum
-	inner join sdesign.t_cluster_configuration ON t_cluster_configuration.id = t_panel.cluster_configuration  
-	group by t_panel.stratum
+		stratum,
+		count(t_panel.id) as nb_panels,
+		sum(t_panel.cluster_count) as nb_sampling_units
+	from w_strata
+	group by stratum
 )
 , w_1p_data AS MATERIALIZED (
 	select
