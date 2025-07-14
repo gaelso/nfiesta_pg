@@ -110,8 +110,8 @@ w_ldsity_plot AS MATERIALIZED (
 	with w_strata as (
 		select distinct on (t_panel.stratum, t_panel.id)
 			t_panel.stratum,
-			t_panel.id,
-			t_panel.cluster_count
+			t_panel.id as panel_id,
+			t_panel.cluster_count as panel_cluster_count
 		from nfiesta.t_total_estimate_conf
 		inner join nfiesta.t_stratum_in_estimation_cell ON t_stratum_in_estimation_cell.estimation_cell =  t_total_estimate_conf.estimation_cell AND t_total_estimate_conf.id = ' || conf_id || '
 		inner join sdesign.t_stratum ON t_stratum.id =  t_stratum_in_estimation_cell.stratum
@@ -121,8 +121,8 @@ w_ldsity_plot AS MATERIALIZED (
 	)
 	select
 		stratum,
-		count(t_panel.id) as nb_panels,
-		sum(t_panel.cluster_count) as nb_sampling_units
+		count(panel_id) as nb_panels,
+		sum(panel_cluster_count) as nb_sampling_units
 	from w_strata
 	group by stratum
 )
