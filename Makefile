@@ -193,6 +193,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.22.0--3.22.1.sql \
 	nfiesta--3.22.1--3.22.2.sql \
 	nfiesta--3.22.2--3.22.3.sql \
+	nfiesta--3.22.3--3.23.0.sql \
+	nfiesta--3.23.0--3.24.0.sql \
 	nfiesta--3.24.0--3.24.1.sql \
 	nfiesta--3.24.1--3.24.2.sql \
 	nfiesta--3.24.2--3.24.3.sql
