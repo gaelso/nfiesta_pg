@@ -108,13 +108,11 @@ w_param_area_selection AS NOT MATERIALIZED (
 , w_plot AS NOT MATERIALIZED (
 	select distinct
 		f_p_plot.gid, w_configuration.id as conf_id, t_cluster.id as cluster, t_panel.stratum,
-		case when w_configuration.force_synthetic = True then False else cm_plot2cell_mapping.id IS NOT NULL end AS plot_is_in_cell, 
-		-- t_panel2aux_conf.reference_year_set as reference_year_set, t_panel2aux_conf.panel as panel,
+		case when w_configuration.force_synthetic = True then False else cm_plot2cell_mapping.id IS NOT NULL end AS plot_is_in_cell,
 		t_panel_refyearset_group.reference_year_set as reference_year_set, t_panel_refyearset_group.panel as panel,
 		f_p_plot.geom
 	from w_configuration
-        inner join nfiesta.t_panel_refyearset_group on w_configuration.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
-	--inner join nfiesta.t_panel2aux_conf on w_configuration.t_aux_conf__id[1] = t_panel2aux_conf.aux_conf
+    inner join nfiesta.t_panel_refyearset_group on w_configuration.panel_refyearset_group = t_panel_refyearset_group.panel_refyearset_group
 	inner join sdesign.t_panel ON (t_panel.id = t_panel_refyearset_group.panel)
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
@@ -134,6 +132,7 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			w_plot.conf_id,
 			w_plot.stratum,
 			w_plot.panel,
+			w_plot.reference_year_set,
 			w_plot.cluster,
 			t_variable.id as attribute,
 			t_cluster_configuration.plots_per_cluster,
@@ -161,6 +160,7 @@ create temporary table w_ldsity_plot ON COMMIT DROP as (
 			w_plot.conf_id,
 			w_plot.stratum,
 			w_plot.panel,
+			w_plot.reference_year_set,
 			w_plot.cluster,
 			t_variable.id as attribute,
 			t_cluster_configuration.plots_per_cluster,
@@ -230,7 +230,7 @@ create temporary table w_strata_sum ON COMMIT DROP as (
 		inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
 	)
 	select
-		conf_id, f_a_sampling_stratum_gid
+		conf_id, f_a_sampling_stratum_gid,
 		count(panel_id) as nb_panels,
 		sum(panel_cluster_count) as nb_sampling_units
 	from w_strata
