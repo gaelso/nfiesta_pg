@@ -108,7 +108,7 @@ w_ldsity_plot AS MATERIALIZED (
 )
 , w_strata_sum AS MATERIALIZED (
 	with w_strata as (
-		select distinct on (t_panel.stratum, t_panel.id)
+		select distinct
 			t_panel.stratum,
 			t_panel.id as panel_id,
 			t_panel.cluster_count as panel_cluster_count

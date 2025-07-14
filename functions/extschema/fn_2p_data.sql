@@ -217,7 +217,7 @@ analyze w_clusters;
 execute '
 create temporary table w_strata_sum ON COMMIT DROP as (
 	with w_strata as (
-		select distinct on (w_configuration.id, t_stratum.id, t_panel.id)
+		select distinct
 			w_configuration.id as conf_id,
 			t_stratum.id as f_a_sampling_stratum_gid,
 			t_panel.id as panel_id,
