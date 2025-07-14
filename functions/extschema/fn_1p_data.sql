@@ -12,11 +12,11 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_1p_data(integer)
+-- Function: nfiesta.fn_1p_data(integer)
 
--- DROP FUNCTION @extschema@.fn_1p_data(integer);
+-- DROP FUNCTION nfiesta.fn_1p_data(integer);
 
-CREATE OR REPLACE FUNCTION @extschema@.fn_1p_data(
+CREATE OR REPLACE FUNCTION nfiesta.fn_1p_data(
     IN conf_id integer
 )
   RETURNS TABLE(
@@ -35,11 +35,9 @@ CREATE OR REPLACE FUNCTION @extschema@.fn_1p_data(
 	ldsity_res_d double precision,
 	ldsity_res_d_plus double precision,
 	pix double precision,
-	sweight double precision,
+	sweight_ha double precision,
 	DELTA_T__G_beta double precision,
-	nb_sampling_units integer,
-	sweight_strata_sum double precision,
-	lambda_d_plus double precision
+	nb_sampling_units integer
 ) AS
 $BODY$
 DECLARE
@@ -65,9 +63,9 @@ w_ldsity_plot AS MATERIALIZED (
 		true AS plot_is_in_cell,
 		coalesce(tdads.value, 0) as ldsity,
 		f_p_plot.geom
-	from @extschema@.t_total_estimate_conf
-	inner join @extschema@.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id AND t_total_estimate_conf.id = ' || conf_id || '
-	inner join @extschema@.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
+	from nfiesta.t_total_estimate_conf
+	inner join nfiesta.c_panel_refyearset_group on t_total_estimate_conf.panel_refyearset_group = c_panel_refyearset_group.id AND t_total_estimate_conf.id = ' || conf_id || '
+	inner join nfiesta.t_panel_refyearset_group on t_panel_refyearset_group.panel_refyearset_group = c_panel_refyearset_group.id
 	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
 	inner join sdesign.cm_cluster2panel_mapping ON cm_cluster2panel_mapping.panel = t_panel.id
 	inner join sdesign.t_cluster ON t_cluster.id = cm_cluster2panel_mapping."cluster"
@@ -76,12 +74,12 @@ w_ldsity_plot AS MATERIALIZED (
 	inner join sdesign.t_cluster_configuration ON (t_panel.cluster_configuration = t_cluster_configuration.id
 											and cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id)
 	inner join sdesign.t_stratum ON t_panel.stratum = t_stratum.id
-	inner join @extschema@.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell
+	inner join nfiesta.cm_plot2cell_mapping ON (cm_plot2cell_mapping.estimation_cell = t_total_estimate_conf.estimation_cell
 											and cm_plot2cell_mapping.plot = f_p_plot.gid)
 	left join (	select 
 				plot, reference_year_set, variable, value, is_latest
-			from @extschema@.t_target_data
-			inner join @extschema@.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
+			from nfiesta.t_target_data
+			inner join nfiesta.t_available_datasets on (t_target_data.available_datasets = t_available_datasets.id)
 		) as tdads on (
 			f_p_plot.gid = tdads.plot and
 			t_panel_refyearset_group.reference_year_set = tdads.reference_year_set and
@@ -101,30 +99,32 @@ w_ldsity_plot AS MATERIALIZED (
 		w_ldsity_plot.sampling_weight,
 		count(*) as plcount,
 		sum(w_ldsity_plot.plot_is_in_cell::int) > 0 as cluster_is_in_cell,
-		sum(w_ldsity_plot.ldsity * plot_is_in_cell::int)/w_ldsity_plot.plots_per_cluster AS ldsity_D,
-		sum(w_ldsity_plot.ldsity)/w_ldsity_plot.plots_per_cluster AS ldsity_D_plus,
+		sum(w_ldsity_plot.ldsity * plot_is_in_cell::int) / (w_ldsity_plot.plots_per_cluster * count(DISTINCT reference_year_set)::numeric) AS ldsity_D,
+		sum(w_ldsity_plot.ldsity) / (w_ldsity_plot.plots_per_cluster * count(DISTINCT reference_year_set)::numeric) AS ldsity_D_plus,
 		st_collect(w_ldsity_plot.geom)::geometry(MultiPoint) as geom
 	FROM       w_ldsity_plot
 	GROUP BY conf_id, stratum, panel, cluster, sampling_weight, plots_per_cluster, attribute
 	ORDER BY stratum, cluster, attribute
 )
 , w_strata_sum AS MATERIALIZED (
+	with w_strata as (
+		select distinct
+			t_panel.stratum,
+			t_panel.id as panel_id,
+			t_panel.cluster_count as panel_cluster_count
+		from nfiesta.t_total_estimate_conf
+		inner join nfiesta.t_stratum_in_estimation_cell ON t_stratum_in_estimation_cell.estimation_cell =  t_total_estimate_conf.estimation_cell AND t_total_estimate_conf.id = ' || conf_id || '
+		inner join sdesign.t_stratum ON t_stratum.id =  t_stratum_in_estimation_cell.stratum
+		inner join nfiesta.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
+		inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel AND t_panel.stratum = t_stratum_in_estimation_cell.stratum
+		inner join sdesign.t_cluster_configuration ON t_cluster_configuration.id = t_panel.cluster_configuration  
+	)
 	select
-		t_panel.stratum,
-		case when t_cluster_configuration.cluster_design then
-			t_cluster_configuration.frame_area_ha
-		else
-			t_stratum.area_ha
-		end as lambda_d_plus,
-		sum(t_panel.cluster_count) as nb_sampling_units,
-		sum(t_panel.sweight_panel_sum) as sweight_strata_sum
-	from @extschema@.t_total_estimate_conf
-	inner join @extschema@.t_stratum_in_estimation_cell ON t_stratum_in_estimation_cell.estimation_cell =  t_total_estimate_conf.estimation_cell AND t_total_estimate_conf.id = ' || conf_id || '
-	inner join sdesign.t_stratum ON t_stratum.id =  t_stratum_in_estimation_cell.stratum
-	inner join @extschema@.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_total_estimate_conf.panel_refyearset_group
-	inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel AND t_panel.stratum = t_stratum_in_estimation_cell.stratum
-	inner join sdesign.t_cluster_configuration ON t_cluster_configuration.id = t_panel.cluster_configuration  
-	group by t_panel.stratum, lambda_d_plus
+		stratum,
+		count(panel_id) as nb_panels,
+		sum(panel_cluster_count) as nb_sampling_units
+	from w_strata
+	group by stratum
 )
 , w_1p_data AS MATERIALIZED (
 	select
@@ -134,8 +134,8 @@ w_ldsity_plot AS MATERIALIZED (
 		w_ldsity_cluster.ldsity_d_plus, false::boolean as is_aux, true::boolean as is_target,
 		w_ldsity_cluster.geom,
 		NULL::double precision as ldsity_res_D, NULL::double precision as ldsity_res_D_plus,
-		NULL::double precision as pix,  w_ldsity_cluster.sampling_weight as sweight, NULL::double precision as DELTA_T__G_beta,
-		w_strata_sum.nb_sampling_units::integer, w_strata_sum.sweight_strata_sum, w_strata_sum.lambda_d_plus
+		NULL::double precision as pix,  w_ldsity_cluster.sampling_weight / nb_panels  as sweight_ha, NULL::double precision as DELTA_T__G_beta,
+		w_strata_sum.nb_sampling_units::integer
 	from w_ldsity_cluster
 	INNER JOIN w_strata_sum ON w_ldsity_cluster.stratum = w_strata_sum.stratum
 )
@@ -150,6 +150,6 @@ $BODY$
   COST 100
   ROWS 100000;
 
-COMMENT ON FUNCTION @extschema@.fn_1p_data(integer) IS 
+COMMENT ON FUNCTION nfiesta.fn_1p_data(integer) IS 
 'For the input argument corresponding to the id of single-phase total configuration '
 'the function prepares data for single-phase total estimator.';

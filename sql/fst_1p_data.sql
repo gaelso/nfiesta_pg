@@ -18,20 +18,18 @@ with w_data as (
 )
 , w_agg as (
 	select	estimate_conf, stratum, attribute,
-		nb_sampling_units, sweight_strata_sum,
-		round(lambda_d_plus::numeric, 10) as buffered_area_ha,
+		nb_sampling_units,
 		sum(cluster) as cids_sum,
 		sum(ldsity_d) as ldsitys_sum,
-		sum(sweight) as sweights_sum,
-		round(sum(sweight_strata_sum / (lambda_d_plus * sweight))::numeric, 10) as pix_sum
+		sum(sweight_ha) as sweight_ha_sum
 	from w_data
-	group by estimate_conf, stratum, attribute, nb_sampling_units, sweight_strata_sum, buffered_area_ha
+	group by estimate_conf, stratum, attribute, nb_sampling_units
 	order by estimate_conf, stratum, attribute
 )
 select
 	estimation_cell_label, t_stratum.stratum,
 	target_variable_label, area_domain_category_label, sub_population_category_label,
-	nb_sampling_units, sweight_strata_sum, buffered_area_ha, cids_sum, ldsitys_sum, sweights_sum, pix_sum
+	nb_sampling_units, cids_sum, ldsitys_sum, sweight_ha_sum
 from w_agg
 inner join nfiesta.v_conf_overview on (w_agg.estimate_conf = v_conf_overview.estimate_conf)
 inner join sdesign.t_stratum on (w_agg.stratum = t_stratum.id)
