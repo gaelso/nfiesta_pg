@@ -37,7 +37,6 @@ CREATE OR REPLACE FUNCTION nfiesta.fn_2p_data(
 	pix double precision,
 	sweight_ha double precision,
 	DELTA_T__G_beta double precision,
-	nb_sampling_units integer,
 	sigma boolean
 ) AS
 $$
@@ -517,12 +516,10 @@ with w_2p_data AS NOT MATERIALIZED (
 		w_ldsity_residuals_cluster.ldsity_d_plus, 
 		w_ldsity_residuals_cluster.is_aux, w_ldsity_residuals_cluster.is_target, w_ldsity_residuals_cluster.geom,
 		w_ldsity_residuals_cluster.ldsity_res_D, w_ldsity_residuals_cluster.ldsity_res_D_plus,
-		w_pix.pix, w_pix.sweight_ha, w_DELTA_G_beta.val as DELTA_T__G_beta, 
-		w_strata_sum.nb_sampling_units::integer
+		w_pix.pix, w_pix.sweight_ha, w_DELTA_G_beta.val as DELTA_T__G_beta
 	from w_ldsity_residuals_cluster
 	INNER JOIN w_pix USING (conf_id, cluster, stratum)
 	INNER JOIN w_DELTA_G_beta ON (w_pix.conf_id = w_DELTA_G_beta.conf_id and cluster = w_DELTA_G_beta.c)
-	inner join w_strata_sum on (stratum = f_a_sampling_stratum_gid)
 )
 , w_2p_data_sigma AS NOT MATERIALIZED (
 	select 
@@ -530,7 +527,7 @@ with w_2p_data AS NOT MATERIALIZED (
 		w_2p_data.cluster_is_in_cell as cluster_is_in_cell, 
 		w_2p_data.ldsity_d, w_2p_data.ldsity_d_plus, w_2p_data.is_aux, w_2p_data.is_target,
 		w_2p_data.geom, w_2p_data.ldsity_res_d, w_2p_data.ldsity_res_d_plus, w_2p_data.pix, w_2p_data.sweight_ha as sweight_ha, w_2p_data.DELTA_T__G_beta,
-		w_2p_data.nb_sampling_units, w_configuration.sigma
+		w_configuration.sigma
 	from w_2p_data 
 	inner join w_configuration on (w_2p_data.conf_id = w_configuration.id)
 )

@@ -217,16 +217,43 @@ BEGIN
 , w_data_phi AS MATERIALIZED (
 	select w_data.*, w_PHI.val as phi from w_data inner join w_PHI on (cluster = c and attribute = r)
 ) 
+, w_strata_sum AS MATERIALIZED (
+        with w_strata as (
+		select distinct
+			t_stratum.id as t_stratum__id,
+			t_panel.id as panel_id,
+			t_panel.cluster_count as panel_cluster_count
+		from nfiesta.t_total_estimate_conf
+		inner join nfiesta.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
+		inner join nfiesta.t_panel_refyearset_group ON t_panel_refyearset_group.panel_refyearset_group = t_aux_conf.panel_refyearset_group
+		inner join sdesign.t_panel ON t_panel.id = t_panel_refyearset_group.panel
+		inner join sdesign.t_cluster_configuration ON t_panel.cluster_configuration = t_cluster_configuration.id
+		inner join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
+                where t_total_estimate_conf.id = ' || conf_id || '
+	)
+	select
+		t_stratum__id,
+		count(panel_id) as nb_panels,
+		sum(panel_cluster_count) as nb_sampling_units
+	from w_strata
+	group by t_stratum__id
+)
 , w_data_agg AS MATERIALIZED (
-        SELECT
-		stratum, attribute, nb_sampling_units,
-		array_agg(cluster order by cluster) as cids,
-		array_agg(ldsity_d order by cluster) as ldsitys,
-		array_agg(phi order by cluster) as residuals,
-		array_agg(sweight_ha order by cluster) as sweights
-        FROM
-            w_data_phi
-        group by stratum, attribute, nb_sampling_units order by attribute
+        with w_agg as (
+                SELECT
+                        stratum, attribute,
+                        array_agg(cluster order by cluster) as cids,
+                        array_agg(ldsity_d order by cluster) as ldsitys,
+                        array_agg(phi order by cluster) as residuals,
+                        array_agg(sweight_ha order by cluster) as sweights
+                FROM
+                w_data_phi
+                group by stratum, attribute order by attribute
+        )
+        select
+                w_agg.stratum, w_agg.attribute, w_strata_sum.nb_sampling_units,
+                w_agg.cids, w_agg.ldsitys, w_agg.residuals, w_agg.sweights
+        from w_agg join w_strata_sum on (w_agg.stratum = w_strata_sum.t_stratum__id)
 )
 , w_est1p_stratum AS MATERIALIZED (
         SELECT 
@@ -240,12 +267,12 @@ BEGIN
 )
 , w_est2p_stratum AS MATERIALIZED (
         SELECT 
-		stratum, attribute, nb_sampling_units::int, (htc_compute_sweight_ha(coalesce(cids, ARRAY[1]), coalesce(residuals, ARRAY[0]), coalesce(sweights, ARRAY[1]), nb_sampling_units::int)).*
+		stratum, attribute, (htc_compute_sweight_ha(coalesce(cids, ARRAY[1]), coalesce(residuals, ARRAY[0]), coalesce(sweights, ARRAY[1]), nb_sampling_units::int)).*
         from w_data_agg
 )
 , w_est2p AS MATERIALIZED (
 	SELECT
-	    attribute, sum(total) as point_residual, sum(var) AS var2p, sum(nb_sampling_units) AS ssize
+	    attribute, sum(total) as point_residual, sum(var) AS var2p
 	from w_est2p_stratum group by attribute order by attribute
 )	
 , w_units_json AS MATERIALIZED (
@@ -281,7 +308,7 @@ BEGIN
 			THEN ceil(25*power((mean3 - 3*mean*power(sigma,2) - power(mean,3))/power(sigma,3),2))::DOUBLE PRECISION
 			ELSE -1::DOUBLE PRECISION -- all cluster local densities are equal, no variance of local densities at all
 		END AS min_ssize,
-		(select ssize from w_est2p) as act_ssize
+		(select sum(nb_sampling_units)::bigint from w_strata_sum) as act_ssize
 	from w_means_sigma 
 )
 select 
