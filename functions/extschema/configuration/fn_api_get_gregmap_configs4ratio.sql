@@ -150,7 +150,7 @@ RETURN QUERY EXECUTE '
 		INNER JOIN
 			nfiesta.t_total_estimate_conf AS t2 -- search GREG-map total configs for the denominator of the ratio
 		ON 
-			t1.estimation_period = $1 AND t2.estimation_period = $1  AND
+			t1.estimation_period = 1 AND t2.estimation_period = 1  AND
 			ARRAY[t1.estimation_cell] <@ $2 AND
 			ARRAY[t2.estimation_cell] <@ $2 AND
 			ARRAY[t1.variable] <@ $3 AND
@@ -186,7 +186,8 @@ RETURN QUERY EXECUTE '
 		 nfiesta.c_panel_refyearset_group AS t10
 		 ON t1.panel_refyearset_group = t10.id
 	)
-	SELECT DISTINCT 
+	SELECT 
+			array_agg(estimation_cell ORDER BY estimation_cell) AS estimation_cells,
 			panel_refyearset_group AS panel_refyearset_group_id,
 			panel_refyearset_group_label,  
 			panel_refyearset_group_label_en,
@@ -214,7 +215,34 @@ RETURN QUERY EXECUTE '
 			total_estimate_conf_nominator,
 			total_estimate_conf_denominator
 	FROM 
-		 w_greg_map_totals_conf' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
+		 w_greg_map_totals_conf
+    GROUP BY
+    panel_refyearset_group,
+			panel_refyearset_group_label,  
+			panel_refyearset_group_label_en,
+			panel_refyearset_group_description,
+			panel_refyearset_group_description_en,
+			param_area_type,
+			param_area_type_label,
+			param_area_type_label_en,
+			param_area_type_description,
+			param_area_type_description_en,
+			force_synthetic,
+			nominator_model, 
+			nominator_model_label,
+			nominator_model_label_en,
+			nominator_model_description,
+			nominator_model_description_en,
+			nominator_model_sigma,
+			denominator_model, 
+			denominator_model_label,
+			denominator_model_label_en,
+			denominator_model_description,
+			denominator_model_description_en,
+			denominator_model_sigma,
+			all_estimates_configurable,
+			total_estimate_conf_nominator,
+			total_estimate_conf_denominator;' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
 END;
 $function$
 LANGUAGE plpgsql
@@ -223,7 +251,8 @@ PARALLEL SAFE;
 COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[], INT[]) IS 
 'For input estimation period, estimation cells, nominator and denominator variables the function returns '
 'valid combinations of panel-refyearset group, param. area type, force synthetic, model and sigma of already '
-'configured GREG-map totals that can be combined in the denominator and nominator of the ratio. Only ratios '
+'configured GREG-map totals that can be combined in the denominator and nominator of the ratio. The combinations are ' 
+' presented by sets of estimation cells for wchih the can be used. Only ratios '
 'of GREG-map totals using the same group of panel and reference-year set combinations, an identical value of ' 
 'force_synthetic (both the nominator and denominator must use the same inference, either model-based or design-based), '
 'and the same type of parametrisation region (meaning that the actual parametrisation regions of nominator '
