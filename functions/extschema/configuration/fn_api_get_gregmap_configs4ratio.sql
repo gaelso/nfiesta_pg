@@ -16,6 +16,7 @@
 
 CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_gregmap_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
 RETURNS TABLE(
+			estimation_cells INT[],
  			panel_refyearset_group_id INT,
 			panel_refyearset_group_label VARCHAR(200),  
 			panel_refyearset_group_label_en VARCHAR(200),
@@ -143,8 +144,8 @@ RETURN QUERY EXECUTE '
 			t9.description AS denominator_model_description,
 			t9.description_en AS denominator_model_description_en,
 			t5.sigma AS denominator_model_sigma,
-			count(*) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS n_configuarations,
-			count(*) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) = array_length($2,1) * array_length($3,1) AS all_estimates_configurable
+			count(*) OVER (PARTITION BY t1.estimation_cell, t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS n_configuarations,
+			count(*) OVER (PARTITION BY t1.estimation_cell, t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) = array_length($3,1) AS all_estimates_configurable
 		FROM
 			nfiesta.t_total_estimate_conf AS t1 -- search GREG-map total configs for the nominator of the ratio
 		INNER JOIN
@@ -186,7 +187,8 @@ RETURN QUERY EXECUTE '
 		 nfiesta.c_panel_refyearset_group AS t10
 		 ON t1.panel_refyearset_group = t10.id
 	)
-	SELECT DISTINCT 
+	SELECT 
+			array_agg(estimation_cell ORDER BY estimation_cell) AS estimation_cells,
 			panel_refyearset_group AS panel_refyearset_group_id,
 			panel_refyearset_group_label,  
 			panel_refyearset_group_label_en,
@@ -214,7 +216,35 @@ RETURN QUERY EXECUTE '
 			total_estimate_conf_nominator,
 			total_estimate_conf_denominator
 	FROM 
-		 w_greg_map_totals_conf' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
+		 w_greg_map_totals_conf
+	WHERE all_estimates_configurable
+    GROUP BY
+    panel_refyearset_group,
+			panel_refyearset_group_label,  
+			panel_refyearset_group_label_en,
+			panel_refyearset_group_description,
+			panel_refyearset_group_description_en,
+			param_area_type,
+			param_area_type_label,
+			param_area_type_label_en,
+			param_area_type_description,
+			param_area_type_description_en,
+			force_synthetic,
+			nominator_model, 
+			nominator_model_label,
+			nominator_model_label_en,
+			nominator_model_description,
+			nominator_model_description_en,
+			nominator_model_sigma,
+			denominator_model, 
+			denominator_model_label,
+			denominator_model_label_en,
+			denominator_model_description,
+			denominator_model_description_en,
+			denominator_model_sigma,
+			all_estimates_configurable,
+			total_estimate_conf_nominator,
+			total_estimate_conf_denominator;' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
 END;
 $function$
 LANGUAGE plpgsql
@@ -223,7 +253,8 @@ PARALLEL SAFE;
 COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[], INT[]) IS 
 'For input estimation period, estimation cells, nominator and denominator variables the function returns '
 'valid combinations of panel-refyearset group, param. area type, force synthetic, model and sigma of already '
-'configured GREG-map totals that can be combined in the denominator and nominator of the ratio. Only ratios '
+'configured GREG-map totals that can be combined in the denominator and nominator of the ratio. The combinations are ' 
+' presented by sets of estimation cells for which they can be used. Only ratios '
 'of GREG-map totals using the same group of panel and reference-year set combinations, an identical value of ' 
 'force_synthetic (both the nominator and denominator must use the same inference, either model-based or design-based), '
 'and the same type of parametrisation region (meaning that the actual parametrisation regions of nominator '
@@ -232,7 +263,7 @@ COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[],
 'input arrays must have an equal length, and their elements must be ordered, so each combination of their elements '
 'on the same position corresponds to one desired combination of variables in the nominator and the denominator of ' 
 'the ratio. The output parameter all_estimates_configurable is TRUE if such a ratio can be configured for all input '
-'combinations of estimation cell, nominator variable and denominator variable. The output parameters '
+'combinations of the nominator and denominator variable within the set of estimation cells. The output parameters '
 'total_estimate_conf_nominator and total_estimate_conf_denominator are ordered arrays of identifiers of existing ' 
 'GREG-map configurations (record ids of the table nfiesta.t_total_estimate_conf) for the nominator and denominator ' 
 'respectively.';
