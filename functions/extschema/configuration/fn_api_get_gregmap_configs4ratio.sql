@@ -16,6 +16,7 @@
 
 CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_gregmap_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
 RETURNS TABLE(
+			estimation_cells INT[],
  			panel_refyearset_group_id INT,
 			panel_refyearset_group_label VARCHAR(200),  
 			panel_refyearset_group_label_en VARCHAR(200),
@@ -143,14 +144,14 @@ RETURN QUERY EXECUTE '
 			t9.description AS denominator_model_description,
 			t9.description_en AS denominator_model_description_en,
 			t5.sigma AS denominator_model_sigma,
-			count(*) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS n_configuarations,
-			count(*) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) = array_length($2,1) * array_length($3,1) AS all_estimates_configurable
+			count(*) OVER (PARTITION BY t1.estimation_cell, t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS n_configuarations,
+			count(*) OVER (PARTITION BY t1.estimation_cell, t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) = array_length($3,1) AS all_estimates_configurable
 		FROM
 			nfiesta.t_total_estimate_conf AS t1 -- search GREG-map total configs for the nominator of the ratio
 		INNER JOIN
 			nfiesta.t_total_estimate_conf AS t2 -- search GREG-map total configs for the denominator of the ratio
 		ON 
-			t1.estimation_period = 1 AND t2.estimation_period = 1  AND
+			t1.estimation_period = $1 AND t2.estimation_period = $1  AND
 			ARRAY[t1.estimation_cell] <@ $2 AND
 			ARRAY[t2.estimation_cell] <@ $2 AND
 			ARRAY[t1.variable] <@ $3 AND
@@ -216,6 +217,7 @@ RETURN QUERY EXECUTE '
 			total_estimate_conf_denominator
 	FROM 
 		 w_greg_map_totals_conf
+	WHERE all_estimates_configurable
     GROUP BY
     panel_refyearset_group,
 			panel_refyearset_group_label,  
