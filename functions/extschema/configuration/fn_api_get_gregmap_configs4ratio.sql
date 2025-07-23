@@ -41,7 +41,7 @@ RETURNS TABLE(
 			denominator_model_description_en TEXT,
 			denominator_model_sigma BOOLEAN,
 			all_estimates_configurable BOOLEAN,
-			total_estimate_conf_nominator INT[],
+			total_estimate_conf_numerator INT[],
 			total_estimate_conf_denominator INT[]
 	)
 AS
@@ -104,7 +104,7 @@ END IF;
 RETURN QUERY EXECUTE '
 	WITH w_vars AS MATERIALIZED ( -- combinations of variables in nominator and denominator
 		SELECT 
-			vnom.vid AS variable_nominator, 
+			vnom.vid AS variable_numerator, 
 			vdenom.vid AS variable_denominator
 		FROM 
 			unnest($3) WITH ORDINALITY vnom (vid,ord) 
@@ -113,8 +113,8 @@ RETURN QUERY EXECUTE '
 		ON vnom.ord = vdenom.ord
 	), w_greg_map_totals_conf AS MATERIALIZED (
 		SELECT 
-			array_agg(t1.id) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS total_estimate_conf_nominator,
-			array_agg(t2.id) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS total_estimate_conf_denominator,
+			array_agg(t1.id ORDER BY t6.gid, t1.estimation_cell, t3.variable_numerator, t3.variable_denominator) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS total_estimate_conf_numerator,
+			array_agg(t2.id ORDER BY t6.gid, t1.estimation_cell, t3.variable_numerator, t3.variable_denominator) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS total_estimate_conf_denominator,
 			t1.estimation_period,
 			t1.estimation_cell,
 			t1.panel_refyearset_group,
@@ -123,7 +123,7 @@ RETURN QUERY EXECUTE '
 			t10.description AS panel_refyearset_group_description,
 			t10.description_en AS panel_refyearset_group_description_en,
 			t1.force_synthetic,
-			t1.variable AS nominator_variable,
+			t1.variable AS numerator_variable,
 			t2.variable AS denominator_variable,
 			t6.gid AS param_area,
 			t6.label AS param_area_label,
@@ -163,7 +163,7 @@ RETURN QUERY EXECUTE '
 		INNER JOIN 
 			w_vars AS t3
 		ON 
-			t1.variable = t3.variable_nominator AND
+			t1.variable = t3.variable_numerator AND
 			t2.variable = t3.variable_denominator
 		INNER JOIN 
 			nfiesta.t_aux_conf AS t4 
@@ -213,13 +213,13 @@ RETURN QUERY EXECUTE '
 			denominator_model_description_en,
 			denominator_model_sigma,
 			all_estimates_configurable,
-			total_estimate_conf_nominator,
+			total_estimate_conf_numerator,
 			total_estimate_conf_denominator
 	FROM 
 		 w_greg_map_totals_conf
 	WHERE all_estimates_configurable
     GROUP BY
-    panel_refyearset_group,
+    		panel_refyearset_group,
 			panel_refyearset_group_label,  
 			panel_refyearset_group_label_en,
 			panel_refyearset_group_description,
@@ -243,7 +243,7 @@ RETURN QUERY EXECUTE '
 			denominator_model_description_en,
 			denominator_model_sigma,
 			all_estimates_configurable,
-			total_estimate_conf_nominator,
+			total_estimate_conf_numerator,
 			total_estimate_conf_denominator;' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
 END;
 $function$
@@ -264,7 +264,7 @@ COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[],
 'on the same position corresponds to one desired combination of variables in the nominator and the denominator of ' 
 'the ratio. The output parameter all_estimates_configurable is TRUE if such a ratio can be configured for all input '
 'combinations of the nominator and denominator variable within the set of estimation cells. The output parameters '
-'total_estimate_conf_nominator and total_estimate_conf_denominator are ordered arrays of identifiers of existing ' 
+'total_estimate_conf_numerator and total_estimate_conf_denominator are ordered arrays of identifiers of existing ' 
 'GREG-map configurations (record ids of the table nfiesta.t_total_estimate_conf) for the nominator and denominator ' 
 'respectively.';
 

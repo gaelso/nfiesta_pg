@@ -14,8 +14,9 @@
 -- Function: nfiesta.fn_api_get_gregmap2single_configs4ratio(INT, INT[], INT[], INT[])
 -- DROP FUNCTION nfiesta.fn_api_get_gregmap2single_configs4ratio(INT, INT[], INT[], INT[]);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_gregmap2single_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_gregmap2single_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_num INT[], _variables_denom INT[])
 RETURNS TABLE(
+			estimation_cells INT[],
  			panel_refyearset_group_id INT,
 			panel_refyearset_group_label VARCHAR(200),  
 			panel_refyearset_group_label_en VARCHAR(200),
@@ -34,7 +35,7 @@ RETURNS TABLE(
 			nominator_model_description_en TEXT,
 			nominator_model_sigma BOOLEAN, 
 			all_estimates_configurable BOOLEAN,
-			total_estimate_conf_nominator INT[],
+			total_estimate_conf_numerator INT[],
 			total_estimate_conf_denominator INT[]
 	)
 AS
@@ -50,8 +51,8 @@ IF _estimation_cells IS NULL THEN
 	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _estimation_cells INT[] must not be NULL!';
 END IF;
 
-IF _variables_nom IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _variables_nom INT[] must not be NULL!';
+IF _variables_num IS NULL THEN
+	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _variables_num INT[] must not be NULL!';
 END IF;
 
 IF _variables_denom IS NULL THEN
@@ -63,8 +64,8 @@ IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
 END IF;
 
-IF (SELECT array_position(_variables_nom, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
+IF (SELECT array_position(_variables_num, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _variables_num INT[] must not be an array containing NULL!';
 END IF;
 
 IF (SELECT array_position(_variables_denom, NULL) IS NOT NULL) THEN
@@ -76,23 +77,23 @@ IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
 END IF; 
 
-IF (SELECT array_position(_variables_nom, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
+IF (SELECT array_position(_variables_num, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _variables_num INT[] must not be an array containing NULL!';
 END IF; 
 
 IF (SELECT array_position(_variables_denom, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!';
 END IF; 
 
--- check equality of lengths of _variables_nom and _variables_denom
-IF (SELECT array_length(_variables_nom, 1) != array_length(_variables_denom, 1)) THEN
-	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function arguments _variables_nom INT[] and _variables_denom INT[] must be arrays of the same lengths!';
+-- check equality of lengths of _variables_num and _variables_denom
+IF (SELECT array_length(_variables_num, 1) != array_length(_variables_denom, 1)) THEN
+	RAISE EXCEPTION 'fn_api_get_gregmap2single_configs4ratio: Function arguments _variables_num INT[] and _variables_denom INT[] must be arrays of the same lengths!';
 END IF; 
 
 RETURN QUERY EXECUTE '
 	WITH w_vars AS MATERIALIZED ( -- combinations of variables in nominator and denominator
 		SELECT 
-			vnom.vid AS variable_nominator, 
+			vnom.vid AS variable_numerator, 
 			vdenom.vid AS variable_denominator
 		FROM 
 			unnest($3) WITH ORDINALITY vnom (vid,ord) 
@@ -101,8 +102,8 @@ RETURN QUERY EXECUTE '
 		ON vnom.ord = vdenom.ord
 	), w_greg_map_totals_conf AS MATERIALIZED (
 		SELECT 
-			array_agg(t2.id) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) AS total_estimate_conf_nominator,
-			array_agg(t1.id) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) AS total_estimate_conf_denominator,
+			array_agg(t2.id ORDER BY t1.estimation_cell, t3.variable_numerator, t3.variable_denominator) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) AS total_estimate_conf_numerator,
+			array_agg(t1.id ORDER BY t1.estimation_cell, t3.variable_numerator, t3.variable_denominator) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) AS total_estimate_conf_denominator,
 			t1.estimation_period,
 			t1.estimation_cell,
 			t1.panel_refyearset_group,
@@ -126,7 +127,7 @@ RETURN QUERY EXECUTE '
 			t7.description_en AS model_description_en,
 			t4.sigma AS model_sigma,
 			count(*) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) AS n_configuarations,
-			count(*) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) = array_length($2,1) * array_length($3,1) AS all_estimates_configurable
+			count(*) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t5.param_area_type, t4.model, t4.sigma) = array_length($3,1) AS all_estimates_configurable
 		FROM
 			nfiesta.t_total_estimate_conf AS t1 -- look up  single-phase total configs for the ratio
 		INNER JOIN
@@ -145,7 +146,7 @@ RETURN QUERY EXECUTE '
 			w_vars AS t3
 		ON 
 			t1.variable = t3.variable_denominator AND
-			t2.variable = t3.variable_nominator
+			t2.variable = t3.variable_numerator
 		INNER JOIN 
 			nfiesta.t_aux_conf AS t4 
 			ON t2.aux_conf = t4.id
@@ -162,7 +163,8 @@ RETURN QUERY EXECUTE '
 		 nfiesta.c_panel_refyearset_group AS t8
 		 ON t1.panel_refyearset_group = t8.id
 	)
-	SELECT DISTINCT 
+	SELECT 
+			array_agg(estimation_cell) AS estimation_cells, 
 			panel_refyearset_group AS panel_refyearset_group_id,
 			panel_refyearset_group_label,  
 			panel_refyearset_group_label_en,
@@ -181,10 +183,33 @@ RETURN QUERY EXECUTE '
 			model_description_en AS denominator_model_description_en,
 			model_sigma AS denominator_model_sigma,
 			all_estimates_configurable,
-			total_estimate_conf_nominator,
+			total_estimate_conf_numerator,
 			total_estimate_conf_denominator
 	FROM 
-		 w_greg_map_totals_conf' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
+		 w_greg_map_totals_conf
+	WHERE
+		 all_estimates_configurable
+	GROUP BY 
+			panel_refyearset_group,
+			panel_refyearset_group_label,  
+			panel_refyearset_group_label_en,
+			panel_refyearset_group_description,
+			panel_refyearset_group_description_en,
+			param_area_type,
+			param_area_type_label,
+			param_area_type_label_en,
+			param_area_type_description,
+			param_area_type_description_en,
+			FALSE AS force_synthetic,
+			model, 
+			model_label AS denominator_model_label,
+			model_label_en AS denominator_model_label_en,
+			model_description AS denominator_model_description,
+			model_description_en AS denominator_model_description_en,
+			model_sigma,
+			all_estimates_configurable,
+			total_estimate_conf_numerator,
+			total_estimate_conf_denominator' USING _estimation_period, _estimation_cells, _variables_num, _variables_denom;
 END;
 $function$
 LANGUAGE plpgsql
@@ -192,15 +217,15 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap2single_configs4ratio(INT, INT[], INT[], INT[]) IS 
 'For input estimation period, estimation cells, nominator and denominator variables the function returns ' 
-'combinations of panel-refyearset group, type of parametrisation area, force_synthetic (always FALSE due '
-'to the design-based single-phase total in the denominator and avoidance of mixed-minference), working model ' 
-'and sigma of already configured GREG-map (nominator) and the corresponding single-phase (denominator) total ' 
+'for sets of estimation cells in the input the combinations of panel-refyearset group, type of parametrisation area,'
+'force_synthetic (always FALSE due to the design-based single-phase total in the denominator and avoidance of mixed-minference) '
+', working model and sigma of already configured GREG-map (numerator) and the corresponding single-phase (denominator) total ' 
 'estimates. The parameter all_estimates_configurable is TRUE if the corresponding ratio can be configured for '
-'all input combinations of estimation cell, nominator variable and denominator variable. The functuion combines ' 
-'the elements of the input arrays variables_nom and variables_denom (considering their order) to obtain the ' 
+'all combinations of input numerator and denominator variables. The function combines ' 
+'the elements of the input arrays variables_num and variables_denom (considering their order) to obtain the ' 
 'desired set of estimates. These two input arrays must have an equal length, and their elements must be ordered, ' 
 'so each combination of their elements on the same position corresponds to one desired combination of variables ' 
-'in the nominator and the denominator of the ratio. The output parameters total_estimate_conf_nominator and ' 
+'in the nominator and the denominator of the ratio. The output parameters total_estimate_conf_numerator and ' 
 'total_estimate_conf_denominator are ordered arrays of identifiers of existing GREG-map or single-phase ' 
 'configurations (record ids of the table nfiesta.t_total_estimate_conf) for the nominator and denominator '
 'respectively.';
@@ -213,7 +238,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(NULL, ARRAY[100], 
 -- test NULL for _estimation_cell argument
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- test NULL for _variables_nom argument
+-- test NULL for _variables_num argument
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], NULL, ARRAY[3,3,3]);
 
 -- test NULL for _variables_denom argument
@@ -223,7 +248,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARR
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3]);
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- test for NULL as an element of _variables_nom argument
+-- test for NULL as an element of _variables_num argument
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3]);
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3]);
 
@@ -231,7 +256,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARR
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,NULL]);
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3]::int[], ARRAY[NULL]::int[]);
 
--- test if _variables_nom and _variables_denom have equal lengths
+-- test if _variables_num and _variables_denom have equal lengths
 SELECT FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
