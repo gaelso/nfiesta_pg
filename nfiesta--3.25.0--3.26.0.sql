@@ -330,7 +330,7 @@ DROP FUNCTION nfiesta.fn_api_get_single2gregmap_configs4ratio(INT, INT[], INT[],
 
 CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_single2gregmap_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_num INT[], _variables_denom INT[])
 RETURNS TABLE(
-			estimation_cells INT[]
+			estimation_cells INT[],
  			panel_refyearset_group_id INT,
 			panel_refyearset_group_label VARCHAR(200),  
 			panel_refyearset_group_label_en VARCHAR(200),
