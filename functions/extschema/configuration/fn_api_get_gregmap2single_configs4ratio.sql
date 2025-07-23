@@ -164,7 +164,7 @@ RETURN QUERY EXECUTE '
 		 ON t1.panel_refyearset_group = t8.id
 	)
 	SELECT 
-			array_agg(estimation_cell) AS estimation_cells, 
+			array_agg(t1.estimation_cell) AS estimation_cells, 
 			panel_refyearset_group AS panel_refyearset_group_id,
 			panel_refyearset_group_label,  
 			panel_refyearset_group_label_en,
@@ -217,7 +217,7 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap2single_configs4ratio(INT, INT[], INT[], INT[]) IS 
 'For input estimation period, estimation cells, nominator and denominator variables the function returns ' 
-'for sets of estimation cells in the input the combinations of panel-refyearset group, type of parametrisation area,'
+'the combinations of sets of estimation cells, panel-refyearset group, type of parametrisation area,'
 'force_synthetic (always FALSE due to the design-based single-phase total in the denominator and avoidance of mixed-minference) '
 ', working model and sigma of already configured GREG-map (numerator) and the corresponding single-phase (denominator) total ' 
 'estimates. The parameter all_estimates_configurable is TRUE if the corresponding ratio can be configured for '

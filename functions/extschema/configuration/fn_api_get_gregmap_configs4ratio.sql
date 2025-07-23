@@ -14,7 +14,7 @@
 -- Function: nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[], INT[])
 -- DROP FUNCTION nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[], INT[]);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_gregmap_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_gregmap_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_num INT[], _variables_denom INT[])
 RETURNS TABLE(
 			estimation_cells INT[],
  			panel_refyearset_group_id INT,
@@ -57,8 +57,8 @@ IF _estimation_cells IS NULL THEN
 	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be NULL!';
 END IF;
 
-IF _variables_nom IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_nom INT[] must not be NULL!';
+IF _variables_num IS NULL THEN
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_num INT[] must not be NULL!';
 END IF;
 
 IF _variables_denom IS NULL THEN
@@ -70,8 +70,8 @@ IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
 END IF;
 
-IF (SELECT array_position(_variables_nom, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
+IF (SELECT array_position(_variables_num, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_num INT[] must not be an array containing NULL!';
 END IF;
 
 IF (SELECT array_position(_variables_denom, NULL) IS NOT NULL) THEN
@@ -88,21 +88,21 @@ IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _estimation_cells INT[] must not be an array containing NULL!';
 END IF; 
 
-IF (SELECT array_position(_variables_nom, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_nom INT[] must not be an array containing NULL!';
+IF (SELECT array_position(_variables_num, NULL) IS NOT NULL) THEN
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_num INT[] must not be an array containing NULL!';
 END IF; 
 
 IF (SELECT array_position(_variables_denom, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function argument _variables_denom INT[] must not be an array containing NULL!';
 END IF; 
 
--- check equality of lengths of _variables_nom and _variables_denom
-IF (SELECT array_length(_variables_nom, 1) != array_length(_variables_denom, 1)) THEN
-	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function arguments _variables_nom INT[] and _variables_denom INT[] must be arrays of the same lengths!';
+-- check equality of lengths of _variables_num and _variables_denom
+IF (SELECT array_length(_variables_num, 1) != array_length(_variables_denom, 1)) THEN
+	RAISE EXCEPTION 'fn_api_get_gregmap_configs4ratio: Function arguments _variables_num INT[] and _variables_denom INT[] must be arrays of the same lengths!';
 END IF; 
 
 RETURN QUERY EXECUTE '
-	WITH w_vars AS MATERIALIZED ( -- combinations of variables in nominator and denominator
+	WITH w_vars AS MATERIALIZED ( -- combinations of variables in numerator and denominator
 		SELECT 
 			vnom.vid AS variable_numerator, 
 			vdenom.vid AS variable_denominator
@@ -147,7 +147,7 @@ RETURN QUERY EXECUTE '
 			count(*) OVER (PARTITION BY t1.estimation_cell, t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS n_configuarations,
 			count(*) OVER (PARTITION BY t1.estimation_cell, t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) = array_length($3,1) AS all_estimates_configurable
 		FROM
-			nfiesta.t_total_estimate_conf AS t1 -- search GREG-map total configs for the nominator of the ratio
+			nfiesta.t_total_estimate_conf AS t1 -- search GREG-map total configs for the numerator of the ratio
 		INNER JOIN
 			nfiesta.t_total_estimate_conf AS t2 -- search GREG-map total configs for the denominator of the ratio
 		ON 
@@ -156,10 +156,10 @@ RETURN QUERY EXECUTE '
 			ARRAY[t2.estimation_cell] <@ $2 AND
 			ARRAY[t1.variable] <@ $3 AND
 			ARRAY[t2.variable] <@ $4 AND
-			t1.phase_estimate_type = 2 AND t2.phase_estimate_type = 2 AND -- nom and denom total must be of type GREG-map
+			t1.phase_estimate_type = 2 AND t2.phase_estimate_type = 2 AND -- num and denom total must be of type GREG-map
 			t1.estimation_cell = t2.estimation_cell AND 
-			t1.panel_refyearset_group = t2.panel_refyearset_group AND -- group of panels and reference year sets must match between nom and denom
-			t1.force_synthetic = t2.force_synthetic -- force synthetic must also match between nom and denom totals
+			t1.panel_refyearset_group = t2.panel_refyearset_group AND -- group of panels and reference year sets must match between num and denom
+			t1.force_synthetic = t2.force_synthetic -- force synthetic must also match between num and denom totals
 		INNER JOIN 
 			w_vars AS t3
 		ON 
@@ -170,7 +170,7 @@ RETURN QUERY EXECUTE '
 			ON t1.aux_conf = t4.id
 		INNER JOIN 
 			nfiesta.t_aux_conf AS t5
-			ON t2.aux_conf = t5.id AND t4.param_area = t5.param_area -- parametrisation areas between nom and denom must match
+			ON t2.aux_conf = t5.id AND t4.param_area = t5.param_area -- parametrisation areas between num and denom must match
 		INNER JOIN 
 			nfiesta.f_a_param_area AS t6
 			ON t4.param_area = t6.gid
@@ -244,28 +244,28 @@ RETURN QUERY EXECUTE '
 			denominator_model_sigma,
 			all_estimates_configurable,
 			total_estimate_conf_numerator,
-			total_estimate_conf_denominator;' USING _estimation_period, _estimation_cells, _variables_nom, _variables_denom;
+			total_estimate_conf_denominator;' USING _estimation_period, _estimation_cells, _variables_num, _variables_denom;
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[], INT[]) IS 
-'For input estimation period, estimation cells, nominator and denominator variables the function returns '
+'For input estimation period, estimation cells, numerator and denominator variables the function returns '
 'valid combinations of panel-refyearset group, param. area type, force synthetic, model and sigma of already '
-'configured GREG-map totals that can be combined in the denominator and nominator of the ratio. The combinations are ' 
+'configured GREG-map totals that can be combined in the denominator and numerator of the ratio. The combinations are ' 
 ' presented by sets of estimation cells for which they can be used. Only ratios '
 'of GREG-map totals using the same group of panel and reference-year set combinations, an identical value of ' 
-'force_synthetic (both the nominator and denominator must use the same inference, either model-based or design-based), '
-'and the same type of parametrisation region (meaning that the actual parametrisation regions of nominator '
+'force_synthetic (both the numerator and denominator must use the same inference, either model-based or design-based), '
+'and the same type of parametrisation region (meaning that the actual parametrisation regions of numerator '
 'and denominator of the ratio always match). Note that the function combines the elements of the input arrays ' 
-'_variables_nom and _variables_denom (considering their order) to obtain the desired set of estimates. These two ' 
+'_variables_num and _variables_denom (considering their order) to obtain the desired set of estimates. These two ' 
 'input arrays must have an equal length, and their elements must be ordered, so each combination of their elements '
-'on the same position corresponds to one desired combination of variables in the nominator and the denominator of ' 
+'on the same position corresponds to one desired combination of variables in the numerator and the denominator of ' 
 'the ratio. The output parameter all_estimates_configurable is TRUE if such a ratio can be configured for all input '
-'combinations of the nominator and denominator variable within the set of estimation cells. The output parameters '
+'combinations of the numerator and denominator variable within the set of estimation cells. The output parameters '
 'total_estimate_conf_numerator and total_estimate_conf_denominator are ordered arrays of identifiers of existing ' 
-'GREG-map configurations (record ids of the table nfiesta.t_total_estimate_conf) for the nominator and denominator ' 
+'GREG-map configurations (record ids of the table nfiesta.t_total_estimate_conf) for the numerator and denominator ' 
 'respectively.';
 
 /* tests
@@ -276,7 +276,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(NULL, ARRAY[100], ARRAY[1
 -- test NULL for _estimation_cell argument
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- test NULL for _variables_nom argument
+-- test NULL for _variables_num argument
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], NULL, ARRAY[3,3,3]);
 
 -- test NULL for _variables_denom argument
@@ -286,7 +286,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3]);
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- test for NULL as an element of _variables_nom argument
+-- test for NULL as an element of _variables_num argument
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3]);
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3]);
 
@@ -298,7 +298,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,
 -- belongs to another collection but the same stratum
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3], ARRAY[3,3,3]);
 
--- test if _variables_nom and _variables_denom have equal lengths
+-- test if _variables_num and _variables_denom have equal lengths
 SELECT FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
