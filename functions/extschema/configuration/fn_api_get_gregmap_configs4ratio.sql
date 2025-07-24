@@ -28,19 +28,19 @@ RETURNS TABLE(
 			param_area_type_description TEXT,
 			param_area_type_description_en TEXT,
 			force_synthetic BOOLEAN,
-			nominator_model_id INT, 
-			nominator_model_label VARCHAR(200),
-			nominator_model_label_en VARCHAR(200),
-			nominator_model_description TEXT,
-			nominator_model_description_en TEXT,
-			nominator_model_sigma BOOLEAN,
+			numerator_model_id INT, 
+			numerator_model_label VARCHAR(200),
+			numerator_model_label_en VARCHAR(200),
+			numerator_model_description TEXT,
+			numerator_model_description_en TEXT,
+			numerator_model_sigma BOOLEAN,
 			denominator_model_id INT, 
 			denominator_model_label VARCHAR(200),
 			denominator_model_label_en VARCHAR(200),
 			denominator_model_description TEXT,
 			denominator_model_description_en TEXT,
 			denominator_model_sigma BOOLEAN,
-			all_estimates_configurable BOOLEAN,
+			all_variables_configurable BOOLEAN,
 			total_estimate_conf_numerator INT[],
 			total_estimate_conf_denominator INT[]
 	)
@@ -103,148 +103,108 @@ END IF;
 
 RETURN QUERY EXECUTE '
 	WITH w_vars AS MATERIALIZED ( -- combinations of variables in numerator and denominator
-		SELECT 
-			vnom.vid AS variable_numerator, 
-			vdenom.vid AS variable_denominator
-		FROM 
-			unnest($3) WITH ORDINALITY vnom (vid,ord) 
-		INNER JOIN 
-			unnest($4) WITH ORDINALITY vdenom (vid, ord) 
-		ON vnom.ord = vdenom.ord
-	), w_greg_map_totals_conf AS MATERIALIZED (
-		SELECT 
-			array_agg(t1.id ORDER BY t6.gid, t1.estimation_cell, t3.variable_numerator, t3.variable_denominator) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS total_estimate_conf_numerator,
-			array_agg(t2.id ORDER BY t6.gid, t1.estimation_cell, t3.variable_numerator, t3.variable_denominator) OVER (PARTITION BY t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS total_estimate_conf_denominator,
-			t1.estimation_period,
-			t1.estimation_cell,
-			t1.panel_refyearset_group,
-			t10.label AS panel_refyearset_group_label,
-			t10.label_en AS panel_refyearset_group_label_en,
-			t10.description AS panel_refyearset_group_description,
-			t10.description_en AS panel_refyearset_group_description_en,
-			t1.force_synthetic,
-			t1.variable AS numerator_variable,
-			t2.variable AS denominator_variable,
-			t6.gid AS param_area,
-			t6.label AS param_area_label,
-			t7.id AS param_area_type,
-			t7.label AS param_area_type_label,
-			t7.label_en AS param_area_type_label_en,
-			t7.description AS param_area_type_description,
-			t7.description_en AS param_area_type_description_en,
-			t8.id AS nominator_model,
-			t8.label AS nominator_model_label,
-			t8.label_en AS nominator_model_label_en,
-			t8.description AS nominator_model_description,
-			t8.description_en AS nominator_model_description_en,
-			t4.sigma AS nominator_model_sigma,
-			t9.id AS denominator_model,
-			t9.label AS denominator_model_label,
-			t9.label_en AS denominator_model_label_en,
-			t9.description AS denominator_model_description,
-			t9.description_en AS denominator_model_description_en,
-			t5.sigma AS denominator_model_sigma,
-			count(*) OVER (PARTITION BY t1.estimation_cell, t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) AS n_configuarations,
-			count(*) OVER (PARTITION BY t1.estimation_cell, t1.panel_refyearset_group, t1.force_synthetic, t6.param_area_type, t4.model, t4.sigma, t5.model, t5.sigma) = array_length($3,1) AS all_estimates_configurable
-		FROM
-			nfiesta.t_total_estimate_conf AS t1 -- search GREG-map total configs for the numerator of the ratio
-		INNER JOIN
-			nfiesta.t_total_estimate_conf AS t2 -- search GREG-map total configs for the denominator of the ratio
-		ON 
-			t1.estimation_period = $1 AND t2.estimation_period = $1  AND
-			ARRAY[t1.estimation_cell] <@ $2 AND
-			ARRAY[t2.estimation_cell] <@ $2 AND
-			ARRAY[t1.variable] <@ $3 AND
-			ARRAY[t2.variable] <@ $4 AND
-			t1.phase_estimate_type = 2 AND t2.phase_estimate_type = 2 AND -- num and denom total must be of type GREG-map
-			t1.estimation_cell = t2.estimation_cell AND 
-			t1.panel_refyearset_group = t2.panel_refyearset_group AND -- group of panels and reference year sets must match between num and denom
-			t1.force_synthetic = t2.force_synthetic -- force synthetic must also match between num and denom totals
-		INNER JOIN 
-			w_vars AS t3
-		ON 
-			t1.variable = t3.variable_numerator AND
-			t2.variable = t3.variable_denominator
-		INNER JOIN 
-			nfiesta.t_aux_conf AS t4 
-			ON t1.aux_conf = t4.id
-		INNER JOIN 
-			nfiesta.t_aux_conf AS t5
-			ON t2.aux_conf = t5.id AND t4.param_area = t5.param_area -- parametrisation areas between num and denom must match
-		INNER JOIN 
-			nfiesta.f_a_param_area AS t6
-			ON t4.param_area = t6.gid
-		INNER JOIN 
-			nfiesta.c_param_area_type AS t7
-			ON t6.param_area_type = t7.id
-		INNER JOIN 
-			nfiesta.t_model AS t8 
-			ON t4.model = t8.id
-		INNER JOIN 
-			nfiesta.t_model AS t9
-			ON t5.model = t9.id
-		 INNER JOIN 
-		 nfiesta.c_panel_refyearset_group AS t10
-		 ON t1.panel_refyearset_group = t10.id
-	)
 	SELECT 
-			array_agg(estimation_cell ORDER BY estimation_cell) AS estimation_cells,
-			panel_refyearset_group AS panel_refyearset_group_id,
-			panel_refyearset_group_label,  
-			panel_refyearset_group_label_en,
-			panel_refyearset_group_description,
-			panel_refyearset_group_description_en,
-			param_area_type AS param_area_type_id,
-			param_area_type_label,
-			param_area_type_label_en,
-			param_area_type_description,
-			param_area_type_description_en,
-			force_synthetic,
-			nominator_model AS nominator_model_id, 
-			nominator_model_label,
-			nominator_model_label_en,
-			nominator_model_description,
-			nominator_model_description_en,
-			nominator_model_sigma,
-			denominator_model AS denominator_model_id, 
-			denominator_model_label,
-			denominator_model_label_en,
-			denominator_model_description,
-			denominator_model_description_en,
-			denominator_model_sigma,
-			all_estimates_configurable,
-			total_estimate_conf_numerator,
-			total_estimate_conf_denominator
+		vnom.vid AS variable_numerator, 
+		vdenom.vid AS variable_denominator
 	FROM 
-		 w_greg_map_totals_conf
-	WHERE all_estimates_configurable
-    GROUP BY
-    		panel_refyearset_group,
-			panel_refyearset_group_label,  
-			panel_refyearset_group_label_en,
-			panel_refyearset_group_description,
-			panel_refyearset_group_description_en,
-			param_area_type,
-			param_area_type_label,
-			param_area_type_label_en,
-			param_area_type_description,
-			param_area_type_description_en,
-			force_synthetic,
-			nominator_model, 
-			nominator_model_label,
-			nominator_model_label_en,
-			nominator_model_description,
-			nominator_model_description_en,
-			nominator_model_sigma,
-			denominator_model, 
-			denominator_model_label,
-			denominator_model_label_en,
-			denominator_model_description,
-			denominator_model_description_en,
-			denominator_model_sigma,
-			all_estimates_configurable,
-			total_estimate_conf_numerator,
-			total_estimate_conf_denominator;' USING _estimation_period, _estimation_cells, _variables_num, _variables_denom;
+		unnest($3) WITH ORDINALITY vnom (vid,ord) 
+	INNER JOIN 
+		unnest($4) WITH ORDINALITY vdenom (vid, ord) 
+	ON vnom.ord = vdenom.ord
+)--, w_greg_map_totals_conf AS MATERIALIZED (
+SELECT 
+	array_agg(DISTINCT t1.estimation_cell ORDER BY t1.estimation_cell) AS estimation_cells,
+	t1.panel_refyearset_group,
+	t10.label AS panel_refyearset_group_label,
+	t10.label_en AS panel_refyearset_group_label_en,
+	t10.description AS panel_refyearset_group_description,
+	t10.description_en AS panel_refyearset_group_description_en,
+	t7.id AS param_area_type,
+	t7.label AS param_area_type_label,
+	t7.label_en AS param_area_type_label_en,
+	t7.description AS param_area_type_description,
+	t7.description_en AS param_area_type_description_en,
+	t1.force_synthetic,
+	t8.id AS numerator_model,
+	t8.label AS numerator_model_label,
+	t8.label_en AS numerator_model_label_en,
+	t8.description AS numerator_model_description,
+	t8.description_en AS numerator_model_description_en,
+	t4.sigma AS numerator_model_sigma,
+	t9.id AS denominator_model,
+	t9.label AS denominator_model_label,
+	t9.label_en AS denominator_model_label_en,
+	t9.description AS denominator_model_description,
+	t9.description_en AS denominator_model_description_en,
+	t5.sigma AS denominator_model_sigma,
+	count(*) = array_length($3,1) AS all_variables_configurable,
+	array_agg(t1.id ORDER BY t1.id) AS total_estimate_conf_numerator,
+	array_agg(t2.id ORDER BY t2.id) AS total_estimate_conf_denominator
+FROM
+	nfiesta.t_total_estimate_conf AS t1 -- search GREG-map total configs for the numerator of the ratio
+INNER JOIN
+	nfiesta.t_total_estimate_conf AS t2 -- search GREG-map total configs for the denominator of the ratio
+ON 
+	t1.estimation_period = $1 AND t2.estimation_period = $1  AND
+	ARRAY[t1.estimation_cell] <@ $2 AND
+	ARRAY[t2.estimation_cell] <@ $2 AND
+	ARRAY[t1.variable] <@ $3 AND
+	ARRAY[t2.variable] <@ $4 AND
+	t1.phase_estimate_type = 2 AND t2.phase_estimate_type = 2 AND -- num and denom total must be of type GREG-map
+	t1.estimation_cell = t2.estimation_cell AND 
+	t1.panel_refyearset_group = t2.panel_refyearset_group AND -- group of panels and reference year sets must match between num and denom
+	t1.force_synthetic = t2.force_synthetic -- force synthetic must also match between num and denom totals
+INNER JOIN 
+	w_vars AS t3
+ON 
+	t1.variable = t3.variable_numerator AND
+	t2.variable = t3.variable_denominator
+INNER JOIN 
+	nfiesta.t_aux_conf AS t4 
+	ON t1.aux_conf = t4.id
+INNER JOIN 
+	nfiesta.t_aux_conf AS t5
+	ON t2.aux_conf = t5.id AND t4.param_area = t5.param_area -- parametrisation areas between num and denom must match
+INNER JOIN 
+	nfiesta.f_a_param_area AS t6
+	ON t4.param_area = t6.gid
+INNER JOIN 
+	nfiesta.c_param_area_type AS t7
+	ON t6.param_area_type = t7.id
+INNER JOIN 
+	nfiesta.t_model AS t8 
+	ON t4.model = t8.id
+INNER JOIN 
+	nfiesta.t_model AS t9
+	ON t5.model = t9.id
+ INNER JOIN 
+ nfiesta.c_panel_refyearset_group AS t10
+ ON t1.panel_refyearset_group = t10.id
+GROUP BY 
+	t1.panel_refyearset_group,
+	t10.label,
+	t10.label_en,
+	t10.description,
+	t10.description_en,
+	t1.force_synthetic,
+	t7.id,
+	t7.label,
+	t7.label_en,
+	t7.description,
+	t7.description_en,
+	t8.id,
+	t8.label,
+	t8.label_en,
+	t8.description,
+	t8.description_en,
+	t4.sigma,
+	t9.id,
+	t9.label,
+	t9.label_en,
+	t9.description,
+	t9.description_en,
+	t5.sigma
+HAVING count(*) = array_length($3,1);' USING _estimation_period, _estimation_cells, _variables_num, _variables_denom;
 END;
 $function$
 LANGUAGE plpgsql
@@ -262,7 +222,7 @@ COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[],
 '_variables_num and _variables_denom (considering their order) to obtain the desired set of estimates. These two ' 
 'input arrays must have an equal length, and their elements must be ordered, so each combination of their elements '
 'on the same position corresponds to one desired combination of variables in the numerator and the denominator of ' 
-'the ratio. The output parameter all_estimates_configurable is TRUE if such a ratio can be configured for all input '
+'the ratio. The output parameter all_variables_configurable is TRUE if such a ratio can be configured for all input '
 'combinations of the numerator and denominator variable within the set of estimation cells. The output parameters '
 'total_estimate_conf_numerator and total_estimate_conf_denominator are ordered arrays of identifiers of existing ' 
 'GREG-map configurations (record ids of the table nfiesta.t_total_estimate_conf) for the numerator and denominator ' 
@@ -302,7 +262,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[1,44,45,46,47,48
 SELECT FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
--- two complete configs, one force true, the other false, INSPIRE 50x50 km param area type
+-- no complete config
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
 
 -- two complete configs, one force true, the other false, two param area types: INSPIRE 50x50 km and strata set 
