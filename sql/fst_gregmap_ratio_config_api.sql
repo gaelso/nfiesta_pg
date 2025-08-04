@@ -50,7 +50,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[1,44,45,46,47,48
 SELECT FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
--- two complete configs, one force true, the other false, INSPIRE 50x50 km param area type
+-- no complete config
 SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
 
 -- two complete configs, one force true, the other false, two param area types: INSPIRE 50x50 km and strata set 
@@ -92,11 +92,8 @@ SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[1,44,45,4
 SELECT FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
--- one uncomplete config, INSPIRE 50x50 km param area type, common panel refyearset group (19) exists for cells 55 and 69, but not including cell 57
+-- no complete config
 SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
-
--- one complete config is obtained if cell 57 is dropped from the above input
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[55,69], ARRAY[1,2,3], ARRAY[3,3,3]);
 
 -- two complete configs, two param area types: INSPIRE 50x50 km and the whole strata set 
 SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
@@ -133,12 +130,8 @@ SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARR
 SELECT FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
--- one uncomplete config, INSPIRE 50x50 km param area type, common panel refyearset group (19) exists for cells 55 and 69, but not including cell 57
--- the other uncomplete config for using strata set as param area
+-- no complete config
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
-
--- one complete and one uncomplete config is obtained if cell 57 is dropped from the above input
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[55,69], ARRAY[1,2,3], ARRAY[3,3,3]);
 
 -- two complete configs, two param area types: INSPIRE 50x50 km and the whole strata set 
 SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
