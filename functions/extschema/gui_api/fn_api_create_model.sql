@@ -1,0 +1,108 @@
+-- Copyright 2017, 2025 NLI
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+--------------------------------------------------------------------------------;
+--	fn_api_create_model
+--------------------------------------------------------------------------------;
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_create_model(int, varchar(200), varchar(200), text, text);
+
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_create_model
+	(
+		_auxiliary_variable_id	int,
+		_model_label_cs			varchar(200)	DEFAULT NULL,
+		_model_label_en			varchar(200)	DEFAULT NULL,
+		_model_description_cs	text			DEFAULT NULL,
+		_model_description_en 	text			DEFAULT NULL
+	)
+	RETURNS int
+	LANGUAGE plpgsql
+	VOLATILE
+	SECURITY INVOKER
+	AS
+	$function$
+	DECLARE
+		_model_id int := null;
+	BEGIN
+
+		-- auxiliary variable id is null
+		IF (_auxiliary_variable_id IS NULL)
+		THEN
+			RAISE EXCEPTION
+			'The identification number of the auxiliary variable must not be null.';
+		END IF;
+
+		-- auxiliary variable does not exist
+		IF (SELECT NOT EXISTS
+		   (SELECT a.id
+			 FROM nfiesta.c_auxiliary_variable AS a
+			 WHERE (a.id = _auxiliary_variable_id)))
+		THEN
+			RAISE EXCEPTION
+			'The auxiliary variable (id = %) does not exist.',
+			_auxiliary_variable_id;
+		END IF;
+
+		-- model variables do not exist
+		IF (SELECT NOT EXISTS
+		   (SELECT a.id
+				FROM nfiesta.t_variable AS a
+			 	INNER JOIN nfiesta.c_auxiliary_variable_category AS b
+			 	ON (a.auxiliary_variable_category = b.id)
+			    WHERE (b.auxiliary_variable = _auxiliary_variable_id)))
+		THEN
+			RAISE EXCEPTION
+			'Model variables for auxiliary variable (id = %) do not exist.', _auxiliary_variable_id;
+		END IF;
+
+		-- insert record for new model
+	    INSERT INTO nfiesta.t_model (label, label_en, description, description_en)
+		VALUES (_model_label_cs, _model_label_en, _model_description_cs, _model_description_en)
+		RETURNING id INTO _model_id;
+
+		-- insert records for model variables
+		INSERT INTO nfiesta.t_model_variables (variable, model)
+		SELECT a.id, _model_id
+		FROM nfiesta.t_variable AS a
+		INNER JOIN nfiesta.c_auxiliary_variable_category AS b
+		ON (a.auxiliary_variable_category = b.id)
+		WHERE (b.auxiliary_variable = _auxiliary_variable_id)
+		ORDER BY a.id;
+
+		RETURN _model_id;
+	END;
+	$function$;
+
+	COMMENT ON FUNCTION nfiesta.fn_api_create_model(int, varchar(200), varchar(200), text, text)
+	IS 'Function creates new model for auxiliary variable.';
+
+	/*
+
+	SELECT nfiesta.fn_api_create_model(null);
+
+	SELECT nfiesta.fn_api_create_model(0);
+
+	SELECT nfiesta.fn_api_create_model(2,
+		'poststratifikace FTY', 'poststratification by FTY',
+		'Poststratifikace mapou Forest Type (Copernicus 2018).',
+		'Poststratification by Forest Type (Copernicus 2018).');
+
+	SELECT * FROM nfiesta.t_model_variables;
+
+	SELECT * FROM nfiesta.t_model;
+
+	DELETE FROM nfiesta.t_model_variables WHERE (model = 5);
+
+	DELETE FROM nfiesta.t_model WHERE (id = 5);
+
+	*/
