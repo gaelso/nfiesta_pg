@@ -77,31 +77,22 @@ begin
 		_max_id_tad := (select coalesce(max(id),0) from @extschema@.t_available_datasets);
 
 		---------------------------------------------------------------------------------
-
 		with
-		w1 as	(
-				select _available_datasets_and_ldsity_values as res
-				)
-		,w2 as	(
-				select
-						json_array_elements((res->>'available_datasets')::json) as available_datasets,
-						json_array_elements((res->>'ldsity_values')::json) as ldsity_values
-				from w1
-				)
-		select
-				count(w2.available_datasets),
-				count(w2.ldsity_values)
-		from
-				w2
-		into
-				_count_records_in_element_available_datasets,
-				_count_records_in_element_ldsity_values;	
+		w1 as	(select _available_datasets_and_ldsity_values as res)
+		,w2 as	(select	json_array_elements((res->>'available_datasets')::json) as available_datasets from w1)
+		select count(w2.available_datasets) from w2
+		into _count_records_in_element_available_datasets;
 
 		if _count_records_in_element_available_datasets = 0
 		then
 			raise exception 'Error A01: fn_etl_import_ldsity_values: Count of records in element "available_datasets" in input argument _available_datasets_and_ldsity_values must not be 0!';
 		end if;
-
+		---------------------------------------------------------------------------------
+		with
+		w1 as	(select _available_datasets_and_ldsity_values as res)
+		,w2 as	(select	json_array_elements((res->>'ldsity_values')::json) as ldsity_values from w1)
+		select count(w2.ldsity_values) from w2
+		into _count_records_in_element_ldsity_values;
 		---------------------------------------------------------------------------------
 		-- check target variable [element "available_datasets"] --
 		with
