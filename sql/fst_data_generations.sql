@@ -48,7 +48,7 @@ OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included
 	SELECT
-		plot, value, available_datasets, is_latest, max(value) OVER(PARTITION BY plot, available_datasets) AS max_value
+		plot, value, available_datasets, is_latest
 	FROM
 		nfiesta.t_target_data
 )
