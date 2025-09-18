@@ -4368,12 +4368,23 @@ CREATE FOREIGN TABLE csv.plot_auxiliary_data (
 	comment				text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
+--drop table plot_auxiliary_data;
+create temporary table plot_auxiliary_data as select * from csv.plot_auxiliary_data;
+analyze plot_auxiliary_data;
+create index on plot_auxiliary_data(country, strata_set, stratum, panel, cluster, plot);
+create index on plot_auxiliary_data(auxiliary_variable);
+create index on plot_auxiliary_data(auxiliary_variable_category);
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included
 	SELECT
 		plot, value, available_datasets, is_latest
-	FROM
-		nfiesta.t_auxiliary_data
+	FROM nfiesta.t_auxiliary_data
+    join nfiesta.t_available_datasets ON t_available_datasets.id = t_auxiliary_data.available_datasets
+    join sdesign.t_panel ON t_panel.id = t_available_datasets.panel
+    join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
+    join sdesign.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+    join sdesign.c_country ON c_country.id = t_strata_set.country
+    where c_country.label = (select distinct country from plot_auxiliary_data)
 ),
 w_data AS (
 	-- newly imported csv
@@ -4394,7 +4405,7 @@ w_data AS (
 		cm_plot2cluster_config_mapping.cluster_configuration = t_cluster_configuration.id and
 		cm_plot2cluster_config_mapping.plot = f_p_plot.gid)
 	----------------------------------------
-	join csv.plot_auxiliary_data as t		on (
+	join plot_auxiliary_data as t		on (
 		c_country.label = t.country and
 		t_strata_set.strata_set = t.strata_set and
 		t_stratum.stratum = t.stratum and
@@ -4409,7 +4420,7 @@ w_data AS (
 	join nfiesta.t_variable on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
 )
 , w_new as (
-	select
+	select distinct on (plot, available_datasets) -- aux data in CSV can be duplicated 
 	plot,
 	(
 		select
