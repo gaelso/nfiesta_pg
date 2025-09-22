@@ -123,7 +123,7 @@ WITH w_existing AS (
 	select
 		sdesign.plot__gid				as plot,
 		sdesign.panel__id 				as panel,
-        sdesign.reference_year_set__id	as reference_year_set,
+		sdesign.reference_year_set__id	as reference_year_set,
 		variables.variable__id 			as variable,
 		plot_target_data.value			as value
     from sdesign
@@ -136,13 +136,13 @@ WITH w_existing AS (
 		sdesign.plot = plot_target_data.plot and
 		sdesign.reference_year_set = plot_target_data.reference_year_set and
 		sdesign.inventory_campaign = plot_target_data.inventory_campaign)
-    join variables on (
-        variables.target_variable = plot_target_data.target_variable and
-        variables.sub_population = plot_target_data.sub_population and
-        variables.sub_population_category = plot_target_data.sub_population_category and
-        variables.area_domain = plot_target_data.area_domain and
-        variables.area_domain_category = plot_target_data.area_domain_category
-    )
+	join variables on (
+		variables.target_variable = plot_target_data.target_variable and
+		variables.sub_population = plot_target_data.sub_population and
+		variables.sub_population_category = plot_target_data.sub_population_category and
+		variables.area_domain = plot_target_data.area_domain and
+		variables.area_domain_category = plot_target_data.area_domain_category
+	)
 )
 , w_new AS (
 	select
