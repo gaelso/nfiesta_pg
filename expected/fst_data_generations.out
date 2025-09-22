@@ -41,12 +41,26 @@ CREATE FOREIGN TABLE csv.plot_target_data (
 	comment				text
 ) SERVER csv_files
 OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
+--drop table plot_target_data;
+create temporary table plot_target_data as select * from csv.plot_target_data;
+analyze plot_target_data;
+create index on plot_target_data(country, strata_set, stratum, panel, cluster, plot, reference_year_set, inventory_campaign);
+create index on plot_target_data(target_variable);
+create index on plot_target_data(sub_population);
+create index on plot_target_data(sub_population_category);
+create index on plot_target_data(area_domain);
+create index on plot_target_data(area_domain_category);
 WITH w_existing AS (
 	-- assuming all data already imported are either non-0, or 0s are included
 	SELECT
 		plot, value, available_datasets, is_latest
-	FROM
-		nfiesta.t_target_data
+	FROM nfiesta.t_target_data
+	join nfiesta.t_available_datasets ON t_available_datasets.id = t_target_data.available_datasets
+	join sdesign.t_panel ON t_panel.id = t_available_datasets.panel
+	join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
+	join sdesign.t_strata_set ON t_strata_set.id = t_stratum.strata_set
+	join sdesign.c_country ON c_country.id = t_strata_set.country
+	where c_country.label = (select distinct country from plot_target_data)
 )
 , w_data AS (
 	-- newly imported csv
@@ -71,7 +85,7 @@ WITH w_existing AS (
 	join sdesign.t_reference_year_set		on t_reference_year_set.id = cm_refyearset2panel_mapping.reference_year_set
 	join sdesign.t_inventory_campaign		on t_inventory_campaign.id = t_reference_year_set.inventory_campaign
 	----------------------------------------
-	join csv.plot_target_data as t			on (
+	join plot_target_data as t			on (
 		c_country.label = t.country and
 		t_strata_set.strata_set = t.strata_set and
 		t_stratum.stratum = t.stratum and
