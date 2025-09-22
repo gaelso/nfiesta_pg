@@ -1,5 +1,6 @@
 country;strata_set;stratum;panel;cluster;plot;tile;auxiliary_variable;auxiliary_variable_category;value;comment
-CZ;CM border;NFRD12;NFRD12- 2plots;1108029;11080291;;OLIL 2013;forest;0;
+CZ;CM border;NFRD12;NFRD12- 2plots;1108029;11080291;oneTile;OLIL 2013;forest;0;
+CZ;CM border;NFRD12;NFRD12- 2plots;1108029;11080291;anotherTile;OLIL 2013;forest;0;
 CZ;CM border;NFRD12;NFRD12- 2plots;1108029;11080291;;OLIL 2013;non-forest;1;
 CZ;CM border;NFRD12;NFRD12- 2plots;1108029;11080292;;OLIL 2013;forest;0;
 CZ;CM border;NFRD12;NFRD12- 2plots;1108029;11080292;;OLIL 2013;non-forest;1;
