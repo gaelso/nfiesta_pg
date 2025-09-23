@@ -1,4 +1,14 @@
 \set srcdir `echo $SRC_DIR`
+CREATE OR REPLACE FUNCTION are_floats_equal_rel(
+    float1 DOUBLE PRECISION,
+    float2 DOUBLE PRECISION,
+    rel_tolerance DOUBLE PRECISION DEFAULT 1e-16
+)
+RETURNS BOOLEAN AS $$
+    SELECT
+        (float1 = 0 AND float2 = 0) OR
+        abs(float1 - float2) <= rel_tolerance * GREATEST(abs(float1), abs(float2))
+$$ LANGUAGE SQL IMMUTABLE;
 -- test on unique constraint - should fail
 insert into nfiesta.t_target_data (plot, value, value_inserted, is_latest, available_datasets)
 select plot, value, value_inserted, is_latest, available_datasets
@@ -186,8 +196,8 @@ w_which_one AS (
 	FROM
 		w_compare
 	WHERE
-		(old_value IS NOT NULL AND old_value != new_value) OR 	-- if already exists, and the value changed (2.), (6.)
-		old_value IS NULL AND new_value != 0			-- of not exists and new is not 0 (4.)
+		(old_value IS NOT NULL AND not are_floats_equal_rel(old_value, new_value)) OR 	-- if already exists, and the value changed (2.), (6.)
+		old_value IS NULL AND not are_floats_equal_rel(new_value , 0)			-- of not exists and new is not 0 (4.)
 ),
 w_update AS (
 	UPDATE nfiesta.t_target_data SET is_latest = false
