@@ -8,7 +8,9 @@ services:
       - "5435:5432"
     container_name: nfiesta_pg_dev
     hostname: nfiesta_pg_dev
-    command: bash provision.sh
+    command: bash # provision.sh (non-interactive version with following two lines commented out)
+    stdin_open: true      # equivalent to -i (interactive)
+    tty: true             # equivalent to -t (pseudo-TTY)
     user: vagrant
     working_dir: /home/vagrant/nfiesta_pg
     volumes:
