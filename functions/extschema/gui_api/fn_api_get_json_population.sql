@@ -119,7 +119,7 @@
 				coalesce(en.element#>>'{label}','NULL')						AS ldsity_label_en,
 				coalesce(en.element#>>'{version,label}','NULL')				AS ldsity_version_label_en,
 				coalesce(en.element#>>'{definition variant,label}','NULL')	AS definition_variant_label_en,
-				coalesce(en.element#>>'{domain,label}','NULL')				AS area_domain_label_en
+				coalesce(en.element#>>'{area domain,label}','NULL')			AS area_domain_label_en
 			FROM
 				cte_ldsity_cs 				AS cs
 			FULL JOIN
