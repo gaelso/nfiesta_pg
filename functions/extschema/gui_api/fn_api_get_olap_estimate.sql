@@ -16,7 +16,7 @@
 --	fn_api_get_olap_estimate
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_olap_estimate
 	(
@@ -32,7 +32,9 @@
 		_estimation_cell_collection_ids						int4[]		DEFAULT NULL::int4[],		-- the default collection is the one with the minimum number of estimation cells
 		_sub_population_subset 								bool	 	DEFAULT TRUE::bool,			-- default true
 		_is_latest											bool	 	DEFAULT TRUE::bool,	 		-- default the latest estimate
-		_alpha												float8		DEFAULT 0.05
+		_attr_additivity_limit								float8		DEFAULT 1E-08::float8,		-- NULL switch off attribute additivy check
+		_geo_additivity_limit								float8		DEFAULT 1E-08::float8,		-- NULL switch off geographical additivy check
+		_alpha												float8		DEFAULT 0.05				-- significance level
 	)
 	RETURNS TABLE
 	(
@@ -80,26 +82,58 @@
 		----------------------------------------------------------------------------------------------------
 		numerator_total_estimate_conf_id					int4,
 		numerator_total_estimate_conf_name					varchar(250),
+		numerator_force_synthetic							bool,
 		numerator_panel_refyearset_group_id					int4,
 		numerator_panel_refyearset_group_label_cs			varchar(200),
 		numerator_panel_refyearset_group_label_en			varchar(200),
 		numerator_panel_refyearset_group_description_cs		text,
 		numerator_panel_refyearset_group_description_en		text,
-		numerator_force_synthetic							bool,
 		numerator_aux_conf_id								int4,
+		numerator_sigma										bool,
+		numerator_model_id									int4,
+		numerator_model_label_cs							varchar(200),
+		numerator_model_label_en							varchar(200),
+		numerator_model_description_cs						text,
+		numerator_model_description_en						text,
+		numerator_param_area_id								int4,
+		numerator_param_area_label_cs						varchar(200),
+		numerator_param_area_label_en						varchar(200),
+		numerator_param_area_description_cs					text,
+		numerator_param_area_description_en					text,
+		numerator_param_area_type_id						int4,
+		numerator_param_area_type_label_cs					varchar(200),
+		numerator_param_area_type_label_en					varchar(200),
+		numerator_param_area_type_description_cs			text,
+		numerator_param_area_type_description_en			text,
 		numerator_estimate_conf_id							int4,
 		numerator_estimate_type_id							int4,
 		numerator_estimate_conf_executor					name,
 		----------------------------------------------------------------------------------------------------
 		denominator_total_estimate_conf_id					int4,
 		denominator_total_estimate_conf_name				varchar(250),
+		denominator_force_synthetic							bool,
 		denominator_panel_refyearset_group_id				int4,
 		denominator_panel_refyearset_group_label_cs			varchar(200),
 		denominator_panel_refyearset_group_label_en			varchar(200),
 		denominator_panel_refyearset_group_description_cs	text,
 		denominator_panel_refyearset_group_description_en	text,
-		denominator_force_synthetic							bool,
 		denominator_aux_conf_id								int4,
+		denominator_sigma									bool,
+		denominator_model_id								int4,
+		denominator_model_label_cs							varchar(200),
+		denominator_model_label_en							varchar(200),
+		denominator_model_description_cs					text,
+		denominator_model_description_en					text,
+		denominator_param_area_id							int4,
+		denominator_param_area_label_cs						varchar(200),
+		denominator_param_area_label_en						varchar(200),
+		denominator_param_area_description_cs				text,
+		denominator_param_area_description_en				text,
+		denominator_param_area_type_id						int4,
+		denominator_param_area_type_label_cs				varchar(200),
+		denominator_param_area_type_label_en				varchar(200),
+		denominator_param_area_type_description_cs			text,
+		denominator_param_area_type_description_en			text,
 		denominator_estimate_conf_id						int4,
 		denominator_estimate_type_id						int4,
 		denominator_estimate_conf_executor					name,
@@ -131,7 +165,15 @@
 		estimate_conf_status_description_cs					text,
 		estimate_conf_status_description_en					text,
 		is_configured										bool,
-		is_calculated										bool
+		is_calculated										bool,
+		----------------------------------------------------------------------------------------------------
+		attr_diffs_downwards								float8[],
+		attr_diffs_upwards									float8[],
+		is_attr_additive									bool,
+		geo_diffs_downwards									float8[],
+		geo_diffs_upwards									float8[],
+		is_geo_additive										bool,
+		is_additive											bool
 		----------------------------------------------------------------------------------------------------
 	)
 	LANGUAGE sql
@@ -140,22 +182,33 @@
 	AS
 	$function$
 
-		-- Kolekce výpočetních buněk s nejnižším početem výpočetních buněk
+		-- Defaultní kolekce výpočetních buněk
+		-- pokud není určena pak kolekce s nejnižším počtem výpočetních buněk
 		WITH
-		w_min_estimation_cell_collection AS
+		w_default_estimation_cell_collection AS
 		(
 			SELECT
-				a.estimation_cell_collection 			AS estimation_cell_collection_id
+				a.id									AS estimation_cell_collection_id
 			FROM
-				nfiesta.c_estimation_cell 				AS a
-			GROUP BY
-				a.estimation_cell_collection
-			ORDER BY
-				count(a.id) ASC
-			LIMIT 1
-		)
-		-- SELECT * FROM w_min_estimation_cell_collection;
+				nfiesta.c_estimation_cell_collection	AS a
+			WHERE
+				a.default_in_olap
 
+			UNION ALL
+			(SELECT
+				b.estimation_cell_collection 			AS estimation_cell_collection_id
+			FROM
+				nfiesta.c_estimation_cell 				AS b
+			WHERE
+				(SELECT NOT EXISTS
+				(SELECT c.id FROM nfiesta.c_estimation_cell_collection AS c WHERE c.default_in_olap))
+			GROUP BY
+				b.estimation_cell_collection
+			ORDER BY
+				count(b.id) ASC
+			LIMIT 1)
+		)
+		-- SELECT * FROM w_default_estimation_cell_collection;
 
 		-- Dimenze výpočetní období
 		,w_estimation_period AS
@@ -170,6 +223,7 @@
 				a.description_en						AS estimation_period_description_en,
 				a.estimate_date_begin					AS estimate_date_begin,
 				a.estimate_date_end						AS estimate_date_end
+				-- a.default_in_olap					AS default_in_olap
 				----------------------------------------------------------------------------------------------------
 			FROM
 				nfiesta.c_estimation_period				AS a
@@ -193,11 +247,12 @@
 				a.description 							AS estimation_cell_description_cs,
 				a.description_en 						AS estimation_cell_description_en,
 				----------------------------------------------------------------------------------------------------
-				b.id 									AS estimation_cell_collection_id,
+				a.estimation_cell_collection 			AS estimation_cell_collection_id,
 				b.label									AS estimation_cell_collection_label_cs,
 				b.label_en								AS estimation_cell_collection_label_en,
 				b.description							AS estimation_cell_collection_description_cs,
 				b.description_en						AS estimation_cell_collection_description_en
+				-- b.use4estimates						AS use4estimates
 				----------------------------------------------------------------------------------------------------
 			FROM
 				nfiesta.c_estimation_cell 				AS a
@@ -210,7 +265,7 @@
 			WHERE
 				-- Pokud není určeno jinak (NULL), načítají se výpočetní buňky náležející do kolekce s nejměnším počtem výpočetních buněk
 				((_estimation_cell_collection_ids IS NULL) AND
-				  (a.estimation_cell_collection IN (SELECT b.estimation_cell_collection_id FROM w_min_estimation_cell_collection AS b)))
+				  (a.estimation_cell_collection IN (SELECT b.estimation_cell_collection_id FROM w_default_estimation_cell_collection AS b)))
 			OR
 				(a.estimation_cell_collection = ANY(_estimation_cell_collection_ids))
 		)
@@ -349,7 +404,6 @@
 		)
 		-- SELECT * FROM w_dimension;
 
-
 		-- Stav odhadu
 		,c_estimate_conf_status AS
 		(
@@ -375,10 +429,61 @@
 				'estimate was calculated"'						::varchar(40)	AS label_en,
 				'odhad byl vypočten'							::text			AS description_cs,
 				'estimate was calculated"'						::text			AS description_en,
-				true::bool										::bool			AS is_configured,
-				true::bool										::bool			AS is_calculated
+				true											::bool			AS is_configured,
+				true											::bool			AS is_calculated
 		)
 		-- SELECT * FROM c_estimate_conf_status;
+
+		-- Konfigurace pomocné proměnné
+		,w_aux_conf AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.id							AS aux_conf_id,
+				-- a.description				AS aux_conf_description,
+				a.sigma							AS sigma,
+				-- a.panel_refyearset_group 	AS aux_conf_panel_refyearset_group_id,
+				----------------------------------------------------------------------------------------------------
+				a.model							AS model_id,
+				b.label 						AS model_label_cs,
+				b.label_en 						AS model_label_en,
+				b.description 					AS model_description_cs,
+				b.description_en 				AS model_description_en,
+				----------------------------------------------------------------------------------------------------
+				a.param_area					AS param_area_id,
+				c.param_area_id 				AS cell_id,  								-- gid from f_a_cell
+				c.param_area_code				AS estimation_cell_id,						-- id from c_estimation_cell
+				c.label							AS param_area_label_cs,
+				c.label_en 						AS param_area_label_en,
+				c.description 					AS param_area_description_cs,
+				c.description_en 				AS param_area_description_en,
+				-- c.geom						AS param_area_geometry,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_type 				AS param_area_type_id,
+				d.label							AS param_area_type_label_cs,
+				d.label_en 						AS param_area_type_label_en,
+				d.description 					AS param_area_type_description_cs,
+				d.description_en 				AS param_area_type_description_en
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.t_aux_conf 			AS a
+
+			LEFT JOIN
+				nfiesta.t_model 			AS b
+			ON
+				(a.model =  b.id)
+
+			LEFT JOIN
+				nfiesta.f_a_param_area		AS c
+			ON
+				(a.param_area = c.gid)
+
+			LEFT JOIN
+				nfiesta.c_param_area_type	AS d
+			ON
+				(c.param_area_type = d.id)
+		)
+		-- SELECT * FROM w_aux_conf
 
 		-- Konfigurace úhrnu čitatele
 		,w_numerator_total_estimate_conf AS
@@ -392,13 +497,40 @@
 				----------------------------------------------------------------------------------------------------
 				a.id									AS numerator_total_estimate_conf_id,
 				a.total_estimate_conf					AS numerator_total_estimate_conf_name,
+				a.force_synthetic						AS numerator_force_synthetic,
+				-- a.panel_refyearset_groups_by_strata 	AS numerator_panel_refyearset_groups_by_strata,
+				----------------------------------------------------------------------------------------------------
 				a.panel_refyearset_group 				AS numerator_panel_refyearset_group_id,
 				b.label									AS numerator_panel_refyearset_group_label_cs,
 				b.label_en								AS numerator_panel_refyearset_group_label_en,
 				b.description 							AS numerator_panel_refyearset_group_description_cs,
 				b.description_en 						AS numerator_panel_refyearset_group_description_en,
-				a.force_synthetic						AS numerator_force_synthetic,
-				a.aux_conf								AS numerator_aux_conf_id
+				----------------------------------------------------------------------------------------------------
+				a.aux_conf								AS numerator_aux_conf_id,
+				-- c.aux_conf_description				AS numerator_aux_conf_description,
+				c.sigma									AS numerator_sigma,
+				-- c.aux_conf_panel_refyearset_group_id	AS numerator_aux_conf_panel_refyearset_group_id,
+				----------------------------------------------------------------------------------------------------
+				c.model_id								AS numerator_model_id,
+				c.model_label_cs					    AS numerator_model_label_cs,
+				c.model_label_en						AS numerator_model_label_en,
+				c.model_description_cs 					AS numerator_model_description_cs,
+				c.model_description_en 					AS numerator_model_description_en,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_id							AS numerator_param_area_id,
+				-- c.param_cell_id 						AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- c.param_estimation_cell_id			AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				c.param_area_label_cs					AS numerator_param_area_label_cs,
+				c.param_area_label_en 					AS numerator_param_area_label_en,
+				c.param_area_description_cs 			AS numerator_param_area_description_cs,
+				c.param_area_description_en 			AS numerator_param_area_description_en,
+				-- c.param_area_geometry				AS numerator_param_area_geometry,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_type_id 					AS numerator_param_area_type_id,
+				c.param_area_type_label_cs 				AS numerator_param_area_type_label_cs,
+				c.param_area_type_label_en 				AS numerator_param_area_type_label_en,
+				c.param_area_type_description_cs 		AS numerator_param_area_type_description_cs,
+				c.param_area_type_description_en 		AS numerator_param_area_type_description_en
 				----------------------------------------------------------------------------------------------------
 			FROM
 				nfiesta.t_total_estimate_conf 			AS a
@@ -407,6 +539,11 @@
 				nfiesta.c_panel_refyearset_group 		AS b
 			ON
 				(a.panel_refyearset_group = b.id)
+
+			LEFT JOIN
+				w_aux_conf								AS c
+			ON
+				(a.aux_conf = c.aux_conf_id)
 
 			WHERE
 				a.estimation_period IN (SELECT DISTINCT estimation_period_id FROM w_dimension) AND
@@ -428,13 +565,40 @@
 				----------------------------------------------------------------------------------------------------
 				a.id									AS denominator_total_estimate_conf_id,
 				a.total_estimate_conf					AS denominator_total_estimate_conf_name,
+				a.force_synthetic						AS denominator_force_synthetic,
+				-- a.panel_refyearset_groups_by_strata 	AS denominator_panel_refyearset_groups_by_strata,
+				----------------------------------------------------------------------------------------------------
 				a.panel_refyearset_group 				AS denominator_panel_refyearset_group_id,
 				b.label									AS denominator_panel_refyearset_group_label_cs,
 				b.label_en								AS denominator_panel_refyearset_group_label_en,
 				b.description 							AS denominator_panel_refyearset_group_description_cs,
 				b.description_en 						AS denominator_panel_refyearset_group_description_en,
-				a.force_synthetic						AS denominator_force_synthetic,
-				a.aux_conf								AS denominator_aux_conf_id
+				----------------------------------------------------------------------------------------------------
+				a.aux_conf								AS denominator_aux_conf_id,
+				-- c.aux_conf_description				AS denominator_aux_conf_description,
+				c.sigma									AS denominator_sigma,
+				-- c.aux_conf_panel_refyearset_group_id	AS denominator_aux_conf_panel_refyearset_group_id,
+				----------------------------------------------------------------------------------------------------
+				c.model_id								AS denominator_model_id,
+				c.model_label_cs 						AS denominator_model_label_cs,
+				c.model_label_en 						AS denominator_model_label_en,
+				c.model_description_cs 					AS denominator_model_description_cs,
+				c.model_description_en 					AS denominator_model_description_en,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_id							AS denominator_param_area_id,
+				-- c.param_cell_id 						AS denominator_param_cell_id,  			-- gid from f_a_cell
+				-- c.param_estimation_cell_id			AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				c.param_area_label_cs					AS denominator_param_area_label_cs,
+				c.param_area_label_en 					AS denominator_param_area_label_en,
+				c.param_area_description_cs				AS denominator_param_area_description_cs,
+				c.param_area_description_en 			AS denominator_param_area_description_en,
+				-- c.param_area_geometry				AS denominator_param_area_geometry,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_type_id 					AS denominator_param_area_type_id,
+				c.param_area_type_label_cs				AS denominator_param_area_type_label_cs,
+				c.param_area_type_label_en				AS denominator_param_area_type_label_en,
+				c.param_area_type_description_cs 		AS denominator_param_area_type_description_cs,
+				c.param_area_type_description_en 		AS denominator_param_area_type_description_en
 				----------------------------------------------------------------------------------------------------
 			FROM
 				nfiesta.t_total_estimate_conf 			AS a
@@ -443,6 +607,11 @@
 				nfiesta.c_panel_refyearset_group 		AS b
 			ON
 				(a.panel_refyearset_group = b.id)
+
+			LEFT JOIN
+				w_aux_conf								AS c
+			ON
+				(a.aux_conf = c.aux_conf_id)
 
 			WHERE
 				a.estimation_period IN (SELECT DISTINCT estimation_period_id FROM w_dimension) AND
@@ -457,30 +626,52 @@
 		(
 			SELECT
 				----------------------------------------------------------------------------------------------------
-				b.numerator_estimation_period_id 					AS numerator_estimation_period_id,
-				b.numerator_estimation_cell_id 						AS numerator_estimation_cell_id,
-				b.numerator_variable_id 							AS numerator_variable_id,
-				b.numerator_phase_estimate_type_id   				AS numerator_phase_estimate_type_id,
+				b.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				b.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				b.numerator_variable_id 								AS numerator_variable_id,
+				b.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
 				----------------------------------------------------------------------------------------------------
-				b.numerator_total_estimate_conf_id					AS numerator_total_estimate_conf_id,
-				b.numerator_total_estimate_conf_name				AS numerator_total_estimate_conf_name,
-				b.numerator_panel_refyearset_group_id 				AS numerator_panel_refyearset_group_id,
-				b.numerator_panel_refyearset_group_label_cs			AS numerator_panel_refyearset_group_label_cs,
-				b.numerator_panel_refyearset_group_label_en			AS numerator_panel_refyearset_group_label_en,
-				b.numerator_panel_refyearset_group_description_cs 	AS numerator_panel_refyearset_group_description_cs,
-				b.numerator_panel_refyearset_group_description_en 	AS numerator_panel_refyearset_group_description_en,
-				b.numerator_force_synthetic							AS numerator_force_synthetic,
-				b.numerator_aux_conf_id								AS numerator_aux_conf_id,
+				a.total_estimate_conf 									AS numerator_total_estimate_conf_id,
+				b.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				b.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- b.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				b.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				b.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				b.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				b.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				b.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				b.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- b.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				b.numerator_sigma										AS numerator_sigma,
+				-- b.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				b.numerator_model_id									AS numerator_model_id,
+				b.numerator_model_label_cs 								AS numerator_model_label_cs,
+				b.numerator_model_label_en 								AS numerator_model_label_en,
+				b.numerator_model_description_cs 						AS numerator_model_description_cs,
+				b.numerator_model_description_en 						AS numerator_model_description_en,
+				b.numerator_param_area_id								AS numerator_param_area_id,
+				-- b.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- b.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				b.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				b.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				b.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- b.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				b.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				b.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				b.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				b.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				b.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
 				----------------------------------------------------------------------------------------------------
-				a.id												AS numerator_estimate_conf_id,
-				a.estimate_type										AS numerator_estimate_type_id,
-				a.executor 											AS numerator_estimate_conf_executor
+				a.id													AS numerator_estimate_conf_id,
+				a.estimate_type											AS numerator_estimate_type_id,
+				a.executor 												AS numerator_estimate_conf_executor
 				----------------------------------------------------------------------------------------------------
 			FROM
-				nfiesta.t_estimate_conf 							AS a
+				nfiesta.t_estimate_conf 								AS a
 
 			INNER JOIN
-				w_numerator_total_estimate_conf 					AS b
+				w_numerator_total_estimate_conf 						AS b
 			ON
 				(a.total_estimate_conf = b.numerator_total_estimate_conf_id)
 
@@ -494,30 +685,52 @@
 		(
 			SELECT
 				----------------------------------------------------------------------------------------------------
-				b.denominator_estimation_period_id 					AS denominator_estimation_period_id,
-				b.denominator_estimation_cell_id 					AS denominator_estimation_cell_id,
-				b.denominator_variable_id 							AS denominator_variable_id,
-				b.denominator_phase_estimate_type_id   				AS denominator_phase_estimate_type_id,
+				b.denominator_estimation_period_id 						AS denominator_estimation_period_id,
+				b.denominator_estimation_cell_id 						AS denominator_estimation_cell_id,
+				b.denominator_variable_id 								AS denominator_variable_id,
+				b.denominator_phase_estimate_type_id   					AS denominator_phase_estimate_type_id,
 				----------------------------------------------------------------------------------------------------
-				b.denominator_total_estimate_conf_id				AS denominator_total_estimate_conf_id,
-				b.denominator_total_estimate_conf_name				AS denominator_total_estimate_conf_name,
-				b.denominator_panel_refyearset_group_id 			AS denominator_panel_refyearset_group_id,
-				b.denominator_panel_refyearset_group_label_cs		AS denominator_panel_refyearset_group_label_cs,
-				b.denominator_panel_refyearset_group_label_en		AS denominator_panel_refyearset_group_label_en,
-				b.denominator_panel_refyearset_group_description_cs AS denominator_panel_refyearset_group_description_cs,
-				b.denominator_panel_refyearset_group_description_en AS denominator_panel_refyearset_group_description_en,
-				b.denominator_force_synthetic						AS denominator_force_synthetic,
-				b.denominator_aux_conf_id							AS denominator_aux_conf_id,
+				a.total_estimate_conf									AS denominator_total_estimate_conf_id,
+				b.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				b.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- b.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				b.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				b.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				b.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				b.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				b.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				b.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- b.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				b.denominator_sigma										AS denominator_sigma,
+				-- b.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				b.denominator_model_id									AS denominator_model_id,
+				b.denominator_model_label_cs 							AS denominator_model_label_cs,
+				b.denominator_model_label_en 							AS denominator_model_label_en,
+				b.denominator_model_description_cs 						AS denominator_model_description_cs,
+				b.denominator_model_description_en 						AS denominator_model_description_en,
+				b.denominator_param_area_id								AS denominator_param_area_id,
+				-- b.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- b.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				b.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				b.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				b.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- b.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				b.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				b.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				b.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				b.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				b.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
 				----------------------------------------------------------------------------------------------------
-				a.id												AS denominator_estimate_conf_id,
-				a.estimate_type										AS denominator_estimate_type_id,
-				a.executor 											AS denominator_estimate_conf_executor
+				a.id													AS denominator_estimate_conf_id,
+				a.estimate_type											AS denominator_estimate_type_id,
+				a.executor 												AS denominator_estimate_conf_executor
 				----------------------------------------------------------------------------------------------------
 			FROM
-				nfiesta.t_estimate_conf 							AS a
+				nfiesta.t_estimate_conf 								AS a
 
 			INNER JOIN
-				w_denominator_total_estimate_conf 					AS b
+				w_denominator_total_estimate_conf 						AS b
 			ON
 				(a.total_estimate_conf = b.denominator_total_estimate_conf_id)
 
@@ -532,55 +745,99 @@
 			-- Konfigurace odhadu podílu
 			SELECT
 				----------------------------------------------------------------------------------------------------
-				b.numerator_estimation_period_id 					AS numerator_estimation_period_id,
-				c.denominator_estimation_period_id 					AS denominator_estimation_period_id,
-				b.numerator_estimation_cell_id 						AS numerator_estimation_cell_id,
-				c.denominator_estimation_cell_id 					AS denominator_estimation_cell_id,
-				b.numerator_variable_id 							AS numerator_variable_id,
-				c.denominator_variable_id 							AS denominator_variable_id,
-				b.numerator_phase_estimate_type_id   				AS numerator_phase_estimate_type_id,
-				c.denominator_phase_estimate_type_id   				AS denominator_phase_estimate_type_id,
+				b.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				c.denominator_estimation_period_id 						AS denominator_estimation_period_id,
+				b.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				c.denominator_estimation_cell_id 						AS denominator_estimation_cell_id,
+				b.numerator_variable_id 								AS numerator_variable_id,
+				c.denominator_variable_id 								AS denominator_variable_id,
+				b.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
+				c.denominator_phase_estimate_type_id   					AS denominator_phase_estimate_type_id,
 				----------------------------------------------------------------------------------------------------
-				b.numerator_total_estimate_conf_id					AS numerator_total_estimate_conf_id,
-				b.numerator_total_estimate_conf_name				AS numerator_total_estimate_conf_name,
-				b.numerator_panel_refyearset_group_id 				AS numerator_panel_refyearset_group_id,
-				b.numerator_panel_refyearset_group_label_cs			AS numerator_panel_refyearset_group_label_cs,
-				b.numerator_panel_refyearset_group_label_en			AS numerator_panel_refyearset_group_label_en,
-				b.numerator_panel_refyearset_group_description_cs 	AS numerator_panel_refyearset_group_description_cs,
-				b.numerator_panel_refyearset_group_description_en 	AS numerator_panel_refyearset_group_description_en,
-				b.numerator_force_synthetic							AS numerator_force_synthetic,
-				b.numerator_aux_conf_id								AS numerator_aux_conf_id,
-				b.numerator_estimate_conf_id						AS numerator_estimate_conf_id,
-				b.numerator_estimate_type_id						AS numerator_estimate_type_id,
-				b.numerator_estimate_conf_executor 					AS numerator_estimate_conf_executor,
+				a.total_estimate_conf									AS numerator_total_estimate_conf_id,
+				b.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				b.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- b.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				b.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				b.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				b.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				b.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				b.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				b.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- b.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				b.numerator_sigma										AS numerator_sigma,
+				-- b.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				b.numerator_model_id									AS numerator_model_id,
+				b.numerator_model_label_cs 								AS numerator_model_label_cs,
+				b.numerator_model_label_en 								AS numerator_model_label_en,
+				b.numerator_model_description_cs 						AS numerator_model_description_cs,
+				b.numerator_model_description_en 						AS numerator_model_description_en,
+				b.numerator_param_area_id								AS numerator_param_area_id,
+				-- b.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- b.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				b.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				b.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				b.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- b.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				b.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				b.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				b.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				b.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				b.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				b.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				b.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				b.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				c.denominator_total_estimate_conf_id				AS denominator_total_estimate_conf_id,
-				c.denominator_total_estimate_conf_name				AS denominator_total_estimate_conf_name,
-				c.denominator_panel_refyearset_group_id 			AS denominator_panel_refyearset_group_id,
-				c.denominator_panel_refyearset_group_label_cs		AS denominator_panel_refyearset_group_label_cs,
-				c.denominator_panel_refyearset_group_label_en		AS denominator_panel_refyearset_group_label_en,
-				c.denominator_panel_refyearset_group_description_cs AS denominator_panel_refyearset_group_description_cs,
-				c.denominator_panel_refyearset_group_description_en AS denominator_panel_refyearset_group_description_en,
-				c.denominator_force_synthetic						AS denominator_force_synthetic,
-				c.denominator_aux_conf_id							AS denominator_aux_conf_id,
-				c.denominator_estimate_conf_id						AS denominator_estimate_conf_id,
-				c.denominator_estimate_type_id						AS denominator_estimate_type_id,
-				c.denominator_estimate_conf_executor 				AS denominator_estimate_conf_executor,
+				a.denominator											AS denominator_total_estimate_conf_id,
+				c.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				c.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- c.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				c.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				c.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				c.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				c.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				c.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				c.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- c.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				c.denominator_sigma										AS denominator_sigma,
+				-- c.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				c.denominator_model_id									AS denominator_model_id,
+				c.denominator_model_label_cs 							AS denominator_model_label_cs,
+				c.denominator_model_label_en 							AS denominator_model_label_en,
+				c.denominator_model_description_cs 						AS denominator_model_description_cs,
+				c.denominator_model_description_en 						AS denominator_model_description_en,
+				c.denominator_param_area_id								AS denominator_param_area_id,
+				-- b.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- b.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				c.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				c.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				c.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				c.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- b.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				c.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				c.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				c.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				c.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				c.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
+				c.denominator_estimate_conf_id							AS denominator_estimate_conf_id,
+				c.denominator_estimate_type_id							AS denominator_estimate_type_id,
+				c.denominator_estimate_conf_executor 					AS denominator_estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				a.id												AS estimate_conf_id,
-				a.estimate_type 									AS estimate_type_id,
-				a.executor 											AS estimate_conf_executor
+				a.id													AS estimate_conf_id,
+				a.estimate_type 										AS estimate_type_id,
+				a.executor 												AS estimate_conf_executor
 				----------------------------------------------------------------------------------------------------
 			FROM
-				nfiesta.t_estimate_conf 							AS a
+				nfiesta.t_estimate_conf 								AS a
 
 			INNER JOIN
-				w_numerator_estimate_conf 							AS b
+				w_numerator_estimate_conf 								AS b
 			ON
 				(a.total_estimate_conf = b.numerator_total_estimate_conf_id)
 
 			INNER JOIN
-				w_denominator_estimate_conf 						AS c
+				w_denominator_estimate_conf 							AS c
 			ON
 				(a.denominator = c.denominator_total_estimate_conf_id)
 
@@ -593,47 +850,91 @@
 			UNION ALL
 			SELECT
 				----------------------------------------------------------------------------------------------------
-				a.numerator_estimation_period_id 					AS numerator_estimation_period_id,
-				NULL::int											AS denominator_estimation_period_id,
-				a.numerator_estimation_cell_id 						AS numerator_estimation_cell_id,
-				NULL::int											AS denominator_estimation_cell_id,
-				a.numerator_variable_id 							AS numerator_variable_id,
-				NULL::int 											AS denominator_variable_id,
-				a.numerator_phase_estimate_type_id   				AS numerator_phase_estimate_type_id,
-				NULL::int   										AS denominator_phase_estimate_type_id,
+				a.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				NULL::int4												AS denominator_estimation_period_id,
+				a.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				NULL::int4												AS denominator_estimation_cell_id,
+				a.numerator_variable_id 								AS numerator_variable_id,
+				NULL::int4 												AS denominator_variable_id,
+				a.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
+				NULL::int4  											AS denominator_phase_estimate_type_id,
 				----------------------------------------------------------------------------------------------------
-				a.numerator_total_estimate_conf_id					AS numerator_total_estimate_conf_id,
-				a.numerator_total_estimate_conf_name				AS numerator_total_estimate_conf_name,
-				a.numerator_panel_refyearset_group_id 				AS numerator_panel_refyearset_group_id,
-				a.numerator_panel_refyearset_group_label_cs			AS numerator_panel_refyearset_group_label_cs,
-				a.numerator_panel_refyearset_group_label_en			AS numerator_panel_refyearset_group_label_en,
-				a.numerator_panel_refyearset_group_description_cs 	AS numerator_panel_refyearset_group_description_cs,
-				a.numerator_panel_refyearset_group_description_en 	AS numerator_panel_refyearset_group_description_en,
-				a.numerator_force_synthetic							AS numerator_force_synthetic,
-				a.numerator_aux_conf_id								AS numerator_aux_conf_id,
-				a.numerator_estimate_conf_id						AS numerator_estimate_conf_id,
-				a.numerator_estimate_type_id						AS numerator_estimate_type_id,
-				a.numerator_estimate_conf_executor 					AS numerator_estimate_conf_executor,
+				a.numerator_total_estimate_conf_id						AS numerator_total_estimate_conf_id,
+				a.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				a.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- a.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				a.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				a.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				a.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				a.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				a.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				a.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- a.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				a.numerator_sigma										AS numerator_sigma,
+				-- a.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				a.numerator_model_id									AS numerator_model_id,
+				a.numerator_model_label_cs 								AS numerator_model_label_cs,
+				a.numerator_model_label_en 								AS numerator_model_label_en,
+				a.numerator_model_description_cs 						AS numerator_model_description_cs,
+				a.numerator_model_description_en 						AS numerator_model_description_en,
+				a.numerator_param_area_id								AS numerator_param_area_id,
+				-- a.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- a.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				a.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				a.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				a.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- a.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				a.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				a.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				a.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				a.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				a.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				a.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				a.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				a.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				NULL												AS denominator_total_estimate_conf_id,
-				NULL												AS denominator_total_estimate_conf_name,
-				NULL												AS denominator_panel_refyearset_group_id,
-				NULL												AS denominator_panel_refyearset_group_label_cs,
-				NULL												AS denominator_panel_refyearset_group_label_en,
-				NULL 												AS denominator_panel_refyearset_group_description_cs,
-				NULL 												AS denominator_panel_refyearset_group_description_en,
-				NULL												AS denominator_force_synthetic,
-				NULL												AS denominator_aux_conf_id,
-				NULL												AS denominator_estimate_conf_id,
-				NULL												AS denominator_estimate_type_id,
-				NULL												AS denominator_estimate_conf_executor,
+				NULL::int4												AS denominator_total_estimate_conf_id,
+				NULL::varchar(250)										AS denominator_total_estimate_conf_name,
+				NULL::bool												AS denominator_force_synthetic,
+				-- NULL::_int4 											AS denominator_panel_refyearset_groups_by_strata,
+				NULL::int4 												AS denominator_panel_refyearset_group_id,
+				NULL::varchar(200)										AS denominator_panel_refyearset_group_label_cs,
+				NULL::varchar(200)										AS denominator_panel_refyearset_group_label_en,
+				NULL::text 												AS denominator_panel_refyearset_group_description_cs,
+				NULL::text 												AS denominator_panel_refyearset_group_description_en,
+				NULL::int4												AS denominator_aux_conf_id,
+				-- NULL::text											AS denominator_aux_conf_description,
+				NULL::bool												AS denominator_sigma,
+				-- NULL::int4											AS denominator_aux_conf_panel_refyearset_group_id,
+				NULL::int4												AS denominator_model_id,
+				NULL::varchar(200)										AS denominator_model_label_cs,
+				NULL::varchar(200)										AS denominator_model_label_en,
+				NULL::text 												AS denominator_model_description_cs,
+				NULL::text												AS denominator_model_description_en,
+				NULL::int4												AS denominator_param_area_id,
+				-- NULL::int4											AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- NULL::varchar(100)									AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				NULL::varchar(200)										AS denominator_param_area_label_cs,
+				NULL::varchar(200)										AS denominator_param_area_label_en,
+				NULL::text 												AS denominator_param_area_description_cs,
+				NULL::text 												AS denominator_param_area_description_en,
+				-- NULL::geometry(MULTIPOLYGON)							AS denominator_param_area_geometry,
+				NULL::int4 												AS denominator_param_area_type_id,
+				NULL::varchar(200) 										AS denominator_param_area_type_label_cs,
+				NULL::varchar(200)										AS denominator_param_area_type_label_en,
+				NULL::text 												AS denominator_param_area_type_description_cs,
+				NULL::text 												AS denominator_param_area_type_description_en,
+				NULL::int4												AS denominator_estimate_conf_id,
+				NULL::int4												AS denominator_estimate_type_id,
+				NULL::name												AS denominator_estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				a.numerator_estimate_conf_id						AS estimate_conf_id,
-				a.numerator_estimate_type_id 						AS estimate_type_id,
-				a.numerator_estimate_conf_executor 					AS estimate_conf_executor
+				a.numerator_estimate_conf_id							AS estimate_conf_id,
+				a.numerator_estimate_type_id 							AS estimate_type_id,
+				a.numerator_estimate_conf_executor 						AS estimate_conf_executor
 				----------------------------------------------------------------------------------------------------
 			FROM
-				w_numerator_estimate_conf							AS a
+				w_numerator_estimate_conf								AS a
 			WHERE
 				(_denominator_target_variable_id IS NULL) --> estimate is total
 		)
@@ -644,44 +945,88 @@
 		(
 			SELECT
 				----------------------------------------------------------------------------------------------------
-				a.numerator_estimation_period_id 					AS numerator_estimation_period_id,
-				a.denominator_estimation_period_id 					AS denominator_estimation_period_id,
-				a.numerator_estimation_cell_id 						AS numerator_estimation_cell_id,
-				a.denominator_estimation_cell_id 					AS denominator_estimation_cell_id,
-				a.numerator_variable_id 							AS numerator_variable_id,
-				a.denominator_variable_id 							AS denominator_variable_id,
-				a.numerator_phase_estimate_type_id   				AS numerator_phase_estimate_type_id,
-				a.denominator_phase_estimate_type_id   				AS denominator_phase_estimate_type_id,
+				a.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				a.denominator_estimation_period_id 						AS denominator_estimation_period_id,
+				a.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				a.denominator_estimation_cell_id 						AS denominator_estimation_cell_id,
+				a.numerator_variable_id 								AS numerator_variable_id,
+				a.denominator_variable_id 								AS denominator_variable_id,
+				a.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
+				a.denominator_phase_estimate_type_id   					AS denominator_phase_estimate_type_id,
 				----------------------------------------------------------------------------------------------------
-				a.numerator_total_estimate_conf_id					AS numerator_total_estimate_conf_id,
-				a.numerator_total_estimate_conf_name				AS numerator_total_estimate_conf_name,
-				a.numerator_panel_refyearset_group_id 				AS numerator_panel_refyearset_group_id,
-				a.numerator_panel_refyearset_group_label_cs			AS numerator_panel_refyearset_group_label_cs,
-				a.numerator_panel_refyearset_group_label_en			AS numerator_panel_refyearset_group_label_en,
-				a.numerator_panel_refyearset_group_description_cs 	AS numerator_panel_refyearset_group_description_cs,
-				a.numerator_panel_refyearset_group_description_en 	AS numerator_panel_refyearset_group_description_en,
-				a.numerator_force_synthetic							AS numerator_force_synthetic,
-				a.numerator_aux_conf_id								AS numerator_aux_conf_id,
-				a.numerator_estimate_conf_id						AS numerator_estimate_conf_id,
-				a.numerator_estimate_type_id						AS numerator_estimate_type_id,
-				a.numerator_estimate_conf_executor 					AS numerator_estimate_conf_executor,
+				a.numerator_total_estimate_conf_id						AS numerator_total_estimate_conf_id,
+				a.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				a.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- a.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				a.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				a.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				a.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				a.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				a.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				a.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- a.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				a.numerator_sigma										AS numerator_sigma,
+				-- a.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				a.numerator_model_id									AS numerator_model_id,
+				a.numerator_model_label_cs 								AS numerator_model_label_cs,
+				a.numerator_model_label_en 								AS numerator_model_label_en,
+				a.numerator_model_description_cs 						AS numerator_model_description_cs,
+				a.numerator_model_description_en 						AS numerator_model_description_en,
+				a.numerator_param_area_id								AS numerator_param_area_id,
+				-- a.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- a.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				a.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				a.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				a.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- a.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				a.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				a.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				a.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				a.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				a.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				a.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				a.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				a.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				a.denominator_total_estimate_conf_id				AS denominator_total_estimate_conf_id,
-				a.denominator_total_estimate_conf_name				AS denominator_total_estimate_conf_name,
-				a.denominator_panel_refyearset_group_id 			AS denominator_panel_refyearset_group_id,
-				a.denominator_panel_refyearset_group_label_cs		AS denominator_panel_refyearset_group_label_cs,
-				a.denominator_panel_refyearset_group_label_en		AS denominator_panel_refyearset_group_label_en,
-				a.denominator_panel_refyearset_group_description_cs AS denominator_panel_refyearset_group_description_cs,
-				a.denominator_panel_refyearset_group_description_en AS denominator_panel_refyearset_group_description_en,
-				a.denominator_force_synthetic						AS denominator_force_synthetic,
-				a.denominator_aux_conf_id							AS denominator_aux_conf_id,
-				a.denominator_estimate_conf_id						AS denominator_estimate_conf_id,
-				a.denominator_estimate_type_id						AS denominator_estimate_type_id,
-				a.denominator_estimate_conf_executor 				AS denominator_estimate_conf_executor,
+				a.denominator_total_estimate_conf_id					AS denominator_total_estimate_conf_id,
+				a.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				a.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- a.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				a.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				a.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				a.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				a.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				a.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				a.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- a.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				a.denominator_sigma										AS denominator_sigma,
+				-- a.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				a.denominator_model_id									AS denominator_model_id,
+				a.denominator_model_label_cs 							AS denominator_model_label_cs,
+				a.denominator_model_label_en 							AS denominator_model_label_en,
+				a.denominator_model_description_cs 						AS denominator_model_description_cs,
+				a.denominator_model_description_en 						AS denominator_model_description_en,
+				a.denominator_param_area_id								AS denominator_param_area_id,
+				-- a.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- a.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				a.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				a.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				a.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- a.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				a.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				a.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				a.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				a.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				a.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
+				a.denominator_estimate_conf_id							AS denominator_estimate_conf_id,
+				a.denominator_estimate_type_id							AS denominator_estimate_type_id,
+				a.denominator_estimate_conf_executor 					AS denominator_estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				a.estimate_conf_id									AS estimate_conf_id,
-				a.estimate_type_id 									AS estimate_type_id,
-				a.estimate_conf_executor 							AS estimate_conf_executor,
+				a.estimate_conf_id										AS estimate_conf_id,
+				a.estimate_type_id 										AS estimate_type_id,
+				a.estimate_conf_executor 								AS estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
 				b.id																				AS result_id,
 				b.point																				AS point_estimate,
@@ -712,132 +1057,256 @@
 		)
 		-- SELECT * FROM w_result;
 
+		-- Atributová aditivita (volání uložené procedury)
+		,w_fn_add_res_total_attr AS
+		(
+			SELECT
+				a.estimate_conf     	::int4   	AS estimate_conf_id,
+				a.estimate_confs_found	::int4[]	AS estimate_confs_found,
+				a.diff					::float8 	AS diff
+    			-- a.estimation_cell	::int4   	AS estimation_cell_id,
+    			-- a.variable          	::int4   	AS variable_id,
+    			-- a.aux_conf      		::int4   	AS aux_conf_id,
+    			-- a.force_synthetic   	::bool   	AS force_synthetic,
+    			-- a.point_est         	::float8 	AS point_estimate,
+    			-- a.point_est_sum     	::float8 	AS point_estimate_sum,
+    			-- a.variables_def 		::int4[] 	AS variables_def,
+    			-- a.variables_found	::int4[]   	AS variables_found
+			FROM
+    			nfiesta.fn_add_res_total_attr(
+    				(SELECT array_agg(DISTINCT estimate_conf_id ORDER BY estimate_conf_id) FROM w_result)::int4[],
+    				_attr_additivity_limit,
+    				false) AS a
+    		WHERE
+    			-- NULL hodnota vypíná kontrolu attributové additivity
+    			(_attr_additivity_limit IS NOT NULL)
+    	)
+    	-- SELECT * FROM w_fn_add_res_total_attr
+
+    	-- Atributová aditivita
+    	,w_attribute_additivity AS
+    	(
+    		SELECT
+    			a.estimate_conf_id														AS estimate_conf_id,
+    			b.attr_diffs_downwards													AS attr_diffs_downwards,
+    			c.attr_diffs_upwards													AS attr_diffs_upwards,
+    			((b.attr_diffs_downwards IS NULL) AND (c.attr_diffs_upwards IS NULL))	AS is_attr_additive
+    		FROM
+    			w_result 																AS a
+
+    		LEFT JOIN
+    		(
+    			SELECT
+					d.estimate_conf_id		AS estimate_conf_id,
+					array_agg(d.diff)		AS attr_diffs_downwards
+    			FROM
+    				w_fn_add_res_total_attr AS d
+    			GROUP BY
+    				d.estimate_conf_id
+    		) AS b
+    		ON
+    			(a.estimate_conf_id = b.estimate_conf_id)
+
+    		LEFT JOIN
+    		(
+    			SELECT
+    				f.estimate_conf_id							AS estimate_conf_id,
+    				array_agg(DISTINCT e.diff ORDER BY e.diff)  AS attr_diffs_upwards
+				FROM
+					w_fn_add_res_total_attr 					AS e
+				CROSS JOIN LATERAL
+					unnest(e.estimate_confs_found) 				AS f(estimate_conf_id)
+				GROUP BY
+					f.estimate_conf_id
+			) AS c
+			ON
+				(a.estimate_conf_id = c.estimate_conf_id)
+		)
+		-- SELECT * FROM w_attribute_additivity;
+
 		-- Výsledek uložené procedury
 		,w_olap AS
 		(
 			SELECT
-				row_number() over()									AS id,
+				row_number() over()										AS id,
 				----------------------------------------------------------------------------------------------------
-				a.estimation_period_id								AS estimation_period_id,
-				a.estimation_cell_id								AS estimation_cell_id,
-				a.numerator_variable_id								AS numerator_variable_id,
-				a.denominator_variable_id							AS denominator_variable_id,
-				a.numerator_phase_estimate_type_id					AS numerator_phase_estimate_type_id,
-				a.denominator_phase_estimate_type_id				AS denominator_phase_estimate_type_id,
+				a.estimation_period_id									AS estimation_period_id,
+				a.estimation_cell_id									AS estimation_cell_id,
+				a.numerator_variable_id									AS numerator_variable_id,
+				a.denominator_variable_id								AS denominator_variable_id,
+				a.numerator_phase_estimate_type_id						AS numerator_phase_estimate_type_id,
+				a.denominator_phase_estimate_type_id					AS denominator_phase_estimate_type_id,
 				----------------------------------------------------------------------------------------------------
-				a.estimation_period_label_cs						AS estimation_period_label_cs,
-				a.estimation_period_label_en						AS estimation_period_label_en,
-				a.estimation_period_description_cs					AS estimation_period_description_cs,
-				a.estimation_period_description_en					AS estimation_period_description_en,
-				a.estimate_date_begin								AS estimate_date_begin,
-				a.estimate_date_end									AS estimate_date_end,
+				a.estimation_period_label_cs							AS estimation_period_label_cs,
+				a.estimation_period_label_en							AS estimation_period_label_en,
+				a.estimation_period_description_cs						AS estimation_period_description_cs,
+				a.estimation_period_description_en						AS estimation_period_description_en,
+				a.estimate_date_begin									AS estimate_date_begin,
+				a.estimate_date_end										AS estimate_date_end,
 				----------------------------------------------------------------------------------------------------
-				a.estimation_cell_label_cs							AS estimation_cell_label_cs,
-				a.estimation_cell_label_en							AS estimation_cell_label_en,
-				a.estimation_cell_description_cs					AS estimation_cell_description_cs,
-				a.estimation_cell_description_en					AS estimation_cell_description_en,
-				a.estimation_cell_collection_id						AS estimation_cell_collection_id,
-				a.estimation_cell_collection_label_cs				AS estimation_cell_collection_label_cs,
-				a.estimation_cell_collection_label_en				AS estimation_cell_collection_label_en,
-				a.estimation_cell_collection_description_cs			AS estimation_cell_collection_description_cs,
-				a.estimation_cell_collection_description_en			AS estimation_cell_collection_description_en,
+				a.estimation_cell_label_cs								AS estimation_cell_label_cs,
+				a.estimation_cell_label_en								AS estimation_cell_label_en,
+				a.estimation_cell_description_cs						AS estimation_cell_description_cs,
+				a.estimation_cell_description_en						AS estimation_cell_description_en,
+				a.estimation_cell_collection_id							AS estimation_cell_collection_id,
+				a.estimation_cell_collection_label_cs					AS estimation_cell_collection_label_cs,
+				a.estimation_cell_collection_label_en					AS estimation_cell_collection_label_en,
+				a.estimation_cell_collection_description_cs				AS estimation_cell_collection_description_cs,
+				a.estimation_cell_collection_description_en				AS estimation_cell_collection_description_en,
 				----------------------------------------------------------------------------------------------------
-				a.attribute_category_label_cs						AS attribute_category_label_cs,
-				a.attribute_category_label_en						AS attribute_category_label_en,
-				a.attribute_category_description_cs					AS attribute_category_description_cs,
-				a.attribute_category_description_en					AS attribute_category_description_en,
+				a.attribute_category_label_cs							AS attribute_category_label_cs,
+				a.attribute_category_label_en							AS attribute_category_label_en,
+				a.attribute_category_description_cs						AS attribute_category_description_cs,
+				a.attribute_category_description_en						AS attribute_category_description_en,
 				----------------------------------------------------------------------------------------------------
-				a.numerator_phase_estimate_type_label_cs			AS numerator_phase_estimate_type_label_cs,
-				a.numerator_phase_estimate_type_label_en			AS numerator_phase_estimate_type_label_en,
-				a.numerator_phase_estimate_type_description_cs		AS numerator_phase_estimate_type_description_cs,
-				a.numerator_phase_estimate_type_description_en		AS numerator_phase_estimate_type_description_en,
+				a.numerator_phase_estimate_type_label_cs				AS numerator_phase_estimate_type_label_cs,
+				a.numerator_phase_estimate_type_label_en				AS numerator_phase_estimate_type_label_en,
+				a.numerator_phase_estimate_type_description_cs			AS numerator_phase_estimate_type_description_cs,
+				a.numerator_phase_estimate_type_description_en			AS numerator_phase_estimate_type_description_en,
 				----------------------------------------------------------------------------------------------------
-				a.denominator_phase_estimate_type_label_cs			AS denominator_phase_estimate_type_label_cs,
-				a.denominator_phase_estimate_type_label_en			AS denominator_phase_estimate_type_label_en,
-				a.denominator_phase_estimate_type_description_cs	AS denominator_phase_estimate_type_description_cs,
-				a.denominator_phase_estimate_type_description_en	AS denominator_phase_estimate_type_description_en,
+				a.denominator_phase_estimate_type_label_cs				AS denominator_phase_estimate_type_label_cs,
+				a.denominator_phase_estimate_type_label_en				AS denominator_phase_estimate_type_label_en,
+				a.denominator_phase_estimate_type_description_cs		AS denominator_phase_estimate_type_description_cs,
+				a.denominator_phase_estimate_type_description_en		AS denominator_phase_estimate_type_description_en,
 				----------------------------------------------------------------------------------------------------
-				b.numerator_total_estimate_conf_id					AS numerator_total_estimate_conf_id,
-				b.numerator_total_estimate_conf_name				AS numerator_total_estimate_conf_name,
-				b.numerator_panel_refyearset_group_id 				AS numerator_panel_refyearset_group_id,
-				b.numerator_panel_refyearset_group_label_cs			AS numerator_panel_refyearset_group_label_cs,
-				b.numerator_panel_refyearset_group_label_en			AS numerator_panel_refyearset_group_label_en,
-				b.numerator_panel_refyearset_group_description_cs 	AS numerator_panel_refyearset_group_description_cs,
-				b.numerator_panel_refyearset_group_description_en 	AS numerator_panel_refyearset_group_description_en,
-				b.numerator_force_synthetic							AS numerator_force_synthetic,
-				b.numerator_aux_conf_id								AS numerator_aux_conf_id,
-				b.numerator_estimate_conf_id						AS numerator_estimate_conf_id,
-				b.numerator_estimate_type_id						AS numerator_estimate_type_id,
-				b.numerator_estimate_conf_executor 					AS numerator_estimate_conf_executor,
+				b.numerator_total_estimate_conf_id						AS numerator_total_estimate_conf_id,
+				b.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				b.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- b.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				b.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				b.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				b.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				b.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				b.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				b.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- b.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				b.numerator_sigma										AS numerator_sigma,
+				-- b.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				b.numerator_model_id									AS numerator_model_id,
+				b.numerator_model_label_cs 								AS numerator_model_label_cs,
+				b.numerator_model_label_en 								AS numerator_model_label_en,
+				b.numerator_model_description_cs 						AS numerator_model_description_cs,
+				b.numerator_model_description_en 						AS numerator_model_description_en,
+				b.numerator_param_area_id								AS numerator_param_area_id,
+				-- b.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- b.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				b.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				b.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				b.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- b.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				b.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				b.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				b.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				b.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				b.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				b.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				b.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				b.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				b.denominator_total_estimate_conf_id				AS denominator_total_estimate_conf_id,
-				b.denominator_total_estimate_conf_name				AS denominator_total_estimate_conf_name,
-				b.denominator_panel_refyearset_group_id 			AS denominator_panel_refyearset_group_id,
-				b.denominator_panel_refyearset_group_label_cs		AS denominator_panel_refyearset_group_label_cs,
-				b.denominator_panel_refyearset_group_label_en		AS denominator_panel_refyearset_group_label_en,
-				b.denominator_panel_refyearset_group_description_cs AS denominator_panel_refyearset_group_description_cs,
-				b.denominator_panel_refyearset_group_description_en AS denominator_panel_refyearset_group_description_en,
-				b.denominator_force_synthetic						AS denominator_force_synthetic,
-				b.denominator_aux_conf_id							AS denominator_aux_conf_id,
-				b.denominator_estimate_conf_id						AS denominator_estimate_conf_id,
-				b.denominator_estimate_type_id						AS denominator_estimate_type_id,
-				b.denominator_estimate_conf_executor 				AS denominator_estimate_conf_executor,
+				b.denominator_total_estimate_conf_id					AS denominator_total_estimate_conf_id,
+				b.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				b.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- b.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				b.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				b.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				b.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				b.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				b.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				b.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- b.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				b.denominator_sigma										AS denominator_sigma,
+				-- b.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				b.denominator_model_id									AS denominator_model_id,
+				b.denominator_model_label_cs 							AS denominator_model_label_cs,
+				b.denominator_model_label_en 							AS denominator_model_label_en,
+				b.denominator_model_description_cs 						AS denominator_model_description_cs,
+				b.denominator_model_description_en 						AS denominator_model_description_en,
+				b.denominator_param_area_id								AS denominator_param_area_id,
+				-- b.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- b.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				b.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				b.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				b.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- b.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				b.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				b.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				b.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				b.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				b.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
+				b.denominator_estimate_conf_id							AS denominator_estimate_conf_id,
+				b.denominator_estimate_type_id							AS denominator_estimate_type_id,
+				b.denominator_estimate_conf_executor 					AS denominator_estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				b.estimate_conf_id									AS estimate_conf_id,
-				b.estimate_type_id 									AS estimate_type_id,
-				b.estimate_conf_executor 							AS estimate_conf_executor,
+				b.estimate_conf_id										AS estimate_conf_id,
+				b.estimate_type_id 										AS estimate_type_id,
+				b.estimate_conf_executor 								AS estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				b.result_id											AS result_id,
-				b.point_estimate									AS point_estimate,
-				b.var_estimate										AS var_estimate,
-				b.std_estimate										AS std_estimate,
-				b.student_t_quantile								AS student_t_quantile,
-				b.confidence_interval								AS confidence_interval,
-				b.lower_bound										AS lower_bound,
-				b.upper_bound										AS upper_bound,
-				b.calc_started										AS calc_started,
-				b.calc_duration										AS calc_duration,
-				b.extension_version									AS extension_version,
-				b.sampling_units									AS sampling_units,
-				b.min_ssize											AS min_ssize,
-				b.act_ssize											AS act_ssize,
-				b.is_latest											AS is_latest,
-				b.calc_executor										AS calc_executor,
+				b.result_id												AS result_id,
+				b.point_estimate										AS point_estimate,
+				b.var_estimate											AS var_estimate,
+				b.std_estimate											AS std_estimate,
+				b.student_t_quantile									AS student_t_quantile,
+				b.confidence_interval									AS confidence_interval,
+				b.lower_bound											AS lower_bound,
+				b.upper_bound											AS upper_bound,
+				b.calc_started											AS calc_started,
+				b.calc_duration											AS calc_duration,
+				b.extension_version										AS extension_version,
+				b.sampling_units										AS sampling_units,
+				b.min_ssize												AS min_ssize,
+				b.act_ssize												AS act_ssize,
+				b.is_latest												AS is_latest,
+				b.calc_executor											AS calc_executor,
 				----------------------------------------------------------------------------------------------------
-				c.id												AS estimate_conf_status_id,
-				c.label_cs											AS estimate_conf_status_label_cs,
-				c.label_en											AS estimate_conf_status_label_en,
-				c.description_cs									AS estimate_conf_status_description_cs,
-				c.description_en									AS estimate_conf_status_description_en,
-				(b.estimate_conf_id IS NOT NULL)					AS is_configured,
-				(b.result_id IS NOT NULL)							AS is_calculated
+				c.id													AS estimate_conf_status_id,
+				c.label_cs												AS estimate_conf_status_label_cs,
+				c.label_en												AS estimate_conf_status_label_en,
+				c.description_cs										AS estimate_conf_status_description_cs,
+				c.description_en										AS estimate_conf_status_description_en,
+				(b.estimate_conf_id IS NOT NULL)						AS is_configured,
+				(b.result_id IS NOT NULL)								AS is_calculated,
 				----------------------------------------------------------------------------------------------------
+    			d.attr_diffs_downwards									AS attr_diffs_downwards,
+    			d.attr_diffs_upwards									AS attr_diffs_upwards,
+    			d.is_attr_additive										AS is_attr_additive,
+    			NULL::float8[]											AS geo_diffs_downwards,
+    			NULL::float8[]											AS geo_diffs_upwards,
+    			true::bool												AS is_geo_additive,
+    			(d.is_attr_additive AND true)							AS is_additive
+    			----------------------------------------------------------------------------------------------------
 			FROM
-				w_dimension											AS a
+				w_dimension												AS a
 
 			LEFT JOIN
-				w_result 											AS b
+				w_result 												AS b
 			ON
-				(a.estimation_period_id = b.numerator_estimation_period_id)	AND
-
-				(a.estimation_cell_id = b.numerator_estimation_cell_id)	AND
-
-				(a.numerator_variable_id = b.numerator_variable_id) AND
-
+				(a.estimation_period_id = b.numerator_estimation_period_id)
+			AND
+				(a.estimation_cell_id = b.numerator_estimation_cell_id)
+			AND
+				(a.numerator_variable_id = b.numerator_variable_id)
+			AND
 				(((a.denominator_variable_id IS NULL) AND (b.denominator_variable_id IS NULL))
-				OR (a.denominator_variable_id = b.denominator_variable_id)) AND
-
-				(a.numerator_phase_estimate_type_id = b.numerator_phase_estimate_type_id) AND
-
+				OR (a.denominator_variable_id = b.denominator_variable_id))
+			AND
+				(a.numerator_phase_estimate_type_id = b.numerator_phase_estimate_type_id)
+			AND
 				(((a.denominator_phase_estimate_type_id IS NULL) AND (b.denominator_phase_estimate_type_id IS NULL))
 				OR (a.denominator_phase_estimate_type_id = b.denominator_phase_estimate_type_id))
 
 			LEFT JOIN
-				c_estimate_conf_status								AS c
+				c_estimate_conf_status									AS c
 			ON
 				(c.is_configured = (b.estimate_conf_id IS NOT NULL))
 			AND
 				(c.is_calculated = (b.result_id IS NOT NULL))
+
+			LEFT JOIN
+				w_attribute_additivity									AS d
+			ON
+				(b.estimate_conf_id = d.estimate_conf_id)
 
 			ORDER BY
 				a.numerator_phase_estimate_type_id,
@@ -853,7 +1322,7 @@
 		SELECT * FROM w_olap;
 		$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8)
+	COMMENT ON FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8)
 	IS 'Function returns a list of estimates.';
 
 	/*
@@ -874,13 +1343,16 @@
 			act_ssize										AS "Skutečná velikost výběru",
 			confidence_interval								AS "Intervalový odhad",
 			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
-			NULL::bool										AS "Aditivita odhadu",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_additive										AS "Aditivita odhadu",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(1);
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - geografické členění 3
+		-- Odhad úhrnu: '1 - plocha lesa' - GREG-map - geografické členění 3
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -896,10 +1368,14 @@
 			act_ssize										AS "Skutečná velikost výběru",
 			confidence_interval								AS "Intervalový odhad",
 			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
-			NULL::bool										AS "Aditivita odhadu",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_additive										AS "Aditivita odhadu",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[3],true,true,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,null,null,null,null,null,array[2],null,null,array[3],true,true)
+		WHERE is_calculated;
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1
@@ -918,10 +1394,13 @@
 			act_ssize										AS "Skutečná velikost výběru",
 			confidence_interval								AS "Intervalový odhad",
 			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
-			NULL::bool										AS "Aditivita odhadu",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_additive										AS "Aditivita odhadu",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true);
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1, geografické členění 3
@@ -940,10 +1419,14 @@
 			act_ssize										AS "Skutečná velikost výběru",
 			confidence_interval								AS "Intervalový odhad",
 			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
-			NULL::bool										AS "Aditivita odhadu",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_additive										AS "Aditivita odhadu",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3],true,true,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3],true,true)
+		WHERE is_calculated;
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - default
@@ -962,8 +1445,14 @@
 			act_ssize										AS "Skutečná velikost výběru",
 			confidence_interval								AS "Intervalový odhad",
 			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
 			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
-			NULL::bool										AS "Aditivita odhadu",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_additive										AS "Aditivita odhadu",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(2,1);
@@ -985,11 +1474,17 @@
 			act_ssize										AS "Skutečná velikost výběru",
 			confidence_interval								AS "Intervalový odhad",
 			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
 			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
-			NULL::bool										AS "Aditivita odhadu",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_additive										AS "Aditivita odhadu",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3],true,true,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3],true,true);
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - attributové členění čitatele sub-populace 1
@@ -1008,11 +1503,17 @@
 			act_ssize										AS "Skutečná velikost výběru",
 			confidence_interval								AS "Intervalový odhad",
 			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
 			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
-			NULL::bool										AS "Aditivita odhadu",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_additive										AS "Aditivita odhadu",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,null,true,true,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,null,true,true);
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění čitatele sub-populace 1, geografické členění 3
@@ -1031,10 +1532,16 @@
 			act_ssize										AS "Skutečná velikost výběru",
 			confidence_interval								AS "Intervalový odhad",
 			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
 			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
-			NULL::bool										AS "Aditivita odhadu",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_additive										AS "Aditivita odhadu",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3],true,true,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3],true,true);
 
 	*/
