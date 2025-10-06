@@ -1106,9 +1106,7 @@
 					false) AS a
 			WHERE
     			-- NULL hodnota vypíná kontrolu attributové additivity
-    			(_geo_additivity_limit IS NOT NULL) OR
-				-- Geografická aditivita se kontroluje pouze na odhadech úhrnu
-				(_denominator_target_variable_id IS NULL)
+    			(_geo_additivity_limit IS NOT NULL)
 		)
 		-- SELECT * FROM w_fn_add_res_total_geo;
 
@@ -1191,6 +1189,10 @@
 			) AS c
 			ON
 				(a.estimate_conf_id = c.estimate_conf_id)
+			
+			WHERE			
+				-- Geografická aditivita se kontroluje pouze na odhadech úhrnu
+				(_denominator_target_variable_id IS NULL)
 		)
 		-- SELECT * FROM w_geographical_additivity;
 
@@ -1433,7 +1435,7 @@
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - GREG-map - geografické členění 3
+		-- Odhad úhrnu: '1 - plocha lesa' - geografické členění 3,4
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1461,7 +1463,7 @@
 			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,null,null,null,null,null,array[2],null,null,array[3],true,true,1E-08,1E-08,0.05)
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
 		WHERE is_calculated;
 
 		----------------------------------------------------------------------------------------------------
@@ -1496,7 +1498,7 @@
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1, geografické členění 3
+		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1, geografické členění 3 a 4
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1524,7 +1526,7 @@
 			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3],true,true,1E-08,1E-08,0.05)
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
 		WHERE is_calculated;
 
 		----------------------------------------------------------------------------------------------------
