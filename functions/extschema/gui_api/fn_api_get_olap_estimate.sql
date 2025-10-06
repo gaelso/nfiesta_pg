@@ -1189,8 +1189,8 @@
 			) AS c
 			ON
 				(a.estimate_conf_id = c.estimate_conf_id)
-			
-			WHERE			
+
+			WHERE
 				-- Geografická aditivita se kontroluje pouze na odhadech úhrnu
 				(_denominator_target_variable_id IS NULL)
 		)
@@ -1434,8 +1434,10 @@
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
+		-- 1 row
+
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - geografické členění 3,4
+		-- Odhad úhrnu: '1 - plocha lesa' - geografické členění 3,4 (NUTS0+NUTS1)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1466,8 +1468,10 @@
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
 		WHERE is_calculated;
 
+		-- 4 rows
+
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1
+		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1 (forest_type)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1497,8 +1501,10 @@
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
+		-- 15 rows
+
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1, geografické členění 3 a 4
+		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1 (forest_type), geografické členění 3 a 4 (NUTS0+NUTS1)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1528,6 +1534,8 @@
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
 		WHERE is_calculated;
+
+		-- 60 rows
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - default
@@ -1564,8 +1572,10 @@
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
+		-- 1 row
+
 		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - geografické členění 3
+		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - geografické členění 3 a 4 (NUTS0+NUTS1)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1597,10 +1607,13 @@
 			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3],true,true,1E-08,1E-08,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
+		WHERE is_calculated;
+
+		-- 4 rows
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - attributové členění čitatele sub-populace 1
+		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - attributové členění čitatele sub-populace 1 (species)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1634,8 +1647,10 @@
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
+		-- 27 rows
+
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění čitatele sub-populace 1, geografické členění 3
+		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění čitatele sub-populace 1  (species), - geografické členění 3 a 4 (NUTS0+NUTS1)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1667,6 +1682,8 @@
 			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3],true,true,1E-08,1E-08,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
+		WHERE is_calculated;
 
+		-- 108 rows
 	*/
