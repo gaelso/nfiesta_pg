@@ -1124,6 +1124,73 @@
 		)
 		-- SELECT * FROM w_attribute_additivity;
 
+		,w_fn_add_res_total_geo AS
+		(
+			SELECT
+				a.estimate_conf 				::int4		AS estimate_conf_id, 
+				a.estimate_confs_found 			::int4[]	AS estimate_confs_found, 	
+				a.diff 							::float8	AS diff
+		 
+				-- a.estimation_cell 			::int4		AS estimation_cell_id, 
+				-- a.variable 					::int4		AS variable_id, 
+				-- a.aux_conf 					::int4		AS aux_conf_id, 
+				-- a.force_synthetic			::bool		AS force_synthetic, 
+				-- a.point_est 					::float8	AS point_est, 
+				-- a.point_est_sum 				::float8	AS point_est_sum, 
+				-- a.estimation_cells_def 		::int4[]	AS variables_def, 
+				-- a.estimation_cells_found 	::int4[]	AS variables_found
+			FROM
+				nfiesta.fn_add_res_total_geo(
+					(SELECT array_agg(DISTINCT estimate_conf_id ORDER BY estimate_conf_id) FROM w_result)::int4[],
+					_geo_additivity_limit, 
+					false) AS a
+			WHERE
+    			-- NULL hodnota vypíná kontrolu attributové additivity
+    			(_geo_additivity_limit IS NOT NULL)
+		)
+		-- SELECT * FROM w_fn_add_res_total_geo;
+		
+		-- Geografická aditivita
+    	,w_geographical_additivity AS
+    	(
+    		SELECT
+    			a.estimate_conf_id														AS estimate_conf_id,
+    			b.geo_diffs_downwards													AS geo_diffs_downwards,
+    			c.geo_diffs_upwards														AS geo_diffs_upwards,
+    			((b.geo_diffs_downwards IS NULL) AND (c.geo_diffs_upwards IS NULL))		AS is_geo_additive
+    		FROM
+    			w_result 																AS a
+
+    		LEFT JOIN
+    		(
+    			SELECT
+					d.estimate_conf_id		AS estimate_conf_id,
+					array_agg(d.diff)		AS geo_diffs_downwards
+    			FROM
+    				w_fn_add_res_total_geo AS d
+    			GROUP BY
+    				d.estimate_conf_id
+    		) AS b
+    		ON
+    			(a.estimate_conf_id = b.estimate_conf_id)
+
+    		LEFT JOIN
+    		(
+    			SELECT
+    				f.estimate_conf_id							AS estimate_conf_id,
+    				array_agg(DISTINCT e.diff ORDER BY e.diff)  AS geo_diffs_upwards
+				FROM
+					w_fn_add_res_total_geo 						AS e
+				CROSS JOIN LATERAL
+					unnest(e.estimate_confs_found) 				AS f(estimate_conf_id)
+				GROUP BY
+					f.estimate_conf_id
+			) AS c
+			ON
+				(a.estimate_conf_id = c.estimate_conf_id)
+		)
+		-- SELECT * FROM w_geographical_additivity;
+	
 		-- Výsledek uložené procedury
 		,w_olap AS
 		(
@@ -1271,10 +1338,10 @@
     			d.attr_diffs_downwards									AS attr_diffs_downwards,
     			d.attr_diffs_upwards									AS attr_diffs_upwards,
     			d.is_attr_additive										AS is_attr_additive,
-    			NULL::float8[]											AS geo_diffs_downwards,
-    			NULL::float8[]											AS geo_diffs_upwards,
-    			true::bool												AS is_geo_additive,
-    			(d.is_attr_additive AND true)							AS is_additive
+    			e.geo_diffs_downwards									AS geo_diffs_downwards,
+    			e.geo_diffs_upwards										AS geo_diffs_upwards,
+    			e.is_geo_additive										AS is_geo_additive,
+    			(d.is_attr_additive AND e.is_geo_additive)				AS is_additive
     			----------------------------------------------------------------------------------------------------
 			FROM
 				w_dimension												AS a
@@ -1307,6 +1374,11 @@
 				w_attribute_additivity									AS d
 			ON
 				(b.estimate_conf_id = d.estimate_conf_id)
+				
+			LEFT JOIN
+				w_geographical_additivity								AS e
+			ON
+				(b.estimate_conf_id = e.estimate_conf_id)
 
 			ORDER BY
 				a.numerator_phase_estimate_type_id,
@@ -1347,9 +1419,15 @@
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
 			is_additive										AS "Aditivita odhadu",
+			attr_diffs_downwards							AS attr_diffs_downwards,
+			attr_diffs_upwards								AS attr_diffs_upwards,
+			is_attr_additive								AS is_attr_additive,
+			geo_diffs_downwards								AS geo_diffs_downwards,
+			geo_diffs_upwards								AS geo_diffs_upwards,
+			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1);
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad úhrnu: '1 - plocha lesa' - GREG-map - geografické členění 3
@@ -1372,9 +1450,15 @@
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
 			is_additive										AS "Aditivita odhadu",
+			attr_diffs_downwards							AS attr_diffs_downwards,
+			attr_diffs_upwards								AS attr_diffs_upwards,
+			is_attr_additive								AS is_attr_additive,
+			geo_diffs_downwards								AS geo_diffs_downwards,
+			geo_diffs_upwards								AS geo_diffs_upwards,
+			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,null,null,null,null,null,array[2],null,null,array[3],true,true)
+		FROM nfiesta.fn_api_get_olap_estimate(2,null,null,null,null,null,array[2],null,null,array[3],true,true,1E-08,1E-08,0.05);
 		WHERE is_calculated;
 
 		----------------------------------------------------------------------------------------------------
@@ -1398,9 +1482,15 @@
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
 			is_additive										AS "Aditivita odhadu",
+			attr_diffs_downwards							AS attr_diffs_downwards,
+			attr_diffs_upwards								AS attr_diffs_upwards,
+			is_attr_additive								AS is_attr_additive,
+			geo_diffs_downwards								AS geo_diffs_downwards,
+			geo_diffs_upwards								AS geo_diffs_upwards,
+			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true);
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1, geografické členění 3
@@ -1423,9 +1513,15 @@
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
 			is_additive										AS "Aditivita odhadu",
+			attr_diffs_downwards							AS attr_diffs_downwards,
+			attr_diffs_upwards								AS attr_diffs_upwards,
+			is_attr_additive								AS is_attr_additive,
+			geo_diffs_downwards								AS geo_diffs_downwards,
+			geo_diffs_upwards								AS geo_diffs_upwards,
+			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3],true,true)
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3],true,true,1E-08,1E-08,0.05);
 		WHERE is_calculated;
 
 		----------------------------------------------------------------------------------------------------
@@ -1453,9 +1549,15 @@
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
 			is_additive										AS "Aditivita odhadu",
+			attr_diffs_downwards							AS attr_diffs_downwards,
+			attr_diffs_upwards								AS attr_diffs_upwards,
+			is_attr_additive								AS is_attr_additive,
+			geo_diffs_downwards								AS geo_diffs_downwards,
+			geo_diffs_upwards								AS geo_diffs_upwards,
+			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - geografické členění 3
@@ -1482,9 +1584,15 @@
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
 			is_additive										AS "Aditivita odhadu",
+			attr_diffs_downwards							AS attr_diffs_downwards,
+			attr_diffs_upwards								AS attr_diffs_upwards,
+			is_attr_additive								AS is_attr_additive,
+			geo_diffs_downwards								AS geo_diffs_downwards,
+			geo_diffs_upwards								AS geo_diffs_upwards,
+			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3],true,true);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3],true,true,1E-08,1E-08,0.05);
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - attributové členění čitatele sub-populace 1
@@ -1511,9 +1619,15 @@
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
 			is_additive										AS "Aditivita odhadu",
+			attr_diffs_downwards							AS attr_diffs_downwards,
+			attr_diffs_upwards								AS attr_diffs_upwards,
+			is_attr_additive								AS is_attr_additive,
+			geo_diffs_downwards								AS geo_diffs_downwards,
+			geo_diffs_upwards								AS geo_diffs_upwards,
+			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,null,true,true);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění čitatele sub-populace 1, geografické členění 3
@@ -1540,8 +1654,14 @@
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
 			is_additive										AS "Aditivita odhadu",
+			attr_diffs_downwards							AS attr_diffs_downwards,
+			attr_diffs_upwards								AS attr_diffs_upwards,
+			is_attr_additive								AS is_attr_additive,
+			geo_diffs_downwards								AS geo_diffs_downwards,
+			geo_diffs_upwards								AS geo_diffs_upwards,
+			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3],true,true);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3],true,true,1E-08,1E-08,0.05);
 
 	*/
