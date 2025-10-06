@@ -1083,6 +1083,35 @@
     	)
     	-- SELECT * FROM w_fn_add_res_total_attr
 
+		-- Geografická aditivita (volání uložené procedury)
+		,w_fn_add_res_total_geo AS
+		(
+			SELECT
+				a.estimate_conf 				::int4		AS estimate_conf_id,
+				a.estimate_confs_found 			::int4[]	AS estimate_confs_found,
+				a.diff 							::float8	AS diff
+
+				-- a.estimation_cell 			::int4		AS estimation_cell_id,
+				-- a.variable 					::int4		AS variable_id,
+				-- a.aux_conf 					::int4		AS aux_conf_id,
+				-- a.force_synthetic			::bool		AS force_synthetic,
+				-- a.point_est 					::float8	AS point_est,
+				-- a.point_est_sum 				::float8	AS point_est_sum,
+				-- a.estimation_cells_def 		::int4[]	AS variables_def,
+				-- a.estimation_cells_found 	::int4[]	AS variables_found
+			FROM
+				nfiesta.fn_add_res_total_geo(
+					(SELECT array_agg(DISTINCT estimate_conf_id ORDER BY estimate_conf_id) FROM w_result)::int4[],
+					_geo_additivity_limit,
+					false) AS a
+			WHERE
+    			-- NULL hodnota vypíná kontrolu attributové additivity
+    			(_geo_additivity_limit IS NOT NULL) OR
+				-- Geografická aditivita se kontroluje pouze na odhadech úhrnu
+				(_denominator_target_variable_id IS NULL)
+		)
+		-- SELECT * FROM w_fn_add_res_total_geo;
+
     	-- Atributová aditivita
     	,w_attribute_additivity AS
     	(
@@ -1124,32 +1153,6 @@
 		)
 		-- SELECT * FROM w_attribute_additivity;
 
-		,w_fn_add_res_total_geo AS
-		(
-			SELECT
-				a.estimate_conf 				::int4		AS estimate_conf_id, 
-				a.estimate_confs_found 			::int4[]	AS estimate_confs_found, 	
-				a.diff 							::float8	AS diff
-		 
-				-- a.estimation_cell 			::int4		AS estimation_cell_id, 
-				-- a.variable 					::int4		AS variable_id, 
-				-- a.aux_conf 					::int4		AS aux_conf_id, 
-				-- a.force_synthetic			::bool		AS force_synthetic, 
-				-- a.point_est 					::float8	AS point_est, 
-				-- a.point_est_sum 				::float8	AS point_est_sum, 
-				-- a.estimation_cells_def 		::int4[]	AS variables_def, 
-				-- a.estimation_cells_found 	::int4[]	AS variables_found
-			FROM
-				nfiesta.fn_add_res_total_geo(
-					(SELECT array_agg(DISTINCT estimate_conf_id ORDER BY estimate_conf_id) FROM w_result)::int4[],
-					_geo_additivity_limit, 
-					false) AS a
-			WHERE
-    			-- NULL hodnota vypíná kontrolu attributové additivity
-    			(_geo_additivity_limit IS NOT NULL)
-		)
-		-- SELECT * FROM w_fn_add_res_total_geo;
-		
 		-- Geografická aditivita
     	,w_geographical_additivity AS
     	(
@@ -1190,7 +1193,7 @@
 				(a.estimate_conf_id = c.estimate_conf_id)
 		)
 		-- SELECT * FROM w_geographical_additivity;
-	
+
 		-- Výsledek uložené procedury
 		,w_olap AS
 		(
@@ -1374,7 +1377,7 @@
 				w_attribute_additivity									AS d
 			ON
 				(b.estimate_conf_id = d.estimate_conf_id)
-				
+
 			LEFT JOIN
 				w_geographical_additivity								AS e
 			ON
@@ -1458,7 +1461,7 @@
 			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,null,null,null,null,null,array[2],null,null,array[3],true,true,1E-08,1E-08,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,null,null,null,null,null,array[2],null,null,array[3],true,true,1E-08,1E-08,0.05)
 		WHERE is_calculated;
 
 		----------------------------------------------------------------------------------------------------
@@ -1521,7 +1524,7 @@
 			is_geo_additive									AS is_geo_additive,
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3],true,true,1E-08,1E-08,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3],true,true,1E-08,1E-08,0.05)
 		WHERE is_calculated;
 
 		----------------------------------------------------------------------------------------------------
