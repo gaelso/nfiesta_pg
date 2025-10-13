@@ -1,3 +1,4 @@
+--
 -- Copyright 2017, 2025 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
@@ -30,7 +31,7 @@
 	DECLARE
 		_param_area_type_id int := null;
 	BEGIN
-
+		--------------------------------------------------------------------------------;
 		-- estimation cell collection id is null
 		IF (_estimation_cell_collection_id IS NULL)
 		THEN
@@ -38,6 +39,7 @@
 			'The identification number of the estimation cell collection must not be null.';
 		END IF;
 
+		--------------------------------------------------------------------------------;
 		-- estimation cell collection does not exist
 		IF (SELECT NOT EXISTS
 		   (SELECT a.id
@@ -48,7 +50,7 @@
 			'The estimation cell collection (id = %) does not exist.',
 			_estimation_cell_collection_id;
 		END IF;
-
+		--------------------------------------------------------------------------------;
 		-- too many estimation cell collections
 		IF (SELECT count(a.id) <> 1
 			FROM nfiesta.c_estimation_cell_collection AS a
@@ -59,7 +61,7 @@
 			_estimation_cell_collection_id;
 		END IF;
 
-
+		--------------------------------------------------------------------------------;
 		-- 1) Create new parametrization area type for estimation cell collection
 		INSERT INTO
 			nfiesta.c_param_area_type
@@ -73,7 +75,7 @@
 		RETURNING id
 		INTO _param_area_type_id;
 
-
+		--------------------------------------------------------------------------------;
 		-- 2) Copy estimation cell segments into parametization area for new parametrization area type
 		WITH w_param_area AS
 		(
@@ -102,7 +104,7 @@
 		FROM w_param_area
 		ORDER BY param_area_type, param_area_code, param_area_id;
 
-
+		--------------------------------------------------------------------------------;
 		-- 3) Copy mapping plots to parametrization areas
 		WITH w_plot2param_area_mapping AS
 		(
@@ -138,11 +140,14 @@
 		ORDER BY param_area, plot;
 
 
+		--------------------------------------------------------------------------------;
 		-- superior estimation cells
+		/*
 		WITH RECURSIVE w_superior_estimation_cells AS
 		(
 			SELECT
-				a.id									AS estimation_cell_id
+				a.id									AS estimation_cell_id,
+				a.estimation_cell_collection 			AS estimation_cell_collection_id
 			FROM
 				nfiesta.c_estimation_cell 				AS a
 			WHERE
@@ -151,7 +156,8 @@
 			UNION ALL
 
 			SELECT
-				c.id									AS estimation_cell_id
+				c.id									AS estimation_cell_id,
+				c.estimation_cell_collection 			AS estimation_cell_collection_id
 			FROM
 				nfiesta.t_estimation_cell_hierarchy 	AS a
 			INNER JOIN
@@ -163,15 +169,82 @@
 			ON
 				(a.cell_superior = c.id)
 		)
+		-- SELECT DISTINCT estimation_cell_collection_id FROM w_superior_estimation_cells ORDER BY estimation_cell_collection_id;
 
-		-- 4) Copy mapping of estimation cells to parametrization areas (with all superior estimation cells)
+		--------------------------------------------------------------------------------;
+		--  1	1km-INSPIRE
+		--  2	NUTS-1km						--> 2
+		--------------------------------------------------------------------------------;
+		--  3	NUTS0-1km						--> 2,3
+		--  4	NUTS1-1km						--> 2,3,4
+		--  5	NUTS2-1km						--> 2,3,4,5
+		--  6	NUTS3-1km						--> 2,3,4,5,6
+		--------------------------------------------------------------------------------;
+		--  7	100km-INSPIRE					--> 2,7
+		--  8	50km-INSPIRE					--> 2,7,8
+		--  9	25km-INSPIRE					--> 2,7,8,9
+		--------------------------------------------------------------------------------;
+		-- 10	BIOGEOREGION-1km				--> 2,10
+		-- 11	BIOGEOREGION-1km-NUTS0			--> 2,10,11
+		--------------------------------------------------------------------------------;
+		*/
+
+		--------------------------------------------------------------------------------;
+		-- inferior estimation cells
+		WITH RECURSIVE w_inferior_estimation_cells AS
+		(
+			SELECT
+				a.id									AS estimation_cell_id,
+				a.estimation_cell_collection 			AS estimation_cell_collection_id
+			FROM
+				nfiesta.c_estimation_cell 				AS a
+			WHERE
+				(a.estimation_cell_collection = _estimation_cell_collection_id)
+
+			UNION ALL
+
+			SELECT
+				c.id									AS estimation_cell_id,
+				c.estimation_cell_collection 			AS estimation_cell_collection_id
+			FROM
+				nfiesta.t_estimation_cell_hierarchy 	AS a
+			INNER JOIN
+				w_inferior_estimation_cells				AS b
+			ON
+				(a.cell_superior = b.estimation_cell_id)
+			INNER JOIN
+				nfiesta.c_estimation_cell 				AS c
+			ON
+				(a.cell = c.id)
+		)
+		-- SELECT DISTINCT estimation_cell_collection_id FROM w_inferior_estimation_cells ORDER BY estimation_cell_collection_id;
+
+		--------------------------------------------------------------------------------;
+		--  1	1km-INSPIRE						--> 1
+		--  2	NUTS-1km						--> 1, 2,3,4,5,6, 7,8,9, 10,11
+		--------------------------------------------------------------------------------;
+		--  3	NUTS0-1km						--> 1, 3,4,5,6
+		--  4	NUTS1-1km						--> 1, 4,5,6
+		--  5	NUTS2-1km						--> 1, 5,6
+		--  6	NUTS3-1km						--> 1, 6
+		--------------------------------------------------------------------------------;
+		--  7	100km-INSPIRE					--> 1, 7,8,9
+		--  8	50km-INSPIRE					--> 1, 8,9
+		--  9	25km-INSPIRE					--> 1, 9
+		--------------------------------------------------------------------------------;
+		-- 10	BIOGEOREGION-1km				--> 1, 10,11
+		-- 11	BIOGEOREGION-1km-NUTS0			--> 1, 11
+		--------------------------------------------------------------------------------;
+
+		--------------------------------------------------------------------------------;
+		-- 4) Copy mapping of estimation cells to parametrization areas (with all inferior estimation cells)
 		,w_cell2param_area_mapping AS
 		(
 			SELECT DISTINCT
 				a.estimation_cell_id					AS estimation_cell,
 				b.gid 									AS param_area
 			FROM
-				w_superior_estimation_cells				AS a
+				w_inferior_estimation_cells				AS a
 			INNER JOIN
 				nfiesta.f_a_param_area 					AS b
 			ON
@@ -194,7 +267,7 @@
 			w_cell2param_area_mapping
 		ORDER BY param_area, estimation_cell;
 
-
+		--------------------------------------------------------------------------------;
 		RETURN _param_area_type_id;
 	END;
 	$function$;
@@ -209,33 +282,40 @@
 
 	SELECT nfiesta.fn_api_create_param_area_type(0);
 
+	--------------------------------------------------------------------------------;
 
-	SELECT nfiesta.fn_api_create_param_area_type(8);
+	SELECT nfiesta.fn_api_create_param_area_type(5);		--> takes 1.5 minutes
 
 	--------------------------------------------------------------------------------;
 
 	-- c_param_area_type (1 row)
 
-	SELECT * FROM nfiesta.c_param_area_type WHERE (id >= 6);
+	SELECT * FROM nfiesta.c_param_area_type;
 
-	DELETE FROM nfiesta.c_param_area_type WHERE (id >= 6);
+	DELETE FROM nfiesta.c_param_area_type;
 
 
-	-- f_a_param_area (1851 rows)
+	-- f_a_param_area (177 rows)
 
-	SELECT * FROM nfiesta.f_a_param_area WHERE (param_area_type >= 6);
+	SELECT count(*) FROM nfiesta.f_a_param_area;
 
-	DELETE FROM nfiesta.f_a_param_area WHERE (param_area_type >= 6);
+	SELECT * FROM nfiesta.f_a_param_area;
+
+	DELETE FROM nfiesta.f_a_param_area;
 
 
 	-- cm_plot2param_area_mapping (2 128 280 rows)
 
-	SELECT * FROM nfiesta.cm_plot2param_area_mapping;
+	SELECT count(*) FROM nfiesta.cm_plot2param_area_mapping;
+
+	SELECT * FROM nfiesta.cm_plot2param_area_mapping LIMIT 1000;
 
 	DELETE FROM nfiesta.cm_plot2param_area_mapping;
 
 
-	-- cm_cell2param_area_mapping (2400 rows)
+	-- cm_cell2param_area_mapping (177 rows)
+
+	SELECT count(*) FROM nfiesta.cm_cell2param_area_mapping;
 
 	SELECT * FROM nfiesta.cm_cell2param_area_mapping;
 

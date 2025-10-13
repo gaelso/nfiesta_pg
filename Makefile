@@ -203,8 +203,9 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.24.2--3.25.0.sql \
 	nfiesta--3.25.0--3.26.0.sql \
 	nfiesta--3.26.0--3.26.1.sql \
-	nfiesta--3.26.1--3.27.0.sql
-	
+	nfiesta--3.26.1--3.27.0.sql \
+	nfiesta--3.27.0--3.28.0.sql
+
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
 
 export SRC_DIR := $(shell pwd)
