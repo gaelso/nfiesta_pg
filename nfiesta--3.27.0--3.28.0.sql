@@ -71,7 +71,7 @@
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_student_t_quantile(float8, int8)
-	IS '';
+	IS 'Quantile function for the Student t distribution with df degrees of freedom and probability p.';
 
 /*
 	SELECT nfiesta.fn_student_t_quantile(0.95, null);	-- null
@@ -1485,7 +1485,8 @@
 		$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8)
-	IS 'Function returns a list of estimates.';
+	IS 'The function returns a list of estimates of the total or ratio for the selected target variable. '
+	'The estimates are classified into the dimensions of estimation period, estimation cell, attribute category and estimation phase.';
 
 	/*
 		----------------------------------------------------------------------------------------------------

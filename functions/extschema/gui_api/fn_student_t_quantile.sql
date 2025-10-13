@@ -36,7 +36,7 @@
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_student_t_quantile(float8, int8)
-	IS '';
+	IS 'Quantile function for the Student t distribution with df degrees of freedom and probability p.';
 
 /*
 	SELECT nfiesta.fn_student_t_quantile(0.95, null);	-- null
