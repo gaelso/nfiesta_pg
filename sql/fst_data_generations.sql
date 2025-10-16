@@ -138,7 +138,7 @@ WITH w_existing AS (
 	join sdesign.t_stratum ON t_stratum.id = t_panel.stratum
 	join sdesign.t_strata_set ON t_strata_set.id = t_stratum.strata_set
 	join sdesign.c_country ON c_country.id = t_strata_set.country
-	where c_country.label = (select distinct country from plot_target_data)
+	where c_country.label = (select distinct country from plot_target_data) and t_target_data.is_latest
 )
 , w_data AS (
 	-- newly imported csv
@@ -219,7 +219,8 @@ w_update AS (
 		w_which_one AS t1
 	WHERE
 		t_target_data.plot = t1.plot AND
-		t_target_data.available_datasets = t1.available_datasets
+		t_target_data.available_datasets = t1.available_datasets AND
+		t_target_data.is_latest
 	RETURNING t1.plot, t1.value, t1.available_datasets
 )
 INSERT INTO nfiesta.t_target_data(plot, value, available_datasets)
