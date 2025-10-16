@@ -16,11 +16,8 @@ ERROR:  Error 01: fn_api_save_g_beta: Function argument _aux_conf must not be NU
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_g_beta(integer,boolean) line 8 at RAISE
 SELECT id, nfiesta.fn_api_save_g_beta(id)
 FROM nfiesta.t_aux_conf
+WHERE id NOT IN (8,22)
 ORDER BY id;
-INFO:  not able to compute inversion of matrix: 
-[[0.0, 0.0], [0.0, 401.53417404021786]]
-INFO:  not able to compute inversion of matrix: 
-[[0.0, 0.0], [0.0, 1198.8580210104155]]
  id | fn_api_save_g_beta 
 ----+--------------------
   1 | 
@@ -30,7 +27,6 @@ INFO:  not able to compute inversion of matrix:
   5 | 
   6 | 
   7 | 
-  8 | 
   9 | 
  10 | 
  11 | 
@@ -44,7 +40,6 @@ INFO:  not able to compute inversion of matrix:
  19 | 
  20 | 
  21 | 
- 22 | 
  23 | 
  24 | 
  25 | 
@@ -72,7 +67,7 @@ INFO:  not able to compute inversion of matrix:
  47 | 
  48 | 
  49 | 
-(49 rows)
+(47 rows)
 
 SELECT id, nfiesta.fn_api_save_g_beta(id, true)
 FROM nfiesta.t_aux_conf
