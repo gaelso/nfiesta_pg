@@ -28,7 +28,7 @@ $BODY$
 	else:
 	    m=inmat #tabulate(inmat, tablefmt="fancy_grid")
 	    d=linalg.det(inmat)
-	    plpy.info(f'''not able to compute inversion of matrix: \n{m}''')
+	    plpy.error(f'''not able to compute inversion of matrix: \n{m}''')
 	    #plpy.info(f'''determinant: {d}\nlinalg.cond:{linalg.cond(inmat):.3e}, 1/sys.float_info.epsilon:{1/sys.float_info.epsilon:.3e}''')
 	    return None
 

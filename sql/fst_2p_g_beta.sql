@@ -16,6 +16,7 @@ SELECT nfiesta.fn_api_save_g_beta(NULL::int);
 
 SELECT id, nfiesta.fn_api_save_g_beta(id)
 FROM nfiesta.t_aux_conf
+WHERE id NOT IN (8,22)
 ORDER BY id;
 
 SELECT id, nfiesta.fn_api_save_g_beta(id, true)
