@@ -58,7 +58,7 @@
 		$function$;
 
 		COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_phase_estimate_types() IS
-		'The function returns id, label_cs, label_en, description_cs, description_en, '
+		'The function returns id, label_cs, label_en, description_cs, description_en '
 		'from nfiesta.c_phase_estimate_type of all estimate phase types.';
 
 	/*
