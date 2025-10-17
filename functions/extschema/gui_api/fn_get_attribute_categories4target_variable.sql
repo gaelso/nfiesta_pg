@@ -24,10 +24,10 @@ CREATE OR REPLACE FUNCTION nfiesta.fn_get_attribute_categories4target_variable(
 	_sub_population_subset boolean DEFAULT TRUE)
 RETURNS TABLE (
 	nominator_variable integer,
-	denominator_variable integer, 
+	denominator_variable integer,
 	label varchar,
 	description text,
-	label_en varchar, 
+	label_en varchar,
 	description_en text
 )
 AS
@@ -86,7 +86,7 @@ RETURN QUERY
 		FROM nfiesta.fn_get_area_sub_population_categories(_numerator_target_variable,200,_numerator_sub_population) AS t1
 	), w_numerator_variables AS (
 		SELECT 	t1.variable AS id,
-			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en, 
+			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en,
 			t2.spc, spc_label, spc_description, spc_label_en, spc_description_en
 		FROM w_ad_num AS t1
 		INNER JOIN w_sp_num AS t2
@@ -101,8 +101,8 @@ RETURN QUERY
 		SELECT t1.variable, t1.category AS spc, t1.label AS spc_label, t1.description AS spc_description, t1.label_en AS spc_label_en, t1.description_en AS spc_description_en
 		FROM nfiesta.fn_get_area_sub_population_categories(_denominator_target_variable,200,_denominator_sub_population) AS t1
 	), w_denominator_variables AS (
-		SELECT	t1.variable AS id, 
-			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en, 
+		SELECT	t1.variable AS id,
+			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en,
 			t2.spc, spc_label, spc_description, spc_label_en, spc_description_en
 		FROM w_ad_denom AS t1
 		INNER JOIN w_sp_denom AS t2
@@ -117,45 +117,45 @@ RETURN QUERY
 			w_denominator_variables_agg AS t2,
 			nfiesta.fn_get_num_denom_variables(t1.num_variables, t2.denom_variables, _sub_population_subset) AS t3
 	), w_final AS (
-		SELECT 
+		SELECT
 			t1.variable_numerator,
 			t1.variable_denominator,
-			coalesce(nullif(concat_ws(' - ', t2.adc_label, t2.spc_label),''),'bez rozlišení')::varchar AS label_num, 
+			coalesce(nullif(concat_ws(' - ', t2.adc_label, t2.spc_label),''),'bez rozlišení')::varchar AS label_num,
 			CASE WHEN t1.variable_denominator IS NOT NULL THEN
-				coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar 
+				coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar
 			ELSE NULL::varchar
 			END AS label_denom,
-			coalesce(nullif(concat_ws(' - ', t2.adc_description, t2.spc_description),''),'Bez rozlišení.')::text AS description_num, 
+			coalesce(nullif(concat_ws(' - ', t2.adc_description, t2.spc_description),''),'Bez rozlišení.')::text AS description_num,
 			CASE WHEN t1.variable_denominator IS NOT NULL THEN
 				coalesce(nullif(concat_ws(' - ', t3.adc_description, t3.spc_description),''),'Bez rozlišení.')::text
 			ELSE NULL::text
 			END AS description_denom,
-			coalesce(nullif(concat_ws(' - ', t2.adc_label_en, t2.spc_label_en),''),'altogether')::varchar AS label_en_num, 
+			coalesce(nullif(concat_ws(' - ', t2.adc_label_en, t2.spc_label_en),''),'altogether')::varchar AS label_en_num,
 			CASE WHEN t1.variable_denominator IS NOT NULL THEN
-				coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar 
+				coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar
 			ELSE NULL::varchar
 			END AS label_en_denom,
-			coalesce(nullif(concat_ws(' - ', t2.adc_description_en, t2.spc_description_en),''),'Altogether.')::text AS description_en_num, 
+			coalesce(nullif(concat_ws(' - ', t2.adc_description_en, t2.spc_description_en),''),'Altogether.')::text AS description_en_num,
 			CASE WHEN t1.variable_denominator IS NOT NULL THEN
 				coalesce(nullif(concat_ws(' - ', t3.adc_description_en, t3.spc_description_en),''),'Altogether.')::text
 			ELSE NULL::text
 			END AS description_en_denom
 		FROM
 			w_num_denom AS t1
-		INNER JOIN 
+		INNER JOIN
 			w_numerator_variables AS t2
 		ON t1.variable_numerator = t2.id
 		LEFT JOIN
 			w_denominator_variables AS t3
 		ON t1.variable_denominator = t3.id
-	) 
+	)
 	SELECT
 		variable_numerator,
 		variable_denominator,
-		concat_ws(' / ', label_num, label_denom)::varchar AS label, 
-		concat_ws(' / ', description_num, description_denom)::text AS description, 
-		concat_ws(' / ', label_en_num, label_en_denom)::varchar AS label_en, 
-		concat_ws(' / ', description_en_num, description_en_denom)::text AS description_en 
+		concat_ws(' / ', label_num, label_denom)::varchar AS label,
+		concat_ws(' / ', description_num, description_denom)::text AS description,
+		concat_ws(' / ', label_en_num, label_en_denom)::varchar AS label_en,
+		concat_ws(' / ', description_en_num, description_en_denom)::text AS description_en
 	FROM w_final
 	ORDER BY variable_numerator, variable_denominator;
 
@@ -166,7 +166,7 @@ RETURN QUERY
 	LEFT JOIN nfiesta.c_sub_population_category AS t4
 	ON t2.sub_population_category = t4.id
 	INNER JOIN nfiesta.t_variable AS t5
-	ON t1.variable_denominator = t5.id;	
+	ON t1.variable_denominator = t5.id;
 	LEFT JOIN nfiesta.c_area_domain_category AS t6
 	ON t5.area_domain_category = t6.id
 	LEFT JOIN nfiesta.c_sub_population_category AS t7
@@ -178,7 +178,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer, boolean) IS 
+COMMENT ON FUNCTION nfiesta.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer, boolean) IS
 'Function returns table with attribute categories (area domain and sub population categories) for given target variable and area domain/sub population. '
 'It also solves the right combination of numerator and denominator categories.';
 
@@ -197,7 +197,7 @@ SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(NULL);
 -- target variable 1
 SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1);
 
--- target variable 1 for numerator and denominator 
+-- target variable 1 for numerator and denominator
 SELECT * FROM nfiesta.fn_get_attribute_categories4target_variable(1,NULL,NULL,1,NULL,NULL);
 
 -- target variable 1 for numerator and denominator, _sub_population_subset FALSE
