@@ -64,6 +64,7 @@
 		estimation_cell_collection_label_en					varchar(120),
 		estimation_cell_collection_description_cs			text,
 		estimation_cell_collection_description_en			text,
+		number_of_estimation_cells							int8,
 		----------------------------------------------------------------------------------------------------
 		attribute_category_label_cs							varchar,
 		attribute_category_label_en							varchar,
@@ -217,16 +218,16 @@
 				----------------------------------------------------------------------------------------------------
 				a.id  									AS estimation_period_id,
 				----------------------------------------------------------------------------------------------------
-				a.label									AS estimation_period_label_cs,
+				a.label_cs								AS estimation_period_label_cs,
 				a.label_en								AS estimation_period_label_en,
-				a.description							AS estimation_period_description_cs,
+				a.description_cs						AS estimation_period_description_cs,
 				a.description_en						AS estimation_period_description_en,
 				a.estimate_date_begin					AS estimate_date_begin,
 				a.estimate_date_end						AS estimate_date_end
 				-- a.default_in_olap					AS default_in_olap
 				----------------------------------------------------------------------------------------------------
 			FROM
-				nfiesta.c_estimation_period				AS a
+				nfiesta.fn_api_get_list_of_estimation_periods() 				AS a
 			WHERE
 				-- Pokud není určeno jinak (NULL), načítají se výpočetní období označené v tabulce jako defaultní
 				((_estimation_period_ids IS NULL) AND (a.default_in_olap))
@@ -248,17 +249,19 @@
 				a.description_en 						AS estimation_cell_description_en,
 				----------------------------------------------------------------------------------------------------
 				a.estimation_cell_collection 			AS estimation_cell_collection_id,
-				b.label									AS estimation_cell_collection_label_cs,
+				b.label_cs								AS estimation_cell_collection_label_cs,
 				b.label_en								AS estimation_cell_collection_label_en,
-				b.description							AS estimation_cell_collection_description_cs,
-				b.description_en						AS estimation_cell_collection_description_en
-				-- b.use4estimates						AS use4estimates
+				b.description_cs						AS estimation_cell_collection_description_cs,
+				b.description_en						AS estimation_cell_collection_description_en,
+				b.number_of_estimation_cells			AS number_of_estimation_cells
+				-- b.use4estimates						AS use4estimates,
+				-- b.default_in_olap					AS default_in_olap,
 				----------------------------------------------------------------------------------------------------
 			FROM
-				nfiesta.c_estimation_cell 				AS a
+				nfiesta.c_estimation_cell 									AS a
 
 			INNER JOIN
-				nfiesta.c_estimation_cell_collection	AS b
+				nfiesta.fn_api_get_list_of_estimation_cell_collections()	AS b
 			ON
 				(a.estimation_cell_collection = b.id)
 
@@ -299,13 +302,13 @@
 				----------------------------------------------------------------------------------------------------
 				a.id					AS numerator_phase_estimate_type_id,
 				----------------------------------------------------------------------------------------------------
-				a.label					AS numerator_phase_estimate_type_label_cs,
-				a.label					AS numerator_phase_estimate_type_label_en,
-				a.description			AS numerator_phase_estimate_type_description_cs,
-				a.description			AS numerator_phase_estimate_type_description_en
+				a.label_cs				AS numerator_phase_estimate_type_label_cs,
+				a.label_en				AS numerator_phase_estimate_type_label_en,
+				a.description_cs		AS numerator_phase_estimate_type_description_cs,
+				a.description_en		AS numerator_phase_estimate_type_description_en
 				----------------------------------------------------------------------------------------------------
 			FROM
-				nfiesta.c_phase_estimate_type AS a
+				nfiesta.fn_api_get_list_of_phase_estimate_types() AS a
 			WHERE
 				-- Pokud není určeno jinak (NULL), je vybrán jednofázový odhad
 				((_numerator_phase_estimate_type_id IS NULL) AND (a.id = ANY(array[1])))
@@ -321,13 +324,13 @@
 				----------------------------------------------------------------------------------------------------
 				a.id					AS denominator_phase_estimate_type_id,
 				----------------------------------------------------------------------------------------------------
-				a.label					AS denominator_phase_estimate_type_label_cs,
-				a.label					AS denominator_phase_estimate_type_label_en,
-				a.description			AS denominator_phase_estimate_type_description_cs,
-				a.description			AS denominator_phase_estimate_type_description_en
+				a.label_cs				AS denominator_phase_estimate_type_label_cs,
+				a.label_en				AS denominator_phase_estimate_type_label_en,
+				a.description_cs		AS denominator_phase_estimate_type_description_cs,
+				a.description_en		AS denominator_phase_estimate_type_description_en
 				----------------------------------------------------------------------------------------------------
 			FROM
-				nfiesta.c_phase_estimate_type AS a
+				nfiesta.fn_api_get_list_of_phase_estimate_types() AS a
 			WHERE
 				-- Pokud není určeno jinak (NULL), je vybrán jednofázový odhad
 				(((_denominator_phase_estimate_type_id IS NULL) AND (a.id = ANY(array[1])))
@@ -379,6 +382,7 @@
 				b.estimation_cell_collection_label_en				AS estimation_cell_collection_label_en,
 				b.estimation_cell_collection_description_cs			AS estimation_cell_collection_description_cs,
 				b.estimation_cell_collection_description_en			AS estimation_cell_collection_description_en,
+				b.number_of_estimation_cells						AS number_of_estimation_cells,
 				----------------------------------------------------------------------------------------------------
 				c.attribute_category_label_cs						AS attribute_category_label_cs,
 				c.attribute_category_label_en						AS attribute_category_label_en,
@@ -1225,6 +1229,7 @@
 				a.estimation_cell_collection_label_en					AS estimation_cell_collection_label_en,
 				a.estimation_cell_collection_description_cs				AS estimation_cell_collection_description_cs,
 				a.estimation_cell_collection_description_en				AS estimation_cell_collection_description_en,
+				a.number_of_estimation_cells							AS number_of_estimation_cells,
 				----------------------------------------------------------------------------------------------------
 				a.attribute_category_label_cs							AS attribute_category_label_cs,
 				a.attribute_category_label_en							AS attribute_category_label_en,
@@ -1425,12 +1430,12 @@
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
 			is_additive										AS "Aditivita odhadu",
-			attr_diffs_downwards							AS attr_diffs_downwards,
-			attr_diffs_upwards								AS attr_diffs_upwards,
-			is_attr_additive								AS is_attr_additive,
-			geo_diffs_downwards								AS geo_diffs_downwards,
-			geo_diffs_upwards								AS geo_diffs_upwards,
-			is_geo_additive									AS is_geo_additive,
+			is_attr_additive								AS "Atributová aditivita",
+			is_geo_additive									AS "Geografická aditivita",
+			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
+			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
@@ -1458,12 +1463,12 @@
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
 			is_additive										AS "Aditivita odhadu",
-			attr_diffs_downwards							AS attr_diffs_downwards,
-			attr_diffs_upwards								AS attr_diffs_upwards,
-			is_attr_additive								AS is_attr_additive,
-			geo_diffs_downwards								AS geo_diffs_downwards,
-			geo_diffs_upwards								AS geo_diffs_upwards,
-			is_geo_additive									AS is_geo_additive,
+			is_attr_additive								AS "Atributová aditivita",
+			is_geo_additive									AS "Geografická aditivita",
+			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
+			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
@@ -1492,12 +1497,12 @@
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
 			is_additive										AS "Aditivita odhadu",
-			attr_diffs_downwards							AS attr_diffs_downwards,
-			attr_diffs_upwards								AS attr_diffs_upwards,
-			is_attr_additive								AS is_attr_additive,
-			geo_diffs_downwards								AS geo_diffs_downwards,
-			geo_diffs_upwards								AS geo_diffs_upwards,
-			is_geo_additive									AS is_geo_additive,
+			is_attr_additive								AS "Atributová aditivita",
+			is_geo_additive									AS "Geografická aditivita",
+			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
+			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
@@ -1525,12 +1530,12 @@
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
 			is_additive										AS "Aditivita odhadu",
-			attr_diffs_downwards							AS attr_diffs_downwards,
-			attr_diffs_upwards								AS attr_diffs_upwards,
-			is_attr_additive								AS is_attr_additive,
-			geo_diffs_downwards								AS geo_diffs_downwards,
-			geo_diffs_upwards								AS geo_diffs_upwards,
-			is_geo_additive									AS is_geo_additive,
+			is_attr_additive								AS "Atributová aditivita",
+			is_geo_additive									AS "Geografická aditivita",
+			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
+			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
@@ -1563,12 +1568,12 @@
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
 			is_additive										AS "Aditivita odhadu",
-			attr_diffs_downwards							AS attr_diffs_downwards,
-			attr_diffs_upwards								AS attr_diffs_upwards,
-			is_attr_additive								AS is_attr_additive,
-			geo_diffs_downwards								AS geo_diffs_downwards,
-			geo_diffs_upwards								AS geo_diffs_upwards,
-			is_geo_additive									AS is_geo_additive,
+			is_attr_additive								AS "Atributová aditivita",
+			is_geo_additive									AS "Geografická aditivita",
+			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
+			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
@@ -1600,12 +1605,12 @@
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
 			is_additive										AS "Aditivita odhadu",
-			attr_diffs_downwards							AS attr_diffs_downwards,
-			attr_diffs_upwards								AS attr_diffs_upwards,
-			is_attr_additive								AS is_attr_additive,
-			geo_diffs_downwards								AS geo_diffs_downwards,
-			geo_diffs_upwards								AS geo_diffs_upwards,
-			is_geo_additive									AS is_geo_additive,
+			is_attr_additive								AS "Atributová aditivita",
+			is_geo_additive									AS "Geografická aditivita",
+			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
+			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
@@ -1638,12 +1643,12 @@
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
 			is_additive										AS "Aditivita odhadu",
-			attr_diffs_downwards							AS attr_diffs_downwards,
-			attr_diffs_upwards								AS attr_diffs_upwards,
-			is_attr_additive								AS is_attr_additive,
-			geo_diffs_downwards								AS geo_diffs_downwards,
-			geo_diffs_upwards								AS geo_diffs_upwards,
-			is_geo_additive									AS is_geo_additive,
+			is_attr_additive								AS "Atributová aditivita",
+			is_geo_additive									AS "Geografická aditivita",
+			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
+			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
@@ -1675,12 +1680,12 @@
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
 			is_additive										AS "Aditivita odhadu",
-			attr_diffs_downwards							AS attr_diffs_downwards,
-			attr_diffs_upwards								AS attr_diffs_upwards,
-			is_attr_additive								AS is_attr_additive,
-			geo_diffs_downwards								AS geo_diffs_downwards,
-			geo_diffs_upwards								AS geo_diffs_upwards,
-			is_geo_additive									AS is_geo_additive,
+			is_attr_additive								AS "Atributová aditivita",
+			is_geo_additive									AS "Geografická aditivita",
+			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
+			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)

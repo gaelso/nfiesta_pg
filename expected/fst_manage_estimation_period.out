@@ -2,9 +2,9 @@
 -- get all estimation periods
 ---------------------------------
 SELECT * FROM nfiesta.fn_api_get_list_of_estimation_periods();
- id | estimate_date_begin | estimate_date_end | label | description | label_en | description_en | default_in_olap 
-----+---------------------+-------------------+-------+-------------+----------+----------------+-----------------
-  1 | 01-01-2011          | 12-31-2015        | NFI2  | NFI2 cycle  |          |                | f
+ id | estimate_date_begin | estimate_date_end | label_cs | label_en | description_cs | description_en | default_in_olap 
+----+---------------------+-------------------+----------+----------+----------------+----------------+-----------------
+  1 | 01-01-2011          | 12-31-2015        | NFI2     |          | NFI2 cycle     |                | f
 (1 row)
 
 

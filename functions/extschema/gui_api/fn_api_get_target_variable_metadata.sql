@@ -75,15 +75,15 @@
 	SECURITY INVOKER
 	AS
 	$function$
-	
+
 		WITH cte_target_variable_for_topic AS
 		(
 			SELECT DISTINCT
 				a.target_variable 														AS target_variable_id
 			FROM
 				@extschema@.cm_tvariable2topic												AS a
-			WHERE 
-				((_topic_id IS NULL) OR 
+			WHERE
+				((_topic_id IS NULL) OR
 				(_topic_id = a.topic))
 		)
 
@@ -106,7 +106,7 @@
 			WHERE
 				_etl
 		)
-		
+
 		,cte_ldsity_cs AS
 		(
 			SELECT
@@ -117,10 +117,10 @@
 				cte_source 																AS a,
 				json_array_elements(metadata#>'{cs,local densities}') WITH ORDINALITY 	AS b(element, ordinality)
 			WHERE
-				((_topic_id IS NULL) OR 
+				((_topic_id IS NULL) OR
 				(a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic)))
 		)
-		
+
 		,cte_ldsity_en AS
 		(
 			SELECT
@@ -131,10 +131,10 @@
 				cte_source 																AS a,
 				json_array_elements(metadata#>'{en,local densities}') WITH ORDINALITY 	AS b(element, ordinality)
 			WHERE
-				((_topic_id IS NULL) OR 
+				((_topic_id IS NULL) OR
 				(a.id IN (SELECT target_variable_id FROM cte_target_variable_for_topic)))
 		)
-		
+
 		,cte_ldsity_join AS
 		(
 			SELECT
@@ -171,13 +171,13 @@
 				cte_ldsity_cs 														AS cs
 			FULL JOIN
 				cte_ldsity_en 														AS en
-			ON 
+			ON
 				((cs.id = en.id) AND (cs.ordinality = en.ordinality))
 			ORDER BY
 				coalesce(cs.id, en.id),
 				coalesce(cs.ordinality, en.ordinality)
 		)
-		
+
 		,cte_ldsity_aggregate AS
 		(
 			SELECT
@@ -253,7 +253,7 @@
 			GROUP BY
 				b.id
 		)
-		
+
 		,cte_indicator AS
 		(
 			SELECT
@@ -273,11 +273,11 @@
 			FROM
 				cte_source															AS a
 			WHERE
-				((_topic_id IS NULL) OR 
+				((_topic_id IS NULL) OR
 				(a.id IN (SELECT b.target_variable_id FROM cte_target_variable_for_topic AS b)))
 		)
-		
-		SELECT 
+
+		SELECT
 			a.id																	AS id,
 			a.indicator_label_cs													AS indicator_label_cs,
 			a.indicator_label_en													AS indicator_label_en,
@@ -325,10 +325,10 @@
 			cte_ldsity_aggregate													AS b
 		ON
 			(a.id = b.id)
-		WHERE 
-			(_target_variable_ids IS NULL) OR 
+		WHERE
+			(_target_variable_ids IS NULL) OR
 			(a.id = ANY(_target_variable_ids))
-		ORDER BY 
+		ORDER BY
 			a.id;
 	$function$;
 
@@ -340,14 +340,14 @@
 	-- Metadata všech cílových proměnných:
 
 		SELECT * FROM nfiesta.fn_api_get_target_variable_metadata();
-	
+
 
 	-- Metadata pro zvolený tématický okruh (lesní zdroje):
 
 		SELECT * FROM nfiesta.fn_api_get_target_variable_metadata(1);
 
 	-- Metadata pro zvolenou skupinu cílových proměnných:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_target_variable_metadata(null, array[1,2,20]);
 
 		SELECT * FROM nfiesta.fn_api_get_target_variable_metadata(1, array[1,2,20]);
@@ -356,19 +356,19 @@
 	-- zdroj ETL funkce:
 
 		SELECT * FROM nfiesta.fn_api_get_target_variable_metadata(1, null, null, true);
-	
-	
+
+
 	-- Aggregovaná metadata pro zvolenou skupinu cílových proměnných:
 
 		SELECT * FROM nfiesta.fn_api_get_target_variable_metadata(null, array[1,2,20], true);
 
 		SELECT * FROM nfiesta.fn_api_get_target_variable_metadata(4, array[1,2,20], true);
-	
-	
+
+
 	-- Metadata cílové proměnné 20 (bez a s agregací):
-	
+
 		SELECT * FROM nfiesta.fn_api_get_target_variable_metadata(null, array[20], false);
-	
+
 		SELECT * FROM nfiesta.fn_api_get_target_variable_metadata(null, array[20], true);
 
 	*/

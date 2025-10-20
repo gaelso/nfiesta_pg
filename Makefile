@@ -206,7 +206,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.26.1--3.27.0.sql \
 	nfiesta--3.27.0--3.28.0.sql \
 	nfiesta--3.28.0--3.29.0.sql \
-	nfiesta--3.29.0--3.29.1.sql
+	nfiesta--3.29.0--3.29.1.sql \
+	nfiesta--3.29.1--3.30.0.sql
 
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
 
@@ -237,7 +238,7 @@ installcheck-sdesign:
 
 installcheck-sdesign-cz:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign_cz;" -c "create database contrib_regression_nfiesta_sdesign_cz template contrib_regression_nfiesta;"
-	cd deps/nfiesta_sdesign && make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_sdesign_cz" REGRESS="csv fn_import_data check_data check_triggers"	
+	cd deps/nfiesta_sdesign && make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_sdesign_cz" REGRESS="csv fn_import_data check_data check_triggers"
 
 installcheck-data:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_data;" -c "create database contrib_regression_nfiesta_data template contrib_regression_nfiesta_sdesign;"
@@ -270,7 +271,7 @@ installcheck-fst-add:
 installcheck-etl:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;" -c "create database contrib_regression_nfiesta_etl template contrib_regression_nfiesta_data_gen;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_etl" REGRESS="etl_fce"
-	
+
 installcheck-gregmap-config-api:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_gregmap_total_config_api;" -c "drop database if exists contrib_regression_nfiesta_gregmap_ratio_config_api;" -c "drop database if exists contrib_regression_nfiesta_gregmap_config_api;" -c "create database contrib_regression_nfiesta_gregmap_config_api template contrib_regression_nfiesta_fst_2p;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_gregmap_config_api" REGRESS="fst_gregmap_total_config_api fst_gregmap_ratio_config_api fst_single_phase_multistrata_config_api"

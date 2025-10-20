@@ -38,12 +38,12 @@ END IF;
 IF _area_or_sub_pop IS NULL
 THEN
 	RAISE EXCEPTION 'Parameter area domain or sub_population is not choosen!';
-END IF; 
+END IF;
 
 IF _area_or_sub_pop NOT IN (100,200)
 THEN
 	RAISE EXCEPTION 'Parameter area domain or sub_population has to be either 100 (area_domain) or 200 (sub_population)!';
-END IF; 
+END IF;
 
 IF _target_variable IS NOT NULL AND NOT EXISTS (SELECT id FROM @extschema@.c_target_variable WHERE id = _target_variable)
 THEN
@@ -54,7 +54,7 @@ IF _target_variable IS NOT NULL AND NOT EXISTS (
 	SELECT t1.id
 	FROM @extschema@.t_variable AS t1
 	WHERE t1.target_variable = _target_variable)
-THEN 
+THEN
 	RAISE EXCEPTION 'Specified target_variable(%) does not exist in the data (t_variable)!', _target_variable;
 END IF;
 
@@ -72,9 +72,9 @@ THEN
 		ON t1.area_domain_category = t2.id
 		WHERE t1.target_variable = _target_variable AND
 			CASE WHEN _id != 0 THEN t2.area_domain = _id
-			WHEN _id = 0 THEN t2.area_domain IS NULL	
+			WHEN _id = 0 THEN t2.area_domain IS NULL
 			ELSE true END)
-	THEN 
+	THEN
 		RAISE EXCEPTION 'Specified combination of target_variable(%) and area_domain (%) does not exist in the data (t_variable)!', _target_variable, _id;
 	END IF;
 
@@ -104,21 +104,21 @@ THEN
 	, w_attr_types AS (
 		SELECT
 			t1.target_variable,
-			t1.variable_superior, t1.variable, 
-			t3.area_domain AS area_domain_sup, t5.area_domain, 
+			t1.variable_superior, t1.variable,
+			t3.area_domain AS area_domain_sup, t5.area_domain,
 			t3.id AS id_cat_sup, t3.label AS category_sup,
 			t5.id AS id_cat, t5.label AS category
 		FROM w_variables AS t1
 		INNER JOIN
 			@extschema@.t_variable AS t2
-		ON 
+		ON
 			t1.variable_superior = t2.id
 		LEFT JOIN
 			@extschema@.c_area_domain_category AS t3
 		ON t2.area_domain_category = t3.id
 		INNER JOIN
 			@extschema@.t_variable AS t4
-		ON 
+		ON
 			t1.variable = t4.id
 		LEFT JOIN
 			@extschema@.c_area_domain_category AS t5
@@ -166,9 +166,9 @@ THEN
 		ON t1.sub_population_category = t2.id
 		WHERE t1.target_variable = _target_variable AND
 			CASE WHEN _id != 0 THEN t2.sub_population = _id
-			WHEN _id = 0 THEN t2.sub_population IS NULL	
+			WHEN _id = 0 THEN t2.sub_population IS NULL
 			ELSE true END)
-	THEN 
+	THEN
 		RAISE EXCEPTION 'Specified combination of target_variable(%) and sub_population (%) does not exist in the data (t_variable)!', _target_variable, _id;
 	END IF;
 
@@ -198,21 +198,21 @@ THEN
 	, w_attr_types AS (
 		SELECT
 			t1.target_variable,
-			t1.variable_superior, t1.variable, 
-			t3.sub_population AS sub_population_sup, t5.sub_population, 
+			t1.variable_superior, t1.variable,
+			t3.sub_population AS sub_population_sup, t5.sub_population,
 			t3.id AS id_cat_sup, t3.label AS category_sup,
 			t5.id AS id_cat, t5.label AS category
 		FROM w_variables AS t1
 		INNER JOIN
 			@extschema@.t_variable AS t2
-		ON 
+		ON
 			t1.variable_superior = t2.id
 		LEFT JOIN
 			@extschema@.c_sub_population_category AS t3
 		ON t2.sub_population_category = t3.id
 		INNER JOIN
 			@extschema@.t_variable AS t4
-		ON 
+		ON
 			t1.variable = t4.id
 		LEFT JOIN
 			@extschema@.c_sub_population_category AS t5

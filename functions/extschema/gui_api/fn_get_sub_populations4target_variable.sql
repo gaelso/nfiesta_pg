@@ -15,13 +15,13 @@
 -- Function: nfiesta.fn_get_sub_populations4target_variable(integer, integer, boolean)
 --DROP FUNCTION nfiesta.fn_get_sub_populations4target_variable(integer, integer, boolean);
 CREATE OR REPLACE FUNCTION nfiesta.fn_get_sub_populations4target_variable(
-		_target_variable integer, 
+		_target_variable integer,
 		_numerator_sub_population integer DEFAULT NULL::int,
 		_sub_population_subset boolean default TRUE)
 RETURNS TABLE (
 	id integer,
 	label varchar,
-	description text, 
+	description text,
 	label_en varchar,
 	description_en text
 )
@@ -34,7 +34,7 @@ IF _target_variable IS NULL THEN
 	RETURN QUERY SELECT NULL::int, NULL::varchar, NULL::text, NULL::varchar, NULL::text;
 END IF;
 
-IF _target_variable IS NOT NULL 
+IF _target_variable IS NOT NULL
 THEN
 	IF NOT EXISTS (SELECT * FROM nfiesta.c_target_variable AS t1 WHERE t1.id = _target_variable)
 	THEN
@@ -65,7 +65,7 @@ RETURN QUERY EXECUTE
 			ON t1.id = t2.variable
 			LEFT JOIN nfiesta.c_sub_population_category AS t3
 			ON t1.sub_population_category = t3.id
-			WHERE 	t1.target_variable = $1 
+			WHERE 	t1.target_variable = $1
 			UNION ALL
 			SELECT
 				t1.target_variable,
@@ -79,8 +79,8 @@ RETURN QUERY EXECUTE
 		, w_attr_types AS (
 			SELECT
 				t1.target_variable,
-				t1.variable_superior, t1.variable, 
-				t3.sub_population AS sub_population_sup, t5.sub_population, 
+				t1.variable_superior, t1.variable,
+				t3.sub_population AS sub_population_sup, t5.sub_population,
 				t3.id AS id_cat_sup, t3.label AS category_sup,
 				t5.id AS id_cat, t5.label AS category,
 				array_agg(DISTINCT coalesce(t7.sub_population,t3.sub_population,0)) AS sub_populations_sup,
@@ -88,14 +88,14 @@ RETURN QUERY EXECUTE
 			FROM w_variables AS t1
 			LEFT JOIN
 				nfiesta.t_variable AS t2
-			ON 
+			ON
 				t1.variable_superior = t2.id
 			LEFT JOIN
 				nfiesta.c_sub_population_category AS t3
 			ON t2.sub_population_category = t3.id
 			LEFT JOIN
 				nfiesta.t_variable AS t4
-			ON 
+			ON
 				t1.variable = t4.id
 			LEFT JOIN
 				nfiesta.c_sub_population_category AS t5
@@ -115,7 +115,7 @@ RETURN QUERY EXECUTE
 			GROUP BY
 				t1.target_variable, t1.variable_superior, t1.variable,
 				t3.sub_population, t5.sub_population,
-				t3.id, t3.label, t5.id, t5.label		
+				t3.id, t3.label, t5.id, t5.label
 		),
 		w_union AS (
 			SELECT	target_variable, variable_superior AS variable,  sub_population_sup AS sub_population,
@@ -144,14 +144,14 @@ RETURN QUERY EXECUTE
 			INNER JOIN
 				nfiesta.c_sub_population_category AS t4
 			ON t3.atomic_category = t4.id
-			WHERE 
+			WHERE
 				CASE 	WHEN $2 IS NOT NULL AND $2 != 0 THEN t1.id = $2
-					WHEN $2 = 0 THEN t1.id IS NULL 
-				ELSE true 
+					WHEN $2 = 0 THEN t1.id IS NULL
+				ELSE true
 				END
 		)
 		,w_final AS (
-			SELECT 
+			SELECT
 				coalesce(t2.id, t3.id) AS id,
 				coalesce(t2.label, t3.label) AS label,
 				coalesce(t2.description, t3.description) AS description,
@@ -163,18 +163,18 @@ RETURN QUERY EXECUTE
 			LEFT JOIN
 				(SELECT
 					0 AS id,
-					''bez rozlišení'' AS label, 
+					''bez rozlišení'' AS label,
 					''Bez rozlišení.'' AS description,
 					''altogether'' AS label_en,
 					''Altogether.'' AS description_en
 				) AS t3
 			ON coalesce(t1.sub_population,0) = t3.id
-			WHERE 
+			WHERE
 				CASE WHEN $2 IS NOT NULL THEN t1.sub_populations <@ (SELECT sub_populations FROM w_numerator) OR t1.sub_populations = ''{0}''
 				ELSE true
 				END
 		)
-		SELECT id, label, description, label_en, description_en 
+		SELECT id, label, description, label_en, description_en
 		FROM w_final
 		ORDER BY id
 		'
@@ -184,7 +184,7 @@ $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta.fn_get_sub_populations4target_variable(integer,integer,boolean) IS 
+COMMENT ON FUNCTION nfiesta.fn_get_sub_populations4target_variable(integer,integer,boolean) IS
 'Function returns table with sub populations constrained by the availability for a given target variable and optionally '
 'by a given sub population of numerator if the target variable comes in the meaning of the denominator. '
 'If the parameter _sub_population_subset is FALSE, then the full list of sub populations is returned as if it was called with _sub_population NULL.';
