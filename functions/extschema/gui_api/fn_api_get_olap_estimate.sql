@@ -1123,7 +1123,7 @@
     			c.attr_diffs_upwards													AS attr_diffs_upwards,
     			((b.attr_diffs_downwards IS NULL) AND (c.attr_diffs_upwards IS NULL))	AS is_attr_additive
     		FROM
-    			w_result 																AS a
+    			(SELECT DISTINCT estimate_conf_id FROM w_result)						AS a
 
     		LEFT JOIN
     		(
@@ -1164,7 +1164,7 @@
     			c.geo_diffs_upwards														AS geo_diffs_upwards,
     			((b.geo_diffs_downwards IS NULL) AND (c.geo_diffs_upwards IS NULL))		AS is_geo_additive
     		FROM
-    			w_result 																AS a
+    			(SELECT DISTINCT estimate_conf_id FROM w_result)						AS a
 
     		LEFT JOIN
     		(
@@ -1471,7 +1471,7 @@
 			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[3,4],true,null,1E-08,1E-08,0.05)
 		WHERE is_calculated;
 
 		-- 4 rows
