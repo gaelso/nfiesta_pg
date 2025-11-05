@@ -1,0 +1,151 @@
+----------------------------
+-- create new model	
+----------------------------
+    
+-- auxiliary variable ids is NULL
+SELECT nfiesta.fn_api_create_model(NULL::int[],NULL,NULL,NULL,NULL);
+ERROR:  The array of identification numbers of the auxiliary variable must not be null.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_create_model(integer[],character varying,character varying,text,text) line 10 at RAISE
+-- auxiliary variable ids is empty
+SELECT nfiesta.fn_api_create_model(array[]::int[],NULL,NULL,NULL,NULL);
+ERROR:  The array of identification numbers of the auxiliary variable must not be empty.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_create_model(integer[],character varying,character varying,text,text) line 18 at RAISE
+-- auxiliary variables do not exist
+SELECT nfiesta.fn_api_create_model(array[0,1,2,3,4,5,6,7]::int[],'some_label_cs','some_label_en','some_description_cs','some_description_en');
+ERROR:  The auxiliary variables (id = {0,2,5,6,4,3,7}) do not exist.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_create_model(integer[],character varying,character varying,text,text) line 59 at RAISE
+-- labels and decriptions are NULL
+SELECT nfiesta.fn_api_create_model(array[1]::int[],NULL,NULL,NULL,NULL);
+ERROR:  Function argument _model_label_cs VARCHAR(200) must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_create_model(integer[],character varying,character varying,text,text) line 25 at RAISE
+SELECT nfiesta.fn_api_create_model(array[1]::int[],
+    'poststratifikace FTY', 'poststratification by FTY',
+    'Poststratifikace mapou Forest Type (Copernicus 2018).',
+    'Poststratification by Forest Type (Copernicus 2018).');
+ fn_api_create_model 
+---------------------
+                   2
+(1 row)
+
+---------------------------------------------------------------------
+-- get auxiliary variable categories for auxiliary variable/s
+---------------------------------------------------------------------
+-- testing false inputs
+-- passing NULL for _auxiliary_variable
+SELECT * FROM nfiesta.fn_api_get_aux_variable_category4aux_variable(NULL);
+ERROR:  Error 01: fn_api_get_aux_variable_category4aux_variable: Function argument _auxiliary_variable INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_aux_variable_category4aux_variable(integer[]) line 5 at RAISE
+-- passing an _auxiliary_variable containing NULL
+SELECT * FROM nfiesta.fn_api_get_aux_variable_category4aux_variable(ARRAY[1,NULL]);
+ERROR:  Error 02: fn_api_get_aux_variable_category4aux_variable: Function argument _auxiliary_variable INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_aux_variable_category4aux_variable(integer[]) line 10 at RAISE
+-- testing valid inputs
+-- auxiliary variable 1
+SELECT * FROM nfiesta.fn_api_get_aux_variable_category4aux_variable(ARRAY[1]);
+ id |  label_cs  |  label_en  |             description_cs              |             description_en              
+----+------------+------------+-----------------------------------------+-----------------------------------------
+  1 | forest     | forest     | Forest area indicated by OLIL 2013.     | Forest area indicated by OLIL 2013.
+  2 | non-forest | non-forest | Non-forest area indicated by OLIL 2013. | Non-forest area indicated by OLIL 2013.
+(2 rows)
+
+---------------------------------------------------------------------------
+-- get auxiliary variables and auxiliary variable categories for model
+---------------------------------------------------------------------------
+-- testing false inputs
+-- passing NULL for _model
+SELECT * FROM nfiesta.fn_api_get_auxiliary_variables4model(NULL);
+ERROR:  Error 01: fn_api_get_auxiliary_variables4model: Function argument _model INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_auxiliary_variables4model(integer) line 5 at RAISE
+-- testing valid inputs
+-- model 1
+SELECT * FROM nfiesta.fn_api_get_auxiliary_variables4model(1);
+ auxiliary_variable | aux_variable_label_cs | aux_variable_label_en |   aux_variable_description_cs    |   aux_variable_description_en    | auxiliary_variable_category | aux_variable_category_label_cs | aux_variable_category_label_en |  aux_variable_category_description_cs   |  aux_variable_category_description_en   
+--------------------+-----------------------+-----------------------+----------------------------------+----------------------------------+-----------------------------+--------------------------------+--------------------------------+-----------------------------------------+-----------------------------------------
+                  1 | OLIL 2013             | OLIL 2013             | Land use indicated by OLIL 2013. | Land use indicated by OLIL 2013. |                           1 | forest                         | forest                         | Forest area indicated by OLIL 2013.     | Forest area indicated by OLIL 2013.
+                  1 | OLIL 2013             | OLIL 2013             | Land use indicated by OLIL 2013. | Land use indicated by OLIL 2013. |                           2 | non-forest                     | non-forest                     | Non-forest area indicated by OLIL 2013. | Non-forest area indicated by OLIL 2013.
+(2 rows)
+
+-------------------------------------------
+-- get list of all auxiliary variables
+-------------------------------------------
+SELECT * FROM nfiesta.fn_api_get_list_of_aux_variables();
+ id | label_cs  | label_en  |          description_cs          |          description_en          
+----+-----------+-----------+----------------------------------+----------------------------------
+  1 | OLIL 2013 | OLIL 2013 | Land use indicated by OLIL 2013. | Land use indicated by OLIL 2013.
+(1 row)
+
+---------------------------------
+-- get list of all models
+---------------------------------
+SELECT * FROM nfiesta.fn_api_get_list_of_models();
+ id |       label_cs       |         label_en          |                    description_cs                     |                    description_en                    
+----+----------------------+---------------------------+-------------------------------------------------------+------------------------------------------------------
+  1 | les OLIL             | forest OLIL               | Les z OLILu.                                          | Forest from OLIL.
+  2 | poststratifikace FTY | poststratification by FTY | Poststratifikace mapou Forest Type (Copernicus 2018). | Poststratification by Forest Type (Copernicus 2018).
+(2 rows)
+
+---------------------
+-- update model
+---------------------
+-- testing false inputs
+-- passing NULL for arguments
+SELECT * FROM nfiesta.fn_api_update_model(NULL,NULL,NULL,NULL,NULL);
+ERROR:  Error 01: fn_api_update_model: Function argument _id INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_model(integer,character varying,text,character varying,text) line 6 at RAISE
+SELECT * FROM nfiesta.fn_api_update_model(1,NULL,NULL,NULL,NULL);
+ERROR:  Error 02: fn_api_update_model: Function argument _label VARCHAR(200) must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_model(integer,character varying,text,character varying,text) line 10 at RAISE
+-- non-existing model, no records
+SELECT * FROM nfiesta.fn_api_update_model(-20,'new_label','new_description','new_label_en','new_description_en');
+ERROR:  Error 06: fn_api_update_model: Model with id = -20 does not exist in table nfiesta.t_model and cannot be updated.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_update_model(integer,character varying,text,character varying,text) line 26 at RAISE
+-- testing valid inputs
+-- model 2
+SELECT * FROM nfiesta.fn_api_update_model(2,'new_label_1','new_description_1','new_label_en_1','new_description_en_1');
+NOTICE:  Updating row in nfiesta.t_model with id = 2.
+ fn_api_update_model 
+---------------------
+ 
+(1 row)
+
+---------------------------------
+-- check DB dependencies
+---------------------------------
+-- testing false inputs
+-- passing NULL for _id
+SELECT * FROM nfiesta.fn_api_before_delete_model(NULL);
+ERROR:  Error 01: fn_api_before_delete_model: Function argument _id INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_before_delete_model(integer) line 5 at RAISE
+-- non-existing model, no records
+SELECT * FROM nfiesta.fn_api_before_delete_model(-20);
+ERROR:  Error 02: fn_api_before_delete_model: Model id = -20 does not exist in table nfiesta.t_model and cannot be deleted.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_before_delete_model(integer) line 9 at RAISE
+-- testing valid inputs
+-- model 2
+SELECT * FROM nfiesta.fn_api_before_delete_model(2);
+ _t_aux_conf_exi 
+-----------------
+ f
+(1 row)
+
+---------------------------------
+-- delete model
+---------------------------------
+-- testing false inputs
+-- passing NULL for _id
+SELECT * FROM nfiesta.fn_api_delete_model(NULL);
+ERROR:  Error 01: fn_api_delete_model: Function argument _id INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_model(integer) line 5 at RAISE
+-- non-existing model, no records
+SELECT * FROM nfiesta.fn_api_delete_model(-20);
+ERROR:  Error 02: fn_api_delete_model: Model with id = -20 does not exist in table nfiesta.t_model and cannot be deleted.
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_model(integer) line 9 at RAISE
+-- testing valid inputs
+SELECT * FROM nfiesta.fn_api_delete_model(2);
+NOTICE:  Deleting row from nfiesta.t_model_variables with model = 2.
+NOTICE:  Deleting row from nfiesta.t_model with id = 2.
+ fn_api_delete_model 
+---------------------
+ 
+(1 row)
+

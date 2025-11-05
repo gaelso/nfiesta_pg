@@ -22,10 +22,10 @@
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_create_model
 	(
 		_auxiliary_variable_ids	int[],
-		_model_label_cs			varchar(200)	DEFAULT NULL,
-		_model_label_en			varchar(200)	DEFAULT NULL,
-		_model_description_cs	text			DEFAULT NULL,
-		_model_description_en 	text			DEFAULT NULL
+		_model_label_cs			varchar(200),
+		_model_label_en			varchar(200),
+		_model_description_cs	text,
+		_model_description_en 	text
 	)
 	RETURNS int
 	LANGUAGE plpgsql
@@ -51,6 +51,24 @@
 		THEN
 			RAISE EXCEPTION
 			'The array of identification numbers of the auxiliary variable must not be empty.';
+		END IF;
+
+		--------------------------------------------------------------------------------;
+		-- labels or descriptins are NULL
+		IF _model_label_cs IS NULL THEN
+			RAISE EXCEPTION 'Function argument _model_label_cs VARCHAR(200) must not be NULL!';
+		END IF;
+
+		IF _model_label_en IS NULL THEN
+			RAISE EXCEPTION 'Function argument _model_label_en VARCHAR(200) must not be NULL!';
+		END IF;
+
+		IF _model_description_cs IS NULL THEN
+			RAISE EXCEPTION 'Function argument _model_description_cs TEXT must not be NULL!';
+		END IF;
+
+		IF _model_description_en IS NULL THEN
+			RAISE EXCEPTION 'Function argument _model_description_en TEXT must not be NULL!';
 		END IF;
 
 		--------------------------------------------------------------------------------;
@@ -146,16 +164,19 @@
 
 	/*
 
-	-- auxiliary variable ids is null
-	SELECT nfiesta.fn_api_create_model(null::int[]);
+	-- auxiliary variable ids is NULL
+	SELECT nfiesta.fn_api_create_model(NULL::int[],NULL,NULL,NULL,NULL);
 
 	-- auxiliary variable ids is empty
-	SELECT nfiesta.fn_api_create_model(array[]::int[]);
+	SELECT nfiesta.fn_api_create_model(array[]::int[],NULL,NULL,NULL,NULL);
 
 	-- auxiliary variables do not exist
-	SELECT nfiesta.fn_api_create_model(array[0,1,2,3,4,5,6,7]::int[]);
+	SELECT nfiesta.fn_api_create_model(array[0,1,2,3,4,5,6,7]::int[],'some_label_cs','some_label_en','some_description_cs','some_description_en');
 
-	SELECT nfiesta.fn_api_create_model(array[1,2]::int[],
+	-- labels and decriptions are NULL
+	SELECT nfiesta.fn_api_create_model(array[1]::int[],NULL,NULL,NULL,NULL);
+
+	SELECT nfiesta.fn_api_create_model(array[1]::int[],
 		'poststratifikace FTY', 'poststratification by FTY',
 		'Poststratifikace mapou Forest Type (Copernicus 2018).',
 		'Poststratification by Forest Type (Copernicus 2018).');

@@ -221,8 +221,8 @@ FROM w_data;
 -- Data for Name: t_model; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
 
-COPY nfiesta.t_model(id, description)  FROM stdin;
-1	forest from OLIL
+COPY nfiesta.t_model  FROM stdin;
+1	Les z OLILu.	Forest from OLIL.	les OLIL	forest OLIL
 \.
 
 --
