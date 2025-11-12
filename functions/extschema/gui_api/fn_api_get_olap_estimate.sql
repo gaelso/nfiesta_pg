@@ -160,6 +160,8 @@
 		is_latest											bool,
 		calc_executor										name,
 		----------------------------------------------------------------------------------------------------
+		number_of_historical								int8,
+		----------------------------------------------------------------------------------------------------
 		estimate_conf_status_id								int4,
 		estimate_conf_status_label_cs						varchar(40),
 		estimate_conf_status_label_en						varchar(40),
@@ -944,8 +946,8 @@
 		)
 		-- SELECT * FROM w_configuration;
 
-		-- Výsledky odhadu
-		,w_result AS
+		-- Všechny výsledky odhadu
+		,w_all_result AS
 		(
 			SELECT
 				----------------------------------------------------------------------------------------------------
@@ -1047,17 +1049,128 @@
 				b.min_ssize																			AS min_ssize,
 				b.act_ssize																			AS act_ssize,
 				b.is_latest																			AS is_latest,
-				b.executor																			AS calc_executor
+				b.executor																			AS calc_executor,
 				----------------------------------------------------------------------------------------------------
+				count(b.id) FILTER (WHERE b.is_latest = false) OVER (PARTITION BY b.estimate_conf)	AS number_of_historical
 			FROM
 				w_configuration										AS a
 			LEFT JOIN
 				nfiesta.t_result									AS b
 			ON
 				(a.estimate_conf_id = b.estimate_conf)
+		)
+		-- SELECT * FROM w_all_result;
+
+		-- Výsledky odhadu
+		,w_result AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				a.denominator_estimation_period_id 						AS denominator_estimation_period_id,
+				a.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				a.denominator_estimation_cell_id 						AS denominator_estimation_cell_id,
+				a.numerator_variable_id 								AS numerator_variable_id,
+				a.denominator_variable_id 								AS denominator_variable_id,
+				a.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
+				a.denominator_phase_estimate_type_id   					AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.numerator_total_estimate_conf_id						AS numerator_total_estimate_conf_id,
+				a.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				a.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- a.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				a.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				a.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				a.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				a.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				a.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				a.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- a.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				a.numerator_sigma										AS numerator_sigma,
+				-- a.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				a.numerator_model_id									AS numerator_model_id,
+				a.numerator_model_label_cs 								AS numerator_model_label_cs,
+				a.numerator_model_label_en 								AS numerator_model_label_en,
+				a.numerator_model_description_cs 						AS numerator_model_description_cs,
+				a.numerator_model_description_en 						AS numerator_model_description_en,
+				a.numerator_param_area_id								AS numerator_param_area_id,
+				-- a.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- a.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				a.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				a.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				a.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- a.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				a.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				a.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				a.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				a.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				a.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				a.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				a.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				a.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.denominator_total_estimate_conf_id					AS denominator_total_estimate_conf_id,
+				a.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				a.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- a.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				a.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				a.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				a.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				a.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				a.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				a.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- a.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				a.denominator_sigma										AS denominator_sigma,
+				-- a.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				a.denominator_model_id									AS denominator_model_id,
+				a.denominator_model_label_cs 							AS denominator_model_label_cs,
+				a.denominator_model_label_en 							AS denominator_model_label_en,
+				a.denominator_model_description_cs 						AS denominator_model_description_cs,
+				a.denominator_model_description_en 						AS denominator_model_description_en,
+				a.denominator_param_area_id								AS denominator_param_area_id,
+				-- a.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- a.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				a.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				a.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				a.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- a.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				a.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				a.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				a.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				a.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				a.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
+				a.denominator_estimate_conf_id							AS denominator_estimate_conf_id,
+				a.denominator_estimate_type_id							AS denominator_estimate_type_id,
+				a.denominator_estimate_conf_executor 					AS denominator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.estimate_conf_id										AS estimate_conf_id,
+				a.estimate_type_id 										AS estimate_type_id,
+				a.estimate_conf_executor 								AS estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.result_id												AS result_id,
+				a.point_estimate										AS point_estimate,
+				a.var_estimate											AS var_estimate,
+				a.std_estimate											AS std_estimate,
+				a.student_t_quantile									AS student_t_quantile,
+				a.confidence_interval									AS confidence_interval,
+				a.lower_bound											AS lower_bound,
+				a.upper_bound											AS upper_bound,
+				a.calc_started											AS calc_started,
+				a.calc_duration											AS calc_duration,
+				a.extension_version										AS extension_version,
+				a.sampling_units										AS sampling_units,
+				a.min_ssize												AS min_ssize,
+				a.act_ssize												AS act_ssize,
+				a.is_latest												AS is_latest,
+				a.calc_executor											AS calc_executor,
+				a.number_of_historical									AS number_of_historical
+			FROM
+				w_all_result											AS a
 			WHERE
 				((_is_latest IS NULL) OR 	-- The null value indicates all estimates, including historical ones.
-				 (b.is_latest = _is_latest))
+			     (a.is_latest = _is_latest))
 		)
 		-- SELECT * FROM w_result;
 
@@ -1082,7 +1195,7 @@
     				_attr_additivity_limit,
     				false) AS a
     		WHERE
-    			-- NULL hodnota vypíná kontrolu attributové additivity
+    			-- NULL hodnota vypíná kontrolu atributové additivity
     			(_attr_additivity_limit IS NOT NULL)
     	)
     	-- SELECT * FROM w_fn_add_res_total_attr
@@ -1109,8 +1222,11 @@
 					_geo_additivity_limit,
 					false) AS a
 			WHERE
-    			-- NULL hodnota vypíná kontrolu attributové additivity
+    			-- NULL hodnota vypíná kontrolu atributové additivity
     			(_geo_additivity_limit IS NOT NULL)
+			AND
+				-- geografická aditivita se nekontroluje pro odhady podílů
+				(_denominator_target_variable_id IS NULL)
 		)
 		-- SELECT * FROM w_fn_add_res_total_geo;
 
@@ -1337,6 +1453,8 @@
 				b.is_latest												AS is_latest,
 				b.calc_executor											AS calc_executor,
 				----------------------------------------------------------------------------------------------------
+				b.number_of_historical									AS number_of_historical,
+				----------------------------------------------------------------------------------------------------
 				c.id													AS estimate_conf_status_id,
 				c.label_cs												AS estimate_conf_status_label_cs,
 				c.label_en												AS estimate_conf_status_label_en,
@@ -1432,15 +1550,16 @@
 			is_additive										AS "Aditivita odhadu",
 			is_attr_additive								AS "Atributová aditivita",
 			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
 			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
 			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,null,null,0.05);
 
-		-- 1 row
+		-- 1 row (1.609 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad úhrnu: '1 - plocha lesa' - geografické členění 3,4 (NUTS0+NUTS1)
@@ -1465,19 +1584,20 @@
 			is_additive										AS "Aditivita odhadu",
 			is_attr_additive								AS "Atributová aditivita",
 			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
 			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
 			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[3,4],true,null,1E-08,1E-08,0.05)
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[3,4],true,true,null,null,0.05)
 		WHERE is_calculated;
 
-		-- 4 rows
+		-- 4 rows (1.117 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1 (forest_type)
+		-- Odhad úhrnu: '1 - plocha lesa' - atributové členění plošná doména 1 (forest_type)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1499,18 +1619,19 @@
 			is_additive										AS "Aditivita odhadu",
 			is_attr_additive								AS "Atributová aditivita",
 			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
 			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
 			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true,null,null,0.05);
 
-		-- 15 rows
+		-- 15 rows (1.556 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění plošná doména 1 (forest_type), geografické členění 3 a 4 (NUTS0+NUTS1)
+		-- Odhad úhrnu: '1 - plocha lesa' - atributové členění plošná doména 1 (forest_type), geografické členění 3 a 4 (NUTS0+NUTS1)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1532,16 +1653,17 @@
 			is_additive										AS "Aditivita odhadu",
 			is_attr_additive								AS "Atributová aditivita",
 			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
 			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
 			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3,4],true,true,null,null,0.05)
 		WHERE is_calculated;
 
-		-- 60 rows
+		-- 60 rows (1.350 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - default
@@ -1570,15 +1692,16 @@
 			is_additive										AS "Aditivita odhadu",
 			is_attr_additive								AS "Atributová aditivita",
 			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
 			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
 			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,null,true,true,null,null,0.05);
 
-		-- 1 row
+		-- 1 row (36.175 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - geografické členění 3 a 4 (NUTS0+NUTS1)
@@ -1607,19 +1730,19 @@
 			is_additive										AS "Aditivita odhadu",
 			is_attr_additive								AS "Atributová aditivita",
 			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
 			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
 			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
-		WHERE is_calculated;
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3,4],true,true,null,null,0.05);
 
-		-- 4 rows
+		-- 78 rows (0.958 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - attributové členění čitatele sub-populace 1 (species)
+		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - atributové členění čitatele sub-populace 1 (species)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1645,18 +1768,19 @@
 			is_additive										AS "Aditivita odhadu",
 			is_attr_additive								AS "Atributová aditivita",
 			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
 			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
 			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,null,true,true,1E-08,1E-08,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,null,true,true,null,null,0.05);
 
-		-- 27 rows
+		-- 27 rows (2.690 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - attributové členění čitatele sub-populace 1  (species), - geografické členění 3 a 4 (NUTS0+NUTS1)
+		-- Odhad úhrnu: '1 - plocha lesa' - atributové členění čitatele sub-populace 1  (species), - geografické členění 3 a 4 (NUTS0+NUTS1)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1682,14 +1806,15 @@
 			is_additive										AS "Aditivita odhadu",
 			is_attr_additive								AS "Atributová aditivita",
 			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Attributové aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Attributové aditivita - součet nadřazená",
+			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
+			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
 			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
 			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3,4],true,true,1E-08,1E-08,0.05)
-		WHERE is_calculated;
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3,4],true,true,null,null,0.05);
 
-		-- 108 rows
+		-- 2106 rows (0.811 sekund při vypnuté kontrole aditivity)
+
 	*/
