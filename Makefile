@@ -207,7 +207,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.27.0--3.28.0.sql \
 	nfiesta--3.28.0--3.29.0.sql \
 	nfiesta--3.29.0--3.29.1.sql \
-	nfiesta--3.29.1--3.30.0.sql
+	nfiesta--3.29.1--3.30.0.sql \
+	nfiesta--3.30.0--3.31.0.sql
 
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
 
@@ -231,6 +232,7 @@ installcheck-all:
 	make installcheck-gregmap-config-api
 	make installcheck-update-panel-group
 	make installcheck-manage-estimation-period
+	make installcheck-manage-model
 
 installcheck-sdesign:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;" -c "create database contrib_regression_nfiesta_sdesign template contrib_regression_nfiesta;"
@@ -284,6 +286,10 @@ installcheck-manage-estimation-period:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_manage_estimation_period;" -c "create database contrib_regression_nfiesta_manage_estimation_period template contrib_regression_nfiesta_gregmap_config_api;"
 	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_manage_estimation_period" REGRESS="fst_manage_estimation_period"
 
+installcheck-manage-model:
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_manage_model;" -c "create database contrib_regression_nfiesta_manage_model template contrib_regression_nfiesta_gregmap_config_api;"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_manage_model" REGRESS="fst_manage_model"
+
 csv-export:
 	psql --quiet --no-psqlrc contrib_regression_nfiesta_data -f sql/csv/create_csv.sql && \
 	cp sql/csv/plot_auxiliary_data.csv sql/csv/plot_auxiliary_data_before.csv && \
@@ -305,6 +311,9 @@ purge-db:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_api_regrest;"
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_gregmap_config_api;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_update_panel_group;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_manage_estimation_period;"
+	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_manage_model;"
 
 PG_MAJOR_VERSION := $(shell pg_config --version | sed -E 's/PostgreSQL ([0-9]+).*/\1/')
 purge:
