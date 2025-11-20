@@ -208,7 +208,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.28.0--3.29.0.sql \
 	nfiesta--3.29.0--3.29.1.sql \
 	nfiesta--3.29.1--3.30.0.sql \
-	nfiesta--3.30.0--3.31.0.sql
+	nfiesta--3.30.0--3.31.0.sql \
+	nfiesta--3.31.0--3.32.0.sql
 
 REGRESS = install_test so_version fn_inverse fn_system_utilization;
 
@@ -288,7 +289,7 @@ installcheck-manage-estimation-period:
 
 installcheck-manage-model:
 	psql -d postgres -c "drop database if exists contrib_regression_nfiesta_manage_model;" -c "create database contrib_regression_nfiesta_manage_model template contrib_regression_nfiesta_gregmap_config_api;"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_manage_model" REGRESS="fst_manage_model"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_manage_model" REGRESS="fst_manage_model fst_get_estimation_cell_collections"
 
 csv-export:
 	psql --quiet --no-psqlrc contrib_regression_nfiesta_data -f sql/csv/create_csv.sql && \
