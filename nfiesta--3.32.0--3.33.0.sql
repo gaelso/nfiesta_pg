@@ -13,7 +13,7 @@
 --
 
 --------------------------------------------------------------------------------;
---	Extenze nfiesta - change skript 3.32.0
+--	Extenze nfiesta - change skript 3.33.0
 --------------------------------------------------------------------------------;
 
 -- <function function_name="fn_api_get_estimate_history" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_estimate_history.sql">
