@@ -171,7 +171,9 @@ SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[1,55
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- update label, label_en and description en in the test data for table nfiesta.t_model
-UPDATE nfiesta.t_model
+-- not necessary after changescript nfiesta--3.30.0--3.31.0.sql - labels and descriptions updated in COPY before
+
+/*UPDATE nfiesta.t_model
 SET description_en = description;
 
 UPDATE nfiesta.t_model
@@ -179,6 +181,7 @@ SET label = left(description, 200)::VARCHAR(200);
 
 UPDATE nfiesta.t_model
 SET label_en = label;
+*/
 
 -- update label_en and description en in the test data for table nfiesta.c_param_area_type
 UPDATE nfiesta.c_param_area_type 
