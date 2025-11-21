@@ -36,6 +36,8 @@
 	SECURITY INVOKER
 	AS
 	$function$
+
+	/*
 		SELECT
 			a.id									AS id,
 			a.label									AS label_cs,
@@ -62,6 +64,52 @@
 			(a.id = b.estimation_cell_collection_id)
 		ORDER BY
 			a.id;
+	*/
+
+		SELECT
+			a.id											AS id,
+			a.label											AS label_cs,
+			a.label_en										AS label_en,
+			a.description									AS description_cs,
+			a.description_en								AS description_en,
+			b.number_of_estimation_cells					AS number_of_estimation_cells,
+			a.use4estimates									AS use4estimates,
+			a.default_in_olap								AS default_in_olap,
+			coalesce(c.is_used_as_param_area_type, false)	AS is_used_as_param_area_type
+		FROM
+			nfiesta.c_estimation_cell_collection			AS a
+
+		LEFT JOIN
+		(
+			SELECT
+				estimation_cell_collection					AS estimation_cell_collection_id,
+				count(id)									AS number_of_estimation_cells
+			FROM
+				nfiesta.c_estimation_cell
+			GROUP BY
+				estimation_cell_collection
+		) AS b
+		ON
+			(a.id = b.estimation_cell_collection_id)
+
+		LEFT JOIN LATERAL
+		(
+			SELECT true 									AS is_used_as_param_area_type
+			FROM
+				nfiesta.c_estimation_cell 					AS ec
+			INNER JOIN
+				nfiesta.f_a_param_area 						AS pa
+			ON
+				(pa.param_area_code::integer = ec.id)
+			WHERE
+				(ec.estimation_cell_collection = a.id)
+			LIMIT 1
+		) 													AS c
+		ON true
+
+		ORDER BY
+			a.id;
+
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections() IS
