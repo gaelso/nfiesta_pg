@@ -1,0 +1,12 @@
+---------------------------------------------------------------
+-- get list of all estimation cell collections
+---------------------------------------------------------------
+SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();
+ id |    label_cs     |    label_en     |         description_cs          |         description_en          | number_of_estimation_cells | use4estimates | default_in_olap | is_used_as_param_area_type 
+----+-----------------+-----------------+---------------------------------+---------------------------------+----------------------------+---------------+-----------------+----------------------------
+  1 | NFR             | NFR             | Natural Forest Regions          | Natural Forest Regions          |                         16 | t             | t               | f
+  2 | NFRD            | NFRD            | Natural Forest Region Districts | Natural Forest Region Districts |                          5 | t             | f               | f
+  3 | INSPIRE 50x50km | INSPIRE 50x50km | INSPIRE grid 50x50km            | INSPIRE grid 50x50km            |                         27 | t             | f               | f
+  4 | INSPIRE 25x25km | INSPIRE 25x25km | INSPIRE grid 25x25km            | INSPIRE grid 25x25km            |                         79 | t             | f               | f
+(4 rows)
+
