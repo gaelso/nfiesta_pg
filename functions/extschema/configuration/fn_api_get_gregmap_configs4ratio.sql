@@ -103,7 +103,7 @@ END IF;
 
 RETURN QUERY EXECUTE '
 	WITH w_vars AS MATERIALIZED ( -- combinations of variables in numerator and denominator
-	SELECT 
+	SELECT DISTINCT
 		vnom.vid AS variable_numerator, 
 		vdenom.vid AS variable_denominator
 	FROM 
