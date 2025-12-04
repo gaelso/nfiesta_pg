@@ -31,7 +31,6 @@ SELECT * FROM nfiesta.fn_api_get_list_of_panel_refyearset_groups();
  13 | no_of_panels: 3;{3,5,7}               | no_of_panels: 3;{3,5,7}               |               | 
 (27 rows)
 
-
 -- check db dependencies
 SELECT * FROM nfiesta.fn_api_before_delete_panel_refyearset_group(NULL);
 ERROR:  Error 01: fn_api_before_delete_panel_refyearset_group: Function argument _id INT must not be NULL!
@@ -51,7 +50,6 @@ SELECT * FROM nfiesta.fn_api_before_delete_panel_refyearset_group(26);
  f               | t
 (1 row)
 
-
 -- delete selected panel refyearset group
 SELECT * FROM nfiesta.fn_api_delete_panel_refyearset_group(NULL);
 ERROR:  Error 01: fn_api_delete_panel_refyearset_group: Function argument _id INT must not be NULL!
@@ -62,7 +60,6 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_panel_refyearset_group(integer
 SELECT * FROM nfiesta.fn_api_delete_panel_refyearset_group(26);
 ERROR:  Error 04: fn_api_delete_panel_refyearset_group: Panel with reference year set group id = 26 is referenced from table nfiesta.t_total_estimate_conf and cannot be deleted.
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_panel_refyearset_group(integer) line 17 at RAISE
-
 -- update selected panel refyearset group
 SELECT * FROM nfiesta.fn_api_update_panel_refyearset_group(NULL,NULL,NULL,NULL,NULL);
 ERROR:  Error 01: fn_api_update_panel_refyearset_group: Function argument _id INT must not be NULL!
