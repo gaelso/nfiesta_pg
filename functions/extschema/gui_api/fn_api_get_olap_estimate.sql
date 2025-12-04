@@ -17,6 +17,8 @@
 --------------------------------------------------------------------------------;
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
+	
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_olap_estimate
 	(
@@ -31,6 +33,7 @@
 		_estimation_period_ids 								int4[]		DEFAULT NULL::int4[],		-- default value is specified in the database table column 'default_in_olap'
 		_estimation_cell_collection_ids						int4[]		DEFAULT NULL::int4[],		-- the default collection is the one with the minimum number of estimation cells
 		_sub_population_subset 								bool	 	DEFAULT TRUE::bool,			-- default true
+		_estimation_cells_in_strata							bool		DEFAULT TRUE::bool,			-- default true - estimation cells only inside any stratum
 		_is_latest											bool	 	DEFAULT TRUE::bool,	 		-- default the latest estimate
 		_attr_additivity_limit								float8		DEFAULT 1E-08::float8,		-- NULL switch off attribute additivy check
 		_geo_additivity_limit								float8		DEFAULT 1E-08::float8,		-- NULL switch off geographical additivy check
@@ -64,7 +67,7 @@
 		estimation_cell_collection_label_en					varchar(120),
 		estimation_cell_collection_description_cs			text,
 		estimation_cell_collection_description_en			text,
-		number_of_estimation_cells							int8,
+		strata												int4[],
 		----------------------------------------------------------------------------------------------------
 		attribute_category_label_cs							varchar,
 		attribute_category_label_en							varchar,
@@ -185,36 +188,8 @@
 	AS
 	$function$
 
-		-- Defaultní kolekce výpočetních buněk
-		-- pokud není určena pak kolekce s nejnižším počtem výpočetních buněk
-		WITH
-		w_default_estimation_cell_collection AS
-		(
-			SELECT
-				a.id									AS estimation_cell_collection_id
-			FROM
-				nfiesta.c_estimation_cell_collection	AS a
-			WHERE
-				a.default_in_olap
-
-			UNION ALL
-			(SELECT
-				b.estimation_cell_collection 			AS estimation_cell_collection_id
-			FROM
-				nfiesta.c_estimation_cell 				AS b
-			WHERE
-				(SELECT NOT EXISTS
-				(SELECT c.id FROM nfiesta.c_estimation_cell_collection AS c WHERE c.default_in_olap))
-			GROUP BY
-				b.estimation_cell_collection
-			ORDER BY
-				count(b.id) ASC
-			LIMIT 1)
-		)
-		-- SELECT * FROM w_default_estimation_cell_collection;
-
 		-- Dimenze výpočetní období
-		,w_estimation_period AS
+		WITH w_estimation_period AS
 		(
 			SELECT
 				----------------------------------------------------------------------------------------------------
@@ -237,42 +212,28 @@
 				(a.id = ANY(_estimation_period_ids))
 		)
 		-- SELECT * FROM w_estimation_period;
-
+	
 		-- Dimenze výpočetní buňka
 		,w_estimation_cell AS
 		(
 			SELECT
 				----------------------------------------------------------------------------------------------------
-				a.id 									AS estimation_cell_id,
+				a.id 											AS estimation_cell_id,
 				----------------------------------------------------------------------------------------------------
-				a.label 								AS estimation_cell_label_cs,
-				a.label_en 								AS estimation_cell_label_en,
-				a.description 							AS estimation_cell_description_cs,
-				a.description_en 						AS estimation_cell_description_en,
+				a.label_cs 										AS estimation_cell_label_cs,
+				a.label_en 										AS estimation_cell_label_en,
+				a.description_cs 								AS estimation_cell_description_cs,
+				a.description_en 								AS estimation_cell_description_en,
 				----------------------------------------------------------------------------------------------------
-				a.estimation_cell_collection 			AS estimation_cell_collection_id,
-				b.label_cs								AS estimation_cell_collection_label_cs,
-				b.label_en								AS estimation_cell_collection_label_en,
-				b.description_cs						AS estimation_cell_collection_description_cs,
-				b.description_en						AS estimation_cell_collection_description_en,
-				b.number_of_estimation_cells			AS number_of_estimation_cells
-				-- b.use4estimates						AS use4estimates,
-				-- b.default_in_olap					AS default_in_olap,
+				a.estimation_cell_collection_id 				AS estimation_cell_collection_id,
+				a.estimation_cell_collection_label_cs			AS estimation_cell_collection_label_cs,
+				a.estimation_cell_collection_label_en			AS estimation_cell_collection_label_en,
+				a.estimation_cell_collection_description_cs		AS estimation_cell_collection_description_cs,
+				a.estimation_cell_collection_description_en		AS estimation_cell_collection_description_en,
+				a.strata										AS strata
 				----------------------------------------------------------------------------------------------------
 			FROM
-				nfiesta.c_estimation_cell 									AS a
-
-			INNER JOIN
-				nfiesta.fn_api_get_list_of_estimation_cell_collections()	AS b
-			ON
-				(a.estimation_cell_collection = b.id)
-
-			WHERE
-				-- Pokud není určeno jinak (NULL), načítají se výpočetní buňky náležející do kolekce s nejměnším počtem výpočetních buněk
-				((_estimation_cell_collection_ids IS NULL) AND
-				  (a.estimation_cell_collection IN (SELECT b.estimation_cell_collection_id FROM w_default_estimation_cell_collection AS b)))
-			OR
-				(a.estimation_cell_collection = ANY(_estimation_cell_collection_ids))
+				nfiesta.fn_api_get_list_of_estimation_cells(_estimation_cell_collection_ids, _estimation_cells_in_strata) AS a
 		)
 		-- SELECT * FROM w_estimation_cell;
 
@@ -384,7 +345,7 @@
 				b.estimation_cell_collection_label_en				AS estimation_cell_collection_label_en,
 				b.estimation_cell_collection_description_cs			AS estimation_cell_collection_description_cs,
 				b.estimation_cell_collection_description_en			AS estimation_cell_collection_description_en,
-				b.number_of_estimation_cells						AS number_of_estimation_cells,
+				b.strata											AS strata,
 				----------------------------------------------------------------------------------------------------
 				c.attribute_category_label_cs						AS attribute_category_label_cs,
 				c.attribute_category_label_en						AS attribute_category_label_en,
@@ -1345,7 +1306,7 @@
 				a.estimation_cell_collection_label_en					AS estimation_cell_collection_label_en,
 				a.estimation_cell_collection_description_cs				AS estimation_cell_collection_description_cs,
 				a.estimation_cell_collection_description_en				AS estimation_cell_collection_description_en,
-				a.number_of_estimation_cells							AS number_of_estimation_cells,
+				a.strata												AS strata,
 				----------------------------------------------------------------------------------------------------
 				a.attribute_category_label_cs							AS attribute_category_label_cs,
 				a.attribute_category_label_en							AS attribute_category_label_en,
@@ -1522,7 +1483,7 @@
 		SELECT * FROM w_olap;
 		$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8)
+	COMMENT ON FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8)
 	IS 'The function returns a list of estimates of the total or ratio for the selected target variable. '
 	'The estimates are classified into the dimensions of estimation period, estimation cell, attribute category and estimation phase.';
 
@@ -1557,47 +1518,13 @@
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,null,null,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
 
-		-- 1 row (1.609 sekund při vypnuté kontrole aditivity)
-
-		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - geografické členění 3,4 (NUTS0+NUTS1)
-		----------------------------------------------------------------------------------------------------
-
-		SELECT
-			estimation_period_label_cs						AS "Období",
-			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
-			estimate_conf_status_label_cs					AS "Stav odhadu",
-			estimation_cell_collection_label_cs				AS "Geografické členění",
-			estimation_cell_description_cs					AS "Oblast odhadu",
-			attribute_category_label_cs						AS "Atributové člěnění",
-			point_estimate									AS "Bodový odhad",
-			std_estimate									AS "Směrodatná chyba",
-			min_ssize										AS "Minimální velikost výběru",
-			act_ssize										AS "Skutečná velikost výběru",
-			confidence_interval								AS "Intervalový odhad",
-			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
-			numerator_model_label_cs						AS "Model",
-			numerator_param_area_description_cs				AS "Parametrizační oblast",
-			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
-			is_additive										AS "Aditivita odhadu",
-			is_attr_additive								AS "Atributová aditivita",
-			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
-			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
-			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
-			is_latest										AS "Aktuální verze odhadu",
-			number_of_historical							AS "Počet odhadů v historii",
-			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[3,4],true,true,null,null,0.05)
-		WHERE is_calculated;
-
-		-- 4 rows (1.117 sekund při vypnuté kontrole aditivity)
+		-- 1 row (1.145 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - atributové členění plošná doména 1 (forest_type)
+		-- Odhad úhrnu: '1 - plocha lesa' 
+		-- geografické členění 4 (NUTS1-1km)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1626,12 +1553,14 @@
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,null,true,true,null,null,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[4],true,true,true,null,null,0.05);
 
-		-- 15 rows (1.556 sekund při vypnuté kontrole aditivity)
+		-- 62 rows (0.132 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - atributové členění plošná doména 1 (forest_type), geografické členění 3 a 4 (NUTS0+NUTS1)
+		-- Odhad úhrnu: '1 - plocha lesa' 
+		-- geografické členění 2 (NUTS-1km) 
+		-- atributové členění plošná doména 1 (forest_type)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1660,10 +1589,9 @@
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[3,4],true,true,null,null,0.05)
-		WHERE is_calculated;
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[2],true,true,true,null,null,0.05);
 
-		-- 60 rows (1.350 sekund při vypnuté kontrole aditivity)
+		-- 15 rows (0.129 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - default
@@ -1699,50 +1627,13 @@
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,null,true,true,null,null,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
 
-		-- 1 row (36.175 sekund při vypnuté kontrole aditivity)
-
-		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - geografické členění 3 a 4 (NUTS0+NUTS1)
-		----------------------------------------------------------------------------------------------------
-
-		SELECT
-			estimation_period_label_cs						AS "Období",
-			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
-			estimate_conf_status_label_cs					AS "Stav odhadu",
-			estimation_cell_collection_label_cs				AS "Geografické členění",
-			estimation_cell_description_cs					AS "Oblast odhadu",
-			attribute_category_label_cs						AS "Atributové člěnění",
-			point_estimate									AS "Bodový odhad",
-			std_estimate									AS "Směrodatná chyba",
-			min_ssize										AS "Minimální velikost výběru",
-			act_ssize										AS "Skutečná velikost výběru",
-			confidence_interval								AS "Intervalový odhad",
-			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
-			numerator_model_label_cs						AS "Model čitatele",
-			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
-			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
-			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
-			denominator_model_label_cs						AS "Model jmenovatele",
-			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
-			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
-			is_additive										AS "Aditivita odhadu",
-			is_attr_additive								AS "Atributová aditivita",
-			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
-			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
-			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
-			is_latest										AS "Aktuální verze odhadu",
-			number_of_historical							AS "Počet odhadů v historii",
-			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[3,4],true,true,null,null,0.05);
-
-		-- 78 rows (0.958 sekund při vypnuté kontrole aditivity)
+		-- 1 row (1.260 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - atributové členění čitatele sub-populace 1 (species)
+		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  
+		-- geografické členění 4 (NUTS1-1km)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1775,12 +1666,14 @@
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,null,true,true,null,null,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[4],true,true,true,null,null,0.05);
 
-		-- 27 rows (2.690 sekund při vypnuté kontrole aditivity)
+		-- 62 rows (0.129 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - atributové členění čitatele sub-populace 1  (species), - geografické členění 3 a 4 (NUTS0+NUTS1)
+		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'
+		-- geografické členění 2 (NUTS-1km) 
+		-- atributové členění čitatele sub-populace 1 (species)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -1813,8 +1706,8 @@
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[3,4],true,true,null,null,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[2],true,true,true,null,null,0.05);
 
-		-- 2106 rows (0.811 sekund při vypnuté kontrole aditivity)
+		-- 27 rows (0.099 sekund při vypnuté kontrole aditivity)
 
 	*/

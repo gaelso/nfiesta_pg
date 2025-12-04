@@ -13,18 +13,6 @@
 --
 
 --------------------------------------------------------------------------------;
---	fki__t_stratum_in_estimation_cell__c_estimation_cell
---------------------------------------------------------------------------------;
-
-	DROP INDEX IF EXISTS nfiesta.fki__t_stratum_in_estimation_cell__c_estimation_cell;
-	CREATE INDEX fki__t_stratum_in_estimation_cell__c_estimation_cell
-		ON nfiesta.t_stratum_in_estimation_cell
-		USING btree(estimation_cell);
-
-	COMMENT ON INDEX nfiesta.fki__t_stratum_in_estimation_cell__c_estimation_cell
-	IS 'Index přes cizí klíč fkey__t_stratum_in_estimation_cell__c_estimation_cell';
-
---------------------------------------------------------------------------------;
 --	fn_api_get_list_of_estimation_cell_collections
 --------------------------------------------------------------------------------;
 
@@ -54,9 +42,19 @@
 	SECURITY INVOKER
 	AS
 	$function$
+	
+		-- List of estimation cells identifiers found in any stratum
+		WITH w_estimation_cells_in_strata AS
+		(
+			SELECT DISTINCT
+				s.estimation_cell							AS id
+			FROM
+				nfiesta.t_stratum_in_estimation_cell 		AS s
+		)
 
-		WITH w_numbers_of_estimation_cells
-		AS
+		-- Number of estimation cells in collection
+		-- and number of estimation cells in collection found in any stratum
+		,w_numbers_of_estimation_cells AS
 		(
 			SELECT
 				a.estimation_cell_collection 				AS estimation_cell_collection_id,
@@ -72,12 +70,7 @@
 			FROM
 				nfiesta.c_estimation_cell 					AS a
 			LEFT JOIN
-			(
-				SELECT DISTINCT
-					s.estimation_cell						AS id
-				FROM
-					nfiesta.t_stratum_in_estimation_cell 	AS s
-			) 												AS b
+				w_estimation_cells_in_strata				AS b
 			ON
 				(a.id = b.id)
 			GROUP BY
@@ -103,6 +96,7 @@
 		ON
 			(a.id = b.estimation_cell_collection_id)
 
+		-- If the estimation cell collection is used as a parameterization area type, then true, otherwise null.
 		LEFT JOIN LATERAL
 		(
 			SELECT true 									AS is_used_as_param_area_type
@@ -124,16 +118,34 @@
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool) IS
-	'The function returns id, label_cs, label_en, description_cs, description_en, number_of_estimation_cells, use4estimates, default_in_olap  '
-	'from nfiesta.c_estimation_cell_collection of all estimation cell collections. The last returned column is_used_as_param_area_type'
-	'is TRUE, when the estimation cell collection is used as parametrization area type (in table nfiesta.c_param_area_type), otherwise is returned FALSE.';
+	'The function returns table: '
+	'id (estimation cell collection identifier), '
+	'label_cs (estimation cell collection label in national language), '
+	'label_en (estimation cell collection label in english), '
+	'description_cs (estimation cell collection description in national language), '
+	'description_en (estimation cell collection description in english), '
+	'number_of_estimation_cells (number of estimation cells in estimation cells collection), '
+	'number_of_estimation_cells_in_strata (number of estimation cells in estimation cells collection inside any stratum), '
+	'use4estimates (determines  wheather estimation cell collection can be used for estimates calculation), '
+	'default_in_olap (determines  first estimation cell collection loaded when application for estimates calculation starts) '
+	'is_used_as_param_area_type (determines  wheather estimation cell collection was used as parametrization area type). '
+	'Input arguments: '
+	'_get_num_of_ecells (determines wheather number of estimation cells in estimation cell collection will be calculated) '
+	'_get_num_of_ecells_in_strata (determines wheather number of estimation cells in estimation cell collection inside any stratum will be calculated). ';
+	
 
 	/*
 
-	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();									-- 0.611s
+	-- Seznam kolekcí bez uvedení počtu výpočetních buněk v kolekci:
 	
-	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, false);						-- 0.653s
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();									-- 0.611s (11 rows)
 	
-	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);						-- 4.130s
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci:
+	
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, false);						-- 0.653s (11 rows)
+	
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci uvnitř strat:
+	
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);						-- 4.130s (11 rows)
 
 	*/
