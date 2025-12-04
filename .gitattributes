@@ -1,0 +1,8 @@
+# Force LF line endings for all text files
+* text=auto eol=lf
+
+# Explicitly mark SQL files to use LF
+*.sql text eol=lf
+
+# Mark test files to use LF
+*.out text eol=lf
