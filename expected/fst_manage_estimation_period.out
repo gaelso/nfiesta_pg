@@ -7,7 +7,6 @@ SELECT * FROM nfiesta.fn_api_get_list_of_estimation_periods();
   1 | 01-01-2011          | 12-31-2015        | NFI2     |          | NFI2 cycle     |                | f
 (1 row)
 
-
 ---------------------------------
 -- check DB dependencies
 ---------------------------------
@@ -30,7 +29,6 @@ SELECT * FROM nfiesta.fn_api_before_delete_estimation_period(1);
  t
 (1 row)
 
-
 ------------------------------------------
 -- delete selected estimation period
 ------------------------------------------
@@ -49,7 +47,6 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_estimation_period(integer) lin
 SELECT * FROM nfiesta.fn_api_delete_estimation_period(1);
 ERROR:  Error 03: fn_api_delete_estimation_period: Period with reference year set group id = 1 is referenced from table nfiesta.t_total_estimate_conf and cannot be deleted.
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_delete_estimation_period(integer) line 13 at RAISE
-
 ------------------------------------------
 -- update selected estimation period
 ------------------------------------------
@@ -83,7 +80,6 @@ NOTICE:  Updating row in nfiesta.c_estimation_period with id = 1.
 ---------------------------------
  
 (1 row)
-
 
 ----------------------------------------------
 -- check existing labels and descriptions
@@ -127,7 +123,6 @@ SELECT * FROM nfiesta.fn_api_do_labels_and_descriptions_of_estimation_period_exi
 ---------------+------------------+---------------------+------------------------
  t             | f                | f                   | f
 (1 row)
-
 
 ------------------------------------------
 -- save new estimation period

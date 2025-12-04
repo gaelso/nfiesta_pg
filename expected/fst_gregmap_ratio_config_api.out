@@ -64,7 +64,7 @@ ERROR:  fn_api_get_gregmap_configs4ratio: Function arguments _variables_num INT[
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_gregmap_configs4ratio(integer,integer[],integer[],integer[]) line 54 at RAISE
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- no complete config
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3,4], ARRAY[3,3,3,3]);
  estimation_cells | panel_refyearset_group_id | panel_refyearset_group_label | panel_refyearset_group_label_en | panel_refyearset_group_description | panel_refyearset_group_description_en | param_area_type_id | param_area_type_label | param_area_type_label_en | param_area_type_description | param_area_type_description_en | force_synthetic | numerator_model_id | numerator_model_label | numerator_model_label_en | numerator_model_description | numerator_model_description_en | numerator_model_sigma | denominator_model_id | denominator_model_label | denominator_model_label_en | denominator_model_description | denominator_model_description_en | denominator_model_sigma | all_variables_configurable | total_estimate_conf_numerator | total_estimate_conf_denominator 
 ------------------+---------------------------+------------------------------+---------------------------------+------------------------------------+---------------------------------------+--------------------+-----------------------+--------------------------+-----------------------------+--------------------------------+-----------------+--------------------+-----------------------+--------------------------+-----------------------------+--------------------------------+-----------------------+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+-------------------------+----------------------------+-------------------------------+---------------------------------
 (0 rows)
@@ -208,7 +208,7 @@ SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARR
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _total_estimate_conf_nominator
 SELECT * FROM nfiesta.fn_api_save_ratio_config(NULL,1);
-ERROR:  fn_api_save_ratio_config: Function argument _total_estimate_conf_nominator INT must not be NULL!
+ERROR:  fn_api_save_ratio_config: Function argument _total_estimate_conf_numerator INT must not be NULL!
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 11 at RAISE
 -- test NULL for _total_estimate_conf_denominator
 SELECT * FROM nfiesta.fn_api_save_ratio_config(1,NULL);
@@ -216,7 +216,7 @@ ERROR:  fn_api_save_ratio_config: Function argument _total_estimate_conf_denomin
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 15 at RAISE
 -- test for non existing _total_estimate_conf_nominator (among records of t_total_estimate_conf)
 SELECT * FROM nfiesta.fn_api_save_ratio_config(-1,1);
-ERROR:  fn_api_save_ratio_config: There is no total configuration corresponding to the function argument _total_estimate_conf_nominator: -1 !
+ERROR:  fn_api_save_ratio_config: There is no total configuration corresponding to the function argument _total_estimate_conf_numerator: -1 !
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 20 at RAISE
 -- test for non existing _total_estimate_conf_denominator (among records of t_total_estimate_conf)
 SELECT * FROM nfiesta.fn_api_save_ratio_config(1,-1);
@@ -224,7 +224,7 @@ ERROR:  fn_api_save_ratio_config: There is no total configuration corresponding 
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 24 at RAISE
 -- trying to configure a ratio of totals, with different sets of panels (panel_refyearset_groups 14 and 15)
 SELECT * FROM nfiesta.fn_api_save_ratio_config(1,5);
-ERROR:  fn_api_save_ratio_config: The set of panels between the nominator and the denominator do not match! Such ratio estimators have not yet benn implemented!
+ERROR:  fn_api_save_ratio_config: The set of panels between the numerator and the denominator do not match! Such ratio estimators have not yet benn implemented!
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) line 49 at RAISE
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- save a configuration of a ratio of forest to non-forest within the same cell and using the same panel_refyearset_group and return new config id
