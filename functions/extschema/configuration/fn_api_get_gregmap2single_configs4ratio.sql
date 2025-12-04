@@ -92,7 +92,7 @@ END IF;
 
 RETURN QUERY EXECUTE '
 WITH w_vars AS MATERIALIZED ( -- combinations of variables in numerator and denominator
-SELECT 
+SELECT DISTINCT
 	vnom.vid AS variable_numerator, 
 	vdenom.vid AS variable_denominator
 FROM 
@@ -100,9 +100,11 @@ FROM
 INNER JOIN 
 	unnest($4) WITH ORDINALITY vdenom (vid, ord) 
 ON vnom.ord = vdenom.ord
-)--, w_greg_map_totals_conf AS MATERIALIZED (
+), w_nvars AS MATERIALIZED (
+	SELECT count(*) AS nvars FROM w_vars
+), w_greg_map2single_ratios_conf AS MATERIALIZED (
 SELECT 
-	array_agg(DISTINCT t1.estimation_cell ORDER BY t1.estimation_cell) AS estimation_cells,
+	t1.estimation_cell,
 	t1.panel_refyearset_group,
 	t8.label AS panel_refyearset_group_label,
 	t8.label_en AS panel_refyearset_group_label_en,
@@ -119,10 +121,29 @@ SELECT
 	t7.label_en AS numerator_model_label_en,
 	t7.description AS numerator_model_description,
 	t7.description_en AS numerator_model_description_en,
-	t4.sigma AS denominator_model_sigma,
-	count(*) = array_length($3,1) AS all_variables_configurable,
-	array_agg(t1.id ORDER BY t1.id) AS total_estimate_conf_numerator,
-	array_agg(t2.id ORDER BY t2.id) AS total_estimate_conf_denominator
+	t4.sigma AS numerator_model_sigma,
+	count(*) OVER (PARTITION BY 
+		t1.estimation_cell,
+		t1.panel_refyearset_group,
+		t8.label,
+		t8.label_en,
+		t8.description,
+		t8.description_en,
+		t1.force_synthetic,
+		t6.id,
+		t6.label,
+		t6.label_en,
+		t6.description,
+		t6.description_en,
+		t7.id,
+		t7.label,
+		t7.label_en,
+		t7.description,
+		t7.description_en,
+		t4.sigma
+	) = t9.nvars AS all_variables_configurable,
+	t1.id AS total_estimate_conf_numerator,
+	t2.id AS total_estimate_conf_denominator
 FROM
 	nfiesta.t_total_estimate_conf AS t1 -- search GREG-map total configs for the numerator of the ratio
 INNER JOIN
@@ -133,7 +154,7 @@ ON
 	ARRAY[t2.estimation_cell] <@ $2 AND
 	ARRAY[t1.variable] <@ $3 AND
 	ARRAY[t2.variable] <@ $4 AND
-	t1.phase_estimate_type = 2 AND t2.phase_estimate_type = 1 AND -- num single and denom GREG-map
+	t1.phase_estimate_type = 2 AND t2.phase_estimate_type = 1 AND -- num GREG-map and denom single
 	t1.estimation_cell = t2.estimation_cell AND 
 	t1.panel_refyearset_group = t2.panel_refyearset_group -- group of panels and reference year sets must match between num and denom
 INNER JOIN 
@@ -156,25 +177,53 @@ INNER JOIN
 INNER JOIN 
  nfiesta.c_panel_refyearset_group AS t8
  ON t1.panel_refyearset_group = t8.id
+ CROSS JOIN 
+ 	w_nvars AS t9
+)
+SELECT 
+	array_agg(DISTINCT estimation_cell ORDER BY estimation_cell) AS estimation_cells,
+	panel_refyearset_group,
+	panel_refyearset_group_label,
+	panel_refyearset_group_label_en,
+	panel_refyearset_group_description,
+	panel_refyearset_group_description_en,
+	param_area_type,
+	param_area_type_label,
+	param_area_type_label_en,
+	param_area_type_description,
+	param_area_type_description_en,
+	force_synthetic,
+	numerator_model,
+	numerator_model_label,
+	numerator_model_label_en,
+	numerator_model_description,
+	numerator_model_description_en,
+	numerator_model_sigma,
+	all_variables_configurable,
+	array_agg(total_estimate_conf_numerator ORDER BY total_estimate_conf_numerator) AS total_estimate_conf_numerator,
+	array_agg(total_estimate_conf_denominator ORDER BY total_estimate_conf_numerator) AS total_estimate_conf_denominator
+FROM 
+	w_greg_map2single_ratios_conf
+WHERE all_variables_configurable
 GROUP BY 
-	t1.panel_refyearset_group,
-	t8.label,
-	t8.label_en,
-	t8.description,
-	t8.description_en,
-	t6.id,
-	t6.label,
-	t6.label_en,
-	t6.description,
-	t6.description_en,
-	t1.force_synthetic,
-	t7.id,
-	t7.label,
-	t7.label_en,
-	t7.description,
-	t7.description_en,
-	t4.sigma
-HAVING count(*) = array_length($3,1);' USING _estimation_period, _estimation_cells, _variables_num, _variables_denom;
+	panel_refyearset_group,
+	panel_refyearset_group_label,
+	panel_refyearset_group_label_en,
+	panel_refyearset_group_description,
+	panel_refyearset_group_description_en,
+	param_area_type,
+	param_area_type_label,
+	param_area_type_label_en,
+	param_area_type_description,
+	param_area_type_description_en,
+	force_synthetic,
+	numerator_model,
+	numerator_model_label,
+	numerator_model_label_en,
+	numerator_model_description,
+	numerator_model_description_en,
+	numerator_model_sigma,
+	all_variables_configurable;' USING _estimation_period, _estimation_cells, _variables_num, _variables_denom;
 END;
 $function$
 LANGUAGE plpgsql
