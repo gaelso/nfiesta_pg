@@ -179,7 +179,7 @@ ON
 	ARRAY[t2.variable] <@ $4 AND
 	t1.phase_estimate_type = 2 AND t2.phase_estimate_type = 2 AND -- num and denom total must be of type GREG-map
 	t1.estimation_cell = t2.estimation_cell AND 
-	t1.panel_refyearset_group = t2.panel_refyearset_group AND -- group of panels and reference year sets must match between num and denom
+	-- t1.panel_refyearset_group = t2.panel_refyearset_group AND -- group of panels and reference year sets must match between num and denom
 	t1.force_synthetic = t2.force_synthetic -- force synthetic must also match between num and denom totals
 INNER JOIN 
 	w_vars AS t3
