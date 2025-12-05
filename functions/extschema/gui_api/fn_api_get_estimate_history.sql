@@ -72,44 +72,44 @@
 		WHERE
 			((_is_latest IS NULL) AND (a.estimate_conf = ANY(_estimate_conf_ids))) OR
 			((_is_latest IS NOT NULL) AND (_is_latest = a.is_latest) AND (a.estimate_conf = ANY(_estimate_conf_ids)))
-		ORDER BY 
-			a.estimate_conf ASC, 
+		ORDER BY
+			a.estimate_conf ASC,
 			a.calc_started DESC;
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_estimate_history(int4[], bool, float8)
 	IS 'Function returns history of estimates defined by _estimate_conf_ids.';
-	
+
 /*
 
 	-- 	Aktuální záznam odhadu 451:
 
 		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451]::int4[], true);
-	
+
 	-- 	Historické záznamy odhadu 451:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451]::int4[], false);
-	
+
 	-- 	Všechny záznamy odhadu 451:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451]::int4[]);
-	
-	
+
+
 	-- 	Aktuální záznamy odhadů 451 a 453:
 
 		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451,453]::int4[], true);
-	
+
 	-- 	Historické záznamy odhadů 451 a 453:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451,453]::int4[], false);
-	
+
 	-- 	Všechny záznamy odhadů 451 a 453:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451,453]::int4[]);
-	
-		
+
+
 	-- 	Žádný záznam:
-	
+
 		SELECT * FROM nfiesta.fn_api_get_estimate_history(null);
 
 */

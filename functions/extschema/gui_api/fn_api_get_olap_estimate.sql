@@ -17,7 +17,7 @@
 --------------------------------------------------------------------------------;
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
-	
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_olap_estimate
@@ -212,7 +212,7 @@
 				(a.id = ANY(_estimation_period_ids))
 		)
 		-- SELECT * FROM w_estimation_period;
-	
+
 		-- Dimenze výpočetní buňka
 		,w_estimation_cell AS
 		(
@@ -1523,7 +1523,7 @@
 		-- 1 row (1.145 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' 
+		-- Odhad úhrnu: '1 - plocha lesa'
 		-- geografické členění 4 (NUTS1-1km)
 		----------------------------------------------------------------------------------------------------
 
@@ -1558,8 +1558,8 @@
 		-- 62 rows (0.132 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' 
-		-- geografické členění 2 (NUTS-1km) 
+		-- Odhad úhrnu: '1 - plocha lesa'
+		-- geografické členění 2 (NUTS-1km)
 		-- atributové členění plošná doména 1 (forest_type)
 		----------------------------------------------------------------------------------------------------
 
@@ -1632,7 +1632,7 @@
 		-- 1 row (1.260 sekund při vypnuté kontrole aditivity)
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  
+		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'
 		-- geografické členění 4 (NUTS1-1km)
 		----------------------------------------------------------------------------------------------------
 
@@ -1672,7 +1672,7 @@
 
 		----------------------------------------------------------------------------------------------------
 		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'
-		-- geografické členění 2 (NUTS-1km) 
+		-- geografické členění 2 (NUTS-1km)
 		-- atributové členění čitatele sub-populace 1 (species)
 		----------------------------------------------------------------------------------------------------
 

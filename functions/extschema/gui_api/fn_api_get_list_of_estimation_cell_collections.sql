@@ -42,7 +42,7 @@
 	SECURITY INVOKER
 	AS
 	$function$
-	
+
 		-- List of estimation cells identifiers found in any stratum
 		WITH w_estimation_cells_in_strata AS
 		(
@@ -118,7 +118,7 @@
 	$function$;
 
 	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool) IS
-	'The function returns table: '
+	'The function returns list of estimation cell collections in database as table: '
 	'id (estimation cell collection identifier), '
 	'label_cs (estimation cell collection label in national language), '
 	'label_en (estimation cell collection label in english), '
@@ -132,20 +132,20 @@
 	'Input arguments: '
 	'_get_num_of_ecells (determines wheather number of estimation cells in estimation cell collection will be calculated) '
 	'_get_num_of_ecells_in_strata (determines wheather number of estimation cells in estimation cell collection inside any stratum will be calculated). ';
-	
+
 
 	/*
 
 	-- Seznam kolekcí bez uvedení počtu výpočetních buněk v kolekci:
-	
+
 	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();									-- 0.611s (11 rows)
-	
+
 	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci:
-	
+
 	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, false);						-- 0.653s (11 rows)
-	
+
 	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci uvnitř strat:
-	
+
 	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);						-- 4.130s (11 rows)
 
 	*/
