@@ -1,4 +1,4 @@
--- Copyright 2017, 2024 ÚHÚL
+-- Copyright 2017, 2025 ÚHÚL
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -22,11 +22,16 @@ RETURNS TABLE(
 			panel_refyearset_group_label_en VARCHAR(200),
 			panel_refyearset_group_description TEXT,
 			panel_refyearset_group_description_en TEXT,
-			param_area_type_id INT,
-			param_area_type_label VARCHAR(200),
-			param_area_type_label_en VARCHAR(200),
-			param_area_type_description TEXT,
-			param_area_type_description_en TEXT,
+			numerator_param_area_type_id INT,
+			numerator_param_area_type_label VARCHAR(200),
+			numerator_param_area_type_label_en VARCHAR(200),
+			numerator_param_area_type_description TEXT,
+			numerator_param_area_type_description_en TEXT,
+			denominator_param_area_type_id INT,
+			denominator_param_area_type_label VARCHAR(200),
+			denominator_param_area_type_label_en VARCHAR(200),
+			denominator_param_area_type_description TEXT,
+			denominator_param_area_type_description_en TEXT,
 			force_synthetic BOOLEAN,
 			numerator_model_id INT, 
 			numerator_model_label VARCHAR(200),
@@ -117,36 +122,41 @@ ON vnom.ord = vdenom.ord
 SELECT 
 	t1.estimation_cell,
 	t1.panel_refyearset_group,
-	t10.label AS panel_refyearset_group_label,
-	t10.label_en AS panel_refyearset_group_label_en,
-	t10.description AS panel_refyearset_group_description,
-	t10.description_en AS panel_refyearset_group_description_en,
-	t7.id AS param_area_type,
-	t7.label AS param_area_type_label,
-	t7.label_en AS param_area_type_label_en,
-	t7.description AS param_area_type_description,
-	t7.description_en AS param_area_type_description_en,
 	t1.force_synthetic,
+	t1.id AS total_estimate_conf_numerator,
+	t2.id AS total_estimate_conf_denominator,
+	t4.sigma AS numerator_model_sigma,
+	t5.sigma AS denominator_model_sigma,
+	t7.id AS numerator_param_area_type,
+	t7.label AS numerator_param_area_type_label,
+	t7.label_en AS numerator_param_area_type_label_en,
+	t7.description AS numerator_param_area_type_description,
+	t7.description_en AS numerator_param_area_type_description_en,
 	t8.id AS numerator_model,
 	t8.label AS numerator_model_label,
 	t8.label_en AS numerator_model_label_en,
 	t8.description AS numerator_model_description,
 	t8.description_en AS numerator_model_description_en,
-	t4.sigma AS numerator_model_sigma,
 	t9.id AS denominator_model,
 	t9.label AS denominator_model_label,
 	t9.label_en AS denominator_model_label_en,
 	t9.description AS denominator_model_description,
 	t9.description_en AS denominator_model_description_en,
-	t5.sigma AS denominator_model_sigma,
+	t10.label AS panel_refyearset_group_label,
+	t10.label_en AS panel_refyearset_group_label_en,
+	t10.description AS panel_refyearset_group_description,
+	t10.description_en AS panel_refyearset_group_description_en,
+	t12.id AS denominator_param_area_type,
+	t12.label AS denominator_param_area_type_label,
+	t12.label_en AS denominator_param_area_type_label_en,
+	t12.description AS denominator_param_area_type_description,
+	t12.description_en AS denominator_param_area_type_description_en,
 	count(*) OVER (PARTITION BY 
 		t1.estimation_cell,
 		t1.panel_refyearset_group,
-		t10.label,
-		t10.label_en,
-		t10.description,
-		t10.description_en,
 		t1.force_synthetic,
+		t4.sigma,
+		t5.sigma,
 		t7.id,
 		t7.label,
 		t7.label_en,
@@ -157,16 +167,21 @@ SELECT
 		t8.label_en,
 		t8.description,
 		t8.description_en,
-		t4.sigma,
 		t9.id,
 		t9.label,
 		t9.label_en,
 		t9.description,
 		t9.description_en,
-		t5.sigma
-	) = t11.nvars AS all_variables_configurable,
-	t1.id AS total_estimate_conf_numerator,
-	t2.id AS total_estimate_conf_denominator
+		t10.label,
+		t10.label_en,
+		t10.description,
+		t10.description_en,
+		t12.id,
+		t12.label,
+		t12.label_en,
+		t12.description,
+		t12.description_en
+	) = t13.nvars AS all_variables_configurable
 FROM
 	nfiesta.t_total_estimate_conf AS t1 -- search GREG-map total configs for the numerator of the ratio
 INNER JOIN
@@ -191,7 +206,7 @@ INNER JOIN
 	ON t1.aux_conf = t4.id
 INNER JOIN 
 	nfiesta.t_aux_conf AS t5
-	ON t2.aux_conf = t5.id AND t4.param_area = t5.param_area -- parametrisation areas between num and denom must match
+	ON t2.aux_conf = t5.id -- AND t4.param_area = t5.param_area -- parametrisation areas between num and denom must match
 INNER JOIN 
 	nfiesta.f_a_param_area AS t6
 	ON t4.param_area = t6.gid
@@ -204,11 +219,17 @@ INNER JOIN
 INNER JOIN 
 	nfiesta.t_model AS t9
 	ON t5.model = t9.id
- INNER JOIN 
- nfiesta.c_panel_refyearset_group AS t10
- ON t1.panel_refyearset_group = t10.id
- CROSS JOIN 
- 	w_nvars AS t11
+INNER JOIN 
+	nfiesta.c_panel_refyearset_group AS t10
+	ON t1.panel_refyearset_group = t10.id
+INNER JOIN 
+	nfiesta.f_a_param_area AS t11
+	ON t5.param_area = t11.gid
+INNER JOIN 
+	nfiesta.c_param_area_type AS t12
+	ON t11.param_area_type = t12.id
+CROSS JOIN 
+	w_nvars AS t13
 )
 SELECT 
 	array_agg(DISTINCT estimation_cell),
@@ -217,11 +238,16 @@ SELECT
 	panel_refyearset_group_label_en,
 	panel_refyearset_group_description,
 	panel_refyearset_group_description_en,
-	param_area_type,
-	param_area_type_label,
-	param_area_type_label_en,
-	param_area_type_description,
-	param_area_type_description_en,
+	numerator_param_area_type,
+	numerator_param_area_type_label,
+	numerator_param_area_type_label_en,
+	numerator_param_area_type_description,
+	numerator_param_area_type_description_en,
+	denominator_param_area_type,
+	denominator_param_area_type_label,
+	denominator_param_area_type_label_en,
+	denominator_param_area_type_description,
+	denominator_param_area_type_description_en,
 	force_synthetic,
 	numerator_model,
 	numerator_model_label,
@@ -247,11 +273,16 @@ GROUP BY
 	panel_refyearset_group_label_en,
 	panel_refyearset_group_description,
 	panel_refyearset_group_description_en,
-	param_area_type,
-	param_area_type_label,
-	param_area_type_label_en,
-	param_area_type_description,
-	param_area_type_description_en,
+	numerator_param_area_type,
+	numerator_param_area_type_label,
+	numerator_param_area_type_label_en,
+	numerator_param_area_type_description,
+	numerator_param_area_type_description_en,
+	denominator_param_area_type,
+	denominator_param_area_type_label,
+	denominator_param_area_type_label_en,
+	denominator_param_area_type_description,
+	denominator_param_area_type_description_en,
 	force_synthetic,
 	numerator_model,
 	numerator_model_label,
@@ -273,13 +304,13 @@ PARALLEL SAFE;
 
 COMMENT ON FUNCTION  nfiesta.fn_api_get_gregmap_configs4ratio(INT, INT[], INT[], INT[]) IS 
 'For input estimation period, estimation cells, numerator and denominator variables the function returns '
-'valid combinations of panel-refyearset group, param. area type, force synthetic, model and sigma of already '
-'configured GREG-map totals that can be combined in the denominator and numerator of the ratio. The combinations are ' 
-' presented by sets of estimation cells for which they can be used. Only ratios '
-'of GREG-map totals using the same group of panel and reference-year set combinations, an identical value of ' 
-'force_synthetic (both the numerator and denominator must use the same inference, either model-based or design-based), '
-'and the same type of parametrisation region (meaning that the actual parametrisation regions of numerator '
-'and denominator of the ratio always match). Note that the function combines the elements of the input arrays ' 
+'valid combinations of panel-refyearset group, param. area types (separately for numerator and denominator), '
+'force synthetic, model and sigma of already configured GREG-map totals that can be combined in the denominator '
+'and numerator of the ratio. The combinations are presented by sets of estimation cells for which they can be used. '
+'Only ratios of GREG-map totals using the same group of panel and reference-year set combinations and an identical '
+'value of force_synthetic (both the numerator and denominator must use the same inference, either model-based or '
+'design-based) are returned. The param. area types for numerator and denominator are reported separately and may differ. '
+'Note that the function combines the elements of the input arrays ' 
 '_variables_num and _variables_denom (considering their order) to obtain the desired set of estimates. These two ' 
 'input arrays must have an equal length, and their elements must be ordered, so each combination of their elements '
 'on the same position corresponds to one desired combination of variables in the numerator and the denominator of ' 
