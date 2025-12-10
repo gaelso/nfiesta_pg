@@ -40,6 +40,18 @@
 	COMMENT ON INDEX nfiesta.fki__c_estimation_cell__c_estimation_cell_collection
 	IS 'Index přes cizí klíč fkey__c_estimation_cell__c_estimation_cell_collection';
 
+--------------------------------------------------------------------------------;
+--	idx_param_area_code_text
+--------------------------------------------------------------------------------;
+
+	DROP INDEX IF EXISTS nfiesta.idx_param_area_code_text;
+	CREATE INDEX idx_param_area_code_text
+		ON nfiesta.f_a_param_area
+		USING btree (((param_area_code)::text));
+
+	COMMENT ON INDEX nfiesta.idx_param_area_code_text
+	IS 'Index pro vyhledávání identifikačního čísla výpočetní buňky v textovém sloupci param_area_code';
+
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- <function function_name="fn_api_get_list_of_estimation_cell_collections" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_list_of_estimation_cell_collections.sql">
 --
@@ -803,20 +815,25 @@
 		number_of_historical								int8,
 		----------------------------------------------------------------------------------------------------
 		estimate_conf_status_id								int4,
-		estimate_conf_status_label_cs						varchar(40),
-		estimate_conf_status_label_en						varchar(40),
+		estimate_conf_status_label_cs						varchar(50),
+		estimate_conf_status_label_en						varchar(50),
 		estimate_conf_status_description_cs					text,
 		estimate_conf_status_description_en					text,
 		is_configured										bool,
 		is_calculated										bool,
 		----------------------------------------------------------------------------------------------------
+		additivity_id										int4,
+		additivity_label_cs									varchar(50),
+		additivity_label_en									varchar(50),
+		additivity_description_cs							text,
+		additivity_description_en							text,
+		is_attr_additive									bool,
+		is_geo_additive										bool,
+		is_additive											bool,
 		attr_diffs_downwards								float8[],
 		attr_diffs_upwards									float8[],
-		is_attr_additive									bool,
 		geo_diffs_downwards									float8[],
-		geo_diffs_upwards									float8[],
-		is_geo_additive										bool,
-		is_additive											bool
+		geo_diffs_upwards									float8[]
 		----------------------------------------------------------------------------------------------------
 	)
 	LANGUAGE sql
@@ -1012,31 +1029,73 @@
 		,c_estimate_conf_status AS
 		(
 			SELECT
-				100												::int4			AS id,
-				'není provedena konfigurace odhadu'				::varchar(40)	AS label_cs,
-				'missing estimate configuration'				::varchar(40)	AS label_en,
-				'není provedena konfigurace odhadu'				::text			AS description_cs,
-				'missing estimate configuration'				::text			AS description_en,
-				false											::bool			AS is_configured,
-				false											::bool			AS is_calculated
+				100													::int4			AS id,
+				'není provedena konfigurace odhadu'					::varchar(50)	AS label_cs,
+				'missing estimate configuration'					::varchar(50)	AS label_en,
+				'není provedena konfigurace odhadu'					::text			AS description_cs,
+				'missing estimate configuration'					::text			AS description_en,
+				false												::bool			AS is_configured,
+				false												::bool			AS is_calculated
 			UNION ALL SELECT
-				200												::int4			AS id,
-				'není vypočten odhad'							::varchar(40)	AS label_cs,
-				'missing estimate calculation'					::varchar(40)	AS label_en,
-				'není vypočten odhad'							::text			AS description_cs,
-				'missing estimate calculation'					::text			AS description_en,
-				true											::bool			AS is_configured,
-				false											::bool			AS is_calculated
+				200													::int4			AS id,
+				'není vypočten odhad'								::varchar(50)	AS label_cs,
+				'missing estimate calculation'						::varchar(50)	AS label_en,
+				'není vypočten odhad'								::text			AS description_cs,
+				'missing estimate calculation'						::text			AS description_en,
+				true												::bool			AS is_configured,
+				false												::bool			AS is_calculated
 			UNION ALL SELECT
-				300												::int4			AS id,
-				'odhad byl vypočten'							::varchar(40)	AS label_cs,
-				'estimate was calculated"'						::varchar(40)	AS label_en,
-				'odhad byl vypočten'							::text			AS description_cs,
-				'estimate was calculated"'						::text			AS description_en,
-				true											::bool			AS is_configured,
-				true											::bool			AS is_calculated
+				300													::int4			AS id,
+				'odhad byl vypočten'								::varchar(50)	AS label_cs,
+				'estimate was calculated'							::varchar(50)	AS label_en,
+				'odhad byl vypočten'								::text			AS description_cs,
+				'estimate was calculated'							::text			AS description_en,
+				true												::bool			AS is_configured,
+				true												::bool			AS is_calculated
 		)
 		-- SELECT * FROM c_estimate_conf_status;
+
+		-- Stav aditivity odhadu
+		,c_estimate_additivity_status AS
+		(
+			SELECT
+				100													::int4			AS id,
+				'odhad je aditivní'									::varchar(50)	AS label_cs,
+				'estimate is additive'								::varchar(50)	AS label_en,
+				'odhad je aditivní'									::text			AS description_cs,
+				'estimate is additive'								::text			AS description_en,
+				true												::bool			AS is_attr_additive,
+				true												::bool			AS is_geo_additive,
+				true												::bool			AS is_additive
+			UNION ALL SELECT
+				200													::int4			AS id,
+				'porušena atributová aditivita'						::varchar(50)	AS label_cs,
+				'attribute additivity violated'						::varchar(50)	AS label_en,
+				'porušena atributová aditivita'						::text			AS description_cs,
+				'attribute additivity violated'						::text			AS description_en,
+				false												::bool			AS is_attr_additive,
+				true												::bool			AS is_geo_additive,
+				false												::bool			AS is_additive
+			UNION ALL SELECT
+				300													::int4			AS id,
+				'porušena geografická aditivita'					::varchar(50)	AS label_cs,
+				'geographical additivity violated'					::varchar(50)	AS label_en,
+				'porušena geografická aditivita'					::text			AS description_cs,
+				'geographical additivity violated'					::text			AS description_en,
+				true												::bool			AS is_attr_additive,
+				false												::bool			AS is_geo_additive,
+				false												::bool			AS is_additive
+			UNION ALL SELECT
+				400													::int4			AS id,
+				'porušena atributová a geografická aditivita'		::varchar(50)	AS label_cs,
+				'attribute and geographical additivity violated'	::varchar(50)	AS label_en,
+				'porušena atributová a geografická aditivita'		::text			AS description_cs,
+				'attribute and geographical additivity violated'	::text			AS description_en,
+				false												::bool			AS is_attr_additive,
+				false												::bool			AS is_geo_additive,
+				false												::bool			AS is_additive
+		)
+		-- SELECT * FROM c_estimate_additivity_status;
 
 		-- Konfigurace pomocné proměnné
 		,w_aux_conf AS
@@ -2061,14 +2120,20 @@
 				(b.estimate_conf_id IS NOT NULL)						AS is_configured,
 				(b.result_id IS NOT NULL)								AS is_calculated,
 				----------------------------------------------------------------------------------------------------
+				f.id													AS additivity_id,
+				f.label_cs												AS additivity_label_cs,
+				f.label_en												AS additivity_label_en,
+				f.description_cs										AS additivity_description_cs,
+				f.description_en										AS additivity_description_en,
+				f.is_attr_additive										AS is_attr_additive,
+				f.is_geo_additive										AS is_geo_additive,
+				f.is_additive											AS is_additive,
     			d.attr_diffs_downwards									AS attr_diffs_downwards,
     			d.attr_diffs_upwards									AS attr_diffs_upwards,
-    			d.is_attr_additive										AS is_attr_additive,
     			e.geo_diffs_downwards									AS geo_diffs_downwards,
-    			e.geo_diffs_upwards										AS geo_diffs_upwards,
-    			e.is_geo_additive										AS is_geo_additive,
-    			(d.is_attr_additive AND e.is_geo_additive)				AS is_additive
+    			e.geo_diffs_upwards										AS geo_diffs_upwards
     			----------------------------------------------------------------------------------------------------
+
 			FROM
 				w_dimension												AS a
 
@@ -2106,6 +2171,13 @@
 			ON
 				(b.estimate_conf_id = e.estimate_conf_id)
 
+			LEFT JOIN
+				c_estimate_additivity_status							AS f
+			ON
+				(d.is_attr_additive IS NOT NULL) AND (d.is_attr_additive = f.is_attr_additive)
+			AND
+				(e.is_geo_additive IS NOT NULL) AND (e.is_geo_additive = f.is_geo_additive)
+
 			ORDER BY
 				a.numerator_phase_estimate_type_id,
 				a.denominator_phase_estimate_type_id,
@@ -2133,6 +2205,7 @@
 			estimation_period_label_cs						AS "Období",
 			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
 			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
 			estimation_cell_collection_label_cs				AS "Geografické členění",
 			estimation_cell_description_cs					AS "Oblast odhadu",
 			attribute_category_label_cs						AS "Atributové člěnění",
@@ -2145,13 +2218,6 @@
 			numerator_model_label_cs						AS "Model",
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
-			is_additive										AS "Aditivita odhadu",
-			is_attr_additive								AS "Atributová aditivita",
-			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
-			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
-			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
@@ -2168,6 +2234,7 @@
 			estimation_period_label_cs						AS "Období",
 			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
 			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
 			estimation_cell_collection_label_cs				AS "Geografické členění",
 			estimation_cell_description_cs					AS "Oblast odhadu",
 			attribute_category_label_cs						AS "Atributové člěnění",
@@ -2180,13 +2247,6 @@
 			numerator_model_label_cs						AS "Model",
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
-			is_additive										AS "Aditivita odhadu",
-			is_attr_additive								AS "Atributová aditivita",
-			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
-			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
-			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
@@ -2204,6 +2264,7 @@
 			estimation_period_label_cs						AS "Období",
 			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
 			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
 			estimation_cell_collection_label_cs				AS "Geografické členění",
 			estimation_cell_description_cs					AS "Oblast odhadu",
 			attribute_category_label_cs						AS "Atributové člěnění",
@@ -2216,13 +2277,6 @@
 			numerator_model_label_cs						AS "Model",
 			numerator_param_area_description_cs				AS "Parametrizační oblast",
 			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
-			is_additive										AS "Aditivita odhadu",
-			is_attr_additive								AS "Atributová aditivita",
-			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
-			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
-			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
@@ -2238,6 +2292,7 @@
 			estimation_period_label_cs						AS "Období",
 			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
 			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
 			estimation_cell_collection_label_cs				AS "Geografické členění",
 			estimation_cell_description_cs					AS "Oblast odhadu",
 			attribute_category_label_cs						AS "Atributové člěnění",
@@ -2254,13 +2309,6 @@
 			denominator_model_label_cs						AS "Model jmenovatele",
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
-			is_additive										AS "Aditivita odhadu",
-			is_attr_additive								AS "Atributová aditivita",
-			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
-			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
-			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
@@ -2277,6 +2325,7 @@
 			estimation_period_label_cs						AS "Období",
 			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
 			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
 			estimation_cell_collection_label_cs				AS "Geografické členění",
 			estimation_cell_description_cs					AS "Oblast odhadu",
 			attribute_category_label_cs						AS "Atributové člěnění",
@@ -2293,13 +2342,6 @@
 			denominator_model_label_cs						AS "Model jmenovatele",
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
-			is_additive										AS "Aditivita odhadu",
-			is_attr_additive								AS "Atributová aditivita",
-			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
-			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
-			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
@@ -2317,6 +2359,7 @@
 			estimation_period_label_cs						AS "Období",
 			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
 			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
 			estimation_cell_collection_label_cs				AS "Geografické členění",
 			estimation_cell_description_cs					AS "Oblast odhadu",
 			attribute_category_label_cs						AS "Atributové člěnění",
@@ -2333,13 +2376,6 @@
 			denominator_model_label_cs						AS "Model jmenovatele",
 			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
 			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
-			is_additive										AS "Aditivita odhadu",
-			is_attr_additive								AS "Atributová aditivita",
-			is_geo_additive									AS "Geografická aditivita",
-			attr_diffs_downwards							AS "Atributová aditivita - součet podřízené",
-			attr_diffs_upwards								AS "Atributová aditivita - součet nadřazená",
-			geo_diffs_downwards								AS "Geografická aditivita - součet podřízené",
-			geo_diffs_upwards								AS "Geografická aditivita - součet nadřazená",
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
