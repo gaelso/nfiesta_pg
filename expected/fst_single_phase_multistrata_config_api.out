@@ -373,3 +373,42 @@ WARNING:  fn_api_save_single_phase_total_config: An identical configuration of s
                   3 | nb                 | agb                | Hmotnost nadzemní biomasy dřevin. | Above ground biomass.    | state variable           | state variable           | State variable.                | State variable.                | t             | t             | Tuna.               | Tons.               | core                        | core                        | Contribution to local density which will be aggregated and is the input into the estimate of total. | Contribution to local density which will be aggregated and is the input into the estimate of total. | jedinci hroubí         | merchantable wood stems | Kmeny jedinců hroubí.        | Merchantable wood stems.     | nadzemní biomasa jedinců hroubí | above ground biomass of merch. wood stems | Hmotnost nadzemní biomasy dřevin jedinců hroubí. | Above ground biomass of merchantable wood stems. | 1. verze         | version 1        | 1. verze.              | Version 1.             | NULL                        | NULL                        | NULL                              | NULL                              | ["kategorie Les","přístupný a schůdný"] | ["forest category","accessible"] | ["Kategorie pozemku FAO FRA - Les.", "Přístupný a schůdný střed."] | ["FAO FRA forest category","Accessible plot center."] | ["živí jedinci hroubí"] | ["living stems"]    | ["Živí jedinci hroubí včetně živých vývratů."] | ["Living merchantable wood stems including living wind falls."]
 (1 row)
 
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests of API nfiesta.fn_api_get_panel_refyearset_groups_in_configs
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- test NULL for _estimation_period argument
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(NULL, ARRAY[100], true);
+ERROR:  fn_api_get_panel_refyearset_groups_in_configs: Function argument _estimation_period INT must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_groups_in_configs(integer,integer[],boolean) line 6 at RAISE
+-- test NULL for _estimation_cells argument
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, NULL, true);
+ERROR:  fn_api_get_panel_refyearset_groups_in_configs: Function argument _estimation_cells INT[] must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_groups_in_configs(integer,integer[],boolean) line 10 at RAISE
+-- test NULL for _status_variable argument
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[100], NULL);
+ERROR:  fn_api_get_panel_refyearset_groups_in_configs: Function argument _status_variable BOOLEAN must not be NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_groups_in_configs(integer,integer[],boolean) line 14 at RAISE
+-- test for NULL as an element of _estimation_cells argument
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[100, NULL], true);
+ERROR:  fn_api_get_panel_refyearset_groups_in_configs: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_groups_in_configs(integer,integer[],boolean) line 19 at RAISE
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[NULL]::int[], false);
+ERROR:  fn_api_get_panel_refyearset_groups_in_configs: Function argument _estimation_cells INT[] must not be an array containing NULL!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_get_panel_refyearset_groups_in_configs(integer,integer[],boolean) line 19 at RAISE
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- valid test with status variables
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[100], true);
+ _country_id | _country_label | _country_label_en | _country_description | _country_description_en | _strata_set_id | _strata_set_label | _strata_set_label_en |   _strata_set_description    |  _strata_set_description_en  | _stratum_id | _stratum_label | _stratum_label_en |   _stratum_description    |  _stratum_description_en  | _panel_refyearset_group_id |     _panel_refyearset_group_label     | _panel_refyearset_group_label_en |  _panel_refyearset_group_description  | _panel_refyearset_group_description_en | _panels | _refyearsets | _sts_option | _group_count | _strata_count 
+-------------+----------------+-------------------+----------------------+-------------------------+----------------+-------------------+----------------------+------------------------------+------------------------------+-------------+----------------+-------------------+---------------------------+---------------------------+----------------------------+---------------------------------------+----------------------------------+---------------------------------------+----------------------------------------+---------+--------------+-------------+--------------+---------------
+           3 | CZ             | CZ                | Czechia              | Czechia                 |              2 | MS                | MS                   | Moravian and Silesian region | Moravian and Silesian region |           3 | NFRD11         | NFRD11            | NFRD11 - Východosudetský  | NFRD11 - Východosudetský  |                         25 | no_of_panels: 3;01-01-2011-12-31-2015 |                                  | no_of_panels: 3;01-01-2011-12-31-2015 |                                        | {3}     | {3}          |           1 |            3 |             3
+           3 | CZ             | CZ                | Czechia              | Czechia                 |              2 | MS                | MS                   | Moravian and Silesian region | Moravian and Silesian region |           5 | NFRD14         | NFRD14            | NFRD14 - Karpatský        | NFRD14 - Karpatský        |                         25 | no_of_panels: 3;01-01-2011-12-31-2015 |                                  | no_of_panels: 3;01-01-2011-12-31-2015 |                                        | {7}     | {3}          |           1 |            3 |             3
+           3 | CZ             | CZ                | Czechia              | Czechia                 |              2 | MS                | MS                   | Moravian and Silesian region | Moravian and Silesian region |           4 | NFRD13         | NFRD13            | NFRD13 - Moravských úvalů | NFRD13 - Moravských úvalů |                         25 | no_of_panels: 3;01-01-2011-12-31-2015 |                                  | no_of_panels: 3;01-01-2011-12-31-2015 |                                        | {5}     | {3}          |           1 |            3 |             3
+(3 rows)
+
+-- valid test without status variables
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[100], false);
+ _country_id | _country_label | _country_label_en | _country_description | _country_description_en | _strata_set_id | _strata_set_label | _strata_set_label_en | _strata_set_description | _strata_set_description_en | _stratum_id | _stratum_label | _stratum_label_en | _stratum_description | _stratum_description_en | _panel_refyearset_group_id | _panel_refyearset_group_label | _panel_refyearset_group_label_en | _panel_refyearset_group_description | _panel_refyearset_group_description_en | _panels | _refyearsets | _sts_option | _group_count | _strata_count 
+-------------+----------------+-------------------+----------------------+-------------------------+----------------+-------------------+----------------------+-------------------------+----------------------------+-------------+----------------+-------------------+----------------------+-------------------------+----------------------------+-------------------------------+----------------------------------+-------------------------------------+----------------------------------------+---------+--------------+-------------+--------------+---------------
+(0 rows)
+
