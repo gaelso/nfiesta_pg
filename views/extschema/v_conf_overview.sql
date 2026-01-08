@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2022 ÚHÚL
+-- Copyright 2017, 2025 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -12,8 +12,8 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- drop view if exists @extschema@.v_conf_overview;
-create or replace view @extschema@.v_conf_overview as (
+-- drop view if exists nfiesta.v_conf_overview;
+create or replace view nfiesta.v_conf_overview as (
 with w_confs AS MATERIALIZED (
 	select
 		t_estimate_conf.id as estimate_conf,
@@ -65,7 +65,7 @@ with w_confs AS MATERIALIZED (
 		coalesce(t_total_estimate_conf.force_synthetic, t_total_estimate_conf_denom.force_synthetic) as force_synthetic,
 ------------------------additional info begin-----------------------------------
 		coalesce(t_aux_conf.param_area, t_aux_conf_denom.param_area) as param_area, 
-		coalesce(f_a_param_area.param_area_code, f_a_param_area_denom.param_area_code) as param_area_code,
+		coalesce(f_a_param_area.label_en, f_a_param_area_denom.label_en) as param_area_label_en,
 		coalesce(t_aux_conf.model, t_aux_conf_denom.model) as model, 
 		coalesce(t_model.description, t_model_denom.description) as model_description,
 		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
@@ -75,22 +75,22 @@ with w_confs AS MATERIALIZED (
 		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
 		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end
 ------------------------additional info end-------------------------------------
-	from @extschema@.t_estimate_conf
-        inner join @extschema@.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join @extschema@.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
-	left join @extschema@.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
-        left join @extschema@.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
-	left join @extschema@.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = t_total_estimate_conf_denom.aux_conf
+	from nfiesta.t_estimate_conf
+        inner join nfiesta.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
+	inner join nfiesta.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
+	left join nfiesta.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
+        left join nfiesta.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
+	left join nfiesta.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = t_total_estimate_conf_denom.aux_conf
 ------------------------additional info begin-----------------------------------
-	left join @extschema@.f_a_param_area on (t_aux_conf.param_area = f_a_param_area.gid)
-	left join @extschema@.t_model on (t_aux_conf.model = t_model.id)
-	left join @extschema@.f_a_param_area as f_a_param_area_denom on (t_aux_conf_denom.param_area = f_a_param_area_denom.gid)
-	left join @extschema@.t_model as t_model_denom on (t_aux_conf_denom.model = t_model_denom.id)
-	inner join @extschema@.c_estimation_cell on (t_total_estimate_conf.estimation_cell = c_estimation_cell.id)
-	inner join @extschema@.t_variable on (t_total_estimate_conf.variable = t_variable.id)
-	inner join @extschema@.c_target_variable on (t_variable.target_variable = c_target_variable.id)
-	left join @extschema@.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
-	left join @extschema@.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
+	left join nfiesta.f_a_param_area on (t_aux_conf.param_area = f_a_param_area.gid)
+	left join nfiesta.t_model on (t_aux_conf.model = t_model.id)
+	left join nfiesta.f_a_param_area as f_a_param_area_denom on (t_aux_conf_denom.param_area = f_a_param_area_denom.gid)
+	left join nfiesta.t_model as t_model_denom on (t_aux_conf_denom.model = t_model_denom.id)
+	inner join nfiesta.c_estimation_cell on (t_total_estimate_conf.estimation_cell = c_estimation_cell.id)
+	inner join nfiesta.t_variable on (t_total_estimate_conf.variable = t_variable.id)
+	inner join nfiesta.c_target_variable on (t_variable.target_variable = c_target_variable.id)
+	left join nfiesta.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
+	left join nfiesta.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
 ------------------------additional info end-------------------------------------
 	order by t_estimate_conf.id
 )
@@ -99,11 +99,11 @@ with w_confs AS MATERIALIZED (
 		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as panels,
 		array_agg(t_panel_refyearset_group.reference_year_set order by t_panel_refyearset_group.panel) as ref_year_sets
 	from w_confs
-	inner join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs.panel_refyearset_group)
+	inner join nfiesta.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs.panel_refyearset_group)
 	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.panel_refyearset_group, 
 			w_confs.aux_conf, w_confs.aux_conf_prg, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
 			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
-			w_confs.param_area, w_confs.param_area_code,
+			w_confs.param_area, w_confs.param_area_label_en,
 			w_confs.model, w_confs.model_description,
 			w_confs.estimation_cell, w_confs.estimation_cell_label, w_confs.estimation_cell_collection,
 			w_confs.variable, w_confs.target_variable, w_confs.target_variable_label,
@@ -113,11 +113,11 @@ with w_confs AS MATERIALIZED (
 	select w_confs_2nd_panels.*,
 		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as aux_conf_panels
 	from w_confs_2nd_panels
-	left join @extschema@.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs_2nd_panels.aux_conf_prg)
+	left join nfiesta.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs_2nd_panels.aux_conf_prg)
 	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.panel_refyearset_group, 
 			w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.aux_conf_prg, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
 			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
-			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_code,
+			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_label_en,
 			w_confs_2nd_panels.model, w_confs_2nd_panels.model_description,
 			w_confs_2nd_panels.estimation_cell, w_confs_2nd_panels.estimation_cell_label, w_confs_2nd_panels.estimation_cell_collection, w_confs_2nd_panels.variable, w_confs_2nd_panels.target_variable, w_confs_2nd_panels.target_variable_label,
 			w_confs_2nd_panels.sub_population_category, w_confs_2nd_panels.sub_population_category_label, w_confs_2nd_panels.area_domain_category, w_confs_2nd_panels.area_domain_category_label,
@@ -125,6 +125,6 @@ with w_confs AS MATERIALIZED (
 			w_confs_2nd_panels.panels, w_confs_2nd_panels.ref_year_sets
 
 );
---select * from @extschema@.v_conf_overview;
+--select * from nfiesta.v_conf_overview;
 
-GRANT SELECT ON TABLE @extschema@.v_conf_overview TO PUBLIC;
+GRANT SELECT ON TABLE nfiesta.v_conf_overview TO PUBLIC;
