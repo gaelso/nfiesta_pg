@@ -183,25 +183,14 @@ UPDATE nfiesta.t_model
 SET label_en = label;
 */
 
--- update label_en and description en in the test data for table nfiesta.c_param_area_type
-UPDATE nfiesta.c_param_area_type 
-SET label_en = label;
-
-UPDATE nfiesta.c_param_area_type 
-SET description_en = description;
 
 -- update label, label_en, description and description en in the test data for table nfiesta.f_a_param_area
-UPDATE nfiesta.f_a_param_area 
-SET label = param_area_code;
 
 UPDATE nfiesta.f_a_param_area 
-SET label_en = param_area_code;
+SET label_en = label;
 
 UPDATE nfiesta.f_a_param_area 
-SET description = param_area_code;
-
-UPDATE nfiesta.f_a_param_area 
-SET description_en = param_area_code;
+SET description_en = description;
 
 -- three alternative model, sigma and param type combinations found, only one allows for configuration of regression estimates for all cell 
 -- provided as input to the function

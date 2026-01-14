@@ -638,7 +638,7 @@ SELECT pg_catalog.setval('nfiesta.cm_tvariable2topic_id_seq', (select max(id) fr
 SELECT pg_catalog.setval('nfiesta.cm_plot2cell_mapping_id_seq', (select max(id) from nfiesta.cm_plot2cell_mapping), true);
  setval 
 --------
-  75419
+  75418
 (1 row)
 
 --

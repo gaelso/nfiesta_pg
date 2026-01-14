@@ -138,7 +138,7 @@ END IF;
 
 -- RETURN nfiesta.fn_2p_est_configuration(_estimation_cell, _estimation_period, 'API-GUI configuration', _variable, _aux_conf[1], _force_synthetic);
 
-_param_area_code := (SELECT param_area_code FROM nfiesta.f_a_param_area WHERE gid = _param_area[1]);
+_param_area_code := (SELECT label FROM nfiesta.f_a_param_area WHERE gid = _param_area[1]);
 _estimation_cell_label := (SELECT label FROM nfiesta.c_estimation_cell WHERE id = _estimation_cell);
 
 -- create the label of estimate

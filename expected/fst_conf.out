@@ -666,7 +666,7 @@ SELECT pg_catalog.setval('nfiesta.cm_cell2param_area_mapping_id_seq', (select ma
 SELECT pg_catalog.setval('nfiesta.cm_plot2param_area_mapping_id_seq', (select max(id) from nfiesta.cm_plot2param_area_mapping), true);
  setval 
 --------
-  60304
+  60303
 (1 row)
 
 --
