@@ -204,3 +204,27 @@ SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1,1,3,14, ARRAY[14])
 
 	-- metadata for target variable 3 (above ground biomass):
 	SELECT * FROM nfiesta.fn_api_get_target_variable_metadata(null, array[3]);
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests of API nfiesta.fn_api_get_panel_refyearset_groups_in_configs
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- test NULL for _estimation_period argument
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(NULL, ARRAY[100], true);
+
+-- test NULL for _estimation_cells argument
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, NULL, true);
+
+-- test NULL for _status_variable argument
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[100], NULL);
+
+-- test for NULL as an element of _estimation_cells argument
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[100, NULL], true);
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[NULL]::int[], false);
+
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- valid test with status variables
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[100], true);
+
+-- valid test without status variables
+SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups_in_configs(1, ARRAY[100], false);
