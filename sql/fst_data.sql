@@ -231,6 +231,7 @@ COPY nfiesta.c_estimation_cell_collection  FROM stdin;
 2	NFRD	Natural Forest Region Districts	NFRD	Natural Forest Region Districts	True	False
 3	INSPIRE 50x50km	INSPIRE grid 50x50km	INSPIRE 50x50km	INSPIRE grid 50x50km	True	False
 4	INSPIRE 25x25km	INSPIRE grid 25x25km	INSPIRE 25x25km	INSPIRE grid 25x25km	True	False
+5	Strata set	Buňky vycházející z geometrie strata setů.	Strata set	Cells coming from strata set geometries.	True	False
 \.
 
 
@@ -366,7 +367,26 @@ COPY nfiesta.c_estimation_cell  FROM stdin;
 125	2	NFRD12	NFRD12 - Moravského podhůří	\N	\N
 126	2	NFRD13	NFRD13 - Moravských úvalů	\N	\N
 127	2	NFRD14	NFRD14 - Karpatský	\N	\N
+128	5	CM border	Czechia-Moravia border	\N	\N
+129	5	MS	Moravian and Silesian region	\N	\N
 \.
+
+--
+-- Data for Name: t_estimation_cell_hierarchy; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
+--
+
+\set afile :srcdir '/sql/csv/estimation_cell_hierarchy.csv'
+CREATE FOREIGN TABLE csv.estimation_cell_hierarchy (
+	cell		integer		not null,
+	cell_superior	integer		not null
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
+
+INSERT INTO nfiesta.t_estimation_cell_hierarchy (cell, cell_superior)
+select
+	cell, cell_superior
+from csv.estimation_cell_hierarchy;
+
 
 --
 -- Data for Name: cm_plot2cell_mapping; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
@@ -389,7 +409,7 @@ OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 --CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta.cm_plot2cell_mapping (plot, estimation_cell);
 --ALTER TABLE nfiesta.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
 
-with w_data as (
+with recursive w_data as (
 	select
 		f_p_plot.gid,
 		c_estimation_cell.id
@@ -417,12 +437,29 @@ with w_data as (
 	join nfiesta.c_estimation_cell_collection 	on (
 		c_estimation_cell.estimation_cell_collection = c_estimation_cell_collection.id and
 		c_estimation_cell_collection.label = t.cell_collection)
+), w_superior_estimation_cells AS
+(
+	SELECT
+		a.gid									AS gid,
+		a.id									AS estimation_cell
+	FROM
+		w_data									AS a
+	UNION ALL
+	SELECT
+		t1.gid,
+		t2.cell_superior							AS estimation_cell
+	FROM
+		w_superior_estimation_cells AS t1 
+	INNER JOIN
+		nfiesta.t_estimation_cell_hierarchy 	AS t2
+	ON
+		(t1.estimation_cell = t2.cell)
 )
 insert into nfiesta.cm_plot2cell_mapping(plot, estimation_cell)
 select
-	gid, id
-from w_data
-order by gid, id
+	distinct gid, estimation_cell
+from w_superior_estimation_cells
+order by gid, estimation_cell
 ;
 
 --

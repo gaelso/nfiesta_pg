@@ -508,10 +508,10 @@ order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_d
  50kmE465N285          | NFRD7   | forest                | forest                     |                               |    99479 |           0 | 16432.760042114132
  50kmE465N285          | NFRD7   | forest                | non-forest                 |                               |    99479 |           0 | 16432.760042114132
  50kmE465N285          | NFRD7   | forest                |                            |                               |    99479 |           0 | 16432.760042114132
- 50kmE465N290          | NFRD7   | area                  |                            |                               |   939371 |           0 | 157113.21796362847
- 50kmE465N290          | NFRD7   | forest                | forest                     |                               |   939371 |           0 | 157113.21796362847
- 50kmE465N290          | NFRD7   | forest                | non-forest                 |                               |   939371 |           0 | 157113.21796362847
- 50kmE465N290          | NFRD7   | forest                |                            |                               |   939371 |           0 | 157113.21796362847
+ 50kmE465N290          | NFRD7   | area                  |                            |                               |   941465 |           0 |  157514.0169890459
+ 50kmE465N290          | NFRD7   | forest                | forest                     |                               |   941465 |           0 |  157514.0169890459
+ 50kmE465N290          | NFRD7   | forest                | non-forest                 |                               |   941465 |           0 |  157514.0169890459
+ 50kmE465N290          | NFRD7   | forest                |                            |                               |   941465 |           0 |  157514.0169890459
  50kmE465N295          | NFRD7   | area                  |                            |                               |   520843 |           0 |  83766.99631224027
  50kmE465N295          | NFRD7   | forest                | forest                     |                               |   520843 |           0 |  83766.99631224027
  50kmE465N295          | NFRD7   | forest                | non-forest                 |                               |   520843 |           0 |  83766.99631224027
@@ -744,5 +744,25 @@ order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_d
  NFR41                 | NFRD14  | forest                | forest                     |                               |  3493076 |           0 |  132326.4989027574
  NFR41                 | NFRD14  | forest                | non-forest                 |                               |  3493076 |           0 |  132326.4989027574
  NFR41                 | NFRD14  | forest                |                            |                               |  3493076 |           0 |  132326.4989027574
-(708 rows)
+ NFRD11                | NFRD11  | area                  |                            |                               |  6919437 |           0 |  576251.0887656342
+ NFRD11                | NFRD11  | forest                | forest                     |                               |  6919437 |           0 |  576251.0887656342
+ NFRD11                | NFRD11  | forest                | non-forest                 |                               |  6919437 |           0 |  576251.0887656342
+ NFRD11                | NFRD11  | forest                |                            |                               |  6919437 |           0 |  576251.0887656342
+ NFRD12                | NFRD12  | area                  |                            |                               |  2100040 |      1433.5 |  817122.0441718065
+ NFRD12                | NFRD12  | forest                | forest                     |                               |  2100040 |       405.5 |  817122.0441718065
+ NFRD12                | NFRD12  | forest                | non-forest                 |                               |  2100040 |          40 |  817122.0441718065
+ NFRD12                | NFRD12  | forest                |                            |                               |  2100040 |       445.5 |  817122.0441718065
+ NFRD13                | NFRD13  | area                  |                            |                               |  9282659 |           0 |  485163.2964947123
+ NFRD13                | NFRD13  | forest                | forest                     |                               |  9282659 |           0 |  485163.2964947123
+ NFRD13                | NFRD13  | forest                | non-forest                 |                               |  9282659 |           0 |  485163.2964947123
+ NFRD13                | NFRD13  | forest                |                            |                               |  9282659 |           0 |  485163.2964947123
+ NFRD14                | NFRD14  | area                  |                            |                               | 18686921 |           0 |  727394.7545745807
+ NFRD14                | NFRD14  | forest                | forest                     |                               | 18686921 |           0 |  727394.7545745807
+ NFRD14                | NFRD14  | forest                | non-forest                 |                               | 18686921 |           0 |  727394.7545745807
+ NFRD14                | NFRD14  | forest                |                            |                               | 18686921 |           0 |  727394.7545745807
+ NFRD7                 | NFRD7   | area                  |                            |                               |  6050678 |           0 |  790375.6781231551
+ NFRD7                 | NFRD7   | forest                | forest                     |                               |  6050678 |           0 |  790375.6781231551
+ NFRD7                 | NFRD7   | forest                | non-forest                 |                               |  6050678 |           0 |  790375.6781231551
+ NFRD7                 | NFRD7   | forest                |                            |                               |  6050678 |           0 |  790375.6781231551
+(728 rows)
 

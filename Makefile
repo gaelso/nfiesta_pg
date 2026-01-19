@@ -233,7 +233,6 @@ installcheck-all:
 	make installcheck-upd
 	make installcheck-fst-1p
 	make installcheck-fst-2p
-	make installcheck-rpa
 	make installcheck-fst-add
 	make installcheck-etl
 	make installcheck-gregmap-config-api

@@ -74,7 +74,7 @@ _target_label := (
 
 _param_area := (SELECT param_area FROM nfiesta.t_aux_conf WHERE id = $5);
 _model := (SELECT model FROM nfiesta.t_aux_conf WHERE id = $5);
-_param_area_code := (SELECT param_area_code FROM nfiesta.f_a_param_area WHERE gid = _param_area);
+_param_area_code := (SELECT label FROM nfiesta.f_a_param_area WHERE gid = _param_area);
 _cell := (SELECT label FROM nfiesta.c_estimation_cell WHERE id = $1);
 
 	-- test on param_area_coverage

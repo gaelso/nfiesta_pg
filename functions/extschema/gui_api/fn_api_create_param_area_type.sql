@@ -16,7 +16,7 @@
 --	fn_api_create_param_area_type
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_create_param_area_type(int);
+	--DROP FUNCTION IF EXISTS nfiesta.fn_api_create_param_area_type(int);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_create_param_area_type
 	(
@@ -80,9 +80,9 @@
 		WITH w_param_area AS
 		(
 			SELECT
-				b.gid						AS param_area_id,
-				a.id						AS param_area_code,
-				_param_area_type_id			AS param_area_type,
+				b.gid						AS cell,
+				a.id						AS estimation_cell,
+				_param_area_type_id				AS param_area_type,
 				b.geom						AS geom,
 				a.label						AS label,
 				a.label_en					AS label_en,
@@ -98,11 +98,11 @@
 		)
 		INSERT INTO
 			nfiesta.f_a_param_area
-			(param_area_id, param_area_code, param_area_type, geom, label, label_en, description, description_en)
+			(cell, estimation_cell, param_area_type, geom, label, label_en, description, description_en)
 		SELECT
-			param_area_id, param_area_code, param_area_type, geom, label, label_en, description, description_en
+			cell, estimation_cell, param_area_type, geom, label, label_en, description, description_en
 		FROM w_param_area
-		ORDER BY param_area_type, param_area_code, param_area_id;
+		ORDER BY param_area_type, estimation_cell, cell;
 
 		--------------------------------------------------------------------------------;
 		-- 3) Copy mapping plots to parametrization areas
@@ -116,7 +116,7 @@
 			INNER JOIN
 				nfiesta.cm_plot2cell_mapping 			AS b
 			ON
-				(a.param_area_code::int = b.estimation_cell)
+				(a.estimation_cell = b.estimation_cell)
 			INNER JOIN
 				nfiesta.c_estimation_cell 				AS c
 			ON
@@ -141,122 +141,30 @@
 
 
 		--------------------------------------------------------------------------------;
-		-- superior estimation cells
-		/*
-		WITH RECURSIVE w_superior_estimation_cells AS
-		(
-			SELECT
-				a.id									AS estimation_cell_id,
-				a.estimation_cell_collection 			AS estimation_cell_collection_id
-			FROM
-				nfiesta.c_estimation_cell 				AS a
-			WHERE
-				(a.estimation_cell_collection = _estimation_cell_collection_id)
-
-			UNION ALL
-
-			SELECT
-				c.id									AS estimation_cell_id,
-				c.estimation_cell_collection 			AS estimation_cell_collection_id
-			FROM
-				nfiesta.t_estimation_cell_hierarchy 	AS a
-			INNER JOIN
-				w_superior_estimation_cells				AS b
-			ON
-				(a.cell = b.estimation_cell_id)
-			INNER JOIN
-				nfiesta.c_estimation_cell 				AS c
-			ON
-				(a.cell_superior = c.id)
-		)
-		-- SELECT DISTINCT estimation_cell_collection_id FROM w_superior_estimation_cells ORDER BY estimation_cell_collection_id;
-
-		--------------------------------------------------------------------------------;
-		--  1	1km-INSPIRE
-		--  2	NUTS-1km						--> 2
-		--------------------------------------------------------------------------------;
-		--  3	NUTS0-1km						--> 2,3
-		--  4	NUTS1-1km						--> 2,3,4
-		--  5	NUTS2-1km						--> 2,3,4,5
-		--  6	NUTS3-1km						--> 2,3,4,5,6
-		--------------------------------------------------------------------------------;
-		--  7	100km-INSPIRE					--> 2,7
-		--  8	50km-INSPIRE					--> 2,7,8
-		--  9	25km-INSPIRE					--> 2,7,8,9
-		--------------------------------------------------------------------------------;
-		-- 10	BIOGEOREGION-1km				--> 2,10
-		-- 11	BIOGEOREGION-1km-NUTS0			--> 2,10,11
-		--------------------------------------------------------------------------------;
-		*/
-
-		--------------------------------------------------------------------------------;
 		-- inferior estimation cells
 		WITH RECURSIVE w_inferior_estimation_cells AS
 		(
-			SELECT
-				a.id									AS estimation_cell_id,
-				a.estimation_cell_collection 			AS estimation_cell_collection_id
-			FROM
-				nfiesta.c_estimation_cell 				AS a
-			WHERE
-				(a.estimation_cell_collection = _estimation_cell_collection_id)
-
-			UNION ALL
-
-			SELECT
-				c.id									AS estimation_cell_id,
-				c.estimation_cell_collection 			AS estimation_cell_collection_id
-			FROM
-				nfiesta.t_estimation_cell_hierarchy 	AS a
-			INNER JOIN
-				w_inferior_estimation_cells				AS b
-			ON
-				(a.cell_superior = b.estimation_cell_id)
-			INNER JOIN
-				nfiesta.c_estimation_cell 				AS c
-			ON
-				(a.cell = c.id)
+                        SELECT
+                                t1.id AS estimation_cell,
+                                t2.gid AS param_area
+                        FROM
+                                nfiesta.c_estimation_cell AS t1
+                        INNER JOIN
+                                nfiesta.f_a_param_area AS t2
+                        ON t1.id = t2.estimation_cell
+                        WHERE
+                                (t1.estimation_cell_collection = _estimation_cell_collection_id)
+                        UNION ALL
+                        SELECT
+                                t2.cell AS estimation_cell,
+                                t1.param_area
+                        FROM
+                                w_inferior_estimation_cells AS t1
+                        INNER JOIN
+                                nfiesta.t_estimation_cell_hierarchy AS t2
+                        ON t1.estimation_cell = t2.cell_superior
 		)
 		-- SELECT DISTINCT estimation_cell_collection_id FROM w_inferior_estimation_cells ORDER BY estimation_cell_collection_id;
-
-		--------------------------------------------------------------------------------;
-		--  1	1km-INSPIRE						--> 1
-		--  2	NUTS-1km						--> 1, 2,3,4,5,6, 7,8,9, 10,11
-		--------------------------------------------------------------------------------;
-		--  3	NUTS0-1km						--> 1, 3,4,5,6
-		--  4	NUTS1-1km						--> 1, 4,5,6
-		--  5	NUTS2-1km						--> 1, 5,6
-		--  6	NUTS3-1km						--> 1, 6
-		--------------------------------------------------------------------------------;
-		--  7	100km-INSPIRE					--> 1, 7,8,9
-		--  8	50km-INSPIRE					--> 1, 8,9
-		--  9	25km-INSPIRE					--> 1, 9
-		--------------------------------------------------------------------------------;
-		-- 10	BIOGEOREGION-1km				--> 1, 10,11
-		-- 11	BIOGEOREGION-1km-NUTS0			--> 1, 11
-		--------------------------------------------------------------------------------;
-
-		--------------------------------------------------------------------------------;
-		-- 4) Copy mapping of estimation cells to parametrization areas (with all inferior estimation cells)
-		,w_cell2param_area_mapping AS
-		(
-			SELECT DISTINCT
-				a.estimation_cell_id					AS estimation_cell,
-				b.gid 									AS param_area
-			FROM
-				w_inferior_estimation_cells				AS a
-			INNER JOIN
-				nfiesta.f_a_param_area 					AS b
-			ON
-				(a.estimation_cell_id = b.param_area_code::int)
-			-- only mappings that do not already exist in cm_cell2param_area_mapping
-			LEFT JOIN
-				nfiesta.cm_cell2param_area_mapping 		AS c
-			ON
-				((c.estimation_cell = a.estimation_cell_id) AND (c.param_area = b.gid))
-			WHERE
-				((c.estimation_cell IS NULL) AND (c.param_area IS NULL))
-		)
 
 		INSERT INTO
 			nfiesta.cm_cell2param_area_mapping
@@ -264,7 +172,7 @@
 		SELECT
 			estimation_cell, param_area
 		FROM
-			w_cell2param_area_mapping
+			w_inferior_estimation_cells
 		ORDER BY param_area, estimation_cell;
 
 		--------------------------------------------------------------------------------;

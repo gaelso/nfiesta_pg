@@ -16,6 +16,8 @@
 --	Extenze nfiesta - change skript 3.34.0
 --------------------------------------------------------------------------------;
 
+	DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections();
+
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- <function function_name="fn_api_get_panel_refyearset_groups4stratum" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_panel_refyearset_groups4stratum.sql">
 --
@@ -330,7 +332,7 @@
 			INNER JOIN
 				nfiesta.f_a_param_area 						AS pa
 			ON
-				(pa.param_area_code::integer = ec.id)
+				(pa.estimation_cell = ec.id)
 			WHERE
 				(ec.estimation_cell_collection = a.id)
 			LIMIT 1
@@ -374,6 +376,7 @@
 	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);						-- 4.130s (11 rows)
 
 	*/
+
 -- </function>
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

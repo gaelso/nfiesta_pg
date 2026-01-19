@@ -74,7 +74,8 @@ WITH w_eligible_panel_groups AS MATERIALIZED (
 		t1.sigma,
 		t4.param_area_type,
 		t4.gid AS param_area_id,
-		t4.param_area_code,
+		t4.label AS param_area_label,
+		t4.label_en AS param_area_label_en,
 		t3.estimation_cell, 
 		count(*) OVER (PARTITION BY t1.model, t1.sigma, t4.param_area_type) AS no_of_cells_covered,
 		count(*) OVER (PARTITION BY t1.model, t1.sigma, t4.param_area_type) = array_length($2,1) AS all_cells_covered
