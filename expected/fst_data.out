@@ -189,6 +189,19 @@ COPY nfiesta.c_estimation_cell_collection  FROM stdin;
 --
 COPY nfiesta.c_estimation_cell  FROM stdin;
 --
+-- Data for Name: t_estimation_cell_hierarchy; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
+--
+\set afile :srcdir '/sql/csv/estimation_cell_hierarchy.csv'
+CREATE FOREIGN TABLE csv.estimation_cell_hierarchy (
+	cell		integer		not null,
+	cell_superior	integer		not null
+) SERVER csv_files
+OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
+INSERT INTO nfiesta.t_estimation_cell_hierarchy (cell, cell_superior)
+select
+	cell, cell_superior
+from csv.estimation_cell_hierarchy;
+--
 -- Data for Name: cm_plot2cell_mapping; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
 \set afile :srcdir '/sql/csv/plot_cell_associations.csv'
@@ -206,7 +219,7 @@ CREATE FOREIGN TABLE csv.plot_cell_associations (
 OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
 --CREATE UNIQUE INDEX cm_plot2cell_mapping_plot_estimation_cell_idx ON nfiesta.cm_plot2cell_mapping (plot, estimation_cell);
 --ALTER TABLE nfiesta.cm_plot2cell_mapping ADD CONSTRAINT cm_plot2cell_mapping__unique_estimation_cell UNIQUE USING INDEX cm_plot2cell_mapping_plot_estimation_cell_idx;
-with w_data as (
+with recursive w_data as (
 	select
 		f_p_plot.gid,
 		c_estimation_cell.id
@@ -234,12 +247,29 @@ with w_data as (
 	join nfiesta.c_estimation_cell_collection 	on (
 		c_estimation_cell.estimation_cell_collection = c_estimation_cell_collection.id and
 		c_estimation_cell_collection.label = t.cell_collection)
+), w_superior_estimation_cells AS
+(
+	SELECT
+		a.gid									AS gid,
+		a.id									AS estimation_cell
+	FROM
+		w_data									AS a
+	UNION ALL
+	SELECT
+		t1.gid,
+		t2.cell_superior							AS estimation_cell
+	FROM
+		w_superior_estimation_cells AS t1 
+	INNER JOIN
+		nfiesta.t_estimation_cell_hierarchy 	AS t2
+	ON
+		(t1.estimation_cell = t2.cell)
 )
 insert into nfiesta.cm_plot2cell_mapping(plot, estimation_cell)
 select
-	gid, id
-from w_data
-order by gid, id
+	distinct gid, estimation_cell
+from w_superior_estimation_cells
+order by gid, estimation_cell
 ;
 --
 -- Data for Name: t_variable; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
@@ -545,7 +575,7 @@ SELECT pg_catalog.setval('nfiesta.c_auxiliary_variable_id_seq', (select max(id) 
 SELECT pg_catalog.setval('nfiesta.c_estimation_cell_collection_id_seq', (select max(id) from nfiesta.c_estimation_cell_collection), true);
  setval 
 --------
-      4
+      5
 (1 row)
 
 --
@@ -554,7 +584,7 @@ SELECT pg_catalog.setval('nfiesta.c_estimation_cell_collection_id_seq', (select 
 SELECT pg_catalog.setval('nfiesta.c_estimation_cell_id_seq', (select max(id) from nfiesta.c_estimation_cell), true);
  setval 
 --------
-    127
+    129
 (1 row)
 
 --
@@ -608,7 +638,7 @@ SELECT pg_catalog.setval('nfiesta.cm_tvariable2topic_id_seq', (select max(id) fr
 SELECT pg_catalog.setval('nfiesta.cm_plot2cell_mapping_id_seq', (select max(id) from nfiesta.cm_plot2cell_mapping), true);
  setval 
 --------
-  45292
+  75418
 (1 row)
 
 --

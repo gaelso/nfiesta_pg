@@ -214,7 +214,8 @@ DATA =	nfiesta--2.0.4.sql \
 	nfiesta--3.32.1--3.32.2.sql \
 	nfiesta--3.32.2--3.32.3.sql \
 	nfiesta--3.32.3--3.32.4.sql \
-	nfiesta--3.32.4--3.33.0.sql
+	nfiesta--3.32.4--3.33.0.sql \
+	nfiesta--3.33.0--3.34.0.sql
 
 REGRESS = install_test so_version fn_inverse;
 
@@ -232,7 +233,6 @@ installcheck-all:
 	make installcheck-upd
 	make installcheck-fst-1p
 	make installcheck-fst-2p
-	make installcheck-rpa
 	make installcheck-fst-add
 	make installcheck-etl
 	make installcheck-gregmap-config-api

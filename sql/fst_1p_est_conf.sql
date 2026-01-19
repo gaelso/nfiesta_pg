@@ -24,6 +24,7 @@ WITH w_period AS (
 		''::varchar as note,
 		c_target_variable.id as target_variable
 	from nfiesta.c_estimation_cell, nfiesta.c_target_variable, w_period
+	where c_estimation_cell.estimation_cell_collection between 1 and 4
 	order by c_estimation_cell.id, c_target_variable.id
 )
 select nfiesta.fn_est_configuration(estimation_cell, estimation_period, note, target_variable)
