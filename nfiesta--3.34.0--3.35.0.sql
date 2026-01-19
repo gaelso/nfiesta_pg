@@ -211,17 +211,6 @@
 	COMMENT ON INDEX nfiesta.fki__c_estimation_cell__c_estimation_cell_collection
 	IS 'Index přes cizí klíč fkey__c_estimation_cell__c_estimation_cell_collection';
 
---------------------------------------------------------------------------------;
---	idx_param_area_code_text
---------------------------------------------------------------------------------;
-
-	DROP INDEX IF EXISTS nfiesta.idx_param_area_code_text;
-	CREATE INDEX idx_param_area_code_text
-		ON nfiesta.f_a_param_area
-		USING btree (((param_area_code)::text));
-
-	COMMENT ON INDEX nfiesta.idx_param_area_code_text
-	IS 'Index pro vyhledávání identifikačního čísla výpočetní buňky v textovém sloupci param_area_code';
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- <function function_name="fn_api_get_list_of_estimation_cell_collections" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_list_of_estimation_cell_collections.sql">
