@@ -12,10 +12,10 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: nfiesta.nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, DOUBLE PRECISION)
+-- Function: nfiesta.nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], INT, DOUBLE PRECISION)
 -- DROP FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, DOUBLE PRECISION);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(_estimation_cells INT[], _variables INT[], _estimate_date_begin DATE, _estimate_date_end DATE, 
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(_estimation_cells INT[], _variables INT[], _estimation_period INT, 
 _cell_coverage_tolerance DOUBLE PRECISION DEFAULT 1E-3)
 RETURNS TABLE (
 	estimation_cells INT[], 
@@ -55,9 +55,10 @@ RETURNS TABLE (
 AS
 $function$
 DECLARE
-_unsampled_cells INT[];
-_partially_sampled_cells INT[];
+_unsampled_cells_labels TEXT;
+_partially_sampled_cells_labels TEXT;
 _cells_with_no_data INT[];
+_cells_with_no_data_labels TEXT;
 
 BEGIN
 -- checking input arguments for NULL
@@ -65,16 +66,13 @@ IF _estimation_cells IS NULL THEN
 	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Function argument _estimation_cells INT[] must not be NULL!';
 END IF;
 
-IF _estimate_date_begin IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Function argument _estimate_date_begin DATE must not be NULL!';
+IF _estimation_period IS NULL THEN
+	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Function argument _estimation_period INT must not be NULL!';
 END IF;
 
-IF _estimate_date_end IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Function argument _estimate_date_end DATE must not be NULL!';
-END IF;
-
-IF _estimate_date_begin >= _estimate_date_end THEN
-	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Function argument _estimate_date_begin must be less than _estimate_date_end!';
+-- checking if _estimation_period exists in c_estimation_period table
+IF NOT EXISTS (SELECT 1 FROM nfiesta.c_estimation_period WHERE id = _estimation_period) THEN
+	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Estimation period (id = %) does not exist in c_estimation_period table!', _estimation_period;
 END IF;
 
 IF _variables IS NULL THEN
@@ -101,10 +99,14 @@ WITH w AS (
 	EXCEPT 
 	SELECT estimation_cell AS unsampled_cells FROM nfiesta.t_stratum_in_estimation_cell
 )
-SELECT array_agg(unsampled_cells ORDER BY unsampled_cells) AS unsampled_cells FROM w INTO _unsampled_cells;
+SELECT 
+	string_agg(COALESCE(c.label_en, w.unsampled_cells::TEXT), ', ' ORDER BY w.unsampled_cells) AS unsampled_cells_labels
+FROM w
+LEFT JOIN nfiesta.c_estimation_cell c ON c.id = w.unsampled_cells
+INTO _unsampled_cells_labels;
 
-IF _unsampled_cells IS NOT NULL THEN
-	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Estimation cell(s) (id = %) is(are) not intersected by any sampling stratum.', _unsampled_cells;
+IF _unsampled_cells_labels IS NOT NULL THEN
+	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: Estimation cell(s) (%) is(are) not intersected by any sampling stratum.', _unsampled_cells_labels;
 END IF;
 
 -- checking if estimation cells are fully covered by sampling strata
@@ -116,7 +118,7 @@ WITH w_cell_area AS MATERIALIZED (
 		sum(st_area(geom)) AS cell_area 
 	FROM 
 		nfiesta.f_a_cell 
-	WHERE ARRAY[estimation_cell] <@ $1
+	WHERE estimation_cell = ANY($1)
 	GROUP BY estimation_cell
 ), 
 -- test if the whole estimation cell is covered by strata
@@ -132,7 +134,7 @@ w_strataset_areas_by_cell AS MATERIALIZED (
 		nfiesta.t_stratum_in_estimation_cell AS t1 
 	INNER JOIN 
 		sdesign.t_stratum AS t2
-	ON ARRAY[t1.estimation_cell] <@ $1 AND t1.stratum = t2.id
+	ON t1.estimation_cell = ANY($1) AND t1.stratum = t2.id
 	INNER JOIN
 		sdesign.t_strata_set AS t3
 	ON t2.strata_set = t3.id
@@ -154,16 +156,17 @@ FROM
 GROUP BY t1.estimation_cell
 )
 SELECT 
-	array_agg(t1.estimation_cell ORDER BY t1.estimation_cell) AS partially_sampled_cells
+	string_agg(COALESCE(c.label_en, t1.estimation_cell::TEXT), ', ' ORDER BY t1.estimation_cell) AS partially_sampled_cells_labels
 FROM 
 	w_cell_area AS t1
 	INNER JOIN
 	w_cell_area_sampled AS t2
 	ON t1.estimation_cell = t2.estimation_cell
-WHERE t1.cell_area > t2.cell_area_sampled AND abs(t1.cell_area - t2.cell_area_sampled)::numeric / t1.cell_area::numeric > $5 INTO _partially_sampled_cells;
+	LEFT JOIN nfiesta.c_estimation_cell c ON c.id = t1.estimation_cell
+WHERE t1.cell_area > t2.cell_area_sampled AND abs(t1.cell_area - t2.cell_area_sampled)::numeric / t1.cell_area::numeric > $4 INTO _partially_sampled_cells_labels;
 
-IF _partially_sampled_cells IS NOT NULL THEN
-	RAISE WARNING 'fn_api_get_data_options4single_phase_config: The estimation cell(s) (id = %) is(are) not fully covered by sampling strata.', _partially_sampled_cells;
+IF _partially_sampled_cells_labels IS NOT NULL THEN
+	RAISE WARNING 'fn_api_get_data_options4single_phase_config: The estimation cell(s) (%) is(are) not fully covered by sampling strata.', _partially_sampled_cells_labels;
 END IF;
 
 -- check if data of all variables is available for all input cells
@@ -177,7 +180,7 @@ SELECT DISTINCT -- some cells may have more than one intersection geometry with 
 	nfiesta.t_stratum_in_estimation_cell AS t1
 INNER JOIN
 	sdesign.t_stratum AS t2
-	ON ARRAY[t1.estimation_cell] <@ $1  AND t1.stratum = t2.id 
+	ON t1.estimation_cell = ANY($1) AND t1.stratum = t2.id 
 INNER JOIN
 	sdesign.t_strata_set AS t3
 ON t2.strata_set = t3.id 
@@ -194,7 +197,7 @@ INNER JOIN
 ON t1.stratum = t2.stratum
 INNER JOIN 
 	nfiesta.t_available_datasets AS t3
-ON ARRAY[t3.variable] <@ $2 AND t3.panel = t2.id
+ON t3.variable = ANY($2) AND t3.panel = t2.id
 GROUP BY t1.country, t1.strata_set, t1.stratum, t2.id, t3.reference_year_set, t1.estimation_cell
 HAVING array_agg(t3.variable ORDER BY t3.variable) <@ $2 AND array_agg(t3.variable ORDER BY t3.variable) @> $2  
 -- we only accept panels and reference yearsets with data available for all _variables 
@@ -203,14 +206,19 @@ SELECT unnest($1) AS estimation_cell
 EXCEPT 
 SELECT  estimation_cell FROM w_panels_containing_data
 )
-SELECT array_agg(estimation_cell ORDER BY estimation_cell) FROM w_cells_with_no_data INTO _cells_with_no_data;
+SELECT 
+	array_agg(w.estimation_cell ORDER BY w.estimation_cell),
+	string_agg(COALESCE(c.label_en, w.estimation_cell::TEXT), ', ' ORDER BY w.estimation_cell)
+FROM w_cells_with_no_data w
+LEFT JOIN nfiesta.c_estimation_cell c ON c.id = w.estimation_cell
+INTO _cells_with_no_data, _cells_with_no_data_labels;
 
 IF _cells_with_no_data <@ $1 AND _cells_with_no_data @> $1 THEN 
 	RAISE EXCEPTION 'fn_api_get_data_options4single_phase_config: For the combination of input variables and estimation cells there is no plot data at all!';
 END IF;
 
 IF _cells_with_no_data IS NOT NULL THEN 
-	RAISE WARNING 'fn_api_get_data_options4single_phase_config: Data of input variables is not available for some estimation cells (id = %)!', _cells_with_no_data;
+	RAISE WARNING 'fn_api_get_data_options4single_phase_config: Data of input variables is not available for some estimation cells (%)!', _cells_with_no_data_labels;
 END IF;
 
 RETURN QUERY EXECUTE '
@@ -224,7 +232,7 @@ SELECT DISTINCT -- some cells may have more than one intersection geometry with 
 	nfiesta.t_stratum_in_estimation_cell AS t1
 INNER JOIN
 	sdesign.t_stratum AS t2
-	ON ARRAY[t1.estimation_cell] && $1 AND t1.stratum = t2.id 
+	ON t1.estimation_cell = ANY($1) AND t1.stratum = t2.id 
 INNER JOIN
 	sdesign.t_strata_set AS t3
 ON t2.strata_set = t3.id 
@@ -247,7 +255,7 @@ INNER JOIN
 ON t1.stratum = t2.stratum
 INNER JOIN 
 	nfiesta.t_available_datasets AS t3
-ON ARRAY[t3.variable] && $2 AND t3.panel = t2.id
+ON t3.variable = ANY($2) AND t3.panel = t2.id
 GROUP BY t1.country, t1.strata_set, t1.stratum, t2.id, t3.reference_year_set, t1.estimation_cell
 HAVING array_agg(t3.variable ORDER BY t3.variable) <@ $2 AND array_agg(t3.variable ORDER BY t3.variable) @> $2 
 -- we only accept panels and reference yearsets with data available for all _variables   
@@ -283,17 +291,24 @@ SELECT
 	unnest(panels) AS panel,
 	unnest(reference_year_sets) AS reference_year_set
 FROM w_agg_data_options_by_cell_combination
+), w_estimation_period AS MATERIALIZED ( -- define estimation period as tsrange
+	SELECT
+		estimate_date_begin AS estimate_date_begin,
+		estimate_date_end AS estimate_date_end
+	FROM 
+		nfiesta.c_estimation_period
+	WHERE id = $3
 ), w_data_options_with_ranges AS MATERIALIZED ( -- attach time ranges to the data
 SELECT 
 		t1.*,
 		coalesce(t2.reference_date_begin, t3.reference_date_begin) AS reference_date_begin,
 		coalesce(t2.reference_date_end, t4.reference_date_end) AS reference_date_end,
-		CASE WHEN coalesce(t2.reference_date_begin, t3.reference_date_begin) >= $3 AND coalesce(t2.reference_date_end, t4.reference_date_end) <= $4 THEN TRUE
+		CASE WHEN coalesce(t2.reference_date_begin, t3.reference_date_begin) >= t5.estimate_date_begin AND coalesce(t2.reference_date_end, t4.reference_date_end) <= t5.estimate_date_end THEN TRUE
 		ELSE FALSE
 		END AS refyearset_fully_within_estimation_period,
 		tsrange(coalesce(t2.reference_date_begin, t3.reference_date_begin), coalesce(t2.reference_date_end, t4.reference_date_end)) AS data_range,
-		tsrange($3, $4) estimation_period_range,
-		tsrange(coalesce(t2.reference_date_begin, t3.reference_date_begin), coalesce(t2.reference_date_end, t4.reference_date_end))*tsrange($3, $4) AS intersection_range		
+		tsrange(t5.estimate_date_begin, t5.estimate_date_end) estimation_period_range,
+		tsrange(coalesce(t2.reference_date_begin, t3.reference_date_begin), coalesce(t2.reference_date_end, t4.reference_date_end))*tsrange(t5.estimate_date_begin, t5.estimate_date_end) AS intersection_range		
 FROM 
 	w_data_options_by_cell_combination AS t1
 INNER JOIN 
@@ -305,6 +320,8 @@ ON t2.reference_year_set_begin = t3.id
 LEFT JOIN 
 	sdesign.t_reference_year_set AS t4
 ON t2.reference_year_set_end = t4.id
+CROSS JOIN 
+	w_estimation_period AS t5
 ) -- prepare final result 
 SELECT 
 	t1.estimation_cells,
@@ -366,13 +383,13 @@ INNER JOIN
 ON t1.panel = t5.id
 INNER JOIN 
 	sdesign.t_reference_year_set AS t6
-ON t1.reference_year_set = t6.id'  USING _estimation_cells, _variables, _estimate_date_begin, _estimate_date_end;
+ON t1.reference_year_set = t6.id'  USING _estimation_cells, _variables, _estimation_period;
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], DATE, DATE, DOUBLE PRECISION) IS 
+COMMENT ON FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], INT[], INT, DOUBLE PRECISION) IS 
 'This function returns unique sets of panel and reference yearset pairs by combinations of estimation cells. '
 'Based on this data the user chooses panels and reference yearsets for each group of cells intersecting specific ' 
 'combination of countries, strata sets and strata. The panels and reference yearsets fully within the estimation '
@@ -382,56 +399,47 @@ COMMENT ON FUNCTION nfiesta.fn_api_get_data_options4single_phase_config(INT[], I
 /* tests
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _estimation_cells argument
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (NULL, ARRAY[1], '1-Jan-2016', '31-Dec-2017');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (NULL, ARRAY[1], 1);
 
 -- test for NULL within _estimation_cells
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144, NULL], ARRAY[1], '1-Jan-2016', '31-Dec-2017');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144, NULL], ARRAY[1], 1);
 
 -- test NULL for _variables argument
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], NULL, '1-Jan-2016', '31-Dec-2017');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], NULL, 1);
 
 -- test for NULL within _variables
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1, NULL], '1-Jan-2016', '31-Dec-2017');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1, NULL], 1);
 
--- test NULL for _estimate_date_begin
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], NULL, '31-Dec-2017');
-
--- test NULL for _estimate_date_end
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', NULL);
-
--- test of _estimate_date_begin after _estimate_date_end
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '1-Jan-2016');
-
--- test of _estimate_date_begin equal _estimate_date_end
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '31-Dec-2017', '31-Dec-2017');
+-- test NULL for _estimation_period
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], NULL);
 
 -- test for valid range of _cell_coverage_tolerance, exception because tolerance higher than 1 
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 1E3);
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], 1, 1E3);
 
 -- test for valid range of _cell_coverage_tolerance, exception because tolerance equals 1 
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 1);
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], 1, 1);
 
 -- test for valid range of _cell_coverage_tolerance, exception becase tolerance equals 0 
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', 0);
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], 1, 0);
 
 -- test for valid range of _cell_coverage_tolerance, exception because tolerance equals -1 
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017', -1);
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config (ARRAY[144], ARRAY[1], 1, -1);
 
 -- test of no data situation for all estimation cells
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3, -1], '1-Jan-2011', '31-Dec-2014');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3, -1], 1);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- test for NUTS0 CZ in pathfinder_ds_1_5 DB - 52 records returned, warning saying cell ins not fully covered by strata (Slovakia missing)
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[144], ARRAY[1], '1-Jan-2016', '31-Dec-2017');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[144], ARRAY[1], 1);
 
 -- test for NUTS2 CZ in pathfinder_ds_1_5 DB - 224 records returned, warnings saying cell ins not fully covered by strata (Slovakia missing)
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[146, 147, 148, 149, 150, 151, 152, 153], ARRAY[1], '1-Jan-2016', '31-Dec-2017');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[146, 147, 148, 149, 150, 151, 152, 153], ARRAY[1], 1);
 
 -- test data of nfiesta, test for INSPIRE 50 km cells and forest variables (altogether, coniferous, broadleaved)
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014');
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], 1);
 
 -- same as above + the lower _cell_area_tolerance, leading to a longer list of cells included in the warning.
-SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], '1-Jan-2011', '31-Dec-2014', 1E-8);
+SELECT * FROM nfiesta.fn_api_get_data_options4single_phase_config(ARRAY[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43], ARRAY[1,2,3], 1, 1E-8);
 
 ------------------------------------------------ helping code ---------------------------------------------------------------------------------
 -- point 1 according to the wiki specs of single-phase configuration, https://gitlab.com/nfiesta/nfiesta_gui/-/wikis/Use-case-for-configuration-of-single-phase-totals-and-ratios
