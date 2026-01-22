@@ -16,6 +16,8 @@
 --	fn_api_get_panel_refyearset_groups4stratum
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);

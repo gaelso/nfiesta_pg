@@ -36,6 +36,8 @@
 --	fn_api_get_panel_refyearset_groups4stratum
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
@@ -241,7 +243,10 @@
 --	fn_api_get_list_of_estimation_cell_collections
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections();
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections();
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections
@@ -833,6 +838,8 @@
 --------------------------------------------------------------------------------;
 --	fn_api_get_olap_estimate
 --------------------------------------------------------------------------------;
+
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
 
