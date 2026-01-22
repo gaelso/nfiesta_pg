@@ -16,8 +16,6 @@
 --	Extenze nfiesta - change skript 3.36.0
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections();
-
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- <function function_name="fn_api_get_panel_refyearset_groups4stratum" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_panel_refyearset_groups4stratum.sql">
 --
@@ -37,6 +35,8 @@
 --------------------------------------------------------------------------------;
 --	fn_api_get_panel_refyearset_groups4stratum
 --------------------------------------------------------------------------------;
+
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
 
@@ -232,7 +232,10 @@
 --	fn_api_get_list_of_estimation_cell_collections
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections();
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections();
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections
@@ -365,7 +368,6 @@
 	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);						-- 4.130s (11 rows)
 
 	*/
-
 -- </function>
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -826,6 +828,8 @@
 --	fn_api_get_olap_estimate
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8);
@@ -1275,8 +1279,8 @@
 				b.description_en 				AS model_description_en,
 				----------------------------------------------------------------------------------------------------
 				a.param_area					AS param_area_id,
-				c.param_area_id 				AS cell_id,  								-- gid from f_a_cell
-				c.param_area_code				AS estimation_cell_id,						-- id from c_estimation_cell
+				c.cell 							AS cell_id,  								-- gid from f_a_cell
+				c.estimation_cell				AS estimation_cell_id,						-- id from c_estimation_cell
 				c.label							AS param_area_label_cs,
 				c.label_en 						AS param_area_label_en,
 				c.description 					AS param_area_description_cs,
@@ -1306,6 +1310,7 @@
 				nfiesta.c_param_area_type	AS d
 			ON
 				(c.param_area_type = d.id)
+
 		)
 		-- SELECT * FROM w_aux_conf
 

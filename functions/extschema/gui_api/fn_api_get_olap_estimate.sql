@@ -467,8 +467,8 @@
 				b.description_en 				AS model_description_en,
 				----------------------------------------------------------------------------------------------------
 				a.param_area					AS param_area_id,
-				c.param_area_id 				AS cell_id,  								-- gid from f_a_cell
-				c.param_area_code				AS estimation_cell_id,						-- id from c_estimation_cell
+				c.cell 							AS cell_id,  								-- gid from f_a_cell
+				c.estimation_cell				AS estimation_cell_id,						-- id from c_estimation_cell
 				c.label							AS param_area_label_cs,
 				c.label_en 						AS param_area_label_en,
 				c.description 					AS param_area_description_cs,
@@ -498,6 +498,7 @@
 				nfiesta.c_param_area_type	AS d
 			ON
 				(c.param_area_type = d.id)
+
 		)
 		-- SELECT * FROM w_aux_conf
 
