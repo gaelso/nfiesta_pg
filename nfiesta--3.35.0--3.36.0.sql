@@ -11,50 +11,15 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
--- 1. add column estimation_cell_collection to t_stratum_in_estimation_cell
-ALTER TABLE nfiesta.t_stratum_in_estimation_cell
-    ADD COLUMN estimation_cell_collection integer;
 
-ALTER TABLE nfiesta.t_stratum_in_estimation_cell
-    ADD CONSTRAINT fkey_t_stratum_in_estimation_cell_estimation_cell_collection
-    FOREIGN KEY (estimation_cell_collection)
-    REFERENCES nfiesta.c_estimation_cell_collection (id)
-    ON UPDATE CASCADE ON DELETE NO ACTION;
+--------------------------------------------------------------------------------;
+--	Extenze nfiesta - change skript 3.36.0
+--------------------------------------------------------------------------------;
 
-CREATE INDEX idx_t_stratum_in_estimation_cell_estimation_cell_collection
-    ON nfiesta.t_stratum_in_estimation_cell (estimation_cell_collection);
+	DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections();
 
-UPDATE nfiesta.t_stratum_in_estimation_cell
-SET estimation_cell_collection = t1.estimation_cell_collection
-FROM nfiesta.c_estimation_cell AS t1
-WHERE t_stratum_in_estimation_cell.estimation_cell = t1.id;
-
--- 2. adjust param area columns
-
-drop view if exists nfiesta.v_conf_overview;
-ALTER TABLE nfiesta.f_a_param_area RENAME COLUMN param_area_id TO cell;
-ALTER TABLE nfiesta.f_a_param_area RENAME COLUMN param_area_code TO estimation_cell;
-
-ALTER TABLE nfiesta.f_a_param_area ALTER COLUMN estimation_cell TYPE integer USING estimation_cell::integer;
-
-ALTER TABLE nfiesta.f_a_param_area ADD CONSTRAINT fkey_f_a_param_area_cell
-    FOREIGN KEY (cell)
-    REFERENCES nfiesta.f_a_cell (gid)
-    ON UPDATE CASCADE ON DELETE NO ACTION;
-
-ALTER TABLE nfiesta.f_a_param_area ADD CONSTRAINT fkey_f_a_param_area_estimation_cell
-    FOREIGN KEY (estimation_cell)
-    REFERENCES nfiesta.c_estimation_cell (id)
-    ON UPDATE CASCADE ON DELETE NO ACTION;
-
-CREATE INDEX idx_f_a_param_area_cell
-    ON nfiesta.f_a_param_area (cell);
-
-CREATE INDEX idx_f_a_param_area_estimation_cell
-    ON nfiesta.f_a_param_area (estimation_cell);   
-
-
--- <function name="fn_api_create_param_area_type" schema="extschema" src="functions/extschema/gui_api/fn_api_create_param_area_type.sql">
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- <function function_name="fn_api_get_panel_refyearset_groups4stratum" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_panel_refyearset_groups4stratum.sql">
 --
 -- Copyright 2017, 2025 NLI
 --
@@ -70,235 +35,187 @@ CREATE INDEX idx_f_a_param_area_estimation_cell
 --
 
 --------------------------------------------------------------------------------;
---	fn_api_create_param_area_type
+--	fn_api_get_panel_refyearset_groups4stratum
 --------------------------------------------------------------------------------;
 
-<<<<<<< HEAD:nfiesta--3.33.0--3.40.0.sql
-	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
-
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
-=======
-	--DROP FUNCTION IF EXISTS nfiesta.fn_api_create_param_area_type(int);
->>>>>>> 977cf71a3512d52a0bb25215f3e48f6579b75d9b:nfiesta--3.33.0--3.34.0.sql
 
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_create_param_area_type
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool);
+
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum
 	(
-		_estimation_cell_collection_id	int
+		_stratum_id 			int 	default null,
+		_one_stratum			bool 	default null
 	)
-	RETURNS int
-	LANGUAGE plpgsql
-	VOLATILE
+	RETURNS TABLE
+	(
+		panel_refyearset_group_id 					int,
+		panel_refyearset_group_label 				varchar(200),
+		panel_refyearset_group_label_en 			varchar(200),
+		panel_refyearset_group_description 			text,
+		panel_refyearset_group_description_en 		text,
+		strata_ids									int[]
+	)
+	LANGUAGE sql
+	IMMUTABLE
 	SECURITY INVOKER
+	PARALLEL SAFE
 	AS
 	$function$
-	DECLARE
-		_param_area_type_id int := null;
-	BEGIN
-		--------------------------------------------------------------------------------;
-		-- estimation cell collection id is null
-		IF (_estimation_cell_collection_id IS NULL)
-		THEN
-			RAISE EXCEPTION
-			'The identification number of the estimation cell collection must not be null.';
-		END IF;
 
-		--------------------------------------------------------------------------------;
-		-- estimation cell collection does not exist
-		IF (SELECT NOT EXISTS
-		   (SELECT a.id
-			 FROM nfiesta.c_estimation_cell_collection AS a
-			 WHERE (a.id = _estimation_cell_collection_id)))
-		THEN
-			RAISE EXCEPTION
-			'The estimation cell collection (id = %) does not exist.',
-			_estimation_cell_collection_id;
-		END IF;
-		--------------------------------------------------------------------------------;
-		-- too many estimation cell collections
-		IF (SELECT count(a.id) <> 1
-			FROM nfiesta.c_estimation_cell_collection AS a
-			WHERE (a.id = _estimation_cell_collection_id))
-		THEN
-			RAISE EXCEPTION
-			'More than one estimation cell collection found for id = %.',
-			_estimation_cell_collection_id;
-		END IF;
-
-		--------------------------------------------------------------------------------;
-		-- 1) Create new parametrization area type for estimation cell collection
-		INSERT INTO
-			nfiesta.c_param_area_type
-			(label, label_en, description, description_en)
-		SELECT
-			a.label, a.label_en, a.description, a.description_en
-		FROM
-			nfiesta.c_estimation_cell_collection AS a
-		WHERE
-			(a.id = _estimation_cell_collection_id)
-		RETURNING id
-		INTO _param_area_type_id;
-
-		--------------------------------------------------------------------------------;
-		-- 2) Copy estimation cell segments into parametization area for new parametrization area type
-		WITH w_param_area AS
+		WITH cte_panel_refyearset_group AS
 		(
 			SELECT
-				b.gid						AS cell,
-				a.id						AS estimation_cell,
-				_param_area_type_id				AS param_area_type,
-				b.geom						AS geom,
-				a.label						AS label,
-				a.label_en					AS label_en,
-				a.description				AS description,
-				a.description_en			AS description_en
+				a.id										AS id,
+				a.label										AS label_cs,
+				coalesce(a.label_en, a.label)				AS label_en,
+				a.description								AS description_cs,
+				coalesce(a.description_en, a.description)	AS description_en,
+				c.stratum									AS stratum_id
 			FROM
-				nfiesta.c_estimation_cell 	AS a
+				nfiesta.c_panel_refyearset_group 	 		AS a
 			INNER JOIN
-				nfiesta.f_a_cell 			AS b
+				nfiesta.t_panel_refyearset_group 	 		AS b
 			ON
-				((a.id = b.estimation_cell) AND
-				(a.estimation_cell_collection = _estimation_cell_collection_id))
+				(a.id = b.panel_refyearset_group) AND
+				-- if reference year set is NULL the group is used for auxiliaries
+				(b.reference_year_set IS NOT NULL)
+			INNER JOIN
+				sdesign.t_panel								AS c
+			ON
+				(b.panel = c.id)
 		)
-		INSERT INTO
-			nfiesta.f_a_param_area
-			(cell, estimation_cell, param_area_type, geom, label, label_en, description, description_en)
-		SELECT
-			cell, estimation_cell, param_area_type, geom, label, label_en, description, description_en
-		FROM w_param_area
-		ORDER BY param_area_type, estimation_cell, cell;
 
-		--------------------------------------------------------------------------------;
-		-- 3) Copy mapping plots to parametrization areas
-		WITH w_plot2param_area_mapping AS
+		,cte_panel_refyearset_group_aggregated AS
 		(
-			SELECT DISTINCT
-				b.plot									AS plot,
-				a.gid 									AS param_area
+			SELECT
+				a.id,
+				a.label_cs,
+				a.label_en,
+				a.description_cs,
+				a.description_en,
+				array_agg(DISTINCT a.stratum_id ORDER BY a.stratum_id)	AS strata_ids
 			FROM
-				nfiesta.f_a_param_area 					AS a
-			INNER JOIN
-				nfiesta.cm_plot2cell_mapping 			AS b
-			ON
-				(a.estimation_cell = b.estimation_cell)
-			INNER JOIN
-				nfiesta.c_estimation_cell 				AS c
-			ON
-				((b.estimation_cell = c.id) AND
-				(c.estimation_cell_collection = _estimation_cell_collection_id))
-			-- only mappings that do not already exist in cm_plot2param_area_mapping
-			LEFT JOIN
-				nfiesta.cm_plot2param_area_mapping 		AS d
-			ON
-				((d.plot = b.plot) AND (d.param_area = a.gid))
-			WHERE
-				((d.plot IS NULL) AND (d.param_area IS NULL))
+				cte_panel_refyearset_group					AS a
+			GROUP BY
+				a.id,
+				a.label_cs, a.label_en,
+				a.description_cs, a.description_en
 		)
-		INSERT INTO
-			nfiesta.cm_plot2param_area_mapping
-			(plot, param_area)
+
 		SELECT
-			plot, param_area
+			a.id,
+			a.label_cs,
+			a.label_en,
+			a.description_cs,
+			a.description_en,
+			a.strata_ids
 		FROM
-			w_plot2param_area_mapping
-		ORDER BY param_area, plot;
+			cte_panel_refyearset_group_aggregated 			AS a
+		WHERE
+		-- All panel reference year set groups
+			((_one_stratum IS NULL) AND (_stratum_id IS NULL))
+		OR
+		-- All panel reference year set groups for selected stratum
+			((_one_stratum IS NULL) AND (_stratum_id = ANY(a.strata_ids)))
+		OR
+		-- Simple panel reference year set groups
+			((_one_stratum AND ((array_length(strata_ids,1) = 1))) AND (_stratum_id IS NULL))
+		OR
+		-- Simple panel reference year set groups for selected stratum
+			((_one_stratum AND ((array_length(strata_ids,1) = 1))) AND (_stratum_id = ANY(a.strata_ids)))
+		OR
+		-- Compound panel reference year set groups
+			(((NOT _one_stratum) AND ((array_length(strata_ids,1) <> 1))) AND (_stratum_id IS NULL))
+		OR
+		-- Compound panel reference year set groups for selected stratum
+			(((NOT _one_stratum) AND ((array_length(strata_ids,1) <> 1))) AND (_stratum_id = ANY(a.strata_ids)))
+		ORDER BY 
+			a.id;
 
-
-		--------------------------------------------------------------------------------;
-		-- inferior estimation cells
-		WITH RECURSIVE w_inferior_estimation_cells AS
-		(
-                        SELECT
-                                t1.id AS estimation_cell,
-                                t2.gid AS param_area
-                        FROM
-                                nfiesta.c_estimation_cell AS t1
-                        INNER JOIN
-                                nfiesta.f_a_param_area AS t2
-                        ON t1.id = t2.estimation_cell
-                        WHERE
-                                (t1.estimation_cell_collection = _estimation_cell_collection_id)
-                        UNION ALL
-                        SELECT
-                                t2.cell AS estimation_cell,
-                                t1.param_area
-                        FROM
-                                w_inferior_estimation_cells AS t1
-                        INNER JOIN
-                                nfiesta.t_estimation_cell_hierarchy AS t2
-                        ON t1.estimation_cell = t2.cell_superior
-		)
-		-- SELECT DISTINCT estimation_cell_collection_id FROM w_inferior_estimation_cells ORDER BY estimation_cell_collection_id;
-
-		INSERT INTO
-			nfiesta.cm_cell2param_area_mapping
-			(estimation_cell, param_area)
-		SELECT
-			estimation_cell, param_area
-		FROM
-			w_inferior_estimation_cells
-		ORDER BY param_area, estimation_cell;
-
-		--------------------------------------------------------------------------------;
-		RETURN _param_area_type_id;
-	END;
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_create_param_area_type(int)
-	IS 'Function creates new parametrization area type for estimation cell collection.';
+	COMMENT ON FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool) IS
+	'The function returns list of groups of panel and reference yearset combinations '
+	'for the stratum identifier passed as input of the function.';
 
 	/*
-	--------------------------------------------------------------------------------;
 
-	SELECT nfiesta.fn_api_create_param_area_type(null);
+	-- All panel reference year set groups:
 
-	SELECT nfiesta.fn_api_create_param_area_type(0);
-
-	--------------------------------------------------------------------------------;
-
-	SELECT nfiesta.fn_api_create_param_area_type(5);		--> takes 1.5 minutes
-
-	--------------------------------------------------------------------------------;
-
-	-- c_param_area_type (1 row)
-
-	SELECT * FROM nfiesta.c_param_area_type;
-
-	DELETE FROM nfiesta.c_param_area_type;
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum();
+	
+		-- 406 rows (0.014 seconds)
 
 
-	-- f_a_param_area (177 rows)
+	-- All panel reference year set groups for selected stratum:
 
-	SELECT count(*) FROM nfiesta.f_a_param_area;
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(42);
 
-	SELECT * FROM nfiesta.f_a_param_area;
-
-	DELETE FROM nfiesta.f_a_param_area;
+		-- 15 rows (0.012 seconds)
 
 
-	-- cm_plot2param_area_mapping (2 128 280 rows)
+	-- Simple panel reference year set groups:
 
-	SELECT count(*) FROM nfiesta.cm_plot2param_area_mapping;
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, true);
 
-	SELECT * FROM nfiesta.cm_plot2param_area_mapping LIMIT 1000;
-
-	DELETE FROM nfiesta.cm_plot2param_area_mapping;
+		-- 91 rows (0.015 seconds)
 
 
-	-- cm_cell2param_area_mapping (177 rows)
+	-- Simple panel reference year set groups for selected stratum:
 
-	SELECT count(*) FROM nfiesta.cm_cell2param_area_mapping;
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(42, true);
 
-	SELECT * FROM nfiesta.cm_cell2param_area_mapping;
+		-- 1 row (0.018 seconds)
 
-	DELETE FROM nfiesta.cm_cell2param_area_mapping;
 
-	--------------------------------------------------------------------------------;
+ 	-- Compound panel reference year set groups:
+
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, false);
+
+		-- 315 rows (0.024 seconds)
+
+
+	-- Compound panel reference year set groups for selected stratum:
+
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(42, false);
+
+		-- 14 rows (0.018 seconds)
+
 	*/
-
 -- </function>
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------;
+--	fki__t_stratum_in_estimation_cell__c_estimation_cell
+--------------------------------------------------------------------------------;
 
--- <function name="fn_2p_est_configuration" schema="extschema" src="functions/extschema/configuration/fn_2p_est_configuration.sql">
--- Copyright 2017, 2024 ÚHÚL
+	DROP INDEX IF EXISTS nfiesta.fki__t_stratum_in_estimation_cell__c_estimation_cell;
+	CREATE INDEX fki__t_stratum_in_estimation_cell__c_estimation_cell
+		ON nfiesta.t_stratum_in_estimation_cell
+		USING btree(estimation_cell);
+
+	COMMENT ON INDEX nfiesta.fki__t_stratum_in_estimation_cell__c_estimation_cell
+	IS 'Index přes cizí klíč fkey__t_stratum_in_estimation_cell__c_estimation_cell';
+
+--------------------------------------------------------------------------------;
+--	fki__c_estimation_cell__c_estimation_cell_collection
+--------------------------------------------------------------------------------;
+
+	DROP INDEX IF EXISTS nfiesta.fki__c_estimation_cell__c_estimation_cell_collection;
+	CREATE INDEX fki__c_estimation_cell__c_estimation_cell_collection
+		ON nfiesta.c_estimation_cell
+		USING btree(estimation_cell_collection);
+
+	COMMENT ON INDEX nfiesta.fki__c_estimation_cell__c_estimation_cell_collection
+	IS 'Index přes cizí klíč fkey__c_estimation_cell__c_estimation_cell_collection';
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- <function function_name="fn_api_get_list_of_estimation_cell_collections" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_list_of_estimation_cell_collections.sql">
+--
+-- Copyright 2017, 2025 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -311,15 +228,11 @@ CREATE INDEX idx_f_a_param_area_estimation_cell
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-<<<<<<< HEAD:nfiesta--3.33.0--3.40.0.sql
 --------------------------------------------------------------------------------;
 --	fn_api_get_list_of_estimation_cell_collections
 --------------------------------------------------------------------------------;
 
-	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections();
-
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections();
-
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections
@@ -354,790 +267,31 @@ CREATE INDEX idx_f_a_param_area_estimation_cell
 			FROM
 				nfiesta.t_stratum_in_estimation_cell 		AS s
 		)
-=======
--- Function: nfiesta.fn_2p_est_configuration(integer, regclass)
 
---DROP FUNCTION nfiesta.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean);
-
-CREATE OR REPLACE FUNCTION nfiesta.fn_2p_est_configuration(_estimation_cell integer, _estimation_period integer, _note varchar, _target_variable integer, _aux_conf integer, _force_synthetic boolean default False)
-RETURNS integer
-AS
-$function$
-DECLARE
-_total_estimate_conf		integer;
-_estimate_date_begin		date;
-_estimate_date_end		date;
-_stratas			integer[];
-_stratas_wp			integer[];
-_panels				integer[];
-_refyearsets			integer[];
-_panels_aux			integer[];
-_param_area			integer;
-_param_area_code		varchar;
-_target_label			varchar;
-_model				integer;
-_cell				varchar;
-_panel_refyearset_group		integer;
-BEGIN
-
--- test for existing g_betas
--- otherwise the configuration cannot be done (sometimes the g_betas cannot be computed)
--- so this prevents to configure non-computable estimates
-
-IF (SELECT count(*) FROM nfiesta.t_g_beta WHERE aux_conf = $5) = 0
-THEN
-	RAISE EXCEPTION 'fn_2p_est_configuration: G-betas for required aux_conf (%) are not available (cell=%, period=%). The computation of it was not run or is not able to compute (mostly the problem of matrix inversion).', _aux_conf, _estimation_cell, _estimation_period;
-END IF;
-
-SELECT estimate_date_begin, estimate_date_end
-FROM nfiesta.c_estimation_period
-WHERE id = _estimation_period
-INTO _estimate_date_begin, _estimate_date_end;
-
-IF _estimate_date_begin IS NULL OR _estimate_date_end IS NULL
-THEN
-	RAISE EXCEPTION 'fn_2p_est_configuration: At least one of the estimate period dates (%, %) is NULL!', _estimate_date_begin, _estimate_date_end;
-END IF;
-
-
--- create the label of estimate
-_target_label := (
-		SELECT		replace(
-					replace(
-						concat(coalesce(((t2.metadata->'en')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
-					'x,',''),
-			       	',x','') AS label
-		FROM		nfiesta.t_variable AS t1
-		LEFT JOIN 	nfiesta.c_target_variable AS t2 ON t1.target_variable = t2.id
-		LEFT JOIN	nfiesta.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
-		LEFT JOIN	nfiesta.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
-		LEFT JOIN	nfiesta.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
-		WHERE
-			t1.id = _target_variable
-		);
->>>>>>> 977cf71a3512d52a0bb25215f3e48f6579b75d9b:nfiesta--3.33.0--3.34.0.sql
-
-_param_area := (SELECT param_area FROM nfiesta.t_aux_conf WHERE id = $5);
-_model := (SELECT model FROM nfiesta.t_aux_conf WHERE id = $5);
-_param_area_code := (SELECT label FROM nfiesta.f_a_param_area WHERE gid = _param_area);
-_cell := (SELECT label FROM nfiesta.c_estimation_cell WHERE id = $1);
-
-	-- test on param_area_coverage
-		SELECT
-			array_agg(t1.id ORDER BY t1.id)
-		FROM
-			sdesign.t_stratum AS t1
-		INNER JOIN
-			nfiesta.f_a_param_area AS t2
-		ON
-			-- buffered stratum?
-			-- no, if only buffer of the stratum would intersect the cell, 
-			-- no consequences on estimate would be introduced, the buffer is in general used only for the edge effect compensation (the compensated area is within non-buffered stratum)
-			ST_Intersects(t1.geom, t2.geom) AND NOT ST_Touches(t1.geom, t2.geom)
-		WHERE
-			t2.gid = _param_area
-		INTO _stratas;
-
-		IF _stratas IS NULL
-		THEN
-			RAISE EXCEPTION 'The specified cell is not intersected by any stratum. Choose another estimation cell.';
-		END IF;
-
-	-- existing panels configured in panel2aux_conf
-		SELECT
-			array_agg(t1.panel ORDER BY t1.panel)
-		FROM
-			nfiesta.t_panel_refyearset_group AS t1
-		INNER JOIN
-			nfiesta.t_aux_conf AS t2
-		ON	t1.panel_refyearset_group = t2.panel_refyearset_group
-		WHERE
-			t2.id = _aux_conf
-		INTO _panels_aux;
-
-	-- check of panel2total_2ndph
-	-- and addition of panels from param_area - is the target variable available not only in cell?
-
-		WITH w_data AS MATERIALIZED (
-			SELECT
-				t1.id AS stratum, t2.id AS panel, t9.id AS reference_year_set, t2.plot_count AS total
-			FROM
-				sdesign.t_stratum AS t1
-			INNER JOIN
-				sdesign.t_panel AS t2
-			ON
-				t1.id = t2.stratum
-			INNER JOIN
-				sdesign.cm_refyearset2panel_mapping AS t8
-			ON
-				t2.id = t8.panel --AND
-				--t8.id = t9.reference_year_set
-			INNER JOIN
-				sdesign.t_reference_year_set AS t9
-			ON
-				t8.reference_year_set = t9.id
-			INNER JOIN
-				nfiesta.t_available_datasets AS t6
-			ON
-				t2.id = t6.panel AND
-				t9.id = t6.reference_year_set
-			INNER JOIN
-				nfiesta.t_variable AS t7
-			ON
-				t6.variable = t7.id
-			WHERE
-				array[t1.id] <@ _stratas AND
-				t7.id = _target_variable AND 
-				(t9.reference_date_begin >= _estimate_date_begin AND
-				t9.reference_date_end <= _estimate_date_end)
-			GROUP BY
-				t1.id, t2.id, t9.id
-		)
-		SELECT
-			array_agg(DISTINCT stratum ORDER BY stratum) AS stratas,
-			array_agg(panel ORDER BY panel) AS panels,
-			array_agg(reference_year_set ORDER BY panel) AS refyearsets
-		FROM
-			(SELECT
-				stratum, panel, reference_year_set,
-				total,
-				max(total) OVER(PARTITION BY stratum, panel, reference_year_set) AS max_total
-			FROM
-				w_data
-			) AS t1
-		WHERE
-			-- pick up the most dense panel with target variable
-			total = max_total
-		INTO _stratas_wp, _panels, _refyearsets;
-
-		IF _panels != _panels_aux OR _panels IS NULL
-		THEN
-			RAISE EXCEPTION 'fn_2p_est_configuration: Not all panels coming from g_beta have available target variable! aux_conf: %, panels: %, panels_aux: %',
-			_aux_conf, _panels, _panels_aux;
-		END IF;
-
-		_panel_refyearset_group := (SELECT nfiesta.fn_get_panel_refyearset_group(_panels, _refyearsets));
-
-		IF _panel_refyearset_group IS NULL
-		THEN
-			_panel_refyearset_group := (SELECT nfiesta.fn_save_panel_refyearset_group(_panels, _refyearsets));
-		END IF;
-
--- insert into table t_total_estimate_conf
-INSERT INTO nfiesta.t_total_estimate_conf (estimation_cell, estimation_period, total_estimate_conf, variable, phase_estimate_type, force_synthetic, aux_conf, panel_refyearset_group)
-VALUES
-	($1, $2, concat('GREG-map;T=',_target_label,';C=',_cell,';PA=',_param_area_code, ';m=',_model,_note), $4, 2, $6, $5, _panel_refyearset_group)
-ON CONFLICT (estimation_cell, estimation_period, variable, phase_estimate_type, coalesce(force_synthetic,false), coalesce(aux_conf,0), panel_refyearset_group)
-DO NOTHING
-RETURNING id
-INTO _total_estimate_conf;
-
-IF _total_estimate_conf IS NOT NULL
-THEN
-	-- insert into table t_estimate_conf
-	INSERT INTO nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
-	SELECT 1, _total_estimate_conf, NULL;
-
-	IF	(
-			SELECT
-				array_agg(t_variable.id ORDER BY t_variable.id)
-			FROM nfiesta.t_aux_total
-			INNER JOIN nfiesta.t_variable 		ON (t_aux_total.variable = t_variable.id)
-			INNER JOIN nfiesta.c_estimation_cell 	ON (t_aux_total.estimation_cell = c_estimation_cell.id)
-			INNER JOIN nfiesta.t_model_variables 	ON t_model_variables.variable = t_variable.id
-			INNER JOIN nfiesta.t_model 			ON t_model.id = t_model_variables.model
-			INNER JOIN nfiesta.t_aux_conf 		ON t_aux_conf.model = t_model_variables.model
-			WHERE 	c_estimation_cell.id = $1 AND
-				t_aux_conf.id = $5 AND
-				t_aux_total.is_latest
-
-		)
-		!= (
-			SELECT
-				array_agg(t_model_variables.variable order by variable)
-			FROM nfiesta.t_aux_conf
-			INNER JOIN nfiesta.t_model ON t_model.id = t_aux_conf.model
-			INNER JOIN nfiesta.t_model_variables ON t_model_variables.model = t_model.id
-			WHERE t_aux_conf.id = $5
-		)
-	THEN
-		RAISE EXCEPTION 'fn_2p_est_configuration: t_aux_total not found! (total_estimate_conf: %)', _total_estimate_conf;
-	END IF;
-ELSE
-	RAISE NOTICE 'fn_2p_est_configuration: Required configuration already exists!';
-END IF;
-
-RETURN _total_estimate_conf;
-
-END;
-$function$
-LANGUAGE plpgsql
-PARALLEL SAFE;
-
-COMMENT ON FUNCTION nfiesta.fn_2p_est_configuration(integer,integer,character varying,integer,integer,boolean) IS 
-'The function saves configuration of GREG-map total into t_total_estimate_conf and into t_estimate_conf.';
-
--- </function>
-
--- <function name="fn_api_save_gregmap_total_config" schema="extschema" src="functions/extschema/configuration/fn_api_save_gregmap_total_config.sql">
---
--- Copyright 2017, 2024 ÚHÚL
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
-
--- Function: nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN)
--- DROP FUNCTION nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN);
-
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_save_gregmap_total_config(_estimation_period INT, _estimation_cell INT, _variable INT,  
-	_panel_refyearset_group INT, _working_model INT, _sigma BOOLEAN, _param_area_type INT, _force_synthetic BOOLEAN)
-RETURNS INT
-AS
-$function$
-DECLARE 
-_panels INT[];
-_null_refyearsets INT[]; 
-_panel_group_aux INT[];
-_param_area INT[];
-_param_area_code VARCHAR(100);
-_aux_conf INT[];
-_estimation_cell_label VARCHAR(20);
-_target_label VARCHAR;
-_total_estimate_conf INT;
-
-BEGIN
--- testing input parameters if not NULL
-IF _estimation_period IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _estimation_period INT must not be NULL!';
-END IF;	
-	
-IF _estimation_cell IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _estimation_cell INT must not be NULL!';
-END IF;
-
-IF _variable IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _variable INT must not be NULL!';
-END IF;
-
-IF _panel_refyearset_group IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _panel_refyearset_group INT must not be NULL!';
-END IF;
-
-IF _working_model IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _working_model INT must not be NULL!';
-END IF;
-
-IF _sigma IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _sigma BOOLEAN must not be NULL!';
-END IF;
-
-IF _param_area_type IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _param_area_type INT must not be NULL!';
-END IF;
-
-IF _force_synthetic IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _force_synthetic BOOLEAN must not be NULL!';
-END IF;
-
--- find out panels of the input _panel_refyearset_group
-SELECT array_agg(panel) FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[_panel_refyearset_group]) INTO _panels; -- panels 1,2
-
-IF _panels IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No panels found for the chosen group of panels and '
-	'reference-year set combinations (function argument _panel_refyearset_group). The configuration process cannot proceed!';
-END IF;
-
--- this part is obsolete, we save also an identical group of panels and reference yearsets to t_aux_conf  
--- construct array of NULLs with the length corresponfing to _panels
-SELECT 
-	array_agg(NULL::int)::int[]
-FROM 
-	generate_series(1, array_length(_panels,1)) AS a(i)
-INTO _null_refyearsets;
-
--- determine the panel group having the same set of panel but no reference-year sets, this should be found in the matching records of t_aux_conf 
-SELECT array_agg(id) FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(_panels, _null_refyearsets) INTO _panel_group_aux; -- panel group 6
-
---IF _panel_group_aux IS NULL THEN
---	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No auxiliary group of panels matching the chosen group of panels and '
---	'reference-year set combinations (function argument _panel_refyearset_group) found! The configuration process cannot proceed!';
---END IF;
-
---IF array_length(_panel_group_aux,1) > 1 THEN
---	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: More than one auxiliary group of panels matching the chosen group of panels and '
---	'reference-year set combinations (function argument _panel_refyearset_group) found! The configuration process cannot proceed!';
---END IF;
-
-
--- determine parameterisation areas belonging to the input _param_area_type and containing the cell  
-SELECT 
-	array_agg(gid)
-FROM 
-	nfiesta.f_a_param_area AS t1
-INNER JOIN 
-	nfiesta.cm_cell2param_area_mapping AS t2
-	ON t1.gid = t2.param_area
-WHERE 
-	t1.param_area_type = _param_area_type AND 
-	t2.estimation_cell = _estimation_cell
-INTO _param_area;
-
-IF _param_area IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No parameteristion area matching the combination of estimation cell (_estimation_cell) '
-	'and paramatrisation area type (_param_area_type) found! The configuration process cannot proceed!';
-END IF;
-
-IF array_length(_param_area,1) > 1 THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: More than one parameteristion area matching the combination of estimation cell '
-	'(_estimation_cell) and paramatrisation area type (_param_area_type) found! The configuration process cannot proceed!';
-END IF;
-
-SELECT 
-	array_agg(id)
-FROM 
-	nfiesta.t_aux_conf AS t1
-WHERE 
-	sigma = _sigma AND	
-	model = _working_model AND 
-	-- either a group without refyearsets or with refyearsets is found in t_aux_total, the option witout is kept for unit test compatibility
-	(panel_refyearset_group = _panel_group_aux[1] OR panel_refyearset_group = _panel_refyearset_group)  AND param_area = _param_area[1]
-INTO _aux_conf;
-
-IF _aux_conf IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No matching auxiliary configuration found! The configuration process cannot proceed!';
-END IF;
-
-IF array_length(_aux_conf,1) > 1 THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: More than one matching auxiliary configuration found! The configuration process cannot proceed!';
-END IF;
-
--- RETURN nfiesta.fn_2p_est_configuration(_estimation_cell, _estimation_period, 'API-GUI configuration', _variable, _aux_conf[1], _force_synthetic);
-
-_param_area_code := (SELECT label FROM nfiesta.f_a_param_area WHERE gid = _param_area[1]);
-_estimation_cell_label := (SELECT label FROM nfiesta.c_estimation_cell WHERE id = _estimation_cell);
-
--- create the label of estimate
-_target_label := (
-		SELECT		replace(
-					replace(
-						concat(coalesce(((t2.metadata->'en')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
-					'x,',''),
-			       	',x','') AS label
-		FROM		nfiesta.t_variable AS t1
-		LEFT JOIN 	nfiesta.c_target_variable AS t2 ON t1.target_variable = t2.id
-		LEFT JOIN	nfiesta.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
-		LEFT JOIN	nfiesta.c_area_domain_category AS t4 ON t1.area_domain_category = t4.id
-		LEFT JOIN	nfiesta.c_auxiliary_variable_category AS t5 ON t1.auxiliary_variable_category = t5.id
-		WHERE
-			t1.id = _variable
-		);
-
--- insert into table t_total_estimate_conf
-INSERT INTO nfiesta.t_total_estimate_conf (
-	estimation_cell, 
-	estimation_period, 
-	total_estimate_conf, 
-	variable, 
-	phase_estimate_type, 
-	force_synthetic, 
-	aux_conf, 
-	panel_refyearset_group)
-VALUES (
-	_estimation_cell,  
-	_estimation_period, 
-	concat('GREG-map;T=',_target_label,';C=',_estimation_cell_label,';PA=',_param_area_code, ';m=', _working_model, 'API-GUI configuration'), 
-	_variable, 
-	2, 
-	_force_synthetic, 
-	_aux_conf[1], 
-	_panel_refyearset_group)
-ON CONFLICT (estimation_cell, estimation_period, variable, phase_estimate_type, coalesce(force_synthetic, false), coalesce(aux_conf, 0), panel_refyearset_group)
-DO NOTHING
-RETURNING id
-INTO _total_estimate_conf;
-
-IF _total_estimate_conf IS NOT NULL
-THEN
-	-- insert into table t_estimate_conf
-	INSERT INTO nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
-	SELECT 1, _total_estimate_conf, NULL;
-	
-	-- check for existance of auxiliary total in t_aux_total
-	IF	(
-			SELECT
-				array_agg(t_variable.id ORDER BY t_variable.id)
-			FROM nfiesta.t_aux_total
-			INNER JOIN nfiesta.t_variable ON (t_aux_total.variable = t_variable.id AND t_aux_total.is_latest)
-			INNER JOIN nfiesta.c_estimation_cell ON (t_aux_total.estimation_cell = c_estimation_cell.id AND c_estimation_cell.id = _estimation_cell)
-			INNER JOIN nfiesta.t_model_variables ON t_model_variables.variable = t_variable.id
-			INNER JOIN nfiesta.t_model ON t_model.id = t_model_variables.model
-			INNER JOIN nfiesta.t_aux_conf ON t_aux_conf.model = t_model_variables.model AND t_aux_conf.id = _aux_conf[1]
-		)
-		!= (
-			SELECT
-				array_agg(t_model_variables.variable ORDER BY variable)
-			FROM nfiesta.t_aux_conf
-			INNER JOIN nfiesta.t_model ON t_model.id = t_aux_conf.model AND t_aux_conf.id = _aux_conf[1]
-			INNER JOIN nfiesta.t_model_variables ON t_model_variables.model = t_model.id
-		)
-	THEN
-		RAISE EXCEPTION 'fn_api_save_gregmap_total_config:: The total of one or more auxiliary variables is not available! (_estimation_cell: %, model: %)',
-			_estimation_cell, _model;
-	END IF;
-ELSE
-	RAISE NOTICE 'fn_api_save_gregmap_total_config: This GREG-map configuration already exists (estimation_period: %, estimation_cell: %, variable: %, 
-	panel_refyearset_group: %, working_model: %, sigma: %, param_are_type: %, force_synthetic: %)!', 
-	_estimation_period, _estimation_cell, _variable, _panel_refyearset_group, _working_model, _sigma, _param_area_type, _force_synthetic;
-END IF;
-
-RETURN _total_estimate_conf;
-
-END;
-$function$
-LANGUAGE plpgsql
-PARALLEL SAFE;
-
-COMMENT ON FUNCTION  nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN) IS 
-'This API function saves the configuration of GREG-map total estimates.';
-
-/* tests
--------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_save_gregmap_total_config(_estimation_period INT, _estimation_cell INT, _variable INT,  
---	_panel_refyearset_group INT, _working_model INT, _sigma BOOLEAN, _param_area_type INT, _force_synthetic BOOLEAN)
--------------------------------------------------------------------------------------------------------------------------------------------------------
-------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
--- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(NULL,55,1,19,1,FALSE,3,FALSE);
-
--- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,NULL,1,19,1,FALSE,3,FALSE);
-
--- test NULL for _variable argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,NULL,19,1,FALSE,3,FALSE);
-
--- test NULL for _panel_refyearset_group argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,NULL,1,FALSE,3,FALSE);
-
--- test NULL for _working_model argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,NULL,FALSE,3,FALSE);
-
--- test NULL for _sigma argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,NULL,3,FALSE);
-
--- test NULL for _param_area_type argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,NULL,FALSE);
-
--- test NULL for _force_synthetic argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,NULL);
-
--- test for an invalid group of panel and reference-year set combinations - no panels  found
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,-1,1,FALSE,3,FALSE);
-
--- test for a group of panel and reference-year set combinations that has no equivaent in t_aux_conf (with no reference year sets attached)
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,33,1,FALSE,3,FALSE);
-
--- test for a parametrisation area not matching the estimation cell
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,2,FALSE);
-
--- test for missing aux configuration - no one has sigma TRUE
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,TRUE,3,FALSE);
-
------------------------------------------------- testing valid inputs ---------------------------------------------------------------------------------
--- save a configuration with force_synthetic = FALSE  
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,FALSE);
-
--- save a configuration with force_synthetic = TRUE  
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,TRUE);
-
-
--- helping code
--- aux_conf corresponding to group 19
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,56,60,61,67,68,69,70,75,76,77,83]); -- model 1, sigma FALSE, param area type 3
-
-_estimation_cell = 55,
-_panel_refyearset_group = 19
-_working_model = 1
-_sigma = FALSE
-_param_area_type = 3
-_param_area = 28
-_estimation_period = 1,
-_variable = 1
-aux_panel_refyearset_group = 6
-
-SELECT * FROM 
- (SELECT panel_refyearset_group, array_agg(panel ORDER BY panel) AS p, array_agg(reference_year_set) FROM nfiesta.t_panel_refyearset_group WHERE reference_year_set IS NOT NULL GROUP BY panel_refyearset_group) AS t1  
-LEFT JOIN 
- (SELECT panel_refyearset_group, array_agg(panel ORDER BY panel) AS p, array_agg(reference_year_set) FROM nfiesta.t_panel_refyearset_group WHERE reference_year_set IS NULL GROUP BY panel_refyearset_group) AS t2
-ON t1.p = t2.p
-
-*/
-
--- </function>
-
--- <function name="fn_api_get_wmodels_sigma_paramtypes" schema="extschema" src="functions/extschema/configuration/fn_api_get_wmodels_sigma_paramtypes.sql">
--- Copyright 2017, 2024 ÚHÚL
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
-
--- Function: nfiesta.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[])
--- DROP FUNCTION nfiesta.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[]);
-
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_wmodels_sigma_paramtypes(_panels INT[], _estimation_cells INT[])
-RETURNS TABLE(
-	working_model_id INT,
-	working_model_label VARCHAR(200),
-	working_model_label_en VARCHAR(200),
-	working_model_description TEXT,
-	working_model_description_en TEXT,
-	sigma BOOLEAN,
-	param_area_type_id INT,
-	param_area_type_label VARCHAR(200),
-	param_area_type_label_en VARCHAR(200),
-	param_area_type_description TEXT,
-	param_area_type_descriptipn_en TEXT,
-	no_of_cells_covered BIGINT,
-	all_cells_included BOOLEAN
-)
-AS
-$function$
-BEGIN
-
--- testing input parameters if not NULL
-IF _panels IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_wmodels_sigma_paramtypes: Function argument _panels INT[] must not be NULL!';
-END IF;
-
-IF _estimation_cells IS NULL THEN
-	RAISE EXCEPTION 'fn_api_get_wmodels_sigma_paramtypes: Function argument _estimation_cells INT[] must not be NULL!';
-END IF;
-
--- checking input arrays if they do not contain NULL
-IF (SELECT array_position(_panels, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_wmodels_sigma_paramtypes:  Function argument _panels INT[] must not be an array containing NULL!';
-END IF;
-
-IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_get_wmodels_sigma_paramtypes:  Function argument _estimation_cells INT[] must not be an array containing NULL!';
-END IF;
-
--- checking one cell collection within input parameter _estimation_cells 
-IF (SELECT count(DISTINCT estimation_cell_collection) FROM nfiesta.c_estimation_cell WHERE ARRAY[id] <@ _estimation_cells) IS DISTINCT FROM 1 THEN 
-	RAISE EXCEPTION 'fn_api_get_wmodels_sigma_paramtypes: Function argument _estimation_cells INT[] must contain cells corresponding to one and the only estimation cell collection!';
-END IF;
-
-RETURN QUERY EXECUTE ' 
-WITH w_eligible_panel_groups AS MATERIALIZED (
-	SELECT 
-		t1.panel_refyearset_group,
-		array_agg(t2.panel) AS panels_aux
-	FROM 
-		(SELECT DISTINCT panel_refyearset_group FROM nfiesta.t_aux_conf) AS t1
-	INNER JOIN
-		nfiesta.t_panel_refyearset_group AS t2
-	ON t1.panel_refyearset_group = t2.panel_refyearset_group  
-	GROUP BY t1.panel_refyearset_group
-	HAVING array_agg(t2.panel) <@ $1 AND $1 <@ array_agg(t2.panel)
-), w_eligible_models_sigma_paramtypes AS MATERIALIZED (
-	SELECT 
-		t1.model,
-		t1.sigma,
-		t4.param_area_type,
-		t4.gid AS param_area_id,
-		t4.label AS param_area_label,
-		t4.label_en AS param_area_label_en,
-		t3.estimation_cell, 
-		count(*) OVER (PARTITION BY t1.model, t1.sigma, t4.param_area_type) AS no_of_cells_covered,
-		count(*) OVER (PARTITION BY t1.model, t1.sigma, t4.param_area_type) = array_length($2,1) AS all_cells_covered
-	FROM 
-		nfiesta.t_aux_conf AS t1
-	INNER JOIN
-		w_eligible_panel_groups AS t2
-		ON t1.panel_refyearset_group = t2.panel_refyearset_group
-	INNER JOIN 
-		nfiesta.cm_cell2param_area_mapping AS t3
-	ON t1.param_area = t3.param_area AND ARRAY[t3.estimation_cell] <@  $2
-	INNER JOIN 
-		nfiesta.f_a_param_area AS t4
-		ON t1.param_area = t4.gid
-)
-SELECT DISTINCT
-		t1.model AS model_id,
-		t2.label AS model_label,
-		t2.label_en AS model_label_en,
-		t2.description AS model_description,
-		t2.description_en AS model_description_en,
-		t1.sigma,
-		t1.param_area_type AS param_area_type_id,
-		t3.label AS param_area_type_label,
-		t3.label_en AS param_area_type_label,
-		t3.description AS param_area_type_description,
-		t3.description_en AS param_area_type_description_en,
-		t1.no_of_cells_covered,
-		t1.all_cells_covered
-FROM 
-		w_eligible_models_sigma_paramtypes AS t1
-INNER JOIN
-		nfiesta.t_model AS t2
-		ON t1.model = t2.id
-INNER JOIN 
-		nfiesta.c_param_area_type AS t3
-		ON t1.param_area_type = t3.id;' USING _panels, _estimation_cells;
-
-END;
-$function$
-LANGUAGE plpgsql
-PARALLEL SAFE;
-
-COMMENT ON FUNCTION  nfiesta.fn_api_get_wmodels_sigma_paramtypes(INT[], INT[]) IS 
-'For the input arrays of panels and estimation cells the function returns '
-'a table with alternative combinations of working model, sigma and parameterisation '
-'area type, for which the regression estimates of total can be configured. Each ' 
-'record in the output table corresponds to a set of existing records in the table ' 
-'nfiesta.t_aux_conf.' ;
-
-/* tests
--------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_get_wmodels_sigma_paramtypes(_panels INT[], _estimation_cells INT[])
--------------------------------------------------------------------------------------------------------------------------------------------------------
-------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
--- test NULL for _panels argument
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(NULL, ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
-
--- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], NULL);
-
--- test for NULL as an element of _panels
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,NULL], ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[NULL], ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[NULL]::int[], ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83]);
-
--- test for NULL as an element of _estimation_cells
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL,55,56,60,61,67,68,69,70,75,76,77,83]);
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL]);
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[NULL]::int[]);
-
--- test if estimation cells belong to one estimation cell collection (adding 1 to the valid array _estimation_cells
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[1,55,56,60,61,67,68,69,70,75,76,77,83]);
-
------------------------------------------------- testing valid inputs ---------------------------------------------------------------------------------
-SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,56,60,61,67,68,69,70,75,76,77,83]);
-
-
--------------------------------------------------------- helping code ---------------------------------------------------------------------------------
-	SELECT 
-		t1.param_area,
-		t2.estimation_cell_collection,
-		array_agg(t1.estimation_cell) AS estimation_cells 
-	FROM 
-		nfiesta.cm_cell2param_area_mapping AS t1
-	INNER JOIN 
-		nfiesta.c_estimation_cell AS t2
-	ON t1.estimation_cell = t2.id
-	GROUP BY param_area, t2.estimation_cell_collection
-
-	
-	SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1,ARRAY[77,83], ARRAY[1,2,3]) -- 16
-	SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1,ARRAY[11,12,13,14,15,16], ARRAY[1,2,3]) -- 18
-	SELECT * FROM nfiesta.fn_api_get_1pgroups4regtotal(1,ARRAY[51,55,56,60,61,67,68,69,70,75,76,77,83], ARRAY[1,2,3]) -- 14, 16, 19
-	
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[16]) -- 1
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[18]) -- 7
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[14,16,19]) -- 1,2
-*/
-
--- </function>
-
--- <function name="fn_api_get_list_of_estimation_cell_collections" schema="extschema" src="functions/extschema/gui_api/fn_api_get_list_of_estimation_cell_collections.sql">
---
--- Copyright 2017, 2025 NLI
---
--- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
--- You may not use this work except in compliance with the Licence.
--- You may obtain a copy of the Licence at:
---
--- https://joinup.ec.europa.eu/software/page/eupl
---
--- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the Licence for the specific language governing permissions and limitations under the Licence.
---
-
---------------------------------------------------------------------------------;
---	fn_api_get_list_of_estimation_cell_collections
---------------------------------------------------------------------------------;
-
-<<<<<<< HEAD:nfiesta--3.33.0--3.40.0.sql
-	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
-
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
-
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8);
-=======
-	--DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections();
->>>>>>> 977cf71a3512d52a0bb25215f3e48f6579b75d9b:nfiesta--3.33.0--3.34.0.sql
-
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections()
-	RETURNS TABLE
-	(
-		id 							int4,
-		label_cs 					varchar(120),
-		label_en 					varchar(120),
-		description_cs 				text,
-		description_en 				text,
-		number_of_estimation_cells	int8,
-		use4estimates				bool,
-		default_in_olap				bool,
-		is_used_as_param_area_type 	bool
-	)
-	LANGUAGE sql
-	IMMUTABLE
-	SECURITY INVOKER
-	AS
-	$function$
-
-	/*
-		SELECT
-			a.id									AS id,
-			a.label									AS label_cs,
-			a.label_en								AS label_en,
-			a.description							AS description_cs,
-			a.description_en						AS description_en,
-			b.number_of_estimation_cells			AS number_of_estimation_cells,
-			a.use4estimates							AS use4estimates,
-			a.default_in_olap						AS default_in_olap,
-			EXISTS (SELECT * FROM nfiesta.f_a_param_area WHERE param_area_code IN (SELECT id::varchar(100) FROM nfiesta.c_estimation_cell WHERE estimation_cell_collection = a.id)) AS is_used_as_param_area_type
-		FROM
-			nfiesta.c_estimation_cell_collection	AS a
-		LEFT JOIN
+		-- Number of estimation cells in collection
+		-- and number of estimation cells in collection found in any stratum
+		,w_numbers_of_estimation_cells AS
 		(
 			SELECT
-				c.estimation_cell_collection		AS estimation_cell_collection_id,
-				count(c.id)							AS number_of_estimation_cells
+				a.estimation_cell_collection 				AS estimation_cell_collection_id,
+				CASE WHEN _get_num_of_ecells
+					THEN count(a.id)
+					ELSE null
+				END 										AS number_of_estimation_cells,
+				CASE WHEN _get_num_of_ecells_in_strata
+					THEN count(a.id)
+						FILTER(WHERE b.id IS NOT NULL)
+					ELSE null
+				END											AS number_of_estimation_cells_in_strata
 			FROM
-				nfiesta.c_estimation_cell			AS c
+				nfiesta.c_estimation_cell 					AS a
+			LEFT JOIN
+				w_estimation_cells_in_strata				AS b
+			ON
+				(a.id = b.id)
 			GROUP BY
-				c.estimation_cell_collection
-		) AS b
-		ON
-			(a.id = b.estimation_cell_collection_id)
-		ORDER BY
-			a.id;
-	*/
+				a.estimation_cell_collection
+		)
 
 		SELECT
 			a.id											AS id,
@@ -1146,6 +300,7 @@ SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,5
 			a.description									AS description_cs,
 			a.description_en								AS description_en,
 			b.number_of_estimation_cells					AS number_of_estimation_cells,
+			b.number_of_estimation_cells_in_strata			AS number_of_estimation_cells_in_strata,
 			a.use4estimates									AS use4estimates,
 			a.default_in_olap								AS default_in_olap,
 			coalesce(c.is_used_as_param_area_type, false)	AS is_used_as_param_area_type
@@ -1153,18 +308,11 @@ SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,5
 			nfiesta.c_estimation_cell_collection			AS a
 
 		LEFT JOIN
-		(
-			SELECT
-				estimation_cell_collection					AS estimation_cell_collection_id,
-				count(id)									AS number_of_estimation_cells
-			FROM
-				nfiesta.c_estimation_cell
-			GROUP BY
-				estimation_cell_collection
-		) AS b
+			w_numbers_of_estimation_cells					AS b
 		ON
 			(a.id = b.estimation_cell_collection_id)
 
+		-- If the estimation cell collection is used as a parameterization area type, then true, otherwise null.
 		LEFT JOIN LATERAL
 		(
 			SELECT true 									AS is_used_as_param_area_type
@@ -1185,20 +333,43 @@ SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,5
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections() IS
-	'The function returns id, label_cs, label_en, description_cs, description_en, number_of_estimation_cells, use4estimates, default_in_olap  '
-	'from nfiesta.c_estimation_cell_collection of all estimation cell collections. The last returned column is_used_as_param_area_type'
-	'is TRUE, when the estimation cell collection is used as parametrization area type (in table nfiesta.c_param_area_type), otherwise is returned FALSE.';
+	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool) IS
+	'The function returns list of estimation cell collections in database as table: '
+	'id (estimation cell collection identifier), '
+	'label_cs (estimation cell collection label in national language), '
+	'label_en (estimation cell collection label in english), '
+	'description_cs (estimation cell collection description in national language), '
+	'description_en (estimation cell collection description in english), '
+	'number_of_estimation_cells (number of estimation cells in estimation cells collection), '
+	'number_of_estimation_cells_in_strata (number of estimation cells in estimation cells collection inside any stratum), '
+	'use4estimates (determines  wheather estimation cell collection can be used for estimates calculation), '
+	'default_in_olap (determines  first estimation cell collection loaded when application for estimates calculation starts) '
+	'is_used_as_param_area_type (determines  wheather estimation cell collection was used as parametrization area type). '
+	'Input arguments: '
+	'_get_num_of_ecells (determines wheather number of estimation cells in estimation cell collection will be calculated) '
+	'_get_num_of_ecells_in_strata (determines wheather number of estimation cells in estimation cell collection inside any stratum will be calculated). ';
+
 
 	/*
 
-	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();
+	-- Seznam kolekcí bez uvedení počtu výpočetních buněk v kolekci:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();									-- 0.611s (11 rows)
+
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, false);						-- 0.653s (11 rows)
+
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci uvnitř strat:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);						-- 4.130s (11 rows)
 
 	*/
 
 -- </function>
-
--- <view name="v_conf_overview" schema="extschema" src="views/extschema/v_conf_overview.sql">
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- <function function_name="fn_api_get_default_estimation_cell_collections" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_default_estimation_cell_collections.sql">
 --
 -- Copyright 2017, 2025 NLI
 --
@@ -1213,122 +384,2166 @@ SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,5
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- drop view if exists nfiesta.v_conf_overview;
-create or replace view nfiesta.v_conf_overview as (
-with w_confs AS MATERIALIZED (
-	select
-		t_estimate_conf.id as estimate_conf,
-		t_total_estimate_conf.id as total_estimate_conf,
-		t_total_estimate_conf.panel_refyearset_group,
-		t_aux_conf.id as aux_conf,
-		t_aux_conf.panel_refyearset_group AS aux_conf_prg,
-		t_total_estimate_conf_denom.id as total_estimate_conf__denom,
-		t_aux_conf_denom.id as aux_conf__denom,
-		case 	when 
-				t_total_estimate_conf.id is not null and 
-				t_aux_conf.id is null and 
-				t_total_estimate_conf_denom.id is null and 
-				t_aux_conf_denom.id is null 
-			then '1p_total'
-			when 
-				t_total_estimate_conf.id is not null and 
-				t_aux_conf.id is null and 
-				t_total_estimate_conf_denom.id is not null and 
-				t_aux_conf_denom.id is null 
-			then '1p1p_ratio'
-			when 
-				t_total_estimate_conf.id is not null and 
-				t_aux_conf.id is not null and 
-				t_total_estimate_conf_denom.id is null and 
-				t_aux_conf_denom.id is null 
-			then '2p_total'
-			when 
-				t_total_estimate_conf.id is not null and 
-				t_aux_conf.id is not null and 
-				t_total_estimate_conf_denom.id is not null and 
-				t_aux_conf_denom.id is null 
-			then '2p1p_ratio'
-			when 
-				t_total_estimate_conf.id is not null and 
-				t_aux_conf.id is null and 
-				t_total_estimate_conf_denom.id is not null and 
-				t_aux_conf_denom.id is not null 
-			then '1p2p_ratio'
-			when 
-				t_total_estimate_conf.id is not null and 
-				t_aux_conf.id is not null and 
-				t_total_estimate_conf_denom.id is not null and 
-				t_aux_conf_denom.id is not null 
-			then '2p2p_ratio'
-			else 'unknown'
-		end as estimate_type_str,
-		coalesce(t_aux_conf.sigma, t_aux_conf_denom.sigma) as sigma,
-		coalesce(t_total_estimate_conf.force_synthetic, t_total_estimate_conf_denom.force_synthetic) as force_synthetic,
-------------------------additional info begin-----------------------------------
-		coalesce(t_aux_conf.param_area, t_aux_conf_denom.param_area) as param_area, 
-		coalesce(f_a_param_area.label, f_a_param_area_denom.label) as param_area_label,
-		coalesce(f_a_param_area.label_en, f_a_param_area_denom.label_en) as param_area_label_en,
-		coalesce(t_aux_conf.model, t_aux_conf_denom.model) as model, 
-		coalesce(t_model.description, t_model_denom.description) as model_description,
-		t_total_estimate_conf.estimation_cell, c_estimation_cell.label as estimation_cell_label, c_estimation_cell.estimation_cell_collection, --f_a_cell.geom,
-		t_variable.id as variable, t_variable.target_variable,
-		(((c_target_variable.metadata->'en')->'indicator')->>'label'::varchar) as target_variable_label,
-		t_variable.sub_population_category, c_sub_population_category.label as sub_population_category_label,
-		t_variable.area_domain_category, c_area_domain_category.label as area_domain_category_label,
-		c_estimation_period.estimate_date_begin, c_estimation_period.estimate_date_end
-------------------------additional info end-------------------------------------
-	from nfiesta.t_estimate_conf
-        inner join nfiesta.t_total_estimate_conf ON t_total_estimate_conf.id = t_estimate_conf.total_estimate_conf
-	inner join nfiesta.c_estimation_period ON c_estimation_period.id = t_total_estimate_conf.estimation_period
-	left join nfiesta.t_aux_conf ON t_aux_conf.id = t_total_estimate_conf.aux_conf
-        left join nfiesta.t_total_estimate_conf as t_total_estimate_conf_denom ON t_total_estimate_conf_denom.id = t_estimate_conf.denominator
-	left join nfiesta.t_aux_conf as t_aux_conf_denom ON t_aux_conf_denom.id = t_total_estimate_conf_denom.aux_conf
-------------------------additional info begin-----------------------------------
-	left join nfiesta.f_a_param_area on (t_aux_conf.param_area = f_a_param_area.gid)
-	left join nfiesta.t_model on (t_aux_conf.model = t_model.id)
-	left join nfiesta.f_a_param_area as f_a_param_area_denom on (t_aux_conf_denom.param_area = f_a_param_area_denom.gid)
-	left join nfiesta.t_model as t_model_denom on (t_aux_conf_denom.model = t_model_denom.id)
-	inner join nfiesta.c_estimation_cell on (t_total_estimate_conf.estimation_cell = c_estimation_cell.id)
-	inner join nfiesta.t_variable on (t_total_estimate_conf.variable = t_variable.id)
-	inner join nfiesta.c_target_variable on (t_variable.target_variable = c_target_variable.id)
-	left join nfiesta.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
-	left join nfiesta.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
-------------------------additional info end-------------------------------------
-	order by t_estimate_conf.id
-)
-, w_confs_2nd_panels AS MATERIALIZED (
-	select w_confs.*,
-		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as panels,
-		array_agg(t_panel_refyearset_group.reference_year_set order by t_panel_refyearset_group.panel) as ref_year_sets
-	from w_confs
-	inner join nfiesta.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs.panel_refyearset_group)
-	group by w_confs.estimate_conf, w_confs.total_estimate_conf, w_confs.panel_refyearset_group, 
-			w_confs.aux_conf, w_confs.aux_conf_prg, w_confs.total_estimate_conf__denom, w_confs.aux_conf__denom,
-			w_confs.estimate_type_str, w_confs.sigma, w_confs.force_synthetic,
-			w_confs.param_area, w_confs.param_area_label, w_confs.param_area_label_en,
-			w_confs.model, w_confs.model_description,
-			w_confs.estimation_cell, w_confs.estimation_cell_label, w_confs.estimation_cell_collection,
-			w_confs.variable, w_confs.target_variable, w_confs.target_variable_label,
-			w_confs.sub_population_category, w_confs.sub_population_category_label, w_confs.area_domain_category, w_confs.area_domain_category_label,
-			w_confs.estimate_date_begin, w_confs.estimate_date_end
-)
-	select w_confs_2nd_panels.*,
-		array_agg(t_panel_refyearset_group.panel order by t_panel_refyearset_group.panel) as aux_conf_panels
-	from w_confs_2nd_panels
-	left join nfiesta.t_panel_refyearset_group on (t_panel_refyearset_group.panel_refyearset_group = w_confs_2nd_panels.aux_conf_prg)
-	group by w_confs_2nd_panels.estimate_conf, w_confs_2nd_panels.total_estimate_conf, w_confs_2nd_panels.panel_refyearset_group, 
-			w_confs_2nd_panels.aux_conf, w_confs_2nd_panels.aux_conf_prg, w_confs_2nd_panels.total_estimate_conf__denom, w_confs_2nd_panels.aux_conf__denom,
-			w_confs_2nd_panels.estimate_type_str, w_confs_2nd_panels.sigma, w_confs_2nd_panels.force_synthetic,
-			w_confs_2nd_panels.param_area, w_confs_2nd_panels.param_area_label, w_confs_2nd_panels.param_area_label_en,
-			w_confs_2nd_panels.model, w_confs_2nd_panels.model_description,
-			w_confs_2nd_panels.estimation_cell, w_confs_2nd_panels.estimation_cell_label, w_confs_2nd_panels.estimation_cell_collection, w_confs_2nd_panels.variable, w_confs_2nd_panels.target_variable, w_confs_2nd_panels.target_variable_label,
-			w_confs_2nd_panels.sub_population_category, w_confs_2nd_panels.sub_population_category_label, w_confs_2nd_panels.area_domain_category, w_confs_2nd_panels.area_domain_category_label,
-			w_confs_2nd_panels.estimate_date_begin, w_confs_2nd_panels.estimate_date_end,
-			w_confs_2nd_panels.panels, w_confs_2nd_panels.ref_year_sets
+--------------------------------------------------------------------------------;
+--	fn_api_get_default_estimation_cell_collections
+--------------------------------------------------------------------------------;
 
-);
---select * from nfiesta.v_conf_overview;
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_default_estimation_cell_collections();
 
-GRANT SELECT ON TABLE nfiesta.v_conf_overview TO PUBLIC;
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_default_estimation_cell_collections()
+	RETURNS TABLE
+	(
+		id 										int4,
+		label_cs 								varchar(120),
+		label_en 								varchar(120),
+		description_cs 							text,
+		description_en 							text,
+		use4estimates							bool,
+		default_in_olap							bool
+	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
+	AS
+	$function$
 
--- </view>
+		-- Počet výpočetních buněk v kolekcích
+		WITH w_estimation_cell_counts 					AS
+		(
+			SELECT
+				a.estimation_cell_collection			AS estimation_cell_collection_id,
+				COUNT(a.id) 							AS estimation_cell_count
+			FROM
+				nfiesta.c_estimation_cell				AS a
+			GROUP BY
+				a.estimation_cell_collection
+		)
+
+		-- Nejmenší počet výpočetních buněk v kolekcích
+		,w_min_estimation_cell_count 					AS
+		(
+			SELECT
+				MIN(a.estimation_cell_count)			AS min_estimation_cell_count
+			FROM
+				w_estimation_cell_counts				AS a
+		)
+
+		-- Defaultní kolekce výpočetních buněk určené nejmenším počtem výpočetních buněk
+		,w_min_default_estimation_cell_collection AS
+		(
+			SELECT
+				a.estimation_cell_collection_id			AS estimation_cell_collection_id
+			FROM
+				w_estimation_cell_counts				AS a
+			INNER JOIN
+				w_min_estimation_cell_count				AS b
+			ON
+				(a.estimation_cell_count = b.min_estimation_cell_count)
+		)
+
+		-- Defaultní kolekce výpočetních buněk určené databází
+		,w_db_default_estimation_cell_collection 		AS
+		(
+			SELECT
+				a.id									AS estimation_cell_collection_id
+			FROM
+				nfiesta.c_estimation_cell_collection	AS a
+			WHERE
+				a.default_in_olap
+		)
+
+		SELECT
+			a.id 										AS id,
+			a.label										AS label_cs,
+			a.label_en									AS label_en,
+			a.description								AS description_cs,
+			a.description_en							AS description_en,
+			a.use4estimates								AS use4estimates,
+			a.default_in_olap							AS default_in_olap
+		FROM
+			nfiesta.c_estimation_cell_collection		AS a
+		WHERE
+		(
+			-- Pokud existují defaultní kolekce výpočetních buněk určené databází, pak se použijí
+			EXISTS (SELECT estimation_cell_collection_id FROM w_db_default_estimation_cell_collection) AND
+			(id IN (SELECT estimation_cell_collection_id FROM w_db_default_estimation_cell_collection))
+		)
+		OR
+		(
+			-- Pokud neexistují defaultní kolekce výpočetních buněk určené databází,
+			-- pak se použijí defaultní kolekce výpočetních buněk určené nejmenším počtem výpočetních buněk
+			NOT EXISTS (SELECT estimation_cell_collection_id FROM w_db_default_estimation_cell_collection) AND
+			(id IN (SELECT estimation_cell_collection_id FROM w_min_default_estimation_cell_collection))
+		);
+
+	$function$;
+
+	COMMENT ON FUNCTION nfiesta.fn_api_get_default_estimation_cell_collections() IS
+	'The function returns list of default estimation cell collections in database as table: '
+	'id (estimation cell collection identifier), '
+	'label_cs (estimation cell collection label in national language), '
+	'label_en (estimation cell collection label in english), '
+	'description_cs (estimation cell collection description in national language), '
+	'description_en (estimation cell collection description in english), '
+	'use4estimates (determines  wheather estimation cell collection can be used for estimates calculation), '
+	'default_in_olap (determines  first estimation cell collection loaded when application for estimates calculation starts). '
+	'As default estimations cell collections are returned estimation cells collection with value default_in_olap = true.  '
+	'If no such estimation collection exists, then estimatimation cell collection with minimal number of estimation cells is returned. ';
+
+	/*
+
+	-- Defaultní kolekce výpočetních buněk:
+
+	SELECT * FROM nfiesta.fn_api_get_default_estimation_cell_collections();									-- 0.006s (1 row)
+
+	*/
+-- </function>
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- <function function_name="fn_api_get_list_of_estimation_cells" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_list_of_estimation_cells.sql">
+--
+-- Copyright 2017, 2025 NLI
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+--------------------------------------------------------------------------------;
+--	fn_api_get_list_of_estimation_cells
+--------------------------------------------------------------------------------;
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cells(int4[], bool);
+
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_cells
+	(
+		_estimation_cell_collection_ids						int4[]		DEFAULT NULL::int4[],
+		_inside_strata										bool 		DEFAULT NULL
+	)
+	RETURNS TABLE
+	(
+		id													int4,
+		label_cs											varchar(20),
+		label_en											varchar(20),
+		description_cs										text,
+		description_en										text,
+		estimation_cell_collection_id						int4,
+		estimation_cell_collection_label_cs					varchar(120),
+		estimation_cell_collection_label_en					varchar(120),
+		estimation_cell_collection_description_cs			text,
+		estimation_cell_collection_description_en			text,
+		strata												int4[]
+	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
+	AS
+	$function$
+
+		WITH w_estimation_cell AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.id 										AS id,
+				----------------------------------------------------------------------------------------------------
+				a.label 									AS label_cs,
+				a.label_en 									AS label_en,
+				a.description 								AS description_cs,
+				a.description_en 							AS description_en,
+				----------------------------------------------------------------------------------------------------
+				a.estimation_cell_collection 				AS estimation_cell_collection_id,
+				b.label_cs									AS estimation_cell_collection_label_cs,
+				b.label_en									AS estimation_cell_collection_label_en,
+				b.description_cs							AS estimation_cell_collection_description_cs,
+				b.description_en							AS estimation_cell_collection_description_en,
+				-- b.number_of_estimation_cells				AS number_of_estimation_cells,
+				-- b.number_of_estimation_cells_in_strata	AS number_of_estimation_cells_in_strata,
+				-- b.use4estimates							AS use4estimates,
+				-- b.default_in_olap						AS default_in_olap,
+				-- b.is_used_as_param_area_type				AS is_used_as_param_area_type,
+				----------------------------------------------------------------------------------------------------
+				(
+					SELECT
+						array_agg(c.stratum ORDER BY c.stratum)
+					FROM
+						nfiesta.t_stratum_in_estimation_cell AS c
+					WHERE
+						(c.estimation_cell = a.id)
+				)											AS strata
+			FROM
+				nfiesta.c_estimation_cell 												AS a
+
+			INNER JOIN
+				nfiesta.fn_api_get_list_of_estimation_cell_collections(false, false)	AS b
+			ON
+				(a.estimation_cell_collection = b.id)
+
+			WHERE
+			(
+				-- Pokud je zadaný seznam kolekcí výpočetních buněk,
+				-- pak se vrátí výpočetní buňky ze zadaného seznamu
+				(_estimation_cell_collection_ids IS NOT NULL) AND
+				(a.estimation_cell_collection = ANY(_estimation_cell_collection_ids))
+			)
+			OR
+			(
+				-- Pokud není zadaný seznam kolekcí výpočetních buněk,
+				-- pak se vrátí výpočetní buňky z defaultních kolekcí výpočetních buněk
+				(_estimation_cell_collection_ids IS NULL) AND
+				(a.estimation_cell_collection IN (
+					SELECT b.id
+					FROM nfiesta.fn_api_get_default_estimation_cell_collections() AS b))
+			)
+		)
+		-- SELECT * FROM w_estimation_cell;
+
+		SELECT
+			----------------------------------------------------------------------------------------------------
+			a.id 										AS id,
+			----------------------------------------------------------------------------------------------------
+			a.label_cs 									AS label_cs,
+			a.label_en 									AS label_en,
+			a.description_cs							AS description_cs,
+			a.description_en 							AS description_en,
+			----------------------------------------------------------------------------------------------------
+			a.estimation_cell_collection_id 			AS estimation_cell_collection_id,
+			a.estimation_cell_collection_label_cs		AS estimation_cell_collection_label_cs,
+			a.estimation_cell_collection_label_en		AS estimation_cell_collection_label_en,
+			a.estimation_cell_collection_description_cs	AS estimation_cell_collection_description_cs,
+			a.estimation_cell_collection_description_en	AS estimation_cell_collection_description_en,
+			-- a.number_of_estimation_cells				AS number_of_estimation_cells,
+			-- a.number_of_estimation_cells_in_strata	AS number_of_estimation_cells_in_strata,
+			-- a.use4estimates							AS use4estimates,
+			-- a.default_in_olap						AS default_in_olap,
+			-- a.is_used_as_param_area_type				AS is_used_as_param_area_type,
+			----------------------------------------------------------------------------------------------------
+			a.strata									AS strata
+		FROM
+			w_estimation_cell							AS a
+		WHERE
+			(_inside_strata IS NULL)
+		OR
+			((NOT _inside_strata) AND ((a.strata IS NULL) OR (array_length(a.strata, 1) IS NULL)))
+		OR
+			((_inside_strata) AND NOT ((a.strata IS NULL) OR (array_length(a.strata, 1) IS NULL)));
+
+	$function$;
+
+	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_cells(int4[], bool) IS
+	'The function returns list of estimation cells from selected estimation cell collections as table: '
+	'id (estimation cell identifier), '
+	'label_cs (estimation cell label in national language), '
+	'label_en (estimation cell label in english), '
+	'description_cs (estimation cell description in national language), '
+	'description_en (estimation cell description in english), '
+	'estimation_cell_collection_id (estimation cell collection identifier), '
+	'estimation_cell_collection_label_cs (estimation cell collection label in national language), '
+	'estimation_cell_collection_label_en (estimation cell collection label in english), '
+	'estimation_cell_collection_description_cs (estimation cell collection description in national language), '
+	'estimation_cell_collection_description_en (estimation cell collection description in english), '
+	'strata (array of stratum identifiers covering estimation cell). '
+	'Input argumets: '
+	'_estimation_cell_collection_ids (is array of selected estimation cell collections identifiers, '
+	'if is null then estimation cells comming from default estimation cell collections will be returned.) '
+	'_inside_strata (null for all estimation cells, true for estimation cells covered by any stratum, false for estimation cells without strata). ';
+
+	/*
+
+	-- Všechny výpočetní buňky v defaultní kolekci:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells();								-- 0.490s (1 row)
+
+
+	-- Výpočetní buňky pokryté straty v defaultní kolekci:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(NULL, true);						-- 0.917s (1 row)
+
+
+	-- Výpočetní buňky bez strat v defaultní kolekci:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(NULL, false);						-- 0.855s (0 rows)
+
+
+	-- Všechny výpočetní buňky v kolekci výpočetních buněk NUTS1-1km:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(array[4]);						-- 0.010s (64 row)
+
+
+	-- Výpočetní buňky pokryté straty v kolekci výpočetních buněk NUTS1-1km:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(array[4], true);					-- 0.012s (62 rows)
+
+
+	-- Výpočetní buňky bez strat v kolekci výpočetních buněk NUTS1-1km:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(array[4], false);					-- 0.009s (2 rows)
+
+	*/
+-- </function>
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- <function function_name="fn_api_get_estimate_history" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_estimate_history.sql">
+--
+-- Copyright 2017, 2025 NLI
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+--------------------------------------------------------------------------------;
+--	fn_api_get_estimate_history
+--------------------------------------------------------------------------------;
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_estimate_history(int4[], bool, float8);
+
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_estimate_history
+	(
+		_estimate_conf_ids		int4[],
+		_is_latest				bool  		DEFAULT NULL,
+		_alpha					float8		DEFAULT 0.05
+	)
+	RETURNS TABLE
+	(
+		id 						int4,
+		estimate_conf_id		int4,
+		point_estimate			float8,
+		var_estimate			float8,
+		std_estimate			float8,
+		student_t_quantile		float8,
+		confidence_interval		float8,
+		lower_bound				float8,
+		upper_bound				float8,
+		calc_started			timestamptz,
+		calc_duration			interval,
+		extension_version		text,
+		sampling_units			json,
+		min_ssize				float8,
+		act_ssize				int8,
+		is_latest				bool,
+		calc_executor			name
+	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
+	AS
+	$function$
+		SELECT
+			a.id																				AS id,
+			a.estimate_conf																		AS estimate_conf_id,
+			a.point																				AS point_estimate,
+			a.var																				AS var_estimate,
+			sqrt(a.var)																			AS std_estimate,
+			nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)						AS student_t_quantile,
+			sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)			AS confidence_interval,
+			a.point-sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)	AS lower_bound,
+			a.point+sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)	AS upper_bound,
+			a.calc_started																		AS calc_started,
+			a.calc_duration																		AS calc_duration,
+			extension_version																	AS extension_version,
+			a.sampling_units																	AS sampling_units,
+			a.min_ssize																			AS min_ssize,
+			a.act_ssize																			AS act_ssize,
+			a.is_latest																			AS is_latest,
+			a.executor																			AS calc_executor
+		FROM
+			nfiesta.t_result																	AS a
+		WHERE
+			((_is_latest IS NULL) AND (a.estimate_conf = ANY(_estimate_conf_ids))) OR
+			((_is_latest IS NOT NULL) AND (_is_latest = a.is_latest) AND (a.estimate_conf = ANY(_estimate_conf_ids)))
+		ORDER BY
+			a.estimate_conf ASC,
+			a.calc_started DESC;
+	$function$;
+
+	COMMENT ON FUNCTION nfiesta.fn_api_get_estimate_history(int4[], bool, float8)
+	IS 'Function returns history of estimates defined by _estimate_conf_ids.';
+
+/*
+
+	-- 	Aktuální záznam odhadu 451:
+
+		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451]::int4[], true);
+
+	-- 	Historické záznamy odhadu 451:
+
+		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451]::int4[], false);
+
+	-- 	Všechny záznamy odhadu 451:
+
+		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451]::int4[]);
+
+
+	-- 	Aktuální záznamy odhadů 451 a 453:
+
+		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451,453]::int4[], true);
+
+	-- 	Historické záznamy odhadů 451 a 453:
+
+		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451,453]::int4[], false);
+
+	-- 	Všechny záznamy odhadů 451 a 453:
+
+		SELECT * FROM nfiesta.fn_api_get_estimate_history(array[451,453]::int4[]);
+
+
+	-- 	Žádný záznam:
+
+		SELECT * FROM nfiesta.fn_api_get_estimate_history(null);
+
+*/
+-- </function>
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- <function function_name="fn_api_get_olap_estimate" function_schema="extschema" src="functions/extschema/gui_api/fn_api_get_olap_estimate.sql">
+--
+-- Copyright 2017, 2025 NLI
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+--------------------------------------------------------------------------------;
+--	fn_api_get_olap_estimate
+--------------------------------------------------------------------------------;
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8);
+
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_olap_estimate
+	(
+		_numerator_target_variable_id 						int4,
+		_denominator_target_variable_id 					int4 		DEFAULT NULL::int4,			-- default 'estimate of total'
+		_numerator_area_domain_id 							int4		DEFAULT NULL::int4,			-- default 'altogether' area domain
+		_denominator_area_domain_id 						int4 		DEFAULT NULL::int4,			-- default 'altogether' area domain
+		_numerator_sub_population_id 						int4 		DEFAULT NULL::int4,			-- default 'altogether' subpopulation
+		_denominator_sub_population_id 						int4 		DEFAULT NULL::int4,			-- default 'altogether' subpopulation
+		_numerator_phase_estimate_type_id					int4[] 		DEFAULT NULL::int4[],		-- default 'single-phase estimate'
+		_denominator_phase_estimate_type_id					int4[] 		DEFAULT NULL::int4[],		-- default 'single-phase estimate'
+		_estimation_period_ids 								int4[]		DEFAULT NULL::int4[],		-- default value is specified in the database table column 'default_in_olap'
+		_estimation_cell_collection_ids						int4[]		DEFAULT NULL::int4[],		-- the default collection is the one with the minimum number of estimation cells
+		_sub_population_subset 								bool	 	DEFAULT TRUE::bool,			-- default true
+		_estimation_cells_in_strata							bool		DEFAULT TRUE::bool,			-- default true - estimation cells only inside any stratum
+		_is_latest											bool	 	DEFAULT TRUE::bool,	 		-- default the latest estimate
+		_attr_additivity_limit								float8		DEFAULT 1E-08::float8,		-- NULL switch off attribute additivy check
+		_geo_additivity_limit								float8		DEFAULT 1E-08::float8,		-- NULL switch off geographical additivy check
+		_alpha												float8		DEFAULT 0.05				-- significance level
+	)
+	RETURNS TABLE
+	(
+		----------------------------------------------------------------------------------------------------
+		id													int8,
+		----------------------------------------------------------------------------------------------------
+		estimation_period_id								int4,
+		estimation_cell_id									int4,
+		numerator_variable_id								int4,
+		denominator_variable_id								int4,
+		numerator_phase_estimate_type_id					int4,
+		denominator_phase_estimate_type_id					int4,
+		----------------------------------------------------------------------------------------------------
+		estimation_period_label_cs							varchar(200),
+		estimation_period_label_en							varchar(200),
+		estimation_period_description_cs					text,
+		estimation_period_description_en					text,
+		estimate_date_begin									date,
+		estimate_date_end									date,
+		----------------------------------------------------------------------------------------------------
+		estimation_cell_label_cs							varchar(20),
+		estimation_cell_label_en							varchar(20),
+		estimation_cell_description_cs						text,
+		estimation_cell_description_en						text,
+		estimation_cell_collection_id						int4,
+		estimation_cell_collection_label_cs					varchar(120),
+		estimation_cell_collection_label_en					varchar(120),
+		estimation_cell_collection_description_cs			text,
+		estimation_cell_collection_description_en			text,
+		strata												int4[],
+		----------------------------------------------------------------------------------------------------
+		attribute_category_label_cs							varchar,
+		attribute_category_label_en							varchar,
+		attribute_category_description_cs					text,
+		attribute_category_description_en					text,
+		----------------------------------------------------------------------------------------------------
+		numerator_phase_estimate_type_label_cs				varchar(120),
+		numerator_phase_estimate_type_label_en				varchar(120),
+		numerator_phase_estimate_type_description_cs		text,
+		numerator_phase_estimate_type_description_en		text,
+		----------------------------------------------------------------------------------------------------
+		denominator_phase_estimate_type_label_cs			varchar(120),
+		denominator_phase_estimate_type_label_en			varchar(120),
+		denominator_phase_estimate_type_description_cs		text,
+		denominator_phase_estimate_type_description_en		text,
+		----------------------------------------------------------------------------------------------------
+		numerator_total_estimate_conf_id					int4,
+		numerator_total_estimate_conf_name					varchar(250),
+		numerator_force_synthetic							bool,
+		numerator_panel_refyearset_group_id					int4,
+		numerator_panel_refyearset_group_label_cs			varchar(200),
+		numerator_panel_refyearset_group_label_en			varchar(200),
+		numerator_panel_refyearset_group_description_cs		text,
+		numerator_panel_refyearset_group_description_en		text,
+		numerator_aux_conf_id								int4,
+		numerator_sigma										bool,
+		numerator_model_id									int4,
+		numerator_model_label_cs							varchar(200),
+		numerator_model_label_en							varchar(200),
+		numerator_model_description_cs						text,
+		numerator_model_description_en						text,
+		numerator_param_area_id								int4,
+		numerator_param_area_label_cs						varchar(200),
+		numerator_param_area_label_en						varchar(200),
+		numerator_param_area_description_cs					text,
+		numerator_param_area_description_en					text,
+		numerator_param_area_type_id						int4,
+		numerator_param_area_type_label_cs					varchar(200),
+		numerator_param_area_type_label_en					varchar(200),
+		numerator_param_area_type_description_cs			text,
+		numerator_param_area_type_description_en			text,
+		numerator_estimate_conf_id							int4,
+		numerator_estimate_type_id							int4,
+		numerator_estimate_conf_executor					name,
+		----------------------------------------------------------------------------------------------------
+		denominator_total_estimate_conf_id					int4,
+		denominator_total_estimate_conf_name				varchar(250),
+		denominator_force_synthetic							bool,
+		denominator_panel_refyearset_group_id				int4,
+		denominator_panel_refyearset_group_label_cs			varchar(200),
+		denominator_panel_refyearset_group_label_en			varchar(200),
+		denominator_panel_refyearset_group_description_cs	text,
+		denominator_panel_refyearset_group_description_en	text,
+		denominator_aux_conf_id								int4,
+		denominator_sigma									bool,
+		denominator_model_id								int4,
+		denominator_model_label_cs							varchar(200),
+		denominator_model_label_en							varchar(200),
+		denominator_model_description_cs					text,
+		denominator_model_description_en					text,
+		denominator_param_area_id							int4,
+		denominator_param_area_label_cs						varchar(200),
+		denominator_param_area_label_en						varchar(200),
+		denominator_param_area_description_cs				text,
+		denominator_param_area_description_en				text,
+		denominator_param_area_type_id						int4,
+		denominator_param_area_type_label_cs				varchar(200),
+		denominator_param_area_type_label_en				varchar(200),
+		denominator_param_area_type_description_cs			text,
+		denominator_param_area_type_description_en			text,
+		denominator_estimate_conf_id						int4,
+		denominator_estimate_type_id						int4,
+		denominator_estimate_conf_executor					name,
+		----------------------------------------------------------------------------------------------------
+		estimate_conf_id									int4,
+		estimate_type_id									int4,
+		estimate_conf_executor								name,
+		----------------------------------------------------------------------------------------------------
+		result_id											int4,
+		point_estimate										float8,
+		var_estimate										float8,
+		std_estimate										float8,
+		student_t_quantile									float8,
+		confidence_interval									float8,
+		lower_bound											float8,
+		upper_bound											float8,
+		calc_started										timestamptz,
+		calc_duration										interval(6),
+		extension_version									text,
+		sampling_units										json,
+		min_ssize											float8,
+		act_ssize											int8,
+		is_latest											bool,
+		calc_executor										name,
+		----------------------------------------------------------------------------------------------------
+		number_of_historical								int8,
+		----------------------------------------------------------------------------------------------------
+		estimate_conf_status_id								int4,
+		estimate_conf_status_label_cs						varchar(50),
+		estimate_conf_status_label_en						varchar(50),
+		estimate_conf_status_description_cs					text,
+		estimate_conf_status_description_en					text,
+		is_configured										bool,
+		is_calculated										bool,
+		----------------------------------------------------------------------------------------------------
+		additivity_id										int4,
+		additivity_label_cs									varchar(50),
+		additivity_label_en									varchar(50),
+		additivity_description_cs							text,
+		additivity_description_en							text,
+		is_attr_additive									bool,
+		is_geo_additive										bool,
+		is_additive											bool,
+		attr_diffs_downwards								float8[],
+		attr_diffs_upwards									float8[],
+		geo_diffs_downwards									float8[],
+		geo_diffs_upwards									float8[]
+		----------------------------------------------------------------------------------------------------
+	)
+	LANGUAGE sql
+	IMMUTABLE
+	SECURITY INVOKER
+	AS
+	$function$
+
+		-- Dimenze výpočetní období
+		WITH w_estimation_period AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.id  									AS estimation_period_id,
+				----------------------------------------------------------------------------------------------------
+				a.label_cs								AS estimation_period_label_cs,
+				a.label_en								AS estimation_period_label_en,
+				a.description_cs						AS estimation_period_description_cs,
+				a.description_en						AS estimation_period_description_en,
+				a.estimate_date_begin					AS estimate_date_begin,
+				a.estimate_date_end						AS estimate_date_end
+				-- a.default_in_olap					AS default_in_olap
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.fn_api_get_list_of_estimation_periods() 				AS a
+			WHERE
+				-- Pokud není určeno jinak (NULL), načítají se výpočetní období označené v tabulce jako defaultní
+				((_estimation_period_ids IS NULL) AND (a.default_in_olap))
+			OR
+				(a.id = ANY(_estimation_period_ids))
+		)
+		-- SELECT * FROM w_estimation_period;
+
+		-- Dimenze výpočetní buňka
+		,w_estimation_cell AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.id 											AS estimation_cell_id,
+				----------------------------------------------------------------------------------------------------
+				a.label_cs 										AS estimation_cell_label_cs,
+				a.label_en 										AS estimation_cell_label_en,
+				a.description_cs 								AS estimation_cell_description_cs,
+				a.description_en 								AS estimation_cell_description_en,
+				----------------------------------------------------------------------------------------------------
+				a.estimation_cell_collection_id 				AS estimation_cell_collection_id,
+				a.estimation_cell_collection_label_cs			AS estimation_cell_collection_label_cs,
+				a.estimation_cell_collection_label_en			AS estimation_cell_collection_label_en,
+				a.estimation_cell_collection_description_cs		AS estimation_cell_collection_description_cs,
+				a.estimation_cell_collection_description_en		AS estimation_cell_collection_description_en,
+				a.strata										AS strata
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.fn_api_get_list_of_estimation_cells(_estimation_cell_collection_ids, _estimation_cells_in_strata) AS a
+		)
+		-- SELECT * FROM w_estimation_cell;
+
+		-- Dimenze atributová kategorie
+		,w_attribute_category AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.nominator_variable 	AS numerator_variable_id,
+				a.denominator_variable 	AS denominator_variable_id,
+				----------------------------------------------------------------------------------------------------
+				a.label 				AS attribute_category_label_cs,
+				a.label_en 				AS attribute_category_label_en,
+				a.description			AS attribute_category_description_cs,
+				a.description_en		AS attribute_category_description_en
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.fn_get_attribute_categories4target_variable(
+					_numerator_target_variable_id, _numerator_area_domain_id, _numerator_sub_population_id,
+					_denominator_target_variable_id, _denominator_area_domain_id, _denominator_sub_population_id,
+					_sub_population_subset) AS a
+		)
+		-- SELECT * FROM w_attribute_category;
+
+		-- Dimenze typ odhadu fáze - čitatele
+		,w_numerator_phase_estimate_type AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.id					AS numerator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.label_cs				AS numerator_phase_estimate_type_label_cs,
+				a.label_en				AS numerator_phase_estimate_type_label_en,
+				a.description_cs		AS numerator_phase_estimate_type_description_cs,
+				a.description_en		AS numerator_phase_estimate_type_description_en
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.fn_api_get_list_of_phase_estimate_types() AS a
+			WHERE
+				-- Pokud není určeno jinak (NULL), je vybrán jednofázový odhad
+				((_numerator_phase_estimate_type_id IS NULL) AND (a.id = ANY(array[1])))
+			OR
+				(a.id = ANY(_numerator_phase_estimate_type_id))
+		)
+		-- SELECT * FROM w_numerator_phase_estimate_type;
+
+		-- Dimenze typ odhadu fáze - jmenovatele
+		,w_denominator_phase_estimate_type AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.id					AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.label_cs				AS denominator_phase_estimate_type_label_cs,
+				a.label_en				AS denominator_phase_estimate_type_label_en,
+				a.description_cs		AS denominator_phase_estimate_type_description_cs,
+				a.description_en		AS denominator_phase_estimate_type_description_en
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.fn_api_get_list_of_phase_estimate_types() AS a
+			WHERE
+				-- Pokud není určeno jinak (NULL), je vybrán jednofázový odhad
+				(((_denominator_phase_estimate_type_id IS NULL) AND (a.id = ANY(array[1])))
+				OR
+				(a.id = ANY(_denominator_phase_estimate_type_id)))
+			AND
+				(_denominator_target_variable_id IS NOT NULL) --> estimate is ratio
+
+			UNION ALL
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				NULL::int			AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				NULL::varchar		AS denominator_phase_estimate_type_label_cs,
+				NULL::varchar		AS denominator_phase_estimate_type_label_en,
+				NULL::text			AS denominator_phase_estimate_type_description_cs,
+				NULL::text			AS denominator_phase_estimate_type_description_en
+				----------------------------------------------------------------------------------------------------
+			WHERE
+				(_denominator_target_variable_id IS NULL) --> estimate is total
+		)
+		-- SELECT * FROM w_denominator_phase_estimate_type;
+
+		-- Dimenze
+		,w_dimension AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.estimation_period_id								AS estimation_period_id,
+				b.estimation_cell_id								AS estimation_cell_id,
+				c.numerator_variable_id								AS numerator_variable_id,
+				c.denominator_variable_id							AS denominator_variable_id,
+				d.numerator_phase_estimate_type_id					AS numerator_phase_estimate_type_id,
+				e.denominator_phase_estimate_type_id				AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.estimation_period_label_cs						AS estimation_period_label_cs,
+				a.estimation_period_label_en						AS estimation_period_label_en,
+				a.estimation_period_description_cs					AS estimation_period_description_cs,
+				a.estimation_period_description_en					AS estimation_period_description_en,
+				a.estimate_date_begin								AS estimate_date_begin,
+				a.estimate_date_end									AS estimate_date_end,
+				----------------------------------------------------------------------------------------------------
+				b.estimation_cell_label_cs							AS estimation_cell_label_cs,
+				b.estimation_cell_label_en							AS estimation_cell_label_en,
+				b.estimation_cell_description_cs					AS estimation_cell_description_cs,
+				b.estimation_cell_description_en					AS estimation_cell_description_en,
+				b.estimation_cell_collection_id						AS estimation_cell_collection_id,
+				b.estimation_cell_collection_label_cs				AS estimation_cell_collection_label_cs,
+				b.estimation_cell_collection_label_en				AS estimation_cell_collection_label_en,
+				b.estimation_cell_collection_description_cs			AS estimation_cell_collection_description_cs,
+				b.estimation_cell_collection_description_en			AS estimation_cell_collection_description_en,
+				b.strata											AS strata,
+				----------------------------------------------------------------------------------------------------
+				c.attribute_category_label_cs						AS attribute_category_label_cs,
+				c.attribute_category_label_en						AS attribute_category_label_en,
+				c.attribute_category_description_cs					AS attribute_category_description_cs,
+				c.attribute_category_description_en					AS attribute_category_description_en,
+				----------------------------------------------------------------------------------------------------
+				d.numerator_phase_estimate_type_label_cs			AS numerator_phase_estimate_type_label_cs,
+				d.numerator_phase_estimate_type_label_en			AS numerator_phase_estimate_type_label_en,
+				d.numerator_phase_estimate_type_description_cs		AS numerator_phase_estimate_type_description_cs,
+				d.numerator_phase_estimate_type_description_en		AS numerator_phase_estimate_type_description_en,
+				----------------------------------------------------------------------------------------------------
+				e.denominator_phase_estimate_type_label_cs			AS denominator_phase_estimate_type_label_cs,
+				e.denominator_phase_estimate_type_label_en			AS denominator_phase_estimate_type_label_en,
+				e.denominator_phase_estimate_type_description_cs	AS denominator_phase_estimate_type_description_cs,
+				e.denominator_phase_estimate_type_description_en	AS denominator_phase_estimate_type_description_en
+				----------------------------------------------------------------------------------------------------
+			FROM
+				w_estimation_period 								AS a,
+				w_estimation_cell									AS b,
+				w_attribute_category								AS c,
+				w_numerator_phase_estimate_type						AS d,
+				w_denominator_phase_estimate_type					AS e
+		)
+		-- SELECT * FROM w_dimension;
+
+		-- Stav odhadu
+		,c_estimate_conf_status AS
+		(
+			SELECT
+				100													::int4			AS id,
+				'není provedena konfigurace odhadu'					::varchar(50)	AS label_cs,
+				'missing estimate configuration'					::varchar(50)	AS label_en,
+				'není provedena konfigurace odhadu'					::text			AS description_cs,
+				'missing estimate configuration'					::text			AS description_en,
+				false												::bool			AS is_configured,
+				false												::bool			AS is_calculated
+			UNION ALL SELECT
+				200													::int4			AS id,
+				'není vypočten odhad'								::varchar(50)	AS label_cs,
+				'missing estimate calculation'						::varchar(50)	AS label_en,
+				'není vypočten odhad'								::text			AS description_cs,
+				'missing estimate calculation'						::text			AS description_en,
+				true												::bool			AS is_configured,
+				false												::bool			AS is_calculated
+			UNION ALL SELECT
+				300													::int4			AS id,
+				'odhad byl vypočten'								::varchar(50)	AS label_cs,
+				'estimate was calculated'							::varchar(50)	AS label_en,
+				'odhad byl vypočten'								::text			AS description_cs,
+				'estimate was calculated'							::text			AS description_en,
+				true												::bool			AS is_configured,
+				true												::bool			AS is_calculated
+		)
+		-- SELECT * FROM c_estimate_conf_status;
+
+		-- Stav aditivity odhadu
+		,c_estimate_additivity_status AS
+		(
+			SELECT
+				100													::int4			AS id,
+				'odhad je aditivní'									::varchar(50)	AS label_cs,
+				'estimate is additive'								::varchar(50)	AS label_en,
+				'odhad je aditivní'									::text			AS description_cs,
+				'estimate is additive'								::text			AS description_en,
+				true												::bool			AS is_attr_additive,
+				true												::bool			AS is_geo_additive,
+				true												::bool			AS is_additive
+			UNION ALL SELECT
+				200													::int4			AS id,
+				'porušena atributová aditivita'						::varchar(50)	AS label_cs,
+				'attribute additivity violated'						::varchar(50)	AS label_en,
+				'porušena atributová aditivita'						::text			AS description_cs,
+				'attribute additivity violated'						::text			AS description_en,
+				false												::bool			AS is_attr_additive,
+				true												::bool			AS is_geo_additive,
+				false												::bool			AS is_additive
+			UNION ALL SELECT
+				300													::int4			AS id,
+				'porušena geografická aditivita'					::varchar(50)	AS label_cs,
+				'geographical additivity violated'					::varchar(50)	AS label_en,
+				'porušena geografická aditivita'					::text			AS description_cs,
+				'geographical additivity violated'					::text			AS description_en,
+				true												::bool			AS is_attr_additive,
+				false												::bool			AS is_geo_additive,
+				false												::bool			AS is_additive
+			UNION ALL SELECT
+				400													::int4			AS id,
+				'porušena atributová a geografická aditivita'		::varchar(50)	AS label_cs,
+				'attribute and geographical additivity violated'	::varchar(50)	AS label_en,
+				'porušena atributová a geografická aditivita'		::text			AS description_cs,
+				'attribute and geographical additivity violated'	::text			AS description_en,
+				false												::bool			AS is_attr_additive,
+				false												::bool			AS is_geo_additive,
+				false												::bool			AS is_additive
+		)
+		-- SELECT * FROM c_estimate_additivity_status;
+
+		-- Konfigurace pomocné proměnné
+		,w_aux_conf AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.id							AS aux_conf_id,
+				-- a.description				AS aux_conf_description,
+				a.sigma							AS sigma,
+				-- a.panel_refyearset_group 	AS aux_conf_panel_refyearset_group_id,
+				----------------------------------------------------------------------------------------------------
+				a.model							AS model_id,
+				b.label 						AS model_label_cs,
+				b.label_en 						AS model_label_en,
+				b.description 					AS model_description_cs,
+				b.description_en 				AS model_description_en,
+				----------------------------------------------------------------------------------------------------
+				a.param_area					AS param_area_id,
+				c.param_area_id 				AS cell_id,  								-- gid from f_a_cell
+				c.param_area_code				AS estimation_cell_id,						-- id from c_estimation_cell
+				c.label							AS param_area_label_cs,
+				c.label_en 						AS param_area_label_en,
+				c.description 					AS param_area_description_cs,
+				c.description_en 				AS param_area_description_en,
+				-- c.geom						AS param_area_geometry,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_type 				AS param_area_type_id,
+				d.label							AS param_area_type_label_cs,
+				d.label_en 						AS param_area_type_label_en,
+				d.description 					AS param_area_type_description_cs,
+				d.description_en 				AS param_area_type_description_en
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.t_aux_conf 			AS a
+
+			LEFT JOIN
+				nfiesta.t_model 			AS b
+			ON
+				(a.model =  b.id)
+
+			LEFT JOIN
+				nfiesta.f_a_param_area		AS c
+			ON
+				(a.param_area = c.gid)
+
+			LEFT JOIN
+				nfiesta.c_param_area_type	AS d
+			ON
+				(c.param_area_type = d.id)
+		)
+		-- SELECT * FROM w_aux_conf
+
+		-- Konfigurace úhrnu čitatele
+		,w_numerator_total_estimate_conf AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.estimation_period 					AS numerator_estimation_period_id,
+				a.estimation_cell 						AS numerator_estimation_cell_id,
+				a.variable 								AS numerator_variable_id,
+				a.phase_estimate_type   				AS numerator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.id									AS numerator_total_estimate_conf_id,
+				a.total_estimate_conf					AS numerator_total_estimate_conf_name,
+				a.force_synthetic						AS numerator_force_synthetic,
+				-- a.panel_refyearset_groups_by_strata 	AS numerator_panel_refyearset_groups_by_strata,
+				----------------------------------------------------------------------------------------------------
+				a.panel_refyearset_group 				AS numerator_panel_refyearset_group_id,
+				b.label									AS numerator_panel_refyearset_group_label_cs,
+				b.label_en								AS numerator_panel_refyearset_group_label_en,
+				b.description 							AS numerator_panel_refyearset_group_description_cs,
+				b.description_en 						AS numerator_panel_refyearset_group_description_en,
+				----------------------------------------------------------------------------------------------------
+				a.aux_conf								AS numerator_aux_conf_id,
+				-- c.aux_conf_description				AS numerator_aux_conf_description,
+				c.sigma									AS numerator_sigma,
+				-- c.aux_conf_panel_refyearset_group_id	AS numerator_aux_conf_panel_refyearset_group_id,
+				----------------------------------------------------------------------------------------------------
+				c.model_id								AS numerator_model_id,
+				c.model_label_cs					    AS numerator_model_label_cs,
+				c.model_label_en						AS numerator_model_label_en,
+				c.model_description_cs 					AS numerator_model_description_cs,
+				c.model_description_en 					AS numerator_model_description_en,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_id							AS numerator_param_area_id,
+				-- c.param_cell_id 						AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- c.param_estimation_cell_id			AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				c.param_area_label_cs					AS numerator_param_area_label_cs,
+				c.param_area_label_en 					AS numerator_param_area_label_en,
+				c.param_area_description_cs 			AS numerator_param_area_description_cs,
+				c.param_area_description_en 			AS numerator_param_area_description_en,
+				-- c.param_area_geometry				AS numerator_param_area_geometry,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_type_id 					AS numerator_param_area_type_id,
+				c.param_area_type_label_cs 				AS numerator_param_area_type_label_cs,
+				c.param_area_type_label_en 				AS numerator_param_area_type_label_en,
+				c.param_area_type_description_cs 		AS numerator_param_area_type_description_cs,
+				c.param_area_type_description_en 		AS numerator_param_area_type_description_en
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.t_total_estimate_conf 			AS a
+
+			LEFT JOIN
+				nfiesta.c_panel_refyearset_group 		AS b
+			ON
+				(a.panel_refyearset_group = b.id)
+
+			LEFT JOIN
+				w_aux_conf								AS c
+			ON
+				(a.aux_conf = c.aux_conf_id)
+
+			WHERE
+				a.estimation_period IN (SELECT DISTINCT estimation_period_id FROM w_dimension) AND
+				a.estimation_cell IN (SELECT DISTINCT estimation_cell_id FROM w_dimension) AND
+				a.variable IN (SELECT DISTINCT numerator_variable_id FROM w_dimension) AND
+				a.phase_estimate_type IN (SELECT DISTINCT numerator_phase_estimate_type_id FROM w_dimension)
+		)
+		-- SELECT * FROM w_numerator_total_estimate_conf;
+
+		-- Konfigurace úhrnu jmenovatele
+		,w_denominator_total_estimate_conf AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.estimation_period 					AS denominator_estimation_period_id,
+				a.estimation_cell 						AS denominator_estimation_cell_id,
+				a.variable 								AS denominator_variable_id,
+				a.phase_estimate_type   				AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.id									AS denominator_total_estimate_conf_id,
+				a.total_estimate_conf					AS denominator_total_estimate_conf_name,
+				a.force_synthetic						AS denominator_force_synthetic,
+				-- a.panel_refyearset_groups_by_strata 	AS denominator_panel_refyearset_groups_by_strata,
+				----------------------------------------------------------------------------------------------------
+				a.panel_refyearset_group 				AS denominator_panel_refyearset_group_id,
+				b.label									AS denominator_panel_refyearset_group_label_cs,
+				b.label_en								AS denominator_panel_refyearset_group_label_en,
+				b.description 							AS denominator_panel_refyearset_group_description_cs,
+				b.description_en 						AS denominator_panel_refyearset_group_description_en,
+				----------------------------------------------------------------------------------------------------
+				a.aux_conf								AS denominator_aux_conf_id,
+				-- c.aux_conf_description				AS denominator_aux_conf_description,
+				c.sigma									AS denominator_sigma,
+				-- c.aux_conf_panel_refyearset_group_id	AS denominator_aux_conf_panel_refyearset_group_id,
+				----------------------------------------------------------------------------------------------------
+				c.model_id								AS denominator_model_id,
+				c.model_label_cs 						AS denominator_model_label_cs,
+				c.model_label_en 						AS denominator_model_label_en,
+				c.model_description_cs 					AS denominator_model_description_cs,
+				c.model_description_en 					AS denominator_model_description_en,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_id							AS denominator_param_area_id,
+				-- c.param_cell_id 						AS denominator_param_cell_id,  			-- gid from f_a_cell
+				-- c.param_estimation_cell_id			AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				c.param_area_label_cs					AS denominator_param_area_label_cs,
+				c.param_area_label_en 					AS denominator_param_area_label_en,
+				c.param_area_description_cs				AS denominator_param_area_description_cs,
+				c.param_area_description_en 			AS denominator_param_area_description_en,
+				-- c.param_area_geometry				AS denominator_param_area_geometry,
+				----------------------------------------------------------------------------------------------------
+				c.param_area_type_id 					AS denominator_param_area_type_id,
+				c.param_area_type_label_cs				AS denominator_param_area_type_label_cs,
+				c.param_area_type_label_en				AS denominator_param_area_type_label_en,
+				c.param_area_type_description_cs 		AS denominator_param_area_type_description_cs,
+				c.param_area_type_description_en 		AS denominator_param_area_type_description_en
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.t_total_estimate_conf 			AS a
+
+			LEFT JOIN
+				nfiesta.c_panel_refyearset_group 		AS b
+			ON
+				(a.panel_refyearset_group = b.id)
+
+			LEFT JOIN
+				w_aux_conf								AS c
+			ON
+				(a.aux_conf = c.aux_conf_id)
+
+			WHERE
+				a.estimation_period IN (SELECT DISTINCT estimation_period_id FROM w_dimension) AND
+				a.estimation_cell IN (SELECT DISTINCT estimation_cell_id FROM w_dimension) AND
+				a.variable IN (SELECT DISTINCT denominator_variable_id FROM w_dimension) AND
+				a.phase_estimate_type IN (SELECT DISTINCT denominator_phase_estimate_type_id FROM w_dimension)
+		)
+		-- SELECT * FROM w_denominator_total_estimate_conf;
+
+		-- Konfigurace odhadu čitatele
+		,w_numerator_estimate_conf AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				b.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				b.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				b.numerator_variable_id 								AS numerator_variable_id,
+				b.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.total_estimate_conf 									AS numerator_total_estimate_conf_id,
+				b.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				b.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- b.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				b.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				b.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				b.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				b.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				b.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				b.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- b.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				b.numerator_sigma										AS numerator_sigma,
+				-- b.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				b.numerator_model_id									AS numerator_model_id,
+				b.numerator_model_label_cs 								AS numerator_model_label_cs,
+				b.numerator_model_label_en 								AS numerator_model_label_en,
+				b.numerator_model_description_cs 						AS numerator_model_description_cs,
+				b.numerator_model_description_en 						AS numerator_model_description_en,
+				b.numerator_param_area_id								AS numerator_param_area_id,
+				-- b.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- b.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				b.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				b.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				b.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- b.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				b.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				b.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				b.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				b.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				b.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				----------------------------------------------------------------------------------------------------
+				a.id													AS numerator_estimate_conf_id,
+				a.estimate_type											AS numerator_estimate_type_id,
+				a.executor 												AS numerator_estimate_conf_executor
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.t_estimate_conf 								AS a
+
+			INNER JOIN
+				w_numerator_total_estimate_conf 						AS b
+			ON
+				(a.total_estimate_conf = b.numerator_total_estimate_conf_id)
+
+			WHERE
+				(a.estimate_type = 1)
+		)
+		-- SELECT * FROM w_numerator_estimate_conf;
+
+		-- Konfigurace odhadu jmenovatele
+		,w_denominator_estimate_conf AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				b.denominator_estimation_period_id 						AS denominator_estimation_period_id,
+				b.denominator_estimation_cell_id 						AS denominator_estimation_cell_id,
+				b.denominator_variable_id 								AS denominator_variable_id,
+				b.denominator_phase_estimate_type_id   					AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.total_estimate_conf									AS denominator_total_estimate_conf_id,
+				b.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				b.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- b.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				b.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				b.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				b.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				b.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				b.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				b.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- b.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				b.denominator_sigma										AS denominator_sigma,
+				-- b.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				b.denominator_model_id									AS denominator_model_id,
+				b.denominator_model_label_cs 							AS denominator_model_label_cs,
+				b.denominator_model_label_en 							AS denominator_model_label_en,
+				b.denominator_model_description_cs 						AS denominator_model_description_cs,
+				b.denominator_model_description_en 						AS denominator_model_description_en,
+				b.denominator_param_area_id								AS denominator_param_area_id,
+				-- b.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- b.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				b.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				b.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				b.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- b.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				b.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				b.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				b.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				b.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				b.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
+				----------------------------------------------------------------------------------------------------
+				a.id													AS denominator_estimate_conf_id,
+				a.estimate_type											AS denominator_estimate_type_id,
+				a.executor 												AS denominator_estimate_conf_executor
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.t_estimate_conf 								AS a
+
+			INNER JOIN
+				w_denominator_total_estimate_conf 						AS b
+			ON
+				(a.total_estimate_conf = b.denominator_total_estimate_conf_id)
+
+			WHERE
+				(a.estimate_type = 1)
+		)
+		-- SELECT * FROM w_denominator_estimate_conf;
+
+		-- Konfigurace odhadu
+		,w_configuration AS
+		(
+			-- Konfigurace odhadu podílu
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				b.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				c.denominator_estimation_period_id 						AS denominator_estimation_period_id,
+				b.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				c.denominator_estimation_cell_id 						AS denominator_estimation_cell_id,
+				b.numerator_variable_id 								AS numerator_variable_id,
+				c.denominator_variable_id 								AS denominator_variable_id,
+				b.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
+				c.denominator_phase_estimate_type_id   					AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.total_estimate_conf									AS numerator_total_estimate_conf_id,
+				b.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				b.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- b.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				b.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				b.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				b.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				b.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				b.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				b.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- b.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				b.numerator_sigma										AS numerator_sigma,
+				-- b.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				b.numerator_model_id									AS numerator_model_id,
+				b.numerator_model_label_cs 								AS numerator_model_label_cs,
+				b.numerator_model_label_en 								AS numerator_model_label_en,
+				b.numerator_model_description_cs 						AS numerator_model_description_cs,
+				b.numerator_model_description_en 						AS numerator_model_description_en,
+				b.numerator_param_area_id								AS numerator_param_area_id,
+				-- b.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- b.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				b.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				b.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				b.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- b.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				b.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				b.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				b.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				b.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				b.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				b.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				b.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				b.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.denominator											AS denominator_total_estimate_conf_id,
+				c.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				c.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- c.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				c.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				c.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				c.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				c.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				c.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				c.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- c.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				c.denominator_sigma										AS denominator_sigma,
+				-- c.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				c.denominator_model_id									AS denominator_model_id,
+				c.denominator_model_label_cs 							AS denominator_model_label_cs,
+				c.denominator_model_label_en 							AS denominator_model_label_en,
+				c.denominator_model_description_cs 						AS denominator_model_description_cs,
+				c.denominator_model_description_en 						AS denominator_model_description_en,
+				c.denominator_param_area_id								AS denominator_param_area_id,
+				-- b.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- b.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				c.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				c.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				c.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				c.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- b.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				c.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				c.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				c.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				c.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				c.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
+				c.denominator_estimate_conf_id							AS denominator_estimate_conf_id,
+				c.denominator_estimate_type_id							AS denominator_estimate_type_id,
+				c.denominator_estimate_conf_executor 					AS denominator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.id													AS estimate_conf_id,
+				a.estimate_type 										AS estimate_type_id,
+				a.executor 												AS estimate_conf_executor
+				----------------------------------------------------------------------------------------------------
+			FROM
+				nfiesta.t_estimate_conf 								AS a
+
+			INNER JOIN
+				w_numerator_estimate_conf 								AS b
+			ON
+				(a.total_estimate_conf = b.numerator_total_estimate_conf_id)
+
+			INNER JOIN
+				w_denominator_estimate_conf 							AS c
+			ON
+				(a.denominator = c.denominator_total_estimate_conf_id)
+
+			WHERE
+				(a.estimate_type = 2)
+			AND
+				(_denominator_target_variable_id IS NOT NULL) --> estimate is ratio
+
+			-- Konfigurace odhadu úhrnu
+			UNION ALL
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				NULL::int4												AS denominator_estimation_period_id,
+				a.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				NULL::int4												AS denominator_estimation_cell_id,
+				a.numerator_variable_id 								AS numerator_variable_id,
+				NULL::int4 												AS denominator_variable_id,
+				a.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
+				NULL::int4  											AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.numerator_total_estimate_conf_id						AS numerator_total_estimate_conf_id,
+				a.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				a.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- a.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				a.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				a.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				a.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				a.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				a.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				a.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- a.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				a.numerator_sigma										AS numerator_sigma,
+				-- a.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				a.numerator_model_id									AS numerator_model_id,
+				a.numerator_model_label_cs 								AS numerator_model_label_cs,
+				a.numerator_model_label_en 								AS numerator_model_label_en,
+				a.numerator_model_description_cs 						AS numerator_model_description_cs,
+				a.numerator_model_description_en 						AS numerator_model_description_en,
+				a.numerator_param_area_id								AS numerator_param_area_id,
+				-- a.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- a.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				a.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				a.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				a.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- a.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				a.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				a.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				a.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				a.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				a.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				a.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				a.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				a.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				NULL::int4												AS denominator_total_estimate_conf_id,
+				NULL::varchar(250)										AS denominator_total_estimate_conf_name,
+				NULL::bool												AS denominator_force_synthetic,
+				-- NULL::_int4 											AS denominator_panel_refyearset_groups_by_strata,
+				NULL::int4 												AS denominator_panel_refyearset_group_id,
+				NULL::varchar(200)										AS denominator_panel_refyearset_group_label_cs,
+				NULL::varchar(200)										AS denominator_panel_refyearset_group_label_en,
+				NULL::text 												AS denominator_panel_refyearset_group_description_cs,
+				NULL::text 												AS denominator_panel_refyearset_group_description_en,
+				NULL::int4												AS denominator_aux_conf_id,
+				-- NULL::text											AS denominator_aux_conf_description,
+				NULL::bool												AS denominator_sigma,
+				-- NULL::int4											AS denominator_aux_conf_panel_refyearset_group_id,
+				NULL::int4												AS denominator_model_id,
+				NULL::varchar(200)										AS denominator_model_label_cs,
+				NULL::varchar(200)										AS denominator_model_label_en,
+				NULL::text 												AS denominator_model_description_cs,
+				NULL::text												AS denominator_model_description_en,
+				NULL::int4												AS denominator_param_area_id,
+				-- NULL::int4											AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- NULL::varchar(100)									AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				NULL::varchar(200)										AS denominator_param_area_label_cs,
+				NULL::varchar(200)										AS denominator_param_area_label_en,
+				NULL::text 												AS denominator_param_area_description_cs,
+				NULL::text 												AS denominator_param_area_description_en,
+				-- NULL::geometry(MULTIPOLYGON)							AS denominator_param_area_geometry,
+				NULL::int4 												AS denominator_param_area_type_id,
+				NULL::varchar(200) 										AS denominator_param_area_type_label_cs,
+				NULL::varchar(200)										AS denominator_param_area_type_label_en,
+				NULL::text 												AS denominator_param_area_type_description_cs,
+				NULL::text 												AS denominator_param_area_type_description_en,
+				NULL::int4												AS denominator_estimate_conf_id,
+				NULL::int4												AS denominator_estimate_type_id,
+				NULL::name												AS denominator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.numerator_estimate_conf_id							AS estimate_conf_id,
+				a.numerator_estimate_type_id 							AS estimate_type_id,
+				a.numerator_estimate_conf_executor 						AS estimate_conf_executor
+				----------------------------------------------------------------------------------------------------
+			FROM
+				w_numerator_estimate_conf								AS a
+			WHERE
+				(_denominator_target_variable_id IS NULL) --> estimate is total
+		)
+		-- SELECT * FROM w_configuration;
+
+		-- Všechny výsledky odhadu
+		,w_all_result AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				a.denominator_estimation_period_id 						AS denominator_estimation_period_id,
+				a.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				a.denominator_estimation_cell_id 						AS denominator_estimation_cell_id,
+				a.numerator_variable_id 								AS numerator_variable_id,
+				a.denominator_variable_id 								AS denominator_variable_id,
+				a.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
+				a.denominator_phase_estimate_type_id   					AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.numerator_total_estimate_conf_id						AS numerator_total_estimate_conf_id,
+				a.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				a.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- a.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				a.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				a.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				a.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				a.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				a.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				a.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- a.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				a.numerator_sigma										AS numerator_sigma,
+				-- a.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				a.numerator_model_id									AS numerator_model_id,
+				a.numerator_model_label_cs 								AS numerator_model_label_cs,
+				a.numerator_model_label_en 								AS numerator_model_label_en,
+				a.numerator_model_description_cs 						AS numerator_model_description_cs,
+				a.numerator_model_description_en 						AS numerator_model_description_en,
+				a.numerator_param_area_id								AS numerator_param_area_id,
+				-- a.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- a.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				a.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				a.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				a.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- a.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				a.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				a.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				a.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				a.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				a.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				a.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				a.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				a.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.denominator_total_estimate_conf_id					AS denominator_total_estimate_conf_id,
+				a.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				a.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- a.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				a.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				a.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				a.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				a.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				a.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				a.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- a.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				a.denominator_sigma										AS denominator_sigma,
+				-- a.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				a.denominator_model_id									AS denominator_model_id,
+				a.denominator_model_label_cs 							AS denominator_model_label_cs,
+				a.denominator_model_label_en 							AS denominator_model_label_en,
+				a.denominator_model_description_cs 						AS denominator_model_description_cs,
+				a.denominator_model_description_en 						AS denominator_model_description_en,
+				a.denominator_param_area_id								AS denominator_param_area_id,
+				-- a.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- a.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				a.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				a.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				a.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- a.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				a.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				a.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				a.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				a.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				a.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
+				a.denominator_estimate_conf_id							AS denominator_estimate_conf_id,
+				a.denominator_estimate_type_id							AS denominator_estimate_type_id,
+				a.denominator_estimate_conf_executor 					AS denominator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.estimate_conf_id										AS estimate_conf_id,
+				a.estimate_type_id 										AS estimate_type_id,
+				a.estimate_conf_executor 								AS estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				b.id																				AS result_id,
+				b.point																				AS point_estimate,
+				b.var																				AS var_estimate,
+				sqrt(b.var)																			AS std_estimate,
+				nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)						AS student_t_quantile,
+				sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)			AS confidence_interval,
+				b.point-sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)	AS lower_bound,
+				b.point+sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)	AS upper_bound,
+				b.calc_started																		AS calc_started,
+				b.calc_duration																		AS calc_duration,
+				b.extension_version																	AS extension_version,
+				b.sampling_units																	AS sampling_units,
+				b.min_ssize																			AS min_ssize,
+				b.act_ssize																			AS act_ssize,
+				b.is_latest																			AS is_latest,
+				b.executor																			AS calc_executor,
+				----------------------------------------------------------------------------------------------------
+				count(b.id) FILTER (WHERE b.is_latest = false) OVER (PARTITION BY b.estimate_conf)	AS number_of_historical
+			FROM
+				w_configuration										AS a
+			LEFT JOIN
+				nfiesta.t_result									AS b
+			ON
+				(a.estimate_conf_id = b.estimate_conf)
+		)
+		-- SELECT * FROM w_all_result;
+
+		-- Výsledky odhadu
+		,w_result AS
+		(
+			SELECT
+				----------------------------------------------------------------------------------------------------
+				a.numerator_estimation_period_id 						AS numerator_estimation_period_id,
+				a.denominator_estimation_period_id 						AS denominator_estimation_period_id,
+				a.numerator_estimation_cell_id 							AS numerator_estimation_cell_id,
+				a.denominator_estimation_cell_id 						AS denominator_estimation_cell_id,
+				a.numerator_variable_id 								AS numerator_variable_id,
+				a.denominator_variable_id 								AS denominator_variable_id,
+				a.numerator_phase_estimate_type_id   					AS numerator_phase_estimate_type_id,
+				a.denominator_phase_estimate_type_id   					AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.numerator_total_estimate_conf_id						AS numerator_total_estimate_conf_id,
+				a.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				a.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- a.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				a.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				a.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				a.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				a.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				a.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				a.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- a.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				a.numerator_sigma										AS numerator_sigma,
+				-- a.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				a.numerator_model_id									AS numerator_model_id,
+				a.numerator_model_label_cs 								AS numerator_model_label_cs,
+				a.numerator_model_label_en 								AS numerator_model_label_en,
+				a.numerator_model_description_cs 						AS numerator_model_description_cs,
+				a.numerator_model_description_en 						AS numerator_model_description_en,
+				a.numerator_param_area_id								AS numerator_param_area_id,
+				-- a.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- a.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				a.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				a.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				a.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- a.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				a.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				a.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				a.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				a.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				a.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				a.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				a.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				a.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.denominator_total_estimate_conf_id					AS denominator_total_estimate_conf_id,
+				a.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				a.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- a.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				a.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				a.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				a.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				a.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				a.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				a.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- a.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				a.denominator_sigma										AS denominator_sigma,
+				-- a.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				a.denominator_model_id									AS denominator_model_id,
+				a.denominator_model_label_cs 							AS denominator_model_label_cs,
+				a.denominator_model_label_en 							AS denominator_model_label_en,
+				a.denominator_model_description_cs 						AS denominator_model_description_cs,
+				a.denominator_model_description_en 						AS denominator_model_description_en,
+				a.denominator_param_area_id								AS denominator_param_area_id,
+				-- a.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- a.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				a.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				a.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				a.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				a.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- a.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				a.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				a.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				a.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				a.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				a.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
+				a.denominator_estimate_conf_id							AS denominator_estimate_conf_id,
+				a.denominator_estimate_type_id							AS denominator_estimate_type_id,
+				a.denominator_estimate_conf_executor 					AS denominator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.estimate_conf_id										AS estimate_conf_id,
+				a.estimate_type_id 										AS estimate_type_id,
+				a.estimate_conf_executor 								AS estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				a.result_id												AS result_id,
+				a.point_estimate										AS point_estimate,
+				a.var_estimate											AS var_estimate,
+				a.std_estimate											AS std_estimate,
+				a.student_t_quantile									AS student_t_quantile,
+				a.confidence_interval									AS confidence_interval,
+				a.lower_bound											AS lower_bound,
+				a.upper_bound											AS upper_bound,
+				a.calc_started											AS calc_started,
+				a.calc_duration											AS calc_duration,
+				a.extension_version										AS extension_version,
+				a.sampling_units										AS sampling_units,
+				a.min_ssize												AS min_ssize,
+				a.act_ssize												AS act_ssize,
+				a.is_latest												AS is_latest,
+				a.calc_executor											AS calc_executor,
+				a.number_of_historical									AS number_of_historical
+			FROM
+				w_all_result											AS a
+			WHERE
+				((_is_latest IS NULL) OR 	-- The null value indicates all estimates, including historical ones.
+			     (a.is_latest = _is_latest))
+		)
+		-- SELECT * FROM w_result;
+
+		-- Atributová aditivita (volání uložené procedury)
+		,w_fn_add_res_total_attr AS
+		(
+			SELECT
+				a.estimate_conf     	::int4   	AS estimate_conf_id,
+				a.estimate_confs_found	::int4[]	AS estimate_confs_found,
+				a.diff					::float8 	AS diff
+    			-- a.estimation_cell	::int4   	AS estimation_cell_id,
+    			-- a.variable          	::int4   	AS variable_id,
+    			-- a.aux_conf      		::int4   	AS aux_conf_id,
+    			-- a.force_synthetic   	::bool   	AS force_synthetic,
+    			-- a.point_est         	::float8 	AS point_estimate,
+    			-- a.point_est_sum     	::float8 	AS point_estimate_sum,
+    			-- a.variables_def 		::int4[] 	AS variables_def,
+    			-- a.variables_found	::int4[]   	AS variables_found
+			FROM
+    			nfiesta.fn_add_res_total_attr(
+    				(SELECT array_agg(DISTINCT estimate_conf_id ORDER BY estimate_conf_id) FROM w_result)::int4[],
+    				_attr_additivity_limit,
+    				false) AS a
+    		WHERE
+    			-- NULL hodnota vypíná kontrolu atributové additivity
+    			(_attr_additivity_limit IS NOT NULL)
+    	)
+    	-- SELECT * FROM w_fn_add_res_total_attr
+
+		-- Geografická aditivita (volání uložené procedury)
+		,w_fn_add_res_total_geo AS
+		(
+			SELECT
+				a.estimate_conf 				::int4		AS estimate_conf_id,
+				a.estimate_confs_found 			::int4[]	AS estimate_confs_found,
+				a.diff 							::float8	AS diff
+
+				-- a.estimation_cell 			::int4		AS estimation_cell_id,
+				-- a.variable 					::int4		AS variable_id,
+				-- a.aux_conf 					::int4		AS aux_conf_id,
+				-- a.force_synthetic			::bool		AS force_synthetic,
+				-- a.point_est 					::float8	AS point_est,
+				-- a.point_est_sum 				::float8	AS point_est_sum,
+				-- a.estimation_cells_def 		::int4[]	AS variables_def,
+				-- a.estimation_cells_found 	::int4[]	AS variables_found
+			FROM
+				nfiesta.fn_add_res_total_geo(
+					(SELECT array_agg(DISTINCT estimate_conf_id ORDER BY estimate_conf_id) FROM w_result)::int4[],
+					_geo_additivity_limit,
+					false) AS a
+			WHERE
+    			-- NULL hodnota vypíná kontrolu atributové additivity
+    			(_geo_additivity_limit IS NOT NULL)
+			AND
+				-- geografická aditivita se nekontroluje pro odhady podílů
+				(_denominator_target_variable_id IS NULL)
+		)
+		-- SELECT * FROM w_fn_add_res_total_geo;
+
+    	-- Atributová aditivita
+    	,w_attribute_additivity AS
+    	(
+    		SELECT
+    			a.estimate_conf_id														AS estimate_conf_id,
+    			b.attr_diffs_downwards													AS attr_diffs_downwards,
+    			c.attr_diffs_upwards													AS attr_diffs_upwards,
+    			((b.attr_diffs_downwards IS NULL) AND (c.attr_diffs_upwards IS NULL))	AS is_attr_additive
+    		FROM
+    			(SELECT DISTINCT estimate_conf_id FROM w_result)						AS a
+
+    		LEFT JOIN
+    		(
+    			SELECT
+					d.estimate_conf_id		AS estimate_conf_id,
+					array_agg(d.diff)		AS attr_diffs_downwards
+    			FROM
+    				w_fn_add_res_total_attr AS d
+    			GROUP BY
+    				d.estimate_conf_id
+    		) AS b
+    		ON
+    			(a.estimate_conf_id = b.estimate_conf_id)
+
+    		LEFT JOIN
+    		(
+    			SELECT
+    				f.estimate_conf_id							AS estimate_conf_id,
+    				array_agg(DISTINCT e.diff ORDER BY e.diff)  AS attr_diffs_upwards
+				FROM
+					w_fn_add_res_total_attr 					AS e
+				CROSS JOIN LATERAL
+					unnest(e.estimate_confs_found) 				AS f(estimate_conf_id)
+				GROUP BY
+					f.estimate_conf_id
+			) AS c
+			ON
+				(a.estimate_conf_id = c.estimate_conf_id)
+		)
+		-- SELECT * FROM w_attribute_additivity;
+
+		-- Geografická aditivita
+    	,w_geographical_additivity AS
+    	(
+    		SELECT
+    			a.estimate_conf_id														AS estimate_conf_id,
+    			b.geo_diffs_downwards													AS geo_diffs_downwards,
+    			c.geo_diffs_upwards														AS geo_diffs_upwards,
+    			((b.geo_diffs_downwards IS NULL) AND (c.geo_diffs_upwards IS NULL))		AS is_geo_additive
+    		FROM
+    			(SELECT DISTINCT estimate_conf_id FROM w_result)						AS a
+
+    		LEFT JOIN
+    		(
+    			SELECT
+					d.estimate_conf_id		AS estimate_conf_id,
+					array_agg(d.diff)		AS geo_diffs_downwards
+    			FROM
+    				w_fn_add_res_total_geo AS d
+    			GROUP BY
+    				d.estimate_conf_id
+    		) AS b
+    		ON
+    			(a.estimate_conf_id = b.estimate_conf_id)
+
+    		LEFT JOIN
+    		(
+    			SELECT
+    				f.estimate_conf_id							AS estimate_conf_id,
+    				array_agg(DISTINCT e.diff ORDER BY e.diff)  AS geo_diffs_upwards
+				FROM
+					w_fn_add_res_total_geo 						AS e
+				CROSS JOIN LATERAL
+					unnest(e.estimate_confs_found) 				AS f(estimate_conf_id)
+				GROUP BY
+					f.estimate_conf_id
+			) AS c
+			ON
+				(a.estimate_conf_id = c.estimate_conf_id)
+
+			WHERE
+				-- Geografická aditivita se kontroluje pouze na odhadech úhrnu
+				(_denominator_target_variable_id IS NULL)
+		)
+		-- SELECT * FROM w_geographical_additivity;
+
+		-- Výsledek uložené procedury
+		,w_olap AS
+		(
+			SELECT
+				row_number() over()										AS id,
+				----------------------------------------------------------------------------------------------------
+				a.estimation_period_id									AS estimation_period_id,
+				a.estimation_cell_id									AS estimation_cell_id,
+				a.numerator_variable_id									AS numerator_variable_id,
+				a.denominator_variable_id								AS denominator_variable_id,
+				a.numerator_phase_estimate_type_id						AS numerator_phase_estimate_type_id,
+				a.denominator_phase_estimate_type_id					AS denominator_phase_estimate_type_id,
+				----------------------------------------------------------------------------------------------------
+				a.estimation_period_label_cs							AS estimation_period_label_cs,
+				a.estimation_period_label_en							AS estimation_period_label_en,
+				a.estimation_period_description_cs						AS estimation_period_description_cs,
+				a.estimation_period_description_en						AS estimation_period_description_en,
+				a.estimate_date_begin									AS estimate_date_begin,
+				a.estimate_date_end										AS estimate_date_end,
+				----------------------------------------------------------------------------------------------------
+				a.estimation_cell_label_cs								AS estimation_cell_label_cs,
+				a.estimation_cell_label_en								AS estimation_cell_label_en,
+				a.estimation_cell_description_cs						AS estimation_cell_description_cs,
+				a.estimation_cell_description_en						AS estimation_cell_description_en,
+				a.estimation_cell_collection_id							AS estimation_cell_collection_id,
+				a.estimation_cell_collection_label_cs					AS estimation_cell_collection_label_cs,
+				a.estimation_cell_collection_label_en					AS estimation_cell_collection_label_en,
+				a.estimation_cell_collection_description_cs				AS estimation_cell_collection_description_cs,
+				a.estimation_cell_collection_description_en				AS estimation_cell_collection_description_en,
+				a.strata												AS strata,
+				----------------------------------------------------------------------------------------------------
+				a.attribute_category_label_cs							AS attribute_category_label_cs,
+				a.attribute_category_label_en							AS attribute_category_label_en,
+				a.attribute_category_description_cs						AS attribute_category_description_cs,
+				a.attribute_category_description_en						AS attribute_category_description_en,
+				----------------------------------------------------------------------------------------------------
+				a.numerator_phase_estimate_type_label_cs				AS numerator_phase_estimate_type_label_cs,
+				a.numerator_phase_estimate_type_label_en				AS numerator_phase_estimate_type_label_en,
+				a.numerator_phase_estimate_type_description_cs			AS numerator_phase_estimate_type_description_cs,
+				a.numerator_phase_estimate_type_description_en			AS numerator_phase_estimate_type_description_en,
+				----------------------------------------------------------------------------------------------------
+				a.denominator_phase_estimate_type_label_cs				AS denominator_phase_estimate_type_label_cs,
+				a.denominator_phase_estimate_type_label_en				AS denominator_phase_estimate_type_label_en,
+				a.denominator_phase_estimate_type_description_cs		AS denominator_phase_estimate_type_description_cs,
+				a.denominator_phase_estimate_type_description_en		AS denominator_phase_estimate_type_description_en,
+				----------------------------------------------------------------------------------------------------
+				b.numerator_total_estimate_conf_id						AS numerator_total_estimate_conf_id,
+				b.numerator_total_estimate_conf_name					AS numerator_total_estimate_conf_name,
+				b.numerator_force_synthetic								AS numerator_force_synthetic,
+				-- b.numerator_panel_refyearset_groups_by_strata 		AS numerator_panel_refyearset_groups_by_strata,
+				b.numerator_panel_refyearset_group_id 					AS numerator_panel_refyearset_group_id,
+				b.numerator_panel_refyearset_group_label_cs				AS numerator_panel_refyearset_group_label_cs,
+				b.numerator_panel_refyearset_group_label_en				AS numerator_panel_refyearset_group_label_en,
+				b.numerator_panel_refyearset_group_description_cs 		AS numerator_panel_refyearset_group_description_cs,
+				b.numerator_panel_refyearset_group_description_en 		AS numerator_panel_refyearset_group_description_en,
+				b.numerator_aux_conf_id									AS numerator_aux_conf_id,
+				-- b.numerator_aux_conf_description						AS numerator_aux_conf_description,
+				b.numerator_sigma										AS numerator_sigma,
+				-- b.numerator_aux_conf_panel_refyearset_group_id 		AS numerator_aux_conf_panel_refyearset_group_id,
+				b.numerator_model_id									AS numerator_model_id,
+				b.numerator_model_label_cs 								AS numerator_model_label_cs,
+				b.numerator_model_label_en 								AS numerator_model_label_en,
+				b.numerator_model_description_cs 						AS numerator_model_description_cs,
+				b.numerator_model_description_en 						AS numerator_model_description_en,
+				b.numerator_param_area_id								AS numerator_param_area_id,
+				-- b.numerator_param_cell_id 							AS numerator_param_cell_id,  			-- gid from f_a_cell
+				-- b.param_area_code									AS numerator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.numerator_param_area_label_cs							AS numerator_param_area_label_cs,
+				b.numerator_param_area_label_en 						AS numerator_param_area_label_en,
+				b.numerator_param_area_description_cs 					AS numerator_param_area_description_cs,
+				b.numerator_param_area_description_en 					AS numerator_param_area_description_en,
+				-- b.numerator_param_area_geometry						AS numerator_param_area_geometry,
+				b.numerator_param_area_type_id 							AS numerator_param_area_type_id,
+				b.numerator_param_area_type_label_cs 					AS numerator_param_area_type_label_cs,
+				b.numerator_param_area_type_label_en 					AS numerator_param_area_type_label_en,
+				b.numerator_param_area_type_description_cs 				AS numerator_param_area_type_description_cs,
+				b.numerator_param_area_type_description_en 				AS numerator_param_area_type_description_en,
+				b.numerator_estimate_conf_id							AS numerator_estimate_conf_id,
+				b.numerator_estimate_type_id							AS numerator_estimate_type_id,
+				b.numerator_estimate_conf_executor 						AS numerator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				b.denominator_total_estimate_conf_id					AS denominator_total_estimate_conf_id,
+				b.denominator_total_estimate_conf_name					AS denominator_total_estimate_conf_name,
+				b.denominator_force_synthetic							AS denominator_force_synthetic,
+				-- b.denominator_panel_refyearset_groups_by_strata 		AS denominator_panel_refyearset_groups_by_strata,
+				b.denominator_panel_refyearset_group_id 				AS denominator_panel_refyearset_group_id,
+				b.denominator_panel_refyearset_group_label_cs			AS denominator_panel_refyearset_group_label_cs,
+				b.denominator_panel_refyearset_group_label_en			AS denominator_panel_refyearset_group_label_en,
+				b.denominator_panel_refyearset_group_description_cs 	AS denominator_panel_refyearset_group_description_cs,
+				b.denominator_panel_refyearset_group_description_en 	AS denominator_panel_refyearset_group_description_en,
+				b.denominator_aux_conf_id								AS denominator_aux_conf_id,
+				-- b.denominator_aux_conf_description					AS denominator_aux_conf_description,
+				b.denominator_sigma										AS denominator_sigma,
+				-- b.denominator_aux_conf_panel_refyearset_group_id 	AS denominator_aux_conf_panel_refyearset_group_id,
+				b.denominator_model_id									AS denominator_model_id,
+				b.denominator_model_label_cs 							AS denominator_model_label_cs,
+				b.denominator_model_label_en 							AS denominator_model_label_en,
+				b.denominator_model_description_cs 						AS denominator_model_description_cs,
+				b.denominator_model_description_en 						AS denominator_model_description_en,
+				b.denominator_param_area_id								AS denominator_param_area_id,
+				-- b.denominator_param_cell_id 							AS denominator_param_cell_id,  				-- gid from f_a_cell
+				-- b.denominator_param_estimation_cell_id				AS denominator_param_estimation_cell_id,	-- id from c_estimation_cell
+				b.denominator_param_area_label_cs						AS denominator_param_area_label_cs,
+				b.denominator_param_area_label_en 						AS denominator_param_area_label_en,
+				b.denominator_param_area_description_cs 				AS denominator_param_area_description_cs,
+				b.denominator_param_area_description_en 				AS denominator_param_area_description_en,
+				-- b.denominator_param_area_geometry					AS denominator_param_area_geometry,
+				b.denominator_param_area_type_id 						AS denominator_param_area_type_id,
+				b.denominator_param_area_type_label_cs 					AS denominator_param_area_type_label_cs,
+				b.denominator_param_area_type_label_en 					AS denominator_param_area_type_label_en,
+				b.denominator_param_area_type_description_cs 			AS denominator_param_area_type_description_cs,
+				b.denominator_param_area_type_description_en 			AS denominator_param_area_type_description_en,
+				b.denominator_estimate_conf_id							AS denominator_estimate_conf_id,
+				b.denominator_estimate_type_id							AS denominator_estimate_type_id,
+				b.denominator_estimate_conf_executor 					AS denominator_estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				b.estimate_conf_id										AS estimate_conf_id,
+				b.estimate_type_id 										AS estimate_type_id,
+				b.estimate_conf_executor 								AS estimate_conf_executor,
+				----------------------------------------------------------------------------------------------------
+				b.result_id												AS result_id,
+				b.point_estimate										AS point_estimate,
+				b.var_estimate											AS var_estimate,
+				b.std_estimate											AS std_estimate,
+				b.student_t_quantile									AS student_t_quantile,
+				b.confidence_interval									AS confidence_interval,
+				b.lower_bound											AS lower_bound,
+				b.upper_bound											AS upper_bound,
+				b.calc_started											AS calc_started,
+				b.calc_duration											AS calc_duration,
+				b.extension_version										AS extension_version,
+				b.sampling_units										AS sampling_units,
+				b.min_ssize												AS min_ssize,
+				b.act_ssize												AS act_ssize,
+				b.is_latest												AS is_latest,
+				b.calc_executor											AS calc_executor,
+				----------------------------------------------------------------------------------------------------
+				b.number_of_historical									AS number_of_historical,
+				----------------------------------------------------------------------------------------------------
+				c.id													AS estimate_conf_status_id,
+				c.label_cs												AS estimate_conf_status_label_cs,
+				c.label_en												AS estimate_conf_status_label_en,
+				c.description_cs										AS estimate_conf_status_description_cs,
+				c.description_en										AS estimate_conf_status_description_en,
+				(b.estimate_conf_id IS NOT NULL)						AS is_configured,
+				(b.result_id IS NOT NULL)								AS is_calculated,
+				----------------------------------------------------------------------------------------------------
+				f.id													AS additivity_id,
+				f.label_cs												AS additivity_label_cs,
+				f.label_en												AS additivity_label_en,
+				f.description_cs										AS additivity_description_cs,
+				f.description_en										AS additivity_description_en,
+				f.is_attr_additive										AS is_attr_additive,
+				f.is_geo_additive										AS is_geo_additive,
+				f.is_additive											AS is_additive,
+    			d.attr_diffs_downwards									AS attr_diffs_downwards,
+    			d.attr_diffs_upwards									AS attr_diffs_upwards,
+    			e.geo_diffs_downwards									AS geo_diffs_downwards,
+    			e.geo_diffs_upwards										AS geo_diffs_upwards
+    			----------------------------------------------------------------------------------------------------
+
+			FROM
+				w_dimension												AS a
+
+			LEFT JOIN
+				w_result 												AS b
+			ON
+				(a.estimation_period_id = b.numerator_estimation_period_id)
+			AND
+				(a.estimation_cell_id = b.numerator_estimation_cell_id)
+			AND
+				(a.numerator_variable_id = b.numerator_variable_id)
+			AND
+				(((a.denominator_variable_id IS NULL) AND (b.denominator_variable_id IS NULL))
+				OR (a.denominator_variable_id = b.denominator_variable_id))
+			AND
+				(a.numerator_phase_estimate_type_id = b.numerator_phase_estimate_type_id)
+			AND
+				(((a.denominator_phase_estimate_type_id IS NULL) AND (b.denominator_phase_estimate_type_id IS NULL))
+				OR (a.denominator_phase_estimate_type_id = b.denominator_phase_estimate_type_id))
+
+			LEFT JOIN
+				c_estimate_conf_status									AS c
+			ON
+				(c.is_configured = (b.estimate_conf_id IS NOT NULL))
+			AND
+				(c.is_calculated = (b.result_id IS NOT NULL))
+
+			LEFT JOIN
+				w_attribute_additivity									AS d
+			ON
+				(b.estimate_conf_id = d.estimate_conf_id)
+
+			LEFT JOIN
+				w_geographical_additivity								AS e
+			ON
+				(b.estimate_conf_id = e.estimate_conf_id)
+
+			LEFT JOIN
+				c_estimate_additivity_status							AS f
+			ON
+				(d.is_attr_additive IS NOT NULL) AND (d.is_attr_additive = f.is_attr_additive)
+			AND
+				(e.is_geo_additive IS NOT NULL) AND (e.is_geo_additive = f.is_geo_additive)
+
+			ORDER BY
+				a.numerator_phase_estimate_type_id,
+				a.denominator_phase_estimate_type_id,
+				a.estimation_period_id,
+				a.numerator_variable_id,
+				a.denominator_variable_id,
+				a.estimation_cell_id,
+				b.estimate_conf_id,
+				b.result_id
+		)
+
+		SELECT * FROM w_olap;
+		$function$;
+
+	COMMENT ON FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8)
+	IS 'The function returns a list of estimates of the total or ratio for the selected target variable. '
+	'The estimates are classified into the dimensions of estimation period, estimation cell, attribute category and estimation phase.';
+
+	/*
+		----------------------------------------------------------------------------------------------------
+		-- Odhad úhrnu: '1 - plocha lesa' - default
+		----------------------------------------------------------------------------------------------------
+
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
+
+		-- 1 row (1.145 sekund při vypnuté kontrole aditivity)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad úhrnu: '1 - plocha lesa'
+		-- geografické členění 4 (NUTS1-1km)
+		----------------------------------------------------------------------------------------------------
+
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[4],true,true,true,null,null,0.05);
+
+		-- 62 rows (0.132 sekund při vypnuté kontrole aditivity)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad úhrnu: '1 - plocha lesa'
+		-- geografické členění 2 (NUTS-1km)
+		-- atributové členění plošná doména 1 (forest_type)
+		----------------------------------------------------------------------------------------------------
+
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[2],true,true,true,null,null,0.05);
+
+		-- 15 rows (0.129 sekund při vypnuté kontrole aditivity)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - default
+		----------------------------------------------------------------------------------------------------
+
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
+			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
+
+		-- 1 row (1.260 sekund při vypnuté kontrole aditivity)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'
+		-- geografické členění 4 (NUTS1-1km)
+		----------------------------------------------------------------------------------------------------
+
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
+			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[4],true,true,true,null,null,0.05);
+
+		-- 62 rows (0.129 sekund při vypnuté kontrole aditivity)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'
+		-- geografické členění 2 (NUTS-1km)
+		-- atributové členění čitatele sub-populace 1 (species)
+		----------------------------------------------------------------------------------------------------
+
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
+			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[2],true,true,true,null,null,0.05);
+
+		-- 27 rows (0.099 sekund při vypnuté kontrole aditivity)
+
+	*/
+-- </function>
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
