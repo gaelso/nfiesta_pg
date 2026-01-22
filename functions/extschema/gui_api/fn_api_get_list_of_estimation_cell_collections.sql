@@ -108,7 +108,7 @@
 			INNER JOIN
 				nfiesta.f_a_param_area 						AS pa
 			ON
-				(pa.param_area_code::integer = ec.id)
+				(pa.estimation_cell = ec.id)
 			WHERE
 				(ec.estimation_cell_collection = a.id)
 			LIMIT 1

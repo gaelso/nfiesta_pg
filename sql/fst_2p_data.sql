@@ -33,7 +33,7 @@ select
 	(((c_target_variable.metadata->'en')->'indicator')->>'label'::varchar) as target_variable_label,
 	c_area_domain_category.label as area_domain_category_label, c_sub_population_category.label as sub_population_category_label,
 	c_auxiliary_variable_category.label as auxiliary_variable_category_label,
-	param_area_code, model_description, force_synthetic,
+	param_area_label, param_area_label_en, model_description, force_synthetic,
 	cids_sum,
 	sum__ldsity_d, sum__ldsity_d_plus, sum__ldsity_res_d, sum__ldsity_res_d_plus,
 	sweight_ha_sum, pix_sum
@@ -45,5 +45,5 @@ left join nfiesta.c_target_variable on (t_variable.target_variable = c_target_va
 left join nfiesta.c_area_domain_category on (t_variable.area_domain_category = c_area_domain_category.id)
 left join nfiesta.c_sub_population_category on (t_variable.sub_population_category = c_sub_population_category.id)
 left join nfiesta.c_auxiliary_variable_category on (t_variable.auxiliary_variable_category = c_auxiliary_variable_category.id)
-order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_domain_category_label, sub_population_category_label, c_auxiliary_variable_category.label, param_area_code, model_description, force_synthetic
+order by estimation_cell_label, t_stratum.stratum, target_variable_label, area_domain_category_label, sub_population_category_label, c_auxiliary_variable_category.label, param_area_label, param_area_label_en, model_description, force_synthetic
 ;

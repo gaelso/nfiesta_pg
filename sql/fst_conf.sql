@@ -48,9 +48,7 @@ select
 	ST_GeomFromEWKT(stratum_geometry) as geom
 from csv.estimation_cell;
 
---
--- Data for Name: t_estimation_cell_hierarchy; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
---
+
 
 /*
 with w_nfrd as (
@@ -88,25 +86,6 @@ left join w_25km on st_within(w_25km.geom, st_buffer(w_50km.geom, 10))
 order by w_50km.id, w_25km.id;
 */
 
-/*
-select
-	cell, cell_superior
-from nfiesta.t_estimation_cell_hierarchy
-order by cell, cell_superior;
-*/
-
-\set afile :srcdir '/sql/csv/estimation_cell_hierarchy.csv'
-CREATE FOREIGN TABLE csv.estimation_cell_hierarchy (
-	cell		integer		not null,
-	cell_superior	integer		not null
-) SERVER csv_files
-OPTIONS ( header 'true', format 'csv', delimiter ';', filename :'afile' );
-
-INSERT INTO nfiesta.t_estimation_cell_hierarchy (cell, cell_superior)
-select
-	cell, cell_superior
-from csv.estimation_cell_hierarchy;
-
 -- table with intersection of estimation_cells and stratas
 INSERT INTO nfiesta.t_stratum_in_estimation_cell (stratum, estimation_cell, geom, area_m2)
 SELECT
@@ -130,13 +109,23 @@ FROM
 --
 -- Data for Name: c_param_area_type; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
+-- create param area types based on estimation cell collections
+-- natural forest regions
+SELECT * FROM nfiesta.fn_api_create_param_area_type(1);
+-- natural forest region districts
+SELECT * FROM nfiesta.fn_api_create_param_area_type(2);
+-- INSPIRE 50x50
+SELECT * FROM nfiesta.fn_api_create_param_area_type(3);
+-- strata sets
+SELECT * FROM nfiesta.fn_api_create_param_area_type(5);
 
+/*
 COPY nfiesta.c_param_area_type  FROM stdin;
 1	INSPIRE 50x50 km	INSPIRE grid 50x50 km.	\N	\N
 2	stratum	Area covering all the stratum.	\N	\N
 3	strata set	Area covering all the strata set.	\N	\N
 \.
-
+*/
 --
 -- Data for Name: f_a_param_area; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
 --
@@ -156,7 +145,7 @@ group by f_a_param_area.param_area_code, f_a_param_area.param_area_type
 order by f_a_param_area.param_area_code
 ;
 */
-
+/*
 with w_data (f_a_param_area__param_area_type, f_a_param_area__param_area_code, c_estimation_cell__labels) as (
 	values
 		(1, '50kmE460N290', '{50kmE460N290}'::text[]),
@@ -216,6 +205,9 @@ SELECT nfiesta.fn_create_param_area(
 	f_a_param_area__param_area_code
 )
 FROM w_data;
+*/
+
+
 
 --
 -- Data for Name: t_model; Type: TABLE DATA; Schema: nfiesta; Owner: vagrant
@@ -652,12 +644,12 @@ INSERT INTO nfiesta.t_aux_conf( param_area, model, description, sigma, panel_ref
 SELECT
 	t2.gid,
 	t1.model,
-	concat(t2.param_area_code, ' - ', 'forest from OLIL') AS description,
+	concat(t2.label, ' - ', 'forest from OLIL') AS description,
 	t1.sigma,
 	t3.id
 FROM w_panels AS t1
 INNER JOIN nfiesta.f_a_param_area AS t2
-ON t2.param_area_code = t1.param_area_code
+ON t2.label = t1.param_area_code
 INNER JOIN w_ins_c AS t3
 ON t1.panels = t3.panels
 ORDER BY gid;

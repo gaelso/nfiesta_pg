@@ -48,7 +48,7 @@ WITH w_data (
 	t_total_estimate_conf__estimate_date_begin,
 	t_total_estimate_conf__estimate_date_end,
 	t_variable__id,
-	f_a_param_area__param_area_code,
+	f_a_param_area__label,
 	t_aux_conf__model,
 	t_aux_conf__sigma,
 	v_conf_overview__force_synthetic
@@ -288,7 +288,7 @@ select nfiesta.fn_2p_est_configuration(
 	t_aux_conf.id::integer,
 	v_conf_overview__force_synthetic::boolean)
 from w_data
-inner join nfiesta.f_a_param_area ON (f_a_param_area.param_area_code = w_data.f_a_param_area__param_area_code)
+inner join nfiesta.f_a_param_area ON (f_a_param_area.label = w_data.f_a_param_area__label)
 inner join nfiesta.t_aux_conf ON (
 	t_aux_conf.param_area = f_a_param_area.gid and
 	t_aux_conf.model = w_data.t_aux_conf__model and
@@ -523,7 +523,7 @@ with w_data (
 	t_total_estimate_conf__estimate_date_begin,
 	t_total_estimate_conf__estimate_date_end,
 	t_variable__id,
-	f_a_param_area__param_area_code,
+	f_a_param_area__label,
 	t_aux_conf__model,
 	t_aux_conf__sigma,
 	v_conf_overview__force_synthetic
@@ -539,7 +539,7 @@ select nfiesta.fn_2p_est_configuration(
 	t_aux_conf.id::integer,
 	v_conf_overview__force_synthetic::boolean)
 from w_data
-inner join nfiesta.f_a_param_area ON (f_a_param_area.param_area_code = w_data.f_a_param_area__param_area_code)
+inner join nfiesta.f_a_param_area ON (f_a_param_area.label = w_data.f_a_param_area__label)
 inner join nfiesta.t_aux_conf ON (
 	t_aux_conf.param_area = f_a_param_area.gid and
 	t_aux_conf.model = w_data.t_aux_conf__model and

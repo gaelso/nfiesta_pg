@@ -204,7 +204,7 @@ WARNING:  fn_api_save_single_phase_total_config: An identical configuration of s
 (14 rows)
 
 	-- get all panel ref.year set groups for stratum 2: (14,19,21)
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, 2);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(2, null);
  panel_refyearset_group_id |     panel_refyearset_group_label      |    panel_refyearset_group_label_en    |  panel_refyearset_group_description   | panel_refyearset_group_description_en | strata_ids 
 ---------------------------+---------------------------------------+---------------------------------------+---------------------------------------+---------------------------------------+------------
                         14 | no_of_panels: 1;01-01-2011-12-31-2014 | no_of_panels: 1;01-01-2011-12-31-2014 | no_of_panels: 1;01-01-2011-12-31-2014 | no_of_panels: 1;01-01-2011-12-31-2014 | {2}
@@ -213,14 +213,14 @@ WARNING:  fn_api_save_single_phase_total_config: An identical configuration of s
 (3 rows)
 
 	-- get simple (with one stratum) panel ref.year set group for stratum 2: (14)
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, 2);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(2, true);
  panel_refyearset_group_id |     panel_refyearset_group_label      |    panel_refyearset_group_label_en    |  panel_refyearset_group_description   | panel_refyearset_group_description_en | strata_ids 
 ---------------------------+---------------------------------------+---------------------------------------+---------------------------------------+---------------------------------------+------------
                         14 | no_of_panels: 1;01-01-2011-12-31-2014 | no_of_panels: 1;01-01-2011-12-31-2014 | no_of_panels: 1;01-01-2011-12-31-2014 | no_of_panels: 1;01-01-2011-12-31-2014 | {2}
 (1 row)
 
 	-- get compound (with more strata) panel ref.year set groups for stratum 2: (19,21)
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, 2);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(2, false);
  panel_refyearset_group_id |     panel_refyearset_group_label      |    panel_refyearset_group_label_en    |  panel_refyearset_group_description   | panel_refyearset_group_description_en | strata_ids 
 ---------------------------+---------------------------------------+---------------------------------------+---------------------------------------+---------------------------------------+------------
                         19 | no_of_panels: 2;01-01-2011-12-31-2014 | no_of_panels: 2;01-01-2011-12-31-2014 | no_of_panels: 2;01-01-2011-12-31-2014 | no_of_panels: 2;01-01-2011-12-31-2014 | {1,2}
