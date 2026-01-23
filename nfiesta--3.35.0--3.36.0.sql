@@ -1857,24 +1857,34 @@
 				a.estimate_type_id 										AS estimate_type_id,
 				a.estimate_conf_executor 								AS estimate_conf_executor,
 				----------------------------------------------------------------------------------------------------
-				b.id																				AS result_id,
-				b.point																				AS point_estimate,
-				b.var																				AS var_estimate,
-				sqrt(b.var)																			AS std_estimate,
-				nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)						AS student_t_quantile,
-				sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)			AS confidence_interval,
-				b.point-sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)	AS lower_bound,
-				b.point+sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)	AS upper_bound,
-				b.calc_started																		AS calc_started,
-				b.calc_duration																		AS calc_duration,
-				b.extension_version																	AS extension_version,
-				b.sampling_units																	AS sampling_units,
-				b.min_ssize																			AS min_ssize,
-				b.act_ssize																			AS act_ssize,
-				b.is_latest																			AS is_latest,
-				b.executor																			AS calc_executor,
+				b.id																						AS result_id,
+				b.point																						AS point_estimate,
+				b.var																						AS var_estimate,
+				
+				CASE WHEN (b.var < 0) THEN null::double precision
+				ELSE sqrt(b.var) END																		AS std_estimate,
+				
+				nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)								AS student_t_quantile,
+				
+				CASE WHEN (b.var < 0) THEN null::double precision
+				ELSE sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize) END			AS confidence_interval,
+				
+				CASE WHEN (b.var < 0) THEN null::double precision
+				ELSE b.point-sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize) END	AS lower_bound,
+
+				CASE WHEN (b.var < 0) THEN null::double precision
+				ELSE b.point+sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize) END	AS upper_bound,
+				
+				b.calc_started																				AS calc_started,
+				b.calc_duration																				AS calc_duration,
+				b.extension_version																			AS extension_version,
+				b.sampling_units																			AS sampling_units,
+				b.min_ssize																					AS min_ssize,
+				b.act_ssize																					AS act_ssize,
+				b.is_latest																					AS is_latest,
+				b.executor																					AS calc_executor,
 				----------------------------------------------------------------------------------------------------
-				count(b.id) FILTER (WHERE b.is_latest = false) OVER (PARTITION BY b.estimate_conf)	AS number_of_historical
+				count(b.id) FILTER (WHERE b.is_latest = false) OVER (PARTITION BY b.estimate_conf)			AS number_of_historical
 			FROM
 				w_configuration										AS a
 			LEFT JOIN
