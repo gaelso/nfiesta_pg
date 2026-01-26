@@ -16,6 +16,8 @@
 --	fn_api_get_default_estimation_cell_collections
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_default_estimation_cell_collections();
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_default_estimation_cell_collections();
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_default_estimation_cell_collections()

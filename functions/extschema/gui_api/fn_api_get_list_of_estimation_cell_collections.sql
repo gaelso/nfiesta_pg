@@ -18,6 +18,8 @@
 
 	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections();
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool);
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections();
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool);

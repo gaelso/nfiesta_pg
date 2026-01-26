@@ -16,6 +16,8 @@
 --	fn_api_get_list_of_estimation_cells
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cells(int4[], bool);
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cells(int4[], bool);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_cells

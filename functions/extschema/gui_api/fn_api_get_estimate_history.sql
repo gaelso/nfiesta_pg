@@ -16,6 +16,8 @@
 --	fn_api_get_estimate_history
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_estimate_history(int4[], bool, float8);
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_estimate_history(int4[], bool, float8);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_estimate_history
@@ -50,25 +52,43 @@
 	AS
 	$function$
 		SELECT
-			a.id																				AS id,
-			a.estimate_conf																		AS estimate_conf_id,
-			a.point																				AS point_estimate,
-			a.var																				AS var_estimate,
-			sqrt(a.var)																			AS std_estimate,
-			nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)						AS student_t_quantile,
-			sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)			AS confidence_interval,
-			a.point-sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)	AS lower_bound,
-			a.point+sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)	AS upper_bound,
-			a.calc_started																		AS calc_started,
-			a.calc_duration																		AS calc_duration,
-			extension_version																	AS extension_version,
-			a.sampling_units																	AS sampling_units,
-			a.min_ssize																			AS min_ssize,
-			a.act_ssize																			AS act_ssize,
-			a.is_latest																			AS is_latest,
-			a.executor																			AS calc_executor
+			a.id																						AS id,
+			a.estimate_conf																				AS estimate_conf_id,
+			a.point																						AS point_estimate,
+			a.var																						AS var_estimate,
+
+			CASE
+			WHEN (a.var < 0) THEN null::double precision
+			ELSE sqrt(a.var)
+			END																							AS std_estimate,
+
+			nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)								AS student_t_quantile,
+
+			CASE WHEN (a.var < 0)
+			THEN null::double precision
+			ELSE sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)
+			END																							AS confidence_interval,
+
+			CASE WHEN (a.var < 0)
+			THEN null::double precision
+			ELSE a.point-sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)
+			END																							AS lower_bound,
+
+			CASE WHEN (a.var < 0)
+			THEN null::double precision
+			ELSE a.point+sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)
+			END																							AS upper_bound,
+
+			a.calc_started																				AS calc_started,
+			a.calc_duration																				AS calc_duration,
+			a.extension_version																			AS extension_version,
+			a.sampling_units																			AS sampling_units,
+			a.min_ssize																					AS min_ssize,
+			a.act_ssize																					AS act_ssize,
+			a.is_latest																					AS is_latest,
+			a.executor																					AS calc_executor
 		FROM
-			nfiesta.t_result																	AS a
+			nfiesta.t_result																			AS a
 		WHERE
 			((_is_latest IS NULL) AND (a.estimate_conf = ANY(_estimate_conf_ids))) OR
 			((_is_latest IS NOT NULL) AND (_is_latest = a.is_latest) AND (a.estimate_conf = ANY(_estimate_conf_ids)))

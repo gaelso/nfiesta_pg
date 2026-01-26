@@ -16,18 +16,22 @@
 --	fn_api_get_panel_refyearset_groups4stratum
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
+
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool);
+
 	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
-
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool);
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum
 	(
-		_stratum_id 			int 	default null,
-		_one_stratum			bool 	default null
+		_one_stratum			bool 	default null,
+		_stratum_id 			int 	default null
 	)
 	RETURNS TABLE
 	(
@@ -117,7 +121,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool) IS
+	COMMENT ON FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int) IS
 	'The function returns list of groups of panel and reference yearset combinations '
 	'for the stratum identifier passed as input of the function.';
 
@@ -127,41 +131,41 @@
 
 	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum();
 	
-		-- 406 rows (0.014 seconds)
+		-- 602 rows (0.014 seconds)
 
 
 	-- All panel reference year set groups for selected stratum:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(42);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, 42);
 
-		-- 15 rows (0.012 seconds)
+		-- 23 rows (0.012 seconds)
 
 
-	-- Simple panel reference year set groups:
+	-- Simple panel reference year set groups for all strata:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, true);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, null);
 
-		-- 91 rows (0.015 seconds)
+		-- 152 rows (0.015 seconds)
 
 
 	-- Simple panel reference year set groups for selected stratum:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(42, true);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, 42);
 
 		-- 1 row (0.018 seconds)
 
 
- 	-- Compound panel reference year set groups:
+ 	-- Compound panel reference year set groups for all strata:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, false);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, null);
 
-		-- 315 rows (0.024 seconds)
+		-- 450 rows (0.024 seconds)
 
 
 	-- Compound panel reference year set groups for selected stratum:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(42, false);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, 42);
 
-		-- 14 rows (0.018 seconds)
+		-- 22 rows (0.018 seconds)
 
 	*/

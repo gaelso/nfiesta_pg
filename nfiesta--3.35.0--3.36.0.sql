@@ -36,18 +36,22 @@
 --	fn_api_get_panel_refyearset_groups4stratum
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
+
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool);
+
 	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
-
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool);
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum
 	(
-		_stratum_id 			int 	default null,
-		_one_stratum			bool 	default null
+		_one_stratum			bool 	default null,
+		_stratum_id 			int 	default null
 	)
 	RETURNS TABLE
 	(
@@ -137,7 +141,7 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool) IS
+	COMMENT ON FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int) IS
 	'The function returns list of groups of panel and reference yearset combinations '
 	'for the stratum identifier passed as input of the function.';
 
@@ -147,42 +151,42 @@
 
 	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum();
 	
-		-- 406 rows (0.014 seconds)
+		-- 602 rows (0.014 seconds)
 
 
 	-- All panel reference year set groups for selected stratum:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(42);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, 42);
 
-		-- 15 rows (0.012 seconds)
+		-- 23 rows (0.012 seconds)
 
 
-	-- Simple panel reference year set groups:
+	-- Simple panel reference year set groups for all strata:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, true);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, null);
 
-		-- 91 rows (0.015 seconds)
+		-- 152 rows (0.015 seconds)
 
 
 	-- Simple panel reference year set groups for selected stratum:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(42, true);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, 42);
 
 		-- 1 row (0.018 seconds)
 
 
- 	-- Compound panel reference year set groups:
+ 	-- Compound panel reference year set groups for all strata:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, false);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, null);
 
-		-- 315 rows (0.024 seconds)
+		-- 450 rows (0.024 seconds)
 
 
 	-- Compound panel reference year set groups for selected stratum:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(42, false);
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, 42);
 
-		-- 14 rows (0.018 seconds)
+		-- 22 rows (0.018 seconds)
 
 	*/
 -- </function>
@@ -233,6 +237,8 @@
 --------------------------------------------------------------------------------;
 
 	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections();
+
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections();
 
@@ -390,6 +396,8 @@
 --	fn_api_get_default_estimation_cell_collections
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_default_estimation_cell_collections();
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_default_estimation_cell_collections();
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_default_estimation_cell_collections()
@@ -520,6 +528,8 @@
 --------------------------------------------------------------------------------;
 --	fn_api_get_list_of_estimation_cells
 --------------------------------------------------------------------------------;
+
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cells(int4[], bool);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cells(int4[], bool);
 
@@ -709,6 +719,8 @@
 --	fn_api_get_estimate_history
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_estimate_history(int4[], bool, float8);
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_estimate_history(int4[], bool, float8);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_estimate_history
@@ -743,25 +755,43 @@
 	AS
 	$function$
 		SELECT
-			a.id																				AS id,
-			a.estimate_conf																		AS estimate_conf_id,
-			a.point																				AS point_estimate,
-			a.var																				AS var_estimate,
-			sqrt(a.var)																			AS std_estimate,
-			nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)						AS student_t_quantile,
-			sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)			AS confidence_interval,
-			a.point-sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)	AS lower_bound,
-			a.point+sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)	AS upper_bound,
-			a.calc_started																		AS calc_started,
-			a.calc_duration																		AS calc_duration,
-			extension_version																	AS extension_version,
-			a.sampling_units																	AS sampling_units,
-			a.min_ssize																			AS min_ssize,
-			a.act_ssize																			AS act_ssize,
-			a.is_latest																			AS is_latest,
-			a.executor																			AS calc_executor
+			a.id																						AS id,
+			a.estimate_conf																				AS estimate_conf_id,
+			a.point																						AS point_estimate,
+			a.var																						AS var_estimate,
+
+			CASE
+			WHEN (a.var < 0) THEN null::double precision
+			ELSE sqrt(a.var)
+			END																							AS std_estimate,
+
+			nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)								AS student_t_quantile,
+
+			CASE WHEN (a.var < 0)
+			THEN null::double precision
+			ELSE sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)
+			END																							AS confidence_interval,
+
+			CASE WHEN (a.var < 0)
+			THEN null::double precision
+			ELSE a.point-sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)
+			END																							AS lower_bound,
+
+			CASE WHEN (a.var < 0)
+			THEN null::double precision
+			ELSE a.point+sqrt(a.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),a.act_ssize)
+			END																							AS upper_bound,
+
+			a.calc_started																				AS calc_started,
+			a.calc_duration																				AS calc_duration,
+			a.extension_version																			AS extension_version,
+			a.sampling_units																			AS sampling_units,
+			a.min_ssize																					AS min_ssize,
+			a.act_ssize																					AS act_ssize,
+			a.is_latest																					AS is_latest,
+			a.executor																					AS calc_executor
 		FROM
-			nfiesta.t_result																	AS a
+			nfiesta.t_result																			AS a
 		WHERE
 			((_is_latest IS NULL) AND (a.estimate_conf = ANY(_estimate_conf_ids))) OR
 			((_is_latest IS NOT NULL) AND (_is_latest = a.is_latest) AND (a.estimate_conf = ANY(_estimate_conf_ids)))
@@ -829,6 +859,8 @@
 --------------------------------------------------------------------------------;
 
 	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
+
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
 
@@ -1860,21 +1892,29 @@
 				b.id																						AS result_id,
 				b.point																						AS point_estimate,
 				b.var																						AS var_estimate,
-				
-				CASE WHEN (b.var < 0) THEN null::double precision
-				ELSE sqrt(b.var) END																		AS std_estimate,
-				
-				nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)								AS student_t_quantile,
-				
-				CASE WHEN (b.var < 0) THEN null::double precision
-				ELSE sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize) END			AS confidence_interval,
-				
-				CASE WHEN (b.var < 0) THEN null::double precision
-				ELSE b.point-sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize) END	AS lower_bound,
 
-				CASE WHEN (b.var < 0) THEN null::double precision
-				ELSE b.point+sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize) END	AS upper_bound,
-				
+				CASE
+				WHEN (b.var < 0) THEN null::double precision
+				ELSE sqrt(b.var)
+				END																							AS std_estimate,
+
+				nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)								AS student_t_quantile,
+
+				CASE WHEN (b.var < 0)
+				THEN null::double precision
+				ELSE sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)
+				END																							AS confidence_interval,
+
+				CASE WHEN (b.var < 0)
+				THEN null::double precision
+				ELSE b.point-sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)
+				END																							AS lower_bound,
+
+				CASE WHEN (b.var < 0)
+				THEN null::double precision
+				ELSE b.point+sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)
+				END																							AS upper_bound,
+
 				b.calc_started																				AS calc_started,
 				b.calc_duration																				AS calc_duration,
 				b.extension_version																			AS extension_version,

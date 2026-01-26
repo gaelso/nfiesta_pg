@@ -18,6 +18,8 @@
 
 	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8);
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,float8,float8,float8);
 
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate(int4,int4,int4,int4,int4,int4,int4[],int4[],int4[],int4[],bool,bool,bool,float8,float8,float8);
@@ -1048,21 +1050,29 @@
 				b.id																						AS result_id,
 				b.point																						AS point_estimate,
 				b.var																						AS var_estimate,
-				
-				CASE WHEN (b.var < 0) THEN null::double precision
-				ELSE sqrt(b.var) END																		AS std_estimate,
-				
-				nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)								AS student_t_quantile,
-				
-				CASE WHEN (b.var < 0) THEN null::double precision
-				ELSE sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize) END			AS confidence_interval,
-				
-				CASE WHEN (b.var < 0) THEN null::double precision
-				ELSE b.point-sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize) END	AS lower_bound,
 
-				CASE WHEN (b.var < 0) THEN null::double precision
-				ELSE b.point+sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize) END	AS upper_bound,
-				
+				CASE
+				WHEN (b.var < 0) THEN null::double precision
+				ELSE sqrt(b.var)
+				END																							AS std_estimate,
+
+				nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)								AS student_t_quantile,
+
+				CASE WHEN (b.var < 0)
+				THEN null::double precision
+				ELSE sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)
+				END																							AS confidence_interval,
+
+				CASE WHEN (b.var < 0)
+				THEN null::double precision
+				ELSE b.point-sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)
+				END																							AS lower_bound,
+
+				CASE WHEN (b.var < 0)
+				THEN null::double precision
+				ELSE b.point+sqrt(b.var)*nfiesta.fn_student_t_quantile((1.0-(0.5*_alpha)),b.act_ssize)
+				END																							AS upper_bound,
+
 				b.calc_started																				AS calc_started,
 				b.calc_duration																				AS calc_duration,
 				b.extension_version																			AS extension_version,
