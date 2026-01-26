@@ -96,44 +96,79 @@
 
 	-- 	Aktuální záznam odhadu 1:
 
-		SELECT nfiesta.fn_api_get_estimate_history(array[1]::int4[], true);
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1]::int4[], true);
 
 
 	-- 	Historické záznamy odhadu 1:
 
-		SELECT nfiesta.fn_api_get_estimate_history(array[1]::int4[], false);
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1]::int4[], false);
 
 
 	-- 	Všechny záznamy odhadu 1:
 
-		SELECT nfiesta.fn_api_get_estimate_history(array[1]::int4[]);
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1]::int4[]);
 
 
 	-- 	Aktuální záznamy odhadů 1 a 2:
 
-		SELECT nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], true);
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], true);
 
 
 	-- 	Historické záznamy odhadů 1 a 2:
 
-		SELECT nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], false);
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], false);
 
 
 	-- 	Všechny záznamy odhadů 1 a 2:
 
-		SELECT nfiesta.fn_api_get_estimate_history(array[1,2]::int4[]);
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[]);
 
 
 	-- 	Žádný záznam:
 
-		SELECT nfiesta.fn_api_get_estimate_history(null);
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(null);
 
 --------------------------------------------------------------------------------;
 --	fn_api_get_olap_estimate
 --------------------------------------------------------------------------------;
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - default
+		-- Odhad úhrnu: '1 - Plocha lesa' - default
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -157,9 +192,9 @@
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
-
+	
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa'
+		-- Odhad úhrnu: '1 - Plocha lesa'
 		-- geografické členění 1 (Natural Forest Regions)
 		----------------------------------------------------------------------------------------------------
 
@@ -186,7 +221,7 @@
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa'
+		-- Odhad úhrnu: '1 - Plocha lesa'
 		-- geografické členění 1 (Natural Forest Regions)
 		-- atributové členění plošná doména 1 (land registry)
 		----------------------------------------------------------------------------------------------------
@@ -214,7 +249,7 @@
 		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
 
 		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '4/1 - zásoba hroubí/plocha lesa'  - default
+		-- Odhad podílu: '1/2 - Plocha lesa/Rozloha celé geografické domény'  - default
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
@@ -241,10 +276,10 @@
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(4,1,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
-
+		FROM nfiesta.fn_api_get_olap_estimate(1,2,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
+	
 		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '4/1 - zásoba hroubí/plocha lesa'
+		-- Odhad podílu: '1/2 - Plocha lesa/Rozloha celé geografické domény'
 		-- geografické členění 1 (Natural Forest Regions)
 		----------------------------------------------------------------------------------------------------
 
@@ -272,36 +307,4 @@
 			is_latest										AS "Aktuální verze odhadu",
 			number_of_historical							AS "Počet odhadů v historii",
 			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(4,1,null,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
-
-		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '4/1 - zásoba hroubí/plocha lesa'
-		-- geografické členění 1 (Natural Forest Regions)
-		-- atributové členění čitatele sub-populace 1 (coniferous or deciduous)
-		----------------------------------------------------------------------------------------------------
-
-		SELECT
-			estimation_period_label_cs						AS "Období",
-			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
-			estimate_conf_status_label_cs					AS "Stav odhadu",
-			additivity_label_cs								AS "Aditivita odhadu",
-			estimation_cell_collection_label_cs				AS "Geografické členění",
-			estimation_cell_description_cs					AS "Oblast odhadu",
-			attribute_category_label_cs						AS "Atributové člěnění",
-			point_estimate									AS "Bodový odhad",
-			std_estimate									AS "Směrodatná chyba",
-			min_ssize										AS "Minimální velikost výběru",
-			act_ssize										AS "Skutečná velikost výběru",
-			confidence_interval								AS "Intervalový odhad",
-			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
-			numerator_model_label_cs						AS "Model čitatele",
-			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
-			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
-			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
-			denominator_model_label_cs						AS "Model jmenovatele",
-			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
-			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
-			is_latest										AS "Aktuální verze odhadu",
-			number_of_historical							AS "Počet odhadů v historii",
-			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(4,1,null,null,1,null,null,null,null,array[1],true,true,true,null,null,0.05);
+		FROM nfiesta.fn_api_get_olap_estimate(1,2,null,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
