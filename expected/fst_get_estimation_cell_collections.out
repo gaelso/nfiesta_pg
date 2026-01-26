@@ -1,265 +1,710 @@
 --------------------------------------------------------------------------------;
+--	fn_api_get_panel_refyearset_groups4stratum
+--------------------------------------------------------------------------------;
+	-- All panel reference year set groups:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum();
+                                                                   fn_api_get_panel_refyearset_groups4stratum                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (14,"no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014",{2})
+ (15,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{3})
+ (16,"no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014",{1})
+ (17,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{4})
+ (18,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{5})
+ (19,"no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","{1,2}")
+ (20,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{1,4}")
+ (21,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,2,4}")
+ (22,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{4,5}")
+ (23,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,4,5}")
+ (24,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,3,4}")
+ (25,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{3,4,5}")
+ (26,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{3,5}")
+ (29,"nejaky label","some label en","nejaky description","some description_en","{1,5}")
+(14 rows)
+
+	-- All panel reference year set groups for selected stratum:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, 4);
+                                                                   fn_api_get_panel_refyearset_groups4stratum                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (17,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{4})
+ (20,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{1,4}")
+ (21,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,2,4}")
+ (22,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{4,5}")
+ (23,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,4,5}")
+ (24,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,3,4}")
+ (25,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{3,4,5}")
+(7 rows)
+
+	-- Simple panel reference year set groups for all strata:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, null);
+                                                                fn_api_get_panel_refyearset_groups4stratum                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (14,"no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014",{2})
+ (15,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{3})
+ (16,"no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014",{1})
+ (17,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{4})
+ (18,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{5})
+(5 rows)
+
+	-- Simple panel reference year set groups for selected stratum:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, 4);
+                                                                fn_api_get_panel_refyearset_groups4stratum                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (17,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{4})
+(1 row)
+
+ 	-- Compound panel reference year set groups for all strata:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, null);
+                                                                   fn_api_get_panel_refyearset_groups4stratum                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (19,"no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","{1,2}")
+ (20,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{1,4}")
+ (21,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,2,4}")
+ (22,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{4,5}")
+ (23,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,4,5}")
+ (24,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,3,4}")
+ (25,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{3,4,5}")
+ (26,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{3,5}")
+ (29,"nejaky label","some label en","nejaky description","some description_en","{1,5}")
+(9 rows)
+
+	-- Compound panel reference year set groups for selected stratum:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, 4);
+                                                                   fn_api_get_panel_refyearset_groups4stratum                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (20,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{1,4}")
+ (21,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,2,4}")
+ (22,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{4,5}")
+ (23,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,4,5}")
+ (24,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,3,4}")
+ (25,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{3,4,5}")
+(6 rows)
+
+--------------------------------------------------------------------------------;
 --	fn_api_get_list_of_estimation_cell_collections
 --------------------------------------------------------------------------------;
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();
- id |    label_cs     |    label_en     |               description_cs               |              description_en              | number_of_estimation_cells | number_of_estimation_cells_in_strata | use4estimates | default_in_olap | is_used_as_param_area_type 
-----+-----------------+-----------------+--------------------------------------------+------------------------------------------+----------------------------+--------------------------------------+---------------+-----------------+----------------------------
-  1 | NFR             | NFR             | Natural Forest Regions                     | Natural Forest Regions                   |                            |                                      | t             | t               | t
-  2 | NFRD            | NFRD            | Natural Forest Region Districts            | Natural Forest Region Districts          |                            |                                      | t             | f               | t
-  3 | INSPIRE 50x50km | INSPIRE 50x50km | INSPIRE grid 50x50km                       | INSPIRE grid 50x50km                     |                            |                                      | t             | f               | t
-  4 | INSPIRE 25x25km | INSPIRE 25x25km | INSPIRE grid 25x25km                       | INSPIRE grid 25x25km                     |                            |                                      | t             | f               | f
-  5 | Strata set      | Strata set      | Buňky vycházející z geometrie strata setů. | Cells coming from strata set geometries. |                            |                                      | t             | f               | t
+	-- Seznam kolekcí bez uvedení počtu výpočetních buněk v kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cell_collections();
+                                        fn_api_get_list_of_estimation_cell_collections                                         
+-------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",,,t,t,t)
+ (2,NFRD,NFRD,"Natural Forest Region Districts","Natural Forest Region Districts",,,t,f,t)
+ (3,"INSPIRE 50x50km","INSPIRE 50x50km","INSPIRE grid 50x50km","INSPIRE grid 50x50km",,,t,f,t)
+ (4,"INSPIRE 25x25km","INSPIRE 25x25km","INSPIRE grid 25x25km","INSPIRE grid 25x25km",,,t,f,f)
+ (5,"Strata set","Strata set","Buňky vycházející z geometrie strata setů.","Cells coming from strata set geometries.",,,t,f,t)
 (5 rows)
 
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, false);
- id |    label_cs     |    label_en     |               description_cs               |              description_en              | number_of_estimation_cells | number_of_estimation_cells_in_strata | use4estimates | default_in_olap | is_used_as_param_area_type 
-----+-----------------+-----------------+--------------------------------------------+------------------------------------------+----------------------------+--------------------------------------+---------------+-----------------+----------------------------
-  1 | NFR             | NFR             | Natural Forest Regions                     | Natural Forest Regions                   |                         16 |                                      | t             | t               | t
-  2 | NFRD            | NFRD            | Natural Forest Region Districts            | Natural Forest Region Districts          |                          5 |                                      | t             | f               | t
-  3 | INSPIRE 50x50km | INSPIRE 50x50km | INSPIRE grid 50x50km                       | INSPIRE grid 50x50km                     |                         27 |                                      | t             | f               | t
-  4 | INSPIRE 25x25km | INSPIRE 25x25km | INSPIRE grid 25x25km                       | INSPIRE grid 25x25km                     |                         79 |                                      | t             | f               | f
-  5 | Strata set      | Strata set      | Buňky vycházející z geometrie strata setů. | Cells coming from strata set geometries. |                          2 |                                      | t             | f               | t
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cell_collections(true, false);
+                                         fn_api_get_list_of_estimation_cell_collections                                         
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",16,,t,t,t)
+ (2,NFRD,NFRD,"Natural Forest Region Districts","Natural Forest Region Districts",5,,t,f,t)
+ (3,"INSPIRE 50x50km","INSPIRE 50x50km","INSPIRE grid 50x50km","INSPIRE grid 50x50km",27,,t,f,t)
+ (4,"INSPIRE 25x25km","INSPIRE 25x25km","INSPIRE grid 25x25km","INSPIRE grid 25x25km",79,,t,f,f)
+ (5,"Strata set","Strata set","Buňky vycházející z geometrie strata setů.","Cells coming from strata set geometries.",2,,t,f,t)
 (5 rows)
 
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);
- id |    label_cs     |    label_en     |               description_cs               |              description_en              | number_of_estimation_cells | number_of_estimation_cells_in_strata | use4estimates | default_in_olap | is_used_as_param_area_type 
-----+-----------------+-----------------+--------------------------------------------+------------------------------------------+----------------------------+--------------------------------------+---------------+-----------------+----------------------------
-  1 | NFR             | NFR             | Natural Forest Regions                     | Natural Forest Regions                   |                         16 |                                   16 | t             | t               | t
-  2 | NFRD            | NFRD            | Natural Forest Region Districts            | Natural Forest Region Districts          |                          5 |                                    5 | t             | f               | t
-  3 | INSPIRE 50x50km | INSPIRE 50x50km | INSPIRE grid 50x50km                       | INSPIRE grid 50x50km                     |                         27 |                                   27 | t             | f               | t
-  4 | INSPIRE 25x25km | INSPIRE 25x25km | INSPIRE grid 25x25km                       | INSPIRE grid 25x25km                     |                         79 |                                   79 | t             | f               | f
-  5 | Strata set      | Strata set      | Buňky vycházející z geometrie strata setů. | Cells coming from strata set geometries. |                          2 |                                    2 | t             | f               | t
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci uvnitř strat:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);
+                                         fn_api_get_list_of_estimation_cell_collections                                          
+---------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",16,16,t,t,t)
+ (2,NFRD,NFRD,"Natural Forest Region Districts","Natural Forest Region Districts",5,5,t,f,t)
+ (3,"INSPIRE 50x50km","INSPIRE 50x50km","INSPIRE grid 50x50km","INSPIRE grid 50x50km",27,27,t,f,t)
+ (4,"INSPIRE 25x25km","INSPIRE 25x25km","INSPIRE grid 25x25km","INSPIRE grid 25x25km",79,79,t,f,f)
+ (5,"Strata set","Strata set","Buňky vycházející z geometrie strata setů.","Cells coming from strata set geometries.",2,2,t,f,t)
 (5 rows)
 
 --------------------------------------------------------------------------------;
 --	fn_api_get_default_estimation_cell_collections
 --------------------------------------------------------------------------------;
-SELECT * FROM nfiesta.fn_api_get_default_estimation_cell_collections();
- id | label_cs | label_en |     description_cs     |     description_en     | use4estimates | default_in_olap 
-----+----------+----------+------------------------+------------------------+---------------+-----------------
-  1 | NFR      | NFR      | Natural Forest Regions | Natural Forest Regions | t             | t
+	-- Defaultní kolekce výpočetních buněk:
+		SELECT nfiesta.fn_api_get_default_estimation_cell_collections();
+          fn_api_get_default_estimation_cell_collections           
+-------------------------------------------------------------------
+ (1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",t,t)
 (1 row)
 
 --------------------------------------------------------------------------------;
 --	fn_api_get_list_of_estimation_cells
 --------------------------------------------------------------------------------;
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells();
- id | label_cs | label_en |                 description_cs                  | description_en | estimation_cell_collection_id | estimation_cell_collection_label_cs | estimation_cell_collection_label_en | estimation_cell_collection_description_cs | estimation_cell_collection_description_en | strata 
-----+----------+----------+-------------------------------------------------+----------------+-------------------------------+-------------------------------------+-------------------------------------+-------------------------------------------+-------------------------------------------+--------
-  1 | NFR16    |          | NFR16 - Českomoravská vrchovina                 |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {2}
-  2 | NFR27    |          | NFR27 - Hrubý Jeseník                           |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {3}
-  3 | NFR28    |          | NFR28 - Předhoří Hrubého Jeseníku               |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {3}
-  4 | NFR29    |          | NFR29 - Nízký Jeseník                           |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {3}
-  5 | NFR30    |          | NFR30 - Drahanská vrchovina                     |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {1}
-  6 | NFR31    |          | NFR31 - Českomoravské mezihoří                  |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {1}
-  7 | NFR32    |          | NFR32 - Slezská nížina                          |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {3}
-  8 | NFR33    |          | NFR33 - Předhoří Českomoravské vrchoviny        |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {1}
-  9 | NFR34    |          | NFR34 - Hornomoravský úval                      |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {4}
- 10 | NFR35    |          | NFR35 - Jihomoravské úvaly                      |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {4}
- 11 | NFR36    |          | NFR36 - Středomoravské Karpaty                  |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 12 | NFR37    |          | NFR37 - Kelečská pahorkatina                    |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 13 | NFR38    |          | NFR38 - Bílé Karpaty a Vizovické vrchy          |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 14 | NFR39    |          | NFR39 - Podbeskydská pahorkatina                |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 15 | NFR40    |          | NFR40 - Moravskoslezské Beskydy                 |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 16 | NFR41    |          | NFR41 - Hostýnské a Vsetínské vrchy a Javorníky |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
+	-- Všechny výpočetní buňky v defaultní kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells();
+                                              fn_api_get_list_of_estimation_cells                                               
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR16,,"NFR16 - Českomoravská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{2})
+ (2,NFR27,,"NFR27 - Hrubý Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (3,NFR28,,"NFR28 - Předhoří Hrubého Jeseníku",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (4,NFR29,,"NFR29 - Nízký Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (5,NFR30,,"NFR30 - Drahanská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (6,NFR31,,"NFR31 - Českomoravské mezihoří",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (7,NFR32,,"NFR32 - Slezská nížina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (8,NFR33,,"NFR33 - Předhoří Českomoravské vrchoviny",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (9,NFR34,,"NFR34 - Hornomoravský úval",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (10,NFR35,,"NFR35 - Jihomoravské úvaly",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (11,NFR36,,"NFR36 - Středomoravské Karpaty",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (12,NFR37,,"NFR37 - Kelečská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (13,NFR38,,"NFR38 - Bílé Karpaty a Vizovické vrchy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (14,NFR39,,"NFR39 - Podbeskydská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (15,NFR40,,"NFR40 - Moravskoslezské Beskydy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (16,NFR41,,"NFR41 - Hostýnské a Vsetínské vrchy a Javorníky",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
 (16 rows)
 
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(NULL, true);
- id | label_cs | label_en |                 description_cs                  | description_en | estimation_cell_collection_id | estimation_cell_collection_label_cs | estimation_cell_collection_label_en | estimation_cell_collection_description_cs | estimation_cell_collection_description_en | strata 
-----+----------+----------+-------------------------------------------------+----------------+-------------------------------+-------------------------------------+-------------------------------------+-------------------------------------------+-------------------------------------------+--------
-  1 | NFR16    |          | NFR16 - Českomoravská vrchovina                 |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {2}
-  2 | NFR27    |          | NFR27 - Hrubý Jeseník                           |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {3}
-  3 | NFR28    |          | NFR28 - Předhoří Hrubého Jeseníku               |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {3}
-  4 | NFR29    |          | NFR29 - Nízký Jeseník                           |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {3}
-  5 | NFR30    |          | NFR30 - Drahanská vrchovina                     |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {1}
-  6 | NFR31    |          | NFR31 - Českomoravské mezihoří                  |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {1}
-  7 | NFR32    |          | NFR32 - Slezská nížina                          |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {3}
-  8 | NFR33    |          | NFR33 - Předhoří Českomoravské vrchoviny        |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {1}
-  9 | NFR34    |          | NFR34 - Hornomoravský úval                      |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {4}
- 10 | NFR35    |          | NFR35 - Jihomoravské úvaly                      |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {4}
- 11 | NFR36    |          | NFR36 - Středomoravské Karpaty                  |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 12 | NFR37    |          | NFR37 - Kelečská pahorkatina                    |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 13 | NFR38    |          | NFR38 - Bílé Karpaty a Vizovické vrchy          |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 14 | NFR39    |          | NFR39 - Podbeskydská pahorkatina                |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 15 | NFR40    |          | NFR40 - Moravskoslezské Beskydy                 |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
- 16 | NFR41    |          | NFR41 - Hostýnské a Vsetínské vrchy a Javorníky |                |                             1 | NFR                                 | NFR                                 | Natural Forest Regions                    | Natural Forest Regions                    | {5}
+	-- Výpočetní buňky pokryté straty v defaultní kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(NULL, true);
+                                              fn_api_get_list_of_estimation_cells                                               
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR16,,"NFR16 - Českomoravská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{2})
+ (2,NFR27,,"NFR27 - Hrubý Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (3,NFR28,,"NFR28 - Předhoří Hrubého Jeseníku",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (4,NFR29,,"NFR29 - Nízký Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (5,NFR30,,"NFR30 - Drahanská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (6,NFR31,,"NFR31 - Českomoravské mezihoří",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (7,NFR32,,"NFR32 - Slezská nížina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (8,NFR33,,"NFR33 - Předhoří Českomoravské vrchoviny",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (9,NFR34,,"NFR34 - Hornomoravský úval",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (10,NFR35,,"NFR35 - Jihomoravské úvaly",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (11,NFR36,,"NFR36 - Středomoravské Karpaty",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (12,NFR37,,"NFR37 - Kelečská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (13,NFR38,,"NFR38 - Bílé Karpaty a Vizovické vrchy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (14,NFR39,,"NFR39 - Podbeskydská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (15,NFR40,,"NFR40 - Moravskoslezské Beskydy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (16,NFR41,,"NFR41 - Hostýnské a Vsetínské vrchy a Javorníky",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
 (16 rows)
 
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(NULL, false);
- id | label_cs | label_en | description_cs | description_en | estimation_cell_collection_id | estimation_cell_collection_label_cs | estimation_cell_collection_label_en | estimation_cell_collection_description_cs | estimation_cell_collection_description_en | strata 
-----+----------+----------+----------------+----------------+-------------------------------+-------------------------------------+-------------------------------------+-------------------------------------------+-------------------------------------------+--------
+	-- Výpočetní buňky bez strat v defaultní kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(NULL, false);
+ fn_api_get_list_of_estimation_cells 
+-------------------------------------
 (0 rows)
 
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(array[4]);
- id  |    label_cs    | label_en | description_cs | description_en | estimation_cell_collection_id | estimation_cell_collection_label_cs | estimation_cell_collection_label_en | estimation_cell_collection_description_cs | estimation_cell_collection_description_en | strata  
------+----------------+----------+----------------+----------------+-------------------------------+-------------------------------------+-------------------------------------+-------------------------------------------+-------------------------------------------+---------
-  44 | 25kmE4625N2925 |          | 25kmE4625N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  45 | 25kmE4625N2950 |          | 25kmE4625N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  46 | 25kmE4650N2900 |          | 25kmE4650N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  47 | 25kmE4650N2925 |          | 25kmE4650N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  48 | 25kmE4650N2950 |          | 25kmE4650N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  49 | 25kmE4675N2875 |          | 25kmE4675N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  50 | 25kmE4675N2900 |          | 25kmE4675N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  51 | 25kmE4675N2925 |          | 25kmE4675N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  52 | 25kmE4675N2950 |          | 25kmE4675N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  53 | 25kmE4675N2975 |          | 25kmE4675N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  54 | 25kmE4700N2875 |          | 25kmE4700N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  55 | 25kmE4700N2900 |          | 25kmE4700N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  56 | 25kmE4700N2925 |          | 25kmE4700N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  57 | 25kmE4700N2950 |          | 25kmE4700N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  58 | 25kmE4700N2975 |          | 25kmE4700N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  59 | 25kmE4725N2875 |          | 25kmE4725N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  60 | 25kmE4725N2900 |          | 25kmE4725N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  61 | 25kmE4725N2925 |          | 25kmE4725N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  62 | 25kmE4725N2950 |          | 25kmE4725N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  63 | 25kmE4725N2975 |          | 25kmE4725N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  64 | 25kmE4725N3000 |          | 25kmE4725N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  65 | 25kmE4750N2850 |          | 25kmE4750N2850 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  66 | 25kmE4750N2875 |          | 25kmE4750N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  67 | 25kmE4750N2900 |          | 25kmE4750N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  68 | 25kmE4750N2925 |          | 25kmE4750N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  69 | 25kmE4750N2950 |          | 25kmE4750N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  70 | 25kmE4750N2975 |          | 25kmE4750N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  71 | 25kmE4750N3000 |          | 25kmE4750N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  72 | 25kmE4775N2850 |          | 25kmE4775N2850 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4}
-  73 | 25kmE4775N2875 |          | 25kmE4775N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  74 | 25kmE4775N2900 |          | 25kmE4775N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  75 | 25kmE4775N2925 |          | 25kmE4775N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  76 | 25kmE4775N2950 |          | 25kmE4775N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  77 | 25kmE4775N2975 |          | 25kmE4775N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  78 | 25kmE4775N3000 |          | 25kmE4775N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  79 | 25kmE4800N2850 |          | 25kmE4800N2850 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4}
-  80 | 25kmE4800N2875 |          | 25kmE4800N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  81 | 25kmE4800N2900 |          | 25kmE4800N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4,5}
-  82 | 25kmE4800N2925 |          | 25kmE4800N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  83 | 25kmE4800N2950 |          | 25kmE4800N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  84 | 25kmE4800N2975 |          | 25kmE4800N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,3,4}
-  85 | 25kmE4800N3000 |          | 25kmE4800N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,3,4}
-  86 | 25kmE4800N3025 |          | 25kmE4800N3025 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  87 | 25kmE4800N3050 |          | 25kmE4800N3050 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  88 | 25kmE4825N2850 |          | 25kmE4825N2850 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4}
-  89 | 25kmE4825N2875 |          | 25kmE4825N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  90 | 25kmE4825N2900 |          | 25kmE4825N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  91 | 25kmE4825N2925 |          | 25kmE4825N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4,5}
-  92 | 25kmE4825N2950 |          | 25kmE4825N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,3,4}
-  93 | 25kmE4825N2975 |          | 25kmE4825N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,3,4}
-  94 | 25kmE4825N3000 |          | 25kmE4825N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  95 | 25kmE4825N3025 |          | 25kmE4825N3025 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  96 | 25kmE4825N3050 |          | 25kmE4825N3050 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  97 | 25kmE4850N2875 |          | 25kmE4850N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  98 | 25kmE4850N2900 |          | 25kmE4850N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  99 | 25kmE4850N2925 |          | 25kmE4850N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
- 100 | 25kmE4850N2950 |          | 25kmE4850N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,4,5}
- 101 | 25kmE4850N2975 |          | 25kmE4850N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 102 | 25kmE4850N3000 |          | 25kmE4850N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 103 | 25kmE4850N3025 |          | 25kmE4850N3025 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 104 | 25kmE4850N3050 |          | 25kmE4850N3050 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 105 | 25kmE4875N2875 |          | 25kmE4875N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 106 | 25kmE4875N2900 |          | 25kmE4875N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 107 | 25kmE4875N2925 |          | 25kmE4875N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 108 | 25kmE4875N2950 |          | 25kmE4875N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,4,5}
- 109 | 25kmE4875N2975 |          | 25kmE4875N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,5}
- 110 | 25kmE4875N3000 |          | 25kmE4875N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 111 | 25kmE4875N3025 |          | 25kmE4875N3025 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 112 | 25kmE4900N2900 |          | 25kmE4900N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 113 | 25kmE4900N2925 |          | 25kmE4900N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 114 | 25kmE4900N2950 |          | 25kmE4900N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 115 | 25kmE4900N2975 |          | 25kmE4900N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,5}
- 116 | 25kmE4900N3000 |          | 25kmE4900N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,5}
- 117 | 25kmE4925N2925 |          | 25kmE4925N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 118 | 25kmE4925N2950 |          | 25kmE4925N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 119 | 25kmE4925N2975 |          | 25kmE4925N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 120 | 25kmE4925N3000 |          | 25kmE4925N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 121 | 25kmE4950N2950 |          | 25kmE4950N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 122 | 25kmE4950N2975 |          | 25kmE4950N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
-(79 rows)
+	-- Všechny výpočetní buňky ve vybrané kolekci výpočetních buněk
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(array[1]);
+                                              fn_api_get_list_of_estimation_cells                                               
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR16,,"NFR16 - Českomoravská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{2})
+ (2,NFR27,,"NFR27 - Hrubý Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (3,NFR28,,"NFR28 - Předhoří Hrubého Jeseníku",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (4,NFR29,,"NFR29 - Nízký Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (5,NFR30,,"NFR30 - Drahanská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (6,NFR31,,"NFR31 - Českomoravské mezihoří",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (7,NFR32,,"NFR32 - Slezská nížina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (8,NFR33,,"NFR33 - Předhoří Českomoravské vrchoviny",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (9,NFR34,,"NFR34 - Hornomoravský úval",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (10,NFR35,,"NFR35 - Jihomoravské úvaly",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (11,NFR36,,"NFR36 - Středomoravské Karpaty",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (12,NFR37,,"NFR37 - Kelečská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (13,NFR38,,"NFR38 - Bílé Karpaty a Vizovické vrchy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (14,NFR39,,"NFR39 - Podbeskydská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (15,NFR40,,"NFR40 - Moravskoslezské Beskydy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (16,NFR41,,"NFR41 - Hostýnské a Vsetínské vrchy a Javorníky",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+(16 rows)
 
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(array[4], true);
- id  |    label_cs    | label_en | description_cs | description_en | estimation_cell_collection_id | estimation_cell_collection_label_cs | estimation_cell_collection_label_en | estimation_cell_collection_description_cs | estimation_cell_collection_description_en | strata  
------+----------------+----------+----------------+----------------+-------------------------------+-------------------------------------+-------------------------------------+-------------------------------------------+-------------------------------------------+---------
-  44 | 25kmE4625N2925 |          | 25kmE4625N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  45 | 25kmE4625N2950 |          | 25kmE4625N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  46 | 25kmE4650N2900 |          | 25kmE4650N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  47 | 25kmE4650N2925 |          | 25kmE4650N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  48 | 25kmE4650N2950 |          | 25kmE4650N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  49 | 25kmE4675N2875 |          | 25kmE4675N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  50 | 25kmE4675N2900 |          | 25kmE4675N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  51 | 25kmE4675N2925 |          | 25kmE4675N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  52 | 25kmE4675N2950 |          | 25kmE4675N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  53 | 25kmE4675N2975 |          | 25kmE4675N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  54 | 25kmE4700N2875 |          | 25kmE4700N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  55 | 25kmE4700N2900 |          | 25kmE4700N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  56 | 25kmE4700N2925 |          | 25kmE4700N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  57 | 25kmE4700N2950 |          | 25kmE4700N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  58 | 25kmE4700N2975 |          | 25kmE4700N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  59 | 25kmE4725N2875 |          | 25kmE4725N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  60 | 25kmE4725N2900 |          | 25kmE4725N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  61 | 25kmE4725N2925 |          | 25kmE4725N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  62 | 25kmE4725N2950 |          | 25kmE4725N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {2}
-  63 | 25kmE4725N2975 |          | 25kmE4725N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  64 | 25kmE4725N3000 |          | 25kmE4725N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  65 | 25kmE4750N2850 |          | 25kmE4750N2850 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  66 | 25kmE4750N2875 |          | 25kmE4750N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  67 | 25kmE4750N2900 |          | 25kmE4750N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  68 | 25kmE4750N2925 |          | 25kmE4750N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  69 | 25kmE4750N2950 |          | 25kmE4750N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  70 | 25kmE4750N2975 |          | 25kmE4750N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  71 | 25kmE4750N3000 |          | 25kmE4750N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  72 | 25kmE4775N2850 |          | 25kmE4775N2850 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4}
-  73 | 25kmE4775N2875 |          | 25kmE4775N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  74 | 25kmE4775N2900 |          | 25kmE4775N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  75 | 25kmE4775N2925 |          | 25kmE4775N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  76 | 25kmE4775N2950 |          | 25kmE4775N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,2}
-  77 | 25kmE4775N2975 |          | 25kmE4775N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  78 | 25kmE4775N3000 |          | 25kmE4775N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  79 | 25kmE4800N2850 |          | 25kmE4800N2850 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4}
-  80 | 25kmE4800N2875 |          | 25kmE4800N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  81 | 25kmE4800N2900 |          | 25kmE4800N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4,5}
-  82 | 25kmE4800N2925 |          | 25kmE4800N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4}
-  83 | 25kmE4800N2950 |          | 25kmE4800N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1}
-  84 | 25kmE4800N2975 |          | 25kmE4800N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,3,4}
-  85 | 25kmE4800N3000 |          | 25kmE4800N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,3,4}
-  86 | 25kmE4800N3025 |          | 25kmE4800N3025 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  87 | 25kmE4800N3050 |          | 25kmE4800N3050 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  88 | 25kmE4825N2850 |          | 25kmE4825N2850 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4}
-  89 | 25kmE4825N2875 |          | 25kmE4825N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  90 | 25kmE4825N2900 |          | 25kmE4825N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  91 | 25kmE4825N2925 |          | 25kmE4825N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,4,5}
-  92 | 25kmE4825N2950 |          | 25kmE4825N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,3,4}
-  93 | 25kmE4825N2975 |          | 25kmE4825N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {1,3,4}
-  94 | 25kmE4825N3000 |          | 25kmE4825N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  95 | 25kmE4825N3025 |          | 25kmE4825N3025 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  96 | 25kmE4825N3050 |          | 25kmE4825N3050 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
-  97 | 25kmE4850N2875 |          | 25kmE4850N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  98 | 25kmE4850N2900 |          | 25kmE4850N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
-  99 | 25kmE4850N2925 |          | 25kmE4850N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {4,5}
- 100 | 25kmE4850N2950 |          | 25kmE4850N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,4,5}
- 101 | 25kmE4850N2975 |          | 25kmE4850N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 102 | 25kmE4850N3000 |          | 25kmE4850N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 103 | 25kmE4850N3025 |          | 25kmE4850N3025 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 104 | 25kmE4850N3050 |          | 25kmE4850N3050 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 105 | 25kmE4875N2875 |          | 25kmE4875N2875 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 106 | 25kmE4875N2900 |          | 25kmE4875N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 107 | 25kmE4875N2925 |          | 25kmE4875N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 108 | 25kmE4875N2950 |          | 25kmE4875N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,4,5}
- 109 | 25kmE4875N2975 |          | 25kmE4875N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,5}
- 110 | 25kmE4875N3000 |          | 25kmE4875N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 111 | 25kmE4875N3025 |          | 25kmE4875N3025 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3}
- 112 | 25kmE4900N2900 |          | 25kmE4900N2900 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 113 | 25kmE4900N2925 |          | 25kmE4900N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 114 | 25kmE4900N2950 |          | 25kmE4900N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 115 | 25kmE4900N2975 |          | 25kmE4900N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,5}
- 116 | 25kmE4900N3000 |          | 25kmE4900N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {3,5}
- 117 | 25kmE4925N2925 |          | 25kmE4925N2925 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 118 | 25kmE4925N2950 |          | 25kmE4925N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 119 | 25kmE4925N2975 |          | 25kmE4925N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 120 | 25kmE4925N3000 |          | 25kmE4925N3000 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 121 | 25kmE4950N2950 |          | 25kmE4950N2950 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
- 122 | 25kmE4950N2975 |          | 25kmE4950N2975 |                |                             4 | INSPIRE 25x25km                     | INSPIRE 25x25km                     | INSPIRE grid 25x25km                      | INSPIRE grid 25x25km                      | {5}
-(79 rows)
+	-- Výpočetní buňky pokryté straty  ve vybrané kolekci výpočetních buněk
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(array[1], true);
+                                              fn_api_get_list_of_estimation_cells                                               
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR16,,"NFR16 - Českomoravská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{2})
+ (2,NFR27,,"NFR27 - Hrubý Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (3,NFR28,,"NFR28 - Předhoří Hrubého Jeseníku",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (4,NFR29,,"NFR29 - Nízký Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (5,NFR30,,"NFR30 - Drahanská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (6,NFR31,,"NFR31 - Českomoravské mezihoří",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (7,NFR32,,"NFR32 - Slezská nížina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (8,NFR33,,"NFR33 - Předhoří Českomoravské vrchoviny",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (9,NFR34,,"NFR34 - Hornomoravský úval",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (10,NFR35,,"NFR35 - Jihomoravské úvaly",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (11,NFR36,,"NFR36 - Středomoravské Karpaty",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (12,NFR37,,"NFR37 - Kelečská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (13,NFR38,,"NFR38 - Bílé Karpaty a Vizovické vrchy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (14,NFR39,,"NFR39 - Podbeskydská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (15,NFR40,,"NFR40 - Moravskoslezské Beskydy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (16,NFR41,,"NFR41 - Hostýnské a Vsetínské vrchy a Javorníky",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+(16 rows)
 
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cells(array[4], false);
- id | label_cs | label_en | description_cs | description_en | estimation_cell_collection_id | estimation_cell_collection_label_cs | estimation_cell_collection_label_en | estimation_cell_collection_description_cs | estimation_cell_collection_description_en | strata 
-----+----------+----------+----------------+----------------+-------------------------------+-------------------------------------+-------------------------------------+-------------------------------------------+-------------------------------------------+--------
+	-- Výpočetní buňky bez strat v kolekci výpočetních buněk NUTS1-1km:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(array[1], false);
+ fn_api_get_list_of_estimation_cells 
+-------------------------------------
 (0 rows)
 
+--------------------------------------------------------------------------------;
+--	fn_api_get_estimate_history
+--------------------------------------------------------------------------------;
+	-- 	Aktuální záznam odhadu 1:
+		SELECT nfiesta.fn_api_get_estimate_history(array[1]::int4[], true);
+                                                                                                      fn_api_get_estimate_history                                                                                                      
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (1,1,0,0,0,1.9611419858322163,0,0,0,"Mon Jan 26 05:00:40.188691 2026 PST","@ 0.069602 secs",3.36.0,"[{""stratum_id"":2,""stratum"":""NFRD7"",""variable"":1,""sunits_in_cell"":1972,""sunits_ldsity_nonzero"":0}]",-1,2015,t,vagrant)
+(1 row)
+
+	-- 	Historické záznamy odhadu 1:
+		SELECT nfiesta.fn_api_get_estimate_history(array[1]::int4[], false);
+ fn_api_get_estimate_history 
+-----------------------------
+(0 rows)
+
+	-- 	Všechny záznamy odhadu 1:
+		SELECT nfiesta.fn_api_get_estimate_history(array[1]::int4[]);
+                                                                                                      fn_api_get_estimate_history                                                                                                      
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (1,1,0,0,0,1.9611419858322163,0,0,0,"Mon Jan 26 05:00:40.188691 2026 PST","@ 0.069602 secs",3.36.0,"[{""stratum_id"":2,""stratum"":""NFRD7"",""variable"":1,""sunits_in_cell"":1972,""sunits_ldsity_nonzero"":0}]",-1,2015,t,vagrant)
+(1 row)
+
+	-- 	Aktuální záznamy odhadů 1 a 2:
+		SELECT nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], true);
+                                                                                                      fn_api_get_estimate_history                                                                                                      
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (1,1,0,0,0,1.9611419858322163,0,0,0,"Mon Jan 26 05:00:40.188691 2026 PST","@ 0.069602 secs",3.36.0,"[{""stratum_id"":2,""stratum"":""NFRD7"",""variable"":1,""sunits_in_cell"":1972,""sunits_ldsity_nonzero"":0}]",-1,2015,t,vagrant)
+ (2,2,0,0,0,1.9611419858322163,0,0,0,"Mon Jan 26 05:00:40.260403 2026 PST","@ 0.046608 secs",3.36.0,"[{""stratum_id"":2,""stratum"":""NFRD7"",""variable"":2,""sunits_in_cell"":1972,""sunits_ldsity_nonzero"":0}]",-1,2015,t,vagrant)
+(2 rows)
+
+	-- 	Historické záznamy odhadů 1 a 2:
+		SELECT nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], false);
+ fn_api_get_estimate_history 
+-----------------------------
+(0 rows)
+
+	-- 	Všechny záznamy odhadů 1 a 2:
+		SELECT nfiesta.fn_api_get_estimate_history(array[1,2]::int4[]);
+                                                                                                      fn_api_get_estimate_history                                                                                                      
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (1,1,0,0,0,1.9611419858322163,0,0,0,"Mon Jan 26 05:00:40.188691 2026 PST","@ 0.069602 secs",3.36.0,"[{""stratum_id"":2,""stratum"":""NFRD7"",""variable"":1,""sunits_in_cell"":1972,""sunits_ldsity_nonzero"":0}]",-1,2015,t,vagrant)
+ (2,2,0,0,0,1.9611419858322163,0,0,0,"Mon Jan 26 05:00:40.260403 2026 PST","@ 0.046608 secs",3.36.0,"[{""stratum_id"":2,""stratum"":""NFRD7"",""variable"":2,""sunits_in_cell"":1972,""sunits_ldsity_nonzero"":0}]",-1,2015,t,vagrant)
+(2 rows)
+
+	-- 	Žádný záznam:
+		SELECT nfiesta.fn_api_get_estimate_history(null);
+ fn_api_get_estimate_history 
+-----------------------------
+(0 rows)
+
+--------------------------------------------------------------------------------;
+--	fn_api_get_olap_estimate
+--------------------------------------------------------------------------------;
+		----------------------------------------------------------------------------------------------------
+		-- Odhad úhrnu: '1 - plocha lesa' - default
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
+WARNING:  Target variable is NULL.
+ Období | Skupina panelů | Stav odhadu | Aditivita odhadu | Geografické členění | Oblast odhadu | Atributové člěnění | Bodový odhad | Směrodatná chyba | Minimální velikost výběru | Skutečná velikost výběru | Intervalový odhad | Typ odhadu (fáze) | Model | Parametrizační oblast | Typ parametrizační oblasti | Aktuální verze odhadu | Počet odhadů v historii | Zahájení výpočtu 
+--------+----------------+-------------+------------------+---------------------+---------------+--------------------+--------------+------------------+---------------------------+--------------------------+-------------------+-------------------+-------+-----------------------+----------------------------+-----------------------+-------------------------+------------------
+(0 rows)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad úhrnu: '1 - plocha lesa'
+		-- geografické členění 1 (Natural Forest Regions)
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
+WARNING:  Target variable is NULL.
+ Období | Skupina panelů | Stav odhadu | Aditivita odhadu | Geografické členění | Oblast odhadu | Atributové člěnění | Bodový odhad | Směrodatná chyba | Minimální velikost výběru | Skutečná velikost výběru | Intervalový odhad | Typ odhadu (fáze) | Model | Parametrizační oblast | Typ parametrizační oblasti | Aktuální verze odhadu | Počet odhadů v historii | Zahájení výpočtu 
+--------+----------------+-------------+------------------+---------------------+---------------+--------------------+--------------+------------------+---------------------------+--------------------------+-------------------+-------------------+-------+-----------------------+----------------------------+-----------------------+-------------------------+------------------
+(0 rows)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad úhrnu: '1 - plocha lesa'
+		-- geografické členění 1 (Natural Forest Regions)
+		-- atributové členění plošná doména 1 (land registry)
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
+WARNING:  Target variable is NULL.
+ Období | Skupina panelů | Stav odhadu | Aditivita odhadu | Geografické členění | Oblast odhadu | Atributové člěnění | Bodový odhad | Směrodatná chyba | Minimální velikost výběru | Skutečná velikost výběru | Intervalový odhad | Typ odhadu (fáze) | Model | Parametrizační oblast | Typ parametrizační oblasti | Aktuální verze odhadu | Počet odhadů v historii | Zahájení výpočtu 
+--------+----------------+-------------+------------------+---------------------+---------------+--------------------+--------------+------------------+---------------------------+--------------------------+-------------------+-------------------+-------+-----------------------+----------------------------+-----------------------+-------------------------+------------------
+(0 rows)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad podílu: '4/1 - zásoba hroubí/plocha lesa'  - default
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
+			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(4,1,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
+ERROR:  Specified target_variable(4) does not exist in the data (t_variable)!
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_area_sub_population_categories(integer,integer,integer) line 30 at RAISE
+SQL statement "WITH w_ad_num AS(
+		SELECT t1.variable, t1.category AS adc, t1.label AS adc_label, t1.description AS adc_description, t1.label_en AS adc_label_en, t1.description_en AS adc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_numerator_target_variable,100,_numerator_area_domain) AS t1
+	), w_sp_num AS (
+		SELECT t1.variable, t1.category AS spc, t1.label AS spc_label, t1.description AS spc_description, t1.label_en AS spc_label_en, t1.description_en AS spc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_numerator_target_variable,200,_numerator_sub_population) AS t1
+	), w_numerator_variables AS (
+		SELECT 	t1.variable AS id,
+			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en, 
+			t2.spc, spc_label, spc_description, spc_label_en, spc_description_en
+		FROM w_ad_num AS t1
+		INNER JOIN w_sp_num AS t2
+		ON t1.variable = t2.variable
+	), w_numerator_variables_agg AS (
+		SELECT array_agg(id ORDER BY id) AS num_variables
+		FROM w_numerator_variables
+	), w_ad_denom AS(
+		SELECT t1.variable, t1.category AS adc, t1.label AS adc_label, t1.description AS adc_description, t1.label_en AS adc_label_en, t1.description_en AS adc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_denominator_target_variable,100,_denominator_area_domain) AS t1
+	), w_sp_denom AS (
+		SELECT t1.variable, t1.category AS spc, t1.label AS spc_label, t1.description AS spc_description, t1.label_en AS spc_label_en, t1.description_en AS spc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_denominator_target_variable,200,_denominator_sub_population) AS t1
+	), w_denominator_variables AS (
+		SELECT	t1.variable AS id, 
+			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en, 
+			t2.spc, spc_label, spc_description, spc_label_en, spc_description_en
+		FROM w_ad_denom AS t1
+		INNER JOIN w_sp_denom AS t2
+		ON t1.variable = t2.variable
+	), w_denominator_variables_agg AS (
+		SELECT array_agg(id ORDER BY id) AS denom_variables
+		FROM w_denominator_variables
+	),
+	w_num_denom AS (
+		SELECT t3.variable_numerator, t3.variable_denominator
+		FROM 	w_numerator_variables_agg AS t1,
+			w_denominator_variables_agg AS t2,
+			nfiesta.fn_get_num_denom_variables(t1.num_variables, t2.denom_variables, _sub_population_subset) AS t3
+	), w_final AS (
+		SELECT 
+			t1.variable_numerator,
+			t1.variable_denominator,
+			coalesce(nullif(concat_ws(' - ', t2.adc_label, t2.spc_label),''),'bez rozlišení')::varchar AS label_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar 
+			ELSE NULL::varchar
+			END AS label_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_description, t2.spc_description),''),'Bez rozlišení.')::text AS description_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description, t3.spc_description),''),'Bez rozlišení.')::text
+			ELSE NULL::text
+			END AS description_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_label_en, t2.spc_label_en),''),'altogether')::varchar AS label_en_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar 
+			ELSE NULL::varchar
+			END AS label_en_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_description_en, t2.spc_description_en),''),'Altogether.')::text AS description_en_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description_en, t3.spc_description_en),''),'Altogether.')::text
+			ELSE NULL::text
+			END AS description_en_denom
+		FROM
+			w_num_denom AS t1
+		INNER JOIN 
+			w_numerator_variables AS t2
+		ON t1.variable_numerator = t2.id
+		LEFT JOIN
+			w_denominator_variables AS t3
+		ON t1.variable_denominator = t3.id
+	) 
+	SELECT
+		variable_numerator,
+		variable_denominator,
+		concat_ws(' / ', label_num, label_denom)::varchar AS label, 
+		concat_ws(' / ', description_num, description_denom)::text AS description, 
+		concat_ws(' / ', label_en_num, label_en_denom)::varchar AS label_en, 
+		concat_ws(' / ', description_en_num, description_en_denom)::text AS description_en 
+	FROM w_final
+	ORDER BY variable_numerator, variable_denominator"
+PL/pgSQL function nfiesta.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer,boolean) line 47 at RETURN QUERY
+		----------------------------------------------------------------------------------------------------
+		-- Odhad podílu: '4/1 - zásoba hroubí/plocha lesa'
+		-- geografické členění 1 (Natural Forest Regions)
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
+			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(4,1,null,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
+ERROR:  Specified target_variable(4) does not exist in the data (t_variable)!
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_area_sub_population_categories(integer,integer,integer) line 30 at RAISE
+SQL statement "WITH w_ad_num AS(
+		SELECT t1.variable, t1.category AS adc, t1.label AS adc_label, t1.description AS adc_description, t1.label_en AS adc_label_en, t1.description_en AS adc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_numerator_target_variable,100,_numerator_area_domain) AS t1
+	), w_sp_num AS (
+		SELECT t1.variable, t1.category AS spc, t1.label AS spc_label, t1.description AS spc_description, t1.label_en AS spc_label_en, t1.description_en AS spc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_numerator_target_variable,200,_numerator_sub_population) AS t1
+	), w_numerator_variables AS (
+		SELECT 	t1.variable AS id,
+			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en, 
+			t2.spc, spc_label, spc_description, spc_label_en, spc_description_en
+		FROM w_ad_num AS t1
+		INNER JOIN w_sp_num AS t2
+		ON t1.variable = t2.variable
+	), w_numerator_variables_agg AS (
+		SELECT array_agg(id ORDER BY id) AS num_variables
+		FROM w_numerator_variables
+	), w_ad_denom AS(
+		SELECT t1.variable, t1.category AS adc, t1.label AS adc_label, t1.description AS adc_description, t1.label_en AS adc_label_en, t1.description_en AS adc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_denominator_target_variable,100,_denominator_area_domain) AS t1
+	), w_sp_denom AS (
+		SELECT t1.variable, t1.category AS spc, t1.label AS spc_label, t1.description AS spc_description, t1.label_en AS spc_label_en, t1.description_en AS spc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_denominator_target_variable,200,_denominator_sub_population) AS t1
+	), w_denominator_variables AS (
+		SELECT	t1.variable AS id, 
+			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en, 
+			t2.spc, spc_label, spc_description, spc_label_en, spc_description_en
+		FROM w_ad_denom AS t1
+		INNER JOIN w_sp_denom AS t2
+		ON t1.variable = t2.variable
+	), w_denominator_variables_agg AS (
+		SELECT array_agg(id ORDER BY id) AS denom_variables
+		FROM w_denominator_variables
+	),
+	w_num_denom AS (
+		SELECT t3.variable_numerator, t3.variable_denominator
+		FROM 	w_numerator_variables_agg AS t1,
+			w_denominator_variables_agg AS t2,
+			nfiesta.fn_get_num_denom_variables(t1.num_variables, t2.denom_variables, _sub_population_subset) AS t3
+	), w_final AS (
+		SELECT 
+			t1.variable_numerator,
+			t1.variable_denominator,
+			coalesce(nullif(concat_ws(' - ', t2.adc_label, t2.spc_label),''),'bez rozlišení')::varchar AS label_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar 
+			ELSE NULL::varchar
+			END AS label_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_description, t2.spc_description),''),'Bez rozlišení.')::text AS description_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description, t3.spc_description),''),'Bez rozlišení.')::text
+			ELSE NULL::text
+			END AS description_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_label_en, t2.spc_label_en),''),'altogether')::varchar AS label_en_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar 
+			ELSE NULL::varchar
+			END AS label_en_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_description_en, t2.spc_description_en),''),'Altogether.')::text AS description_en_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description_en, t3.spc_description_en),''),'Altogether.')::text
+			ELSE NULL::text
+			END AS description_en_denom
+		FROM
+			w_num_denom AS t1
+		INNER JOIN 
+			w_numerator_variables AS t2
+		ON t1.variable_numerator = t2.id
+		LEFT JOIN
+			w_denominator_variables AS t3
+		ON t1.variable_denominator = t3.id
+	) 
+	SELECT
+		variable_numerator,
+		variable_denominator,
+		concat_ws(' / ', label_num, label_denom)::varchar AS label, 
+		concat_ws(' / ', description_num, description_denom)::text AS description, 
+		concat_ws(' / ', label_en_num, label_en_denom)::varchar AS label_en, 
+		concat_ws(' / ', description_en_num, description_en_denom)::text AS description_en 
+	FROM w_final
+	ORDER BY variable_numerator, variable_denominator"
+PL/pgSQL function nfiesta.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer,boolean) line 47 at RETURN QUERY
+		----------------------------------------------------------------------------------------------------
+		-- Odhad podílu: '4/1 - zásoba hroubí/plocha lesa'
+		-- geografické členění 1 (Natural Forest Regions)
+		-- atributové členění čitatele sub-populace 1 (coniferous or deciduous)
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
+			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(4,1,null,null,1,null,null,null,null,array[1],true,true,true,null,null,0.05);
+ERROR:  Specified target_variable(4) does not exist in the data (t_variable)!
+CONTEXT:  PL/pgSQL function nfiesta.fn_get_area_sub_population_categories(integer,integer,integer) line 30 at RAISE
+SQL statement "WITH w_ad_num AS(
+		SELECT t1.variable, t1.category AS adc, t1.label AS adc_label, t1.description AS adc_description, t1.label_en AS adc_label_en, t1.description_en AS adc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_numerator_target_variable,100,_numerator_area_domain) AS t1
+	), w_sp_num AS (
+		SELECT t1.variable, t1.category AS spc, t1.label AS spc_label, t1.description AS spc_description, t1.label_en AS spc_label_en, t1.description_en AS spc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_numerator_target_variable,200,_numerator_sub_population) AS t1
+	), w_numerator_variables AS (
+		SELECT 	t1.variable AS id,
+			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en, 
+			t2.spc, spc_label, spc_description, spc_label_en, spc_description_en
+		FROM w_ad_num AS t1
+		INNER JOIN w_sp_num AS t2
+		ON t1.variable = t2.variable
+	), w_numerator_variables_agg AS (
+		SELECT array_agg(id ORDER BY id) AS num_variables
+		FROM w_numerator_variables
+	), w_ad_denom AS(
+		SELECT t1.variable, t1.category AS adc, t1.label AS adc_label, t1.description AS adc_description, t1.label_en AS adc_label_en, t1.description_en AS adc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_denominator_target_variable,100,_denominator_area_domain) AS t1
+	), w_sp_denom AS (
+		SELECT t1.variable, t1.category AS spc, t1.label AS spc_label, t1.description AS spc_description, t1.label_en AS spc_label_en, t1.description_en AS spc_description_en
+		FROM nfiesta.fn_get_area_sub_population_categories(_denominator_target_variable,200,_denominator_sub_population) AS t1
+	), w_denominator_variables AS (
+		SELECT	t1.variable AS id, 
+			t1.adc, adc_label, adc_description, adc_label_en, adc_description_en, 
+			t2.spc, spc_label, spc_description, spc_label_en, spc_description_en
+		FROM w_ad_denom AS t1
+		INNER JOIN w_sp_denom AS t2
+		ON t1.variable = t2.variable
+	), w_denominator_variables_agg AS (
+		SELECT array_agg(id ORDER BY id) AS denom_variables
+		FROM w_denominator_variables
+	),
+	w_num_denom AS (
+		SELECT t3.variable_numerator, t3.variable_denominator
+		FROM 	w_numerator_variables_agg AS t1,
+			w_denominator_variables_agg AS t2,
+			nfiesta.fn_get_num_denom_variables(t1.num_variables, t2.denom_variables, _sub_population_subset) AS t3
+	), w_final AS (
+		SELECT 
+			t1.variable_numerator,
+			t1.variable_denominator,
+			coalesce(nullif(concat_ws(' - ', t2.adc_label, t2.spc_label),''),'bez rozlišení')::varchar AS label_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label, t3.spc_label),''),'bez rozlišení')::varchar 
+			ELSE NULL::varchar
+			END AS label_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_description, t2.spc_description),''),'Bez rozlišení.')::text AS description_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description, t3.spc_description),''),'Bez rozlišení.')::text
+			ELSE NULL::text
+			END AS description_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_label_en, t2.spc_label_en),''),'altogether')::varchar AS label_en_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_label_en, t3.spc_label_en),''),'altogether')::varchar 
+			ELSE NULL::varchar
+			END AS label_en_denom,
+			coalesce(nullif(concat_ws(' - ', t2.adc_description_en, t2.spc_description_en),''),'Altogether.')::text AS description_en_num, 
+			CASE WHEN t1.variable_denominator IS NOT NULL THEN
+				coalesce(nullif(concat_ws(' - ', t3.adc_description_en, t3.spc_description_en),''),'Altogether.')::text
+			ELSE NULL::text
+			END AS description_en_denom
+		FROM
+			w_num_denom AS t1
+		INNER JOIN 
+			w_numerator_variables AS t2
+		ON t1.variable_numerator = t2.id
+		LEFT JOIN
+			w_denominator_variables AS t3
+		ON t1.variable_denominator = t3.id
+	) 
+	SELECT
+		variable_numerator,
+		variable_denominator,
+		concat_ws(' / ', label_num, label_denom)::varchar AS label, 
+		concat_ws(' / ', description_num, description_denom)::text AS description, 
+		concat_ws(' / ', label_en_num, label_en_denom)::varchar AS label_en, 
+		concat_ws(' / ', description_en_num, description_en_denom)::text AS description_en 
+	FROM w_final
+	ORDER BY variable_numerator, variable_denominator"
+PL/pgSQL function nfiesta.fn_get_attribute_categories4target_variable(integer,integer,integer,integer,integer,integer,boolean) line 47 at RETURN QUERY
