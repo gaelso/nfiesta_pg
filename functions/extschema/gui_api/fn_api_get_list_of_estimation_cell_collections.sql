@@ -16,20 +16,31 @@
 --	fn_api_get_list_of_estimation_cell_collections
 --------------------------------------------------------------------------------;
 
-	--DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections();
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections();
 
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections()
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool);
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections();
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool);
+
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections
+	(
+		_get_num_of_ecells				bool		DEFAULT FALSE,
+		_get_num_of_ecells_in_strata	bool		DEFAULT FALSE
+	)
 	RETURNS TABLE
 	(
-		id 							int4,
-		label_cs 					varchar(120),
-		label_en 					varchar(120),
-		description_cs 				text,
-		description_en 				text,
-		number_of_estimation_cells	int8,
-		use4estimates				bool,
-		default_in_olap				bool,
-		is_used_as_param_area_type 	bool
+		id 										int4,
+		label_cs 								varchar(120),
+		label_en 								varchar(120),
+		description_cs 							text,
+		description_en 							text,
+		number_of_estimation_cells				int8,
+		number_of_estimation_cells_in_strata	int8,
+		use4estimates							bool,
+		default_in_olap							bool,
+		is_used_as_param_area_type 				bool
 	)
 	LANGUAGE sql
 	IMMUTABLE
@@ -37,34 +48,39 @@
 	AS
 	$function$
 
-	/*
-		SELECT
-			a.id									AS id,
-			a.label									AS label_cs,
-			a.label_en								AS label_en,
-			a.description							AS description_cs,
-			a.description_en						AS description_en,
-			b.number_of_estimation_cells			AS number_of_estimation_cells,
-			a.use4estimates							AS use4estimates,
-			a.default_in_olap						AS default_in_olap,
-			EXISTS (SELECT * FROM nfiesta.f_a_param_area WHERE param_area_code IN (SELECT id::varchar(100) FROM nfiesta.c_estimation_cell WHERE estimation_cell_collection = a.id)) AS is_used_as_param_area_type
-		FROM
-			nfiesta.c_estimation_cell_collection	AS a
-		LEFT JOIN
+		-- List of estimation cells identifiers found in any stratum
+		WITH w_estimation_cells_in_strata AS
+		(
+			SELECT DISTINCT
+				s.estimation_cell							AS id
+			FROM
+				nfiesta.t_stratum_in_estimation_cell 		AS s
+		)
+
+		-- Number of estimation cells in collection
+		-- and number of estimation cells in collection found in any stratum
+		,w_numbers_of_estimation_cells AS
 		(
 			SELECT
-				c.estimation_cell_collection		AS estimation_cell_collection_id,
-				count(c.id)							AS number_of_estimation_cells
+				a.estimation_cell_collection 				AS estimation_cell_collection_id,
+				CASE WHEN _get_num_of_ecells
+					THEN count(a.id)
+					ELSE null
+				END 										AS number_of_estimation_cells,
+				CASE WHEN _get_num_of_ecells_in_strata
+					THEN count(a.id)
+						FILTER(WHERE b.id IS NOT NULL)
+					ELSE null
+				END											AS number_of_estimation_cells_in_strata
 			FROM
-				nfiesta.c_estimation_cell			AS c
+				nfiesta.c_estimation_cell 					AS a
+			LEFT JOIN
+				w_estimation_cells_in_strata				AS b
+			ON
+				(a.id = b.id)
 			GROUP BY
-				c.estimation_cell_collection
-		) AS b
-		ON
-			(a.id = b.estimation_cell_collection_id)
-		ORDER BY
-			a.id;
-	*/
+				a.estimation_cell_collection
+		)
 
 		SELECT
 			a.id											AS id,
@@ -73,6 +89,7 @@
 			a.description									AS description_cs,
 			a.description_en								AS description_en,
 			b.number_of_estimation_cells					AS number_of_estimation_cells,
+			b.number_of_estimation_cells_in_strata			AS number_of_estimation_cells_in_strata,
 			a.use4estimates									AS use4estimates,
 			a.default_in_olap								AS default_in_olap,
 			coalesce(c.is_used_as_param_area_type, false)	AS is_used_as_param_area_type
@@ -80,18 +97,11 @@
 			nfiesta.c_estimation_cell_collection			AS a
 
 		LEFT JOIN
-		(
-			SELECT
-				estimation_cell_collection					AS estimation_cell_collection_id,
-				count(id)									AS number_of_estimation_cells
-			FROM
-				nfiesta.c_estimation_cell
-			GROUP BY
-				estimation_cell_collection
-		) AS b
+			w_numbers_of_estimation_cells					AS b
 		ON
 			(a.id = b.estimation_cell_collection_id)
 
+		-- If the estimation cell collection is used as a parameterization area type, then true, otherwise null.
 		LEFT JOIN LATERAL
 		(
 			SELECT true 									AS is_used_as_param_area_type
@@ -112,13 +122,35 @@
 
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections() IS
-	'The function returns id, label_cs, label_en, description_cs, description_en, number_of_estimation_cells, use4estimates, default_in_olap  '
-	'from nfiesta.c_estimation_cell_collection of all estimation cell collections. The last returned column is_used_as_param_area_type'
-	'is TRUE, when the estimation cell collection is used as parametrization area type (in table nfiesta.c_param_area_type), otherwise is returned FALSE.';
+	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_cell_collections(bool, bool) IS
+	'The function returns list of estimation cell collections in database as table: '
+	'id (estimation cell collection identifier), '
+	'label_cs (estimation cell collection label in national language), '
+	'label_en (estimation cell collection label in english), '
+	'description_cs (estimation cell collection description in national language), '
+	'description_en (estimation cell collection description in english), '
+	'number_of_estimation_cells (number of estimation cells in estimation cells collection), '
+	'number_of_estimation_cells_in_strata (number of estimation cells in estimation cells collection inside any stratum), '
+	'use4estimates (determines  wheather estimation cell collection can be used for estimates calculation), '
+	'default_in_olap (determines  first estimation cell collection loaded when application for estimates calculation starts) '
+	'is_used_as_param_area_type (determines  wheather estimation cell collection was used as parametrization area type). '
+	'Input arguments: '
+	'_get_num_of_ecells (determines wheather number of estimation cells in estimation cell collection will be calculated) '
+	'_get_num_of_ecells_in_strata (determines wheather number of estimation cells in estimation cell collection inside any stratum will be calculated). ';
+
 
 	/*
 
-	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();
+	-- Seznam kolekcí bez uvedení počtu výpočetních buněk v kolekci:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();									-- 0.611s (11 rows)
+
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, false);						-- 0.653s (11 rows)
+
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci uvnitř strat:
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);						-- 4.130s (11 rows)
 
 	*/

@@ -1,3 +1,4 @@
+--
 -- Copyright 2017, 2025 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
@@ -15,11 +16,19 @@
 --	fn_api_get_panel_refyearset_groups4stratum
 --------------------------------------------------------------------------------;
 
-	DROP FUNCTION IF EXISTS @extschema@.fn_api_get_panel_refyearset_groups4stratum(int);
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
 
-	DROP FUNCTION IF EXISTS @extschema@.fn_api_get_panel_refyearset_groups4stratum(bool, int);
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool);
 
-	CREATE OR REPLACE FUNCTION @extschema@.fn_api_get_panel_refyearset_groups4stratum
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int);
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(int, bool);
+
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int);
+
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum
 	(
 		_one_stratum			bool 	default null,
 		_stratum_id 			int 	default null
@@ -50,9 +59,9 @@
 				coalesce(a.description_en, a.description)	AS description_en,
 				c.stratum									AS stratum_id
 			FROM
-				@extschema@.c_panel_refyearset_group 	 		AS a
+				nfiesta.c_panel_refyearset_group 	 		AS a
 			INNER JOIN
-				@extschema@.t_panel_refyearset_group 	 		AS b
+				nfiesta.t_panel_refyearset_group 	 		AS b
 			ON
 				(a.id = b.panel_refyearset_group) AND
 				-- if reference year set is NULL the group is used for auxiliaries
@@ -106,11 +115,13 @@
 			(((NOT _one_stratum) AND ((array_length(strata_ids,1) <> 1))) AND (_stratum_id IS NULL))
 		OR
 		-- Compound panel reference year set groups for selected stratum
-			(((NOT _one_stratum) AND ((array_length(strata_ids,1) <> 1))) AND (_stratum_id = ANY(a.strata_ids)));
+			(((NOT _one_stratum) AND ((array_length(strata_ids,1) <> 1))) AND (_stratum_id = ANY(a.strata_ids)))
+		ORDER BY 
+			a.id;
 
 	$function$;
 
-	COMMENT ON FUNCTION @extschema@.fn_api_get_panel_refyearset_groups4stratum(bool, int) IS
+	COMMENT ON FUNCTION nfiesta.fn_api_get_panel_refyearset_groups4stratum(bool, int) IS
 	'The function returns list of groups of panel and reference yearset combinations '
 	'for the stratum identifier passed as input of the function.';
 
@@ -119,30 +130,42 @@
 	-- All panel reference year set groups:
 
 	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum();
+	
+		-- 602 rows (0.014 seconds)
 
 
 	-- All panel reference year set groups for selected stratum:
 
 	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, 42);
 
+		-- 23 rows (0.012 seconds)
 
-	-- Simple panel reference year set groups:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(true);
+	-- Simple panel reference year set groups for all strata:
+
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, null);
+
+		-- 152 rows (0.015 seconds)
 
 
 	-- Simple panel reference year set groups for selected stratum:
 
 	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, 42);
 
+		-- 1 row (0.018 seconds)
 
- 	-- Compound panel reference year set groups:
 
-	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false);
+ 	-- Compound panel reference year set groups for all strata:
+
+	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, null);
+
+		-- 450 rows (0.024 seconds)
 
 
 	-- Compound panel reference year set groups for selected stratum:
 
 	SELECT * FROM nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, 42);
+
+		-- 22 rows (0.018 seconds)
 
 	*/

@@ -1,13 +1,476 @@
----------------------------------------------------------------
--- get list of all estimation cell collections
----------------------------------------------------------------
-SELECT * FROM nfiesta.fn_api_get_list_of_estimation_cell_collections();
- id |    label_cs     |    label_en     |               description_cs               |              description_en              | number_of_estimation_cells | use4estimates | default_in_olap | is_used_as_param_area_type 
-----+-----------------+-----------------+--------------------------------------------+------------------------------------------+----------------------------+---------------+-----------------+----------------------------
-  1 | NFR             | NFR             | Natural Forest Regions                     | Natural Forest Regions                   |                         16 | t             | t               | t
-  2 | NFRD            | NFRD            | Natural Forest Region Districts            | Natural Forest Region Districts          |                          5 | t             | f               | t
-  3 | INSPIRE 50x50km | INSPIRE 50x50km | INSPIRE grid 50x50km                       | INSPIRE grid 50x50km                     |                         27 | t             | f               | t
-  4 | INSPIRE 25x25km | INSPIRE 25x25km | INSPIRE grid 25x25km                       | INSPIRE grid 25x25km                     |                         79 | t             | f               | f
-  5 | Strata set      | Strata set      | Buňky vycházející z geometrie strata setů. | Cells coming from strata set geometries. |                          2 | t             | f               | t
+--------------------------------------------------------------------------------;
+--	fn_api_get_panel_refyearset_groups4stratum
+--------------------------------------------------------------------------------;
+	-- All panel reference year set groups:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum();
+                                                                   fn_api_get_panel_refyearset_groups4stratum                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (14,"no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014",{2})
+ (15,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{3})
+ (16,"no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014",{1})
+ (17,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{4})
+ (18,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{5})
+ (19,"no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","{1,2}")
+ (20,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{1,4}")
+ (21,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,2,4}")
+ (22,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{4,5}")
+ (23,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,4,5}")
+ (24,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,3,4}")
+ (25,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{3,4,5}")
+ (26,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{3,5}")
+ (29,"nejaky label","some label en","nejaky description","some description_en","{1,5}")
+(14 rows)
+
+	-- All panel reference year set groups for selected stratum:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(null, 4);
+                                                                   fn_api_get_panel_refyearset_groups4stratum                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (17,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{4})
+ (20,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{1,4}")
+ (21,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,2,4}")
+ (22,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{4,5}")
+ (23,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,4,5}")
+ (24,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,3,4}")
+ (25,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{3,4,5}")
+(7 rows)
+
+	-- Simple panel reference year set groups for all strata:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, null);
+                                                                fn_api_get_panel_refyearset_groups4stratum                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (14,"no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014",{2})
+ (15,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{3})
+ (16,"no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014","no_of_panels: 1;01-01-2011-12-31-2014",{1})
+ (17,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{4})
+ (18,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{5})
 (5 rows)
+
+	-- Simple panel reference year set groups for selected stratum:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(true, 4);
+                                                                fn_api_get_panel_refyearset_groups4stratum                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (17,"no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015","no_of_panels: 1;01-01-2011-12-31-2015",{4})
+(1 row)
+
+ 	-- Compound panel reference year set groups for all strata:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, null);
+                                                                   fn_api_get_panel_refyearset_groups4stratum                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (19,"no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","no_of_panels: 2;01-01-2011-12-31-2014","{1,2}")
+ (20,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{1,4}")
+ (21,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,2,4}")
+ (22,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{4,5}")
+ (23,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,4,5}")
+ (24,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,3,4}")
+ (25,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{3,4,5}")
+ (26,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{3,5}")
+ (29,"nejaky label","some label en","nejaky description","some description_en","{1,5}")
+(9 rows)
+
+	-- Compound panel reference year set groups for selected stratum:
+		SELECT nfiesta.fn_api_get_panel_refyearset_groups4stratum(false, 4);
+                                                                   fn_api_get_panel_refyearset_groups4stratum                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ (20,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{1,4}")
+ (21,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,2,4}")
+ (22,"no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","no_of_panels: 2;01-01-2011-12-31-2015","{4,5}")
+ (23,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,4,5}")
+ (24,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{1,3,4}")
+ (25,"no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","no_of_panels: 3;01-01-2011-12-31-2015","{3,4,5}")
+(6 rows)
+
+--------------------------------------------------------------------------------;
+--	fn_api_get_list_of_estimation_cell_collections
+--------------------------------------------------------------------------------;
+	-- Seznam kolekcí bez uvedení počtu výpočetních buněk v kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cell_collections();
+                                        fn_api_get_list_of_estimation_cell_collections                                         
+-------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",,,t,t,t)
+ (2,NFRD,NFRD,"Natural Forest Region Districts","Natural Forest Region Districts",,,t,f,t)
+ (3,"INSPIRE 50x50km","INSPIRE 50x50km","INSPIRE grid 50x50km","INSPIRE grid 50x50km",,,t,f,t)
+ (4,"INSPIRE 25x25km","INSPIRE 25x25km","INSPIRE grid 25x25km","INSPIRE grid 25x25km",,,t,f,f)
+ (5,"Strata set","Strata set","Buňky vycházející z geometrie strata setů.","Cells coming from strata set geometries.",,,t,f,t)
+(5 rows)
+
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cell_collections(true, false);
+                                         fn_api_get_list_of_estimation_cell_collections                                         
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",16,,t,t,t)
+ (2,NFRD,NFRD,"Natural Forest Region Districts","Natural Forest Region Districts",5,,t,f,t)
+ (3,"INSPIRE 50x50km","INSPIRE 50x50km","INSPIRE grid 50x50km","INSPIRE grid 50x50km",27,,t,f,t)
+ (4,"INSPIRE 25x25km","INSPIRE 25x25km","INSPIRE grid 25x25km","INSPIRE grid 25x25km",79,,t,f,f)
+ (5,"Strata set","Strata set","Buňky vycházející z geometrie strata setů.","Cells coming from strata set geometries.",2,,t,f,t)
+(5 rows)
+
+	-- Seznam kolekcí s uvedeným počtem výpočetních buněk v kolekci uvnitř strat:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cell_collections(true, true);
+                                         fn_api_get_list_of_estimation_cell_collections                                          
+---------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",16,16,t,t,t)
+ (2,NFRD,NFRD,"Natural Forest Region Districts","Natural Forest Region Districts",5,5,t,f,t)
+ (3,"INSPIRE 50x50km","INSPIRE 50x50km","INSPIRE grid 50x50km","INSPIRE grid 50x50km",27,27,t,f,t)
+ (4,"INSPIRE 25x25km","INSPIRE 25x25km","INSPIRE grid 25x25km","INSPIRE grid 25x25km",79,79,t,f,f)
+ (5,"Strata set","Strata set","Buňky vycházející z geometrie strata setů.","Cells coming from strata set geometries.",2,2,t,f,t)
+(5 rows)
+
+--------------------------------------------------------------------------------;
+--	fn_api_get_default_estimation_cell_collections
+--------------------------------------------------------------------------------;
+	-- Defaultní kolekce výpočetních buněk:
+		SELECT nfiesta.fn_api_get_default_estimation_cell_collections();
+          fn_api_get_default_estimation_cell_collections           
+-------------------------------------------------------------------
+ (1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",t,t)
+(1 row)
+
+--------------------------------------------------------------------------------;
+--	fn_api_get_list_of_estimation_cells
+--------------------------------------------------------------------------------;
+	-- Všechny výpočetní buňky v defaultní kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells();
+                                              fn_api_get_list_of_estimation_cells                                               
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR16,,"NFR16 - Českomoravská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{2})
+ (2,NFR27,,"NFR27 - Hrubý Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (3,NFR28,,"NFR28 - Předhoří Hrubého Jeseníku",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (4,NFR29,,"NFR29 - Nízký Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (5,NFR30,,"NFR30 - Drahanská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (6,NFR31,,"NFR31 - Českomoravské mezihoří",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (7,NFR32,,"NFR32 - Slezská nížina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (8,NFR33,,"NFR33 - Předhoří Českomoravské vrchoviny",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (9,NFR34,,"NFR34 - Hornomoravský úval",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (10,NFR35,,"NFR35 - Jihomoravské úvaly",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (11,NFR36,,"NFR36 - Středomoravské Karpaty",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (12,NFR37,,"NFR37 - Kelečská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (13,NFR38,,"NFR38 - Bílé Karpaty a Vizovické vrchy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (14,NFR39,,"NFR39 - Podbeskydská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (15,NFR40,,"NFR40 - Moravskoslezské Beskydy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (16,NFR41,,"NFR41 - Hostýnské a Vsetínské vrchy a Javorníky",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+(16 rows)
+
+	-- Výpočetní buňky pokryté straty v defaultní kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(NULL, true);
+                                              fn_api_get_list_of_estimation_cells                                               
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR16,,"NFR16 - Českomoravská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{2})
+ (2,NFR27,,"NFR27 - Hrubý Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (3,NFR28,,"NFR28 - Předhoří Hrubého Jeseníku",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (4,NFR29,,"NFR29 - Nízký Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (5,NFR30,,"NFR30 - Drahanská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (6,NFR31,,"NFR31 - Českomoravské mezihoří",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (7,NFR32,,"NFR32 - Slezská nížina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (8,NFR33,,"NFR33 - Předhoří Českomoravské vrchoviny",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (9,NFR34,,"NFR34 - Hornomoravský úval",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (10,NFR35,,"NFR35 - Jihomoravské úvaly",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (11,NFR36,,"NFR36 - Středomoravské Karpaty",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (12,NFR37,,"NFR37 - Kelečská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (13,NFR38,,"NFR38 - Bílé Karpaty a Vizovické vrchy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (14,NFR39,,"NFR39 - Podbeskydská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (15,NFR40,,"NFR40 - Moravskoslezské Beskydy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (16,NFR41,,"NFR41 - Hostýnské a Vsetínské vrchy a Javorníky",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+(16 rows)
+
+	-- Výpočetní buňky bez strat v defaultní kolekci:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(NULL, false);
+ fn_api_get_list_of_estimation_cells 
+-------------------------------------
+(0 rows)
+
+	-- Všechny výpočetní buňky ve vybrané kolekci výpočetních buněk
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(array[1]);
+                                              fn_api_get_list_of_estimation_cells                                               
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR16,,"NFR16 - Českomoravská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{2})
+ (2,NFR27,,"NFR27 - Hrubý Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (3,NFR28,,"NFR28 - Předhoří Hrubého Jeseníku",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (4,NFR29,,"NFR29 - Nízký Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (5,NFR30,,"NFR30 - Drahanská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (6,NFR31,,"NFR31 - Českomoravské mezihoří",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (7,NFR32,,"NFR32 - Slezská nížina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (8,NFR33,,"NFR33 - Předhoří Českomoravské vrchoviny",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (9,NFR34,,"NFR34 - Hornomoravský úval",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (10,NFR35,,"NFR35 - Jihomoravské úvaly",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (11,NFR36,,"NFR36 - Středomoravské Karpaty",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (12,NFR37,,"NFR37 - Kelečská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (13,NFR38,,"NFR38 - Bílé Karpaty a Vizovické vrchy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (14,NFR39,,"NFR39 - Podbeskydská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (15,NFR40,,"NFR40 - Moravskoslezské Beskydy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (16,NFR41,,"NFR41 - Hostýnské a Vsetínské vrchy a Javorníky",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+(16 rows)
+
+	-- Výpočetní buňky pokryté straty  ve vybrané kolekci výpočetních buněk
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(array[1], true);
+                                              fn_api_get_list_of_estimation_cells                                               
+--------------------------------------------------------------------------------------------------------------------------------
+ (1,NFR16,,"NFR16 - Českomoravská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{2})
+ (2,NFR27,,"NFR27 - Hrubý Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (3,NFR28,,"NFR28 - Předhoří Hrubého Jeseníku",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (4,NFR29,,"NFR29 - Nízký Jeseník",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (5,NFR30,,"NFR30 - Drahanská vrchovina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (6,NFR31,,"NFR31 - Českomoravské mezihoří",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (7,NFR32,,"NFR32 - Slezská nížina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{3})
+ (8,NFR33,,"NFR33 - Předhoří Českomoravské vrchoviny",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{1})
+ (9,NFR34,,"NFR34 - Hornomoravský úval",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (10,NFR35,,"NFR35 - Jihomoravské úvaly",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{4})
+ (11,NFR36,,"NFR36 - Středomoravské Karpaty",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (12,NFR37,,"NFR37 - Kelečská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (13,NFR38,,"NFR38 - Bílé Karpaty a Vizovické vrchy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (14,NFR39,,"NFR39 - Podbeskydská pahorkatina",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (15,NFR40,,"NFR40 - Moravskoslezské Beskydy",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+ (16,NFR41,,"NFR41 - Hostýnské a Vsetínské vrchy a Javorníky",,1,NFR,NFR,"Natural Forest Regions","Natural Forest Regions",{5})
+(16 rows)
+
+	-- Výpočetní buňky bez strat v kolekci výpočetních buněk NUTS1-1km:
+		SELECT nfiesta.fn_api_get_list_of_estimation_cells(array[1], false);
+ fn_api_get_list_of_estimation_cells 
+-------------------------------------
+(0 rows)
+
+--------------------------------------------------------------------------------;
+--	fn_api_get_estimate_history
+--------------------------------------------------------------------------------;
+	-- 	Aktuální záznam odhadu 1:
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1]::int4[], true);
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
+  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+(1 row)
+
+	-- 	Historické záznamy odhadu 1:
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1]::int4[], false);
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version | sampling_units | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+----------------+-----------+-----------+-----------
+(0 rows)
+
+	-- 	Všechny záznamy odhadu 1:
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1]::int4[]);
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
+  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+(1 row)
+
+	-- 	Aktuální záznamy odhadů 1 a 2:
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], true);
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
+  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+  2 |                2 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+(2 rows)
+
+	-- 	Historické záznamy odhadů 1 a 2:
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], false);
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version | sampling_units | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+----------------+-----------+-----------+-----------
+(0 rows)
+
+	-- 	Všechny záznamy odhadů 1 a 2:
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[]);
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
+  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+  2 |                2 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+(2 rows)
+
+	-- 	Žádný záznam:
+		SELECT
+			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
+			student_t_quantile, confidence_interval, lower_bound, upper_bound,
+			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+		FROM
+			nfiesta.fn_api_get_estimate_history(null);
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version | sampling_units | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+----------------+-----------+-----------+-----------
+(0 rows)
+
+--------------------------------------------------------------------------------;
+--	fn_api_get_olap_estimate
+--------------------------------------------------------------------------------;
+		----------------------------------------------------------------------------------------------------
+		-- Odhad úhrnu: '1 - Plocha lesa' - default
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
+WARNING:  Target variable is NULL.
+ Období | Skupina panelů | Stav odhadu | Aditivita odhadu | Geografické členění | Oblast odhadu | Atributové člěnění | Bodový odhad | Směrodatná chyba | Minimální velikost výběru | Skutečná velikost výběru | Intervalový odhad | Typ odhadu (fáze) | Model | Parametrizační oblast | Typ parametrizační oblasti | Aktuální verze odhadu | Počet odhadů v historii | Zahájení výpočtu 
+--------+----------------+-------------+------------------+---------------------+---------------+--------------------+--------------+------------------+---------------------------+--------------------------+-------------------+-------------------+-------+-----------------------+----------------------------+-----------------------+-------------------------+------------------
+(0 rows)
+
+	
+		----------------------------------------------------------------------------------------------------
+		-- Odhad úhrnu: '1 - Plocha lesa'
+		-- geografické členění 1 (Natural Forest Regions)
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
+WARNING:  Target variable is NULL.
+ Období | Skupina panelů | Stav odhadu | Aditivita odhadu | Geografické členění | Oblast odhadu | Atributové člěnění | Bodový odhad | Směrodatná chyba | Minimální velikost výběru | Skutečná velikost výběru | Intervalový odhad | Typ odhadu (fáze) | Model | Parametrizační oblast | Typ parametrizační oblasti | Aktuální verze odhadu | Počet odhadů v historii | Zahájení výpočtu 
+--------+----------------+-------------+------------------+---------------------+---------------+--------------------+--------------+------------------+---------------------------+--------------------------+-------------------+-------------------+-------+-----------------------+----------------------------+-----------------------+-------------------------+------------------
+(0 rows)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad úhrnu: '1 - Plocha lesa'
+		-- geografické členění 1 (Natural Forest Regions)
+		-- atributové členění plošná doména 1 (land registry)
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
+			numerator_model_label_cs						AS "Model",
+			numerator_param_area_description_cs				AS "Parametrizační oblast",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
+WARNING:  Target variable is NULL.
+ Období | Skupina panelů | Stav odhadu | Aditivita odhadu | Geografické členění | Oblast odhadu | Atributové člěnění | Bodový odhad | Směrodatná chyba | Minimální velikost výběru | Skutečná velikost výběru | Intervalový odhad | Typ odhadu (fáze) | Model | Parametrizační oblast | Typ parametrizační oblasti | Aktuální verze odhadu | Počet odhadů v historii | Zahájení výpočtu 
+--------+----------------+-------------+------------------+---------------------+---------------+--------------------+--------------+------------------+---------------------------+--------------------------+-------------------+-------------------+-------+-----------------------+----------------------------+-----------------------+-------------------------+------------------
+(0 rows)
+
+		----------------------------------------------------------------------------------------------------
+		-- Odhad podílu: '1/2 - Plocha lesa/Rozloha celé geografické domény'  - default
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
+			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,2,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
+ Období | Skupina panelů | Stav odhadu | Aditivita odhadu | Geografické členění | Oblast odhadu | Atributové člěnění | Bodový odhad | Směrodatná chyba | Minimální velikost výběru | Skutečná velikost výběru | Intervalový odhad | Typ odhadu čitatele (fáze) | Model čitatele | Parametrizační oblast čitatele | Typ parametrizační oblasti čitatele | Typ odhadu jmenovatele (fáze) | Model jmenovatele | Parametrizační oblast jmenovatele | Typ parametrizační oblasti jmenovatele | Aktuální verze odhadu | Počet odhadů v historii | Zahájení výpočtu 
+--------+----------------+-------------+------------------+---------------------+---------------+--------------------+--------------+------------------+---------------------------+--------------------------+-------------------+----------------------------+----------------+--------------------------------+-------------------------------------+-------------------------------+-------------------+-----------------------------------+----------------------------------------+-----------------------+-------------------------+------------------
+(0 rows)
+
+	
+		----------------------------------------------------------------------------------------------------
+		-- Odhad podílu: '1/2 - Plocha lesa/Rozloha celé geografické domény'
+		-- geografické členění 1 (Natural Forest Regions)
+		----------------------------------------------------------------------------------------------------
+		SELECT
+			estimation_period_label_cs						AS "Období",
+			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
+			estimate_conf_status_label_cs					AS "Stav odhadu",
+			additivity_label_cs								AS "Aditivita odhadu",
+			estimation_cell_collection_label_cs				AS "Geografické členění",
+			estimation_cell_description_cs					AS "Oblast odhadu",
+			attribute_category_label_cs						AS "Atributové člěnění",
+			point_estimate									AS "Bodový odhad",
+			std_estimate									AS "Směrodatná chyba",
+			min_ssize										AS "Minimální velikost výběru",
+			act_ssize										AS "Skutečná velikost výběru",
+			confidence_interval								AS "Intervalový odhad",
+			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
+			numerator_model_label_cs						AS "Model čitatele",
+			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
+			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
+			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
+			denominator_model_label_cs						AS "Model jmenovatele",
+			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
+			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
+			is_latest										AS "Aktuální verze odhadu",
+			number_of_historical							AS "Počet odhadů v historii",
+			calc_started									AS "Zahájení výpočtu"
+		FROM nfiesta.fn_api_get_olap_estimate(1,2,null,null,null,null,null,null,null,array[1],true,true,true,null,null,0.05);
+ Období | Skupina panelů | Stav odhadu | Aditivita odhadu | Geografické členění | Oblast odhadu | Atributové člěnění | Bodový odhad | Směrodatná chyba | Minimální velikost výběru | Skutečná velikost výběru | Intervalový odhad | Typ odhadu čitatele (fáze) | Model čitatele | Parametrizační oblast čitatele | Typ parametrizační oblasti čitatele | Typ odhadu jmenovatele (fáze) | Model jmenovatele | Parametrizační oblast jmenovatele | Typ parametrizační oblasti jmenovatele | Aktuální verze odhadu | Počet odhadů v historii | Zahájení výpočtu 
+--------+----------------+-------------+------------------+---------------------+---------------+--------------------+--------------+------------------+---------------------------+--------------------------+-------------------+----------------------------+----------------+--------------------------------+-------------------------------------+-------------------------------+-------------------+-----------------------------------+----------------------------------------+-----------------------+-------------------------+------------------
+(0 rows)
 
