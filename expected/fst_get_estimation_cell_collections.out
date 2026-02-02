@@ -235,83 +235,83 @@
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1]::int4[], true);
- id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
-----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
-  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
+  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
 (1 row)
 
 	-- 	Historické záznamy odhadu 1:
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1]::int4[], false);
- id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version | sampling_units | min_ssize | act_ssize | is_latest 
-----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+----------------+-----------+-----------+-----------
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | sampling_units | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+----------------+-----------+-----------+-----------
 (0 rows)
 
 	-- 	Všechny záznamy odhadu 1:
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1]::int4[]);
- id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
-----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
-  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
+  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
 (1 row)
 
 	-- 	Aktuální záznamy odhadů 1 a 2:
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], true);
- id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
-----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
-  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
-  2 |                2 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
+  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+  2 |                2 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
 (2 rows)
 
 	-- 	Historické záznamy odhadů 1 a 2:
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], false);
- id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version | sampling_units | min_ssize | act_ssize | is_latest 
-----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+----------------+-----------+-----------+-----------
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | sampling_units | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+----------------+-----------+-----------+-----------
 (0 rows)
 
 	-- 	Všechny záznamy odhadů 1 a 2:
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[]);
- id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
-----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
-  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
-  2 |                2 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | 3.36.0            | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound |                                          sampling_units                                           | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+---------------------------------------------------------------------------------------------------+-----------+-----------+-----------
+  1 |                1 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
+  2 |                2 |              0 |            0 |            0 | 1.9611419858322163 |                   0 |           0 |           0 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}] |        -1 |      2015 | t
 (2 rows)
 
 	-- 	Žádný záznam:
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(null);
- id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | extension_version | sampling_units | min_ssize | act_ssize | is_latest 
-----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+-------------------+----------------+-----------+-----------+-----------
+ id | estimate_conf_id | point_estimate | var_estimate | std_estimate | student_t_quantile | confidence_interval | lower_bound | upper_bound | sampling_units | min_ssize | act_ssize | is_latest 
+----+------------------+----------------+--------------+--------------+--------------------+---------------------+-------------+-------------+----------------+-----------+-----------+-----------
 (0 rows)
 
 --------------------------------------------------------------------------------;

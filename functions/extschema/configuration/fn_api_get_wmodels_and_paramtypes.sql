@@ -158,7 +158,7 @@ COMMENT ON FUNCTION nfiesta.fn_api_get_wmodels_and_paramtypes(integer[]) IS
 'For set of input estimation cells, the function returns possible combinations of parametrisation area types '
 'and working models for GREG estimation with a possibly reduced list of cells for which estimates can be configured.'
 'The reduction is due to the availability of auxiliary totals combined with the requirement of full coverage of '
-'parametrisation areas by estimation cells.'
+'parametrisation areas by estimation cells.';
 
 /*
 -- testing false inputs

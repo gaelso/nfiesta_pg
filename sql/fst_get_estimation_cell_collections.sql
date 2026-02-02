@@ -99,7 +99,7 @@
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1]::int4[], true);
 
@@ -109,7 +109,7 @@
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1]::int4[], false);
 
@@ -119,7 +119,7 @@
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1]::int4[]);
 
@@ -129,7 +129,7 @@
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], true);
 
@@ -139,7 +139,7 @@
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[], false);
 
@@ -149,7 +149,7 @@
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(array[1,2]::int4[]);
 
@@ -159,7 +159,7 @@
 		SELECT
 			id, estimate_conf_id, point_estimate, var_estimate, std_estimate,
 			student_t_quantile, confidence_interval, lower_bound, upper_bound,
-			extension_version, sampling_units, min_ssize, act_ssize, is_latest
+			 sampling_units, min_ssize, act_ssize, is_latest
 		FROM
 			nfiesta.fn_api_get_estimate_history(null);
 

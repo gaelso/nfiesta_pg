@@ -11,24 +11,21 @@
 -- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 
--- Function: nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN)
--- DROP FUNCTION nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN);
+-- Function: nfiesta.fn_api_save_gregmap_total_config(INT, INT[], INT, INT, INT, BOOLEAN)
+-- DROP FUNCTION nfiesta.fn_api_save_gregmap_total_config(INT, INT[], INT, INT, INT, BOOLEAN);
 
-CREATE OR REPLACE FUNCTION nfiesta.fn_api_save_gregmap_total_config(_estimation_period INT, _estimation_cell INT, _variable INT,  
-	_panel_refyearset_group INT, _working_model INT, _sigma BOOLEAN, _param_area_type INT, _force_synthetic BOOLEAN)
-RETURNS INT
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_save_gregmap_total_config(_estimation_period INT, _estimation_cell INT[], _variable INT,  
+	_panel_refyearset_group INT, _aux_config INT, _force_synthetic BOOLEAN)
+RETURNS INT[]
 AS
 $function$
 DECLARE 
-_panels INT[];
-_null_refyearsets INT[]; 
-_panel_group_aux INT[];
-_param_area INT[];
 _param_area_code VARCHAR(100);
-_aux_conf INT[];
 _estimation_cell_label VARCHAR(20);
 _target_label VARCHAR;
-_total_estimate_conf INT;
+_total_estimate_conf_ids INT[];
+_working_model INT;
+_param_area INT;
 
 BEGIN
 -- testing input parameters if not NULL
@@ -36,8 +33,8 @@ IF _estimation_period IS NULL THEN
 	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _estimation_period INT must not be NULL!';
 END IF;	
 	
-IF _estimation_cell IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _estimation_cell INT must not be NULL!';
+IF _estimation_cell IS NULL OR array_length(_estimation_cell, 1) IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _estimation_cell INT[] must not be NULL or empty!';
 END IF;
 
 IF _variable IS NULL THEN
@@ -48,106 +45,32 @@ IF _panel_refyearset_group IS NULL THEN
 	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _panel_refyearset_group INT must not be NULL!';
 END IF;
 
-IF _working_model IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _working_model INT must not be NULL!';
-END IF;
-
-IF _sigma IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _sigma BOOLEAN must not be NULL!';
-END IF;
-
-IF _param_area_type IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _param_area_type INT must not be NULL!';
+IF _aux_config IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _aux_config INT must not be NULL!';
 END IF;
 
 IF _force_synthetic IS NULL THEN
 	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _force_synthetic BOOLEAN must not be NULL!';
 END IF;
 
--- find out panels of the input _panel_refyearset_group
-SELECT array_agg(panel) FROM nfiesta.fn_api_get_panel_refyearset_combinations4groups(ARRAY[_panel_refyearset_group]) INTO _panels; -- panels 1,2
+-- Get working model and param_area from aux_config
+SELECT model, param_area 
+INTO _working_model, _param_area
+FROM nfiesta.t_aux_conf 
+WHERE id = _aux_config;
 
-IF _panels IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No panels found for the chosen group of panels and '
-	'reference-year set combinations (function argument _panel_refyearset_group). The configuration process cannot proceed!';
+IF _working_model IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No auxiliary configuration found for _aux_config = %!', _aux_config;
 END IF;
 
--- this part is obsolete, we save also an identical group of panels and reference yearsets to t_aux_conf  
--- construct array of NULLs with the length corresponfing to _panels
-SELECT 
-	array_agg(NULL::int)::int[]
-FROM 
-	generate_series(1, array_length(_panels,1)) AS a(i)
-INTO _null_refyearsets;
-
--- determine the panel group having the same set of panel but no reference-year sets, this should be found in the matching records of t_aux_conf 
-SELECT array_agg(id) FROM nfiesta.fn_api_get_group4panel_refyearset_combinations(_panels, _null_refyearsets) INTO _panel_group_aux; -- panel group 6
-
---IF _panel_group_aux IS NULL THEN
---	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No auxiliary group of panels matching the chosen group of panels and '
---	'reference-year set combinations (function argument _panel_refyearset_group) found! The configuration process cannot proceed!';
---END IF;
-
---IF array_length(_panel_group_aux,1) > 1 THEN
---	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: More than one auxiliary group of panels matching the chosen group of panels and '
---	'reference-year set combinations (function argument _panel_refyearset_group) found! The configuration process cannot proceed!';
---END IF;
-
-
--- determine parameterisation areas belonging to the input _param_area_type and containing the cell  
-SELECT 
-	array_agg(gid)
-FROM 
-	nfiesta.f_a_param_area AS t1
-INNER JOIN 
-	nfiesta.cm_cell2param_area_mapping AS t2
-	ON t1.gid = t2.param_area
-WHERE 
-	t1.param_area_type = _param_area_type AND 
-	t2.estimation_cell = _estimation_cell
-INTO _param_area;
-
-IF _param_area IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No parameteristion area matching the combination of estimation cell (_estimation_cell) '
-	'and paramatrisation area type (_param_area_type) found! The configuration process cannot proceed!';
-END IF;
-
-IF array_length(_param_area,1) > 1 THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: More than one parameteristion area matching the combination of estimation cell '
-	'(_estimation_cell) and paramatrisation area type (_param_area_type) found! The configuration process cannot proceed!';
-END IF;
-
-SELECT 
-	array_agg(id)
-FROM 
-	nfiesta.t_aux_conf AS t1
-WHERE 
-	sigma = _sigma AND	
-	model = _working_model AND 
-	-- either a group without refyearsets or with refyearsets is found in t_aux_total, the option witout is kept for unit test compatibility
-	(panel_refyearset_group = _panel_group_aux[1] OR panel_refyearset_group = _panel_refyearset_group)  AND param_area = _param_area[1]
-INTO _aux_conf;
-
-IF _aux_conf IS NULL THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: No matching auxiliary configuration found! The configuration process cannot proceed!';
-END IF;
-
-IF array_length(_aux_conf,1) > 1 THEN
-	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: More than one matching auxiliary configuration found! The configuration process cannot proceed!';
-END IF;
-
--- RETURN nfiesta.fn_2p_est_configuration(_estimation_cell, _estimation_period, 'API-GUI configuration', _variable, _aux_conf[1], _force_synthetic);
-
-_param_area_code := (SELECT label FROM nfiesta.f_a_param_area WHERE gid = _param_area[1]);
-_estimation_cell_label := (SELECT label FROM nfiesta.c_estimation_cell WHERE id = _estimation_cell);
-
+_param_area_code := (SELECT label FROM nfiesta.f_a_param_area WHERE gid = _param_area);
 -- create the label of estimate
 _target_label := (
 		SELECT		replace(
 					replace(
 						concat(coalesce(((t2.metadata->'en')->'indicator')->>'label'::varchar,'x'), ',', coalesce(t3.label,'x'), ',', coalesce(t4.label,'x'), ',', coalesce(t5.label,'x')),
 					'x,',''),
-			       	',x','') AS label
+		       	',x','') AS label
 		FROM		nfiesta.t_variable AS t1
 		LEFT JOIN 	nfiesta.c_target_variable AS t2 ON t1.target_variable = t2.id
 		LEFT JOIN	nfiesta.c_sub_population_category AS t3 ON t1.sub_population_category = t3.id
@@ -157,73 +80,55 @@ _target_label := (
 			t1.id = _variable
 		);
 
--- insert into table t_total_estimate_conf
-INSERT INTO nfiesta.t_total_estimate_conf (
-	estimation_cell, 
-	estimation_period, 
-	total_estimate_conf, 
-	variable, 
-	phase_estimate_type, 
-	force_synthetic, 
-	aux_conf, 
-	panel_refyearset_group)
-VALUES (
-	_estimation_cell,  
-	_estimation_period, 
-	concat('GREG-map;T=',_target_label,';C=',_estimation_cell_label,';PA=',_param_area_code, ';m=', _working_model, 'API-GUI configuration'), 
-	_variable, 
-	2, 
-	_force_synthetic, 
-	_aux_conf[1], 
-	_panel_refyearset_group)
-ON CONFLICT (estimation_cell, estimation_period, variable, phase_estimate_type, coalesce(force_synthetic, false), coalesce(aux_conf, 0), panel_refyearset_group)
-DO NOTHING
-RETURNING id
-INTO _total_estimate_conf;
+-- insert into table t_total_estimate_conf using UNNEST
+WITH input_cells AS (
+	SELECT 
+		ec.estimation_cell,
+		ec.ord
+	FROM 
+		UNNEST(_estimation_cell) WITH ORDINALITY AS ec(estimation_cell, ord)
+),
+inserted AS (
+	INSERT INTO nfiesta.t_total_estimate_conf (
+		estimation_cell, 
+		estimation_period, 
+		total_estimate_conf, 
+		variable, 
+		phase_estimate_type, 
+		force_synthetic, 
+		aux_conf, 
+		panel_refyearset_group)
+	SELECT 
+		ic.estimation_cell,  
+		_estimation_period, 
+		concat('GREG-map;T=',_target_label,';C=',(SELECT label FROM nfiesta.c_estimation_cell WHERE id = ic.estimation_cell),';PA=',_param_area_code, ';m=', _working_model, ';API-GUI configuration'), 
+		_variable, 
+		2, 
+		_force_synthetic, 
+		_aux_config, 
+		_panel_refyearset_group
+	FROM input_cells ic
+	ORDER BY ic.ord
+	ON CONFLICT (estimation_cell, estimation_period, variable, phase_estimate_type, coalesce(force_synthetic, false), coalesce(aux_conf, 0), panel_refyearset_group)
+	DO UPDATE SET estimation_cell = EXCLUDED.estimation_cell
+	RETURNING id
+)
+SELECT array_agg(id) INTO _total_estimate_conf_ids FROM inserted;
 
-IF _total_estimate_conf IS NOT NULL
-THEN
-	-- insert into table t_estimate_conf
-	INSERT INTO nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
-	SELECT 1, _total_estimate_conf, NULL;
-	
-	-- check for existance of auxiliary total in t_aux_total
-	IF	(
-			SELECT
-				array_agg(t_variable.id ORDER BY t_variable.id)
-			FROM nfiesta.t_aux_total
-			INNER JOIN nfiesta.t_variable ON (t_aux_total.variable = t_variable.id AND t_aux_total.is_latest)
-			INNER JOIN nfiesta.c_estimation_cell ON (t_aux_total.estimation_cell = c_estimation_cell.id AND c_estimation_cell.id = _estimation_cell)
-			INNER JOIN nfiesta.t_model_variables ON t_model_variables.variable = t_variable.id
-			INNER JOIN nfiesta.t_model ON t_model.id = t_model_variables.model
-			INNER JOIN nfiesta.t_aux_conf ON t_aux_conf.model = t_model_variables.model AND t_aux_conf.id = _aux_conf[1]
-		)
-		!= (
-			SELECT
-				array_agg(t_model_variables.variable ORDER BY variable)
-			FROM nfiesta.t_aux_conf
-			INNER JOIN nfiesta.t_model ON t_model.id = t_aux_conf.model AND t_aux_conf.id = _aux_conf[1]
-			INNER JOIN nfiesta.t_model_variables ON t_model_variables.model = t_model.id
-		)
-	THEN
-		RAISE EXCEPTION 'fn_api_save_gregmap_total_config:: The total of one or more auxiliary variables is not available! (_estimation_cell: %, model: %)',
-			_estimation_cell, _model;
-	END IF;
-ELSE
-	RAISE NOTICE 'fn_api_save_gregmap_total_config: This GREG-map configuration already exists (estimation_period: %, estimation_cell: %, variable: %, 
-	panel_refyearset_group: %, working_model: %, sigma: %, param_are_type: %, force_synthetic: %)!', 
-	_estimation_period, _estimation_cell, _variable, _panel_refyearset_group, _working_model, _sigma, _param_area_type, _force_synthetic;
-END IF;
+-- insert into table t_estimate_conf for all new records
+INSERT INTO nfiesta.t_estimate_conf (estimate_type, total_estimate_conf, denominator)
+SELECT 1, id, NULL
+FROM unnest(_total_estimate_conf_ids) AS id;
 
-RETURN _total_estimate_conf;
+RETURN _total_estimate_conf_ids;
 
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION  nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN) IS 
-'This API function saves the configuration of GREG-map total estimates.';
+COMMENT ON FUNCTION  nfiesta.fn_api_save_gregmap_total_config(INT, INT[], INT, INT, INT, BOOLEAN) IS 
+'This API function saves the configuration of GREG-map total estimates for multiple estimation cells.';
 
 /* tests
 -------------------------------------------------------------------------------------------------------------------------------------------------------
