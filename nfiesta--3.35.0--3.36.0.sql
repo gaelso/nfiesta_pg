@@ -2042,8 +2042,9 @@
 			FROM
 				w_all_result											AS a
 			WHERE
-				((_is_latest IS NULL) OR 	-- The null value indicates all estimates, including historical ones.
-			     (a.is_latest = _is_latest))
+				(a.is_latest IS NULL) OR								--> only configured, not calculated estimates
+				(_is_latest IS NULL) OR 								--> The null value indicates all estimates, including historical ones.
+			    (a.is_latest = _is_latest)
 		)
 		-- SELECT * FROM w_result;
 
