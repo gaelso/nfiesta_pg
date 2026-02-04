@@ -1,0 +1,4 @@
+[safe]
+	directory = /home/vagrant
+	directory = /home/vagrant/deps/nfiesta_sdesign
+	directory = /home/vagrant/deps/nfiesta_htc

@@ -11,19 +11,19 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 
 
--- DROP FUNCTION nfiesta.fn_api_save_aux_config(INT, INT, BOOL, INT, TEXT)
+-- DROP FUNCTION nfiesta.fn_api_save_aux_config(INT, INT[], BOOL, INT[], TEXT)
 CREATE OR REPLACE FUNCTION nfiesta.fn_api_save_aux_config(
 		_model INT, 
-        _param_area INT,
+        _param_area INT[],
         _sigma BOOLEAN,
-        _panel_refyearset_group INT,
-        _aux_description TEXT DEFAULT 'fn_api_save_aux_config'
+        _panel_group INT[],
+        _aux_description TEXT DEFAULT 'fn_api_save_aux_config',
+        OUT aux_config INT[]
 )
-RETURNS INT
 AS
 $function$
 DECLARE 
-_aux_id INT; 
+_sql TEXT;
 
 BEGIN
 
@@ -31,42 +31,55 @@ IF _model IS NULL THEN
 	RAISE EXCEPTION 'Error 01: fn_api_save_aux_config: Function argument _model must not be NULL!';
 END IF;
 
-IF _param_area IS NULL THEN
-	RAISE EXCEPTION 'Error 02: fn_api_save_aux_config: Function argument _param_area must not be NULL!';
+IF _param_area IS NULL OR array_length(_param_area, 1) IS NULL THEN
+	RAISE EXCEPTION 'Error 02: fn_api_save_aux_config: Function argument _param_area must not be NULL or empty!';
 END IF;
 
 IF _sigma IS NULL THEN
 	RAISE EXCEPTION 'Error 03: fn_api_save_aux_config: Function argument _sigma must not be NULL!';
 END IF;
 
-IF _panel_refyearset_group IS NULL THEN
-	RAISE EXCEPTION 'Error 04: fn_api_save_aux_config: Function argument _panel_refyearset_group must not be NULL!';
+IF _panel_group IS NULL OR array_length(_panel_group, 1) IS NULL THEN
+	RAISE EXCEPTION 'Error 04: fn_api_save_aux_config: Function argument _panel_group must not be NULL or empty!';
 END IF;
 
--- insert into table t_total_estimate_conf
+IF array_length(_param_area, 1) != array_length(_panel_group, 1) THEN
+	RAISE EXCEPTION 'Error 05: fn_api_save_aux_config: Arrays _param_area and _panel_group must have the same length!';
+END IF;
+
+-- Insert records using UNNEST with ORDINALITY
+_sql := '
+WITH input_data AS (
+	SELECT 
+		pa.param_area,
+		pg.panel_group,
+		pa.ord
+	FROM 
+		UNNEST($1) WITH ORDINALITY AS pa(param_area, ord)
+		JOIN UNNEST($2) WITH ORDINALITY AS pg(panel_group, ord) USING (ord)
+), w_insert AS (
 INSERT INTO nfiesta.t_aux_conf (param_area, model, description, sigma, panel_refyearset_group)
-VALUES (_param_area, _model, _aux_description , _sigma, _panel_refyearset_group)
+SELECT param_area, $3, $4, $5, panel_group
+FROM input_data
+ORDER BY ord
 ON CONFLICT (model, param_area, sigma, panel_refyearset_group)
-DO NOTHING
+DO UPDATE SET model = EXCLUDED.model
 RETURNING id
-INTO _aux_id;
+)
+SELECT array_agg(id ORDER BY id) FROM w_insert;';
 
-IF _aux_id IS NULL THEN
-	SELECT id FROM nfiesta.t_aux_conf WHERE param_area = _param_area AND model = _model AND sigma = _sigma AND panel_refyearset_group = _panel_refyearset_group INTO _aux_id;    
-	RAISE NOTICE 'The record of t_aux_total with param_area=%, model=%, sigma=% and panel_refyearset_group=% exists. The id of current record (%) will be returned.', 
-	_param_area, _model, _sigma, _panel_refyearset_group, _aux_id;
-END IF;
+EXECUTE _sql USING _param_area, _panel_group, _model, _aux_description, _sigma INTO aux_config;
 
-RETURN _aux_id;
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
-COMMENT ON FUNCTION nfiesta.fn_api_save_aux_config(INT, INT, BOOLEAN, INT, TEXT) IS 
-'Thefunction saves a new record intothe t_aux_conf table and returns its id. '
-' If an identical record already exists in the table, the function surpresses ' 
-' the insertion and only returns its id.';
+COMMENT ON FUNCTION nfiesta.fn_api_save_aux_config(INT, INT[], BOOLEAN, INT[], TEXT) IS 
+'The function saves new records in the t_aux_conf table and returns their ids in '
+'the order corresponding to input arrays. It processes paired elements from '
+'_param_area and _panel_group arrays. If an identical record already exists in the '
+'table, the function suppresses the insertion and only returns its id.';
 
 /*
 -- testing false inputs
@@ -74,29 +87,36 @@ COMMENT ON FUNCTION nfiesta.fn_api_save_aux_config(INT, INT, BOOLEAN, INT, TEXT)
 SELECT * FROM nfiesta.c_panel_refyearset_group
 
 -- passing NULL for _model
-SELECT * FROM nfiesta.fn_api_save_aux_config(NULL, 1, TRUE, 1);
+SELECT * FROM nfiesta.fn_api_save_aux_config(NULL, ARRAY[1], TRUE, ARRAY[1]);
 
 -- passing NULL for _param_area
-SELECT * FROM nfiesta.fn_api_save_aux_config(1, NULL,  TRUE, 1);
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, NULL,  TRUE, ARRAY[1]);
 
 -- passing NULL for _sigma 
-SELECT * FROM nfiesta.fn_api_save_aux_config(1, 1,  NULL, 1);
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1],  NULL, ARRAY[1]);
 
--- passing NULL for _panel_refyearset_group 
-SELECT * FROM nfiesta.fn_api_save_aux_config(1, 1,  TRUE, NULL);
+-- passing NULL for _panel_group 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1],  TRUE, NULL);
+
+-- passing arrays of different lengths
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1,2],  TRUE, ARRAY[1]);
 
 
 -- testing valid inputs
 
  -- without description, default description - function name 
-SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,TRUE,1);
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1], TRUE, ARRAY[1]);
 SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
 
 -- specific description 
-SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,FALSE,1, 'test call');
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1], FALSE, ARRAY[1], 'test call');
 SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
 
--- repated insert show the existing record and raises notice
-SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,FALSE,1, 'test call');
+-- repeated insert show the existing record and raises notice
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1], FALSE, ARRAY[1], 'test call');
 SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
+
+-- multiple records at once
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1,2,3], TRUE, ARRAY[1,2,3], 'multiple records');
+SELECT * FROM nfiesta.t_aux_conf WHERE description = 'multiple records' ORDER BY id;
 */

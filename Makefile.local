@@ -1,0 +1,58 @@
+# Architecture-specific configuration for ARM64 testing
+# This file is git-ignored and won't affect other users
+#
+# FOR ARM64 USERS:
+# Due to floating-point differences in variance calculations between ARM64 and x86_64,
+# we need to use architecture-specific expected output files.
+#
+# This Makefile automatically detects ARM64 and copies expected_arm64/*.out to expected/
+# before running tests. After tests, run 'make restore-expected' to revert changes.
+
+ARCH := $(shell uname -m)
+
+ifeq ($(ARCH),aarch64)
+    USE_ARM64_EXPECTED := yes
+endif
+ifeq ($(ARCH),arm64)
+    USE_ARM64_EXPECTED := yes
+endif
+
+# Targets to manage ARM64-specific expected outputs
+.PHONY: prepare-arm64-expected restore-expected
+
+prepare-arm64-expected:
+ifeq ($(USE_ARM64_EXPECTED),yes)
+	@echo "Preparing ARM64 expected outputs..."
+	@if [ -d expected_arm64 ]; then \
+		cp -f expected_arm64/*.out expected/ 2>/dev/null || true; \
+		echo "ARM64 expected outputs copied to expected/"; \
+	fi
+endif
+
+restore-expected:
+ifeq ($(USE_ARM64_EXPECTED),yes)
+	@echo "Restoring x86_64 expected outputs from git..."
+	@git checkout expected/ 2>/dev/null || true
+	@echo "x86_64 expected outputs restored"
+else
+	@echo "Not on ARM64, nothing to restore"
+endif
+
+# Make all installcheck targets depend on prepare-arm64-expected
+installcheck-all: prepare-arm64-expected
+installcheck-sdesign: prepare-arm64-expected
+installcheck-sdesign-cz: prepare-arm64-expected
+installcheck-data: prepare-arm64-expected
+installcheck-data-gen: prepare-arm64-expected
+installcheck-upd: prepare-arm64-expected
+installcheck-fst-1p: prepare-arm64-expected
+installcheck-fst-2p: prepare-arm64-expected
+installcheck-rpa: prepare-arm64-expected
+installcheck-fst-add: prepare-arm64-expected
+installcheck-etl: prepare-arm64-expected
+installcheck-gregmap-config-api: prepare-arm64-expected
+installcheck-update-panel-group: prepare-arm64-expected
+installcheck-manage-estimation-period: prepare-arm64-expected
+installcheck-manage-model: prepare-arm64-expected
+
+

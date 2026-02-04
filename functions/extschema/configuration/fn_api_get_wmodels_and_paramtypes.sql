@@ -25,129 +25,140 @@ RETURNS TABLE(
 	param_area_type_label_en VARCHAR(200),
 	param_area_type_description TEXT, 
 	param_area_type_description_en TEXT,
-	param_area_id INT,
-    n_cells BIGINT,
-    cells INT[]
+	n_cells BIGINT, 
+	cells INT[]
 )
 AS
 $function$
-BEGIN 
+DECLARE
+_return_query TEXT; -- the return query
+_input_cell_collection INT[]; -- array of estimation cell collections related to the input estimation cells
 
+BEGIN
+-- input stimation cells must be provided	
 IF _estimation_cells IS NULL THEN
 	RAISE EXCEPTION 'Error 01: fn_api_get_wmodels_and_paramtypes: Function argument _estmation_cells INT[] must not be NULL!';
 END IF;
 
--- checking __estmation_cells array if does not contain NULL
+-- checking _estmation_cells array if does not contain NULL
 IF (SELECT array_position(_estimation_cells, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'Error 02: fn_api_get_wmodels_and_paramtypes: Function argument _estmation_cells INT[] must not be an array containing NULL!';
 END IF;
 
-RETURN QUERY EXECUTE '
-WITH w1 AS (
-	SELECT 
+-- array of estimation cell collections related to the input estimation cells
+SELECT ARRAY(SELECT DISTINCT t1.estimation_cell_collection FROM nfiesta.c_estimation_cell AS t1 WHERE t1.id = ANY(_estimation_cells)) 
+INTO _input_cell_collection;
+
+-- test if the length of _input_cell_collection is  exactly 1 (all inpout cells belong to one collction only)
+IF array_length(_input_cell_collection,1) IS DISTINCT FROM 1 THEN
+	RAISE EXCEPTION 'Error 03: fn_api_get_wmodels_and_paramtypes: Input estimation cells must belong to exactly one estimation cell collection!';
+END IF;
+
+-- compose the return query
+_return_query := '
+	WITH w_cells AS (
+		SELECT unnest($1) AS input_cell
+	), w_n_model_variables AS (
+	SELECT
 		t1.id AS model_id, 
 		t1.label AS model_label,
 		t1.label_en AS model_label_en, 
 		t1.description AS model_description,
 		t1.description_en AS model_description_en,
-		t6.id AS pram_area_type_id, 
-		t6.label AS param_area_type_label, 
-		t6.label_en AS param_area_type_label_en,
-		t6.description AS param_area_type_description, 
-		t6.description_en AS param_area_type_description_en,		
-		t4.estimation_cell  cell_in_param_area, 
-		t4.estimation_cell desired_cell,
-		t3.estimation_cell input_cell,
-		t5.gid AS param_area_id,
-		count(t3.variable) OVER (PARTITION BY t1.id, t4.estimation_cell, t4.param_area) AS variables_found, 
-		count(t2.variable) OVER (PARTITION BY t1.id, t4.estimation_cell, t4.param_area) AS variables_model
+		count(*) AS n_model_variables 
 	FROM nfiesta.t_model AS t1 
 	INNER JOIN 
 		nfiesta.t_model_variables AS t2 
-		ON t1.id = t2.model 
-	LEFT JOIN -- all model variables kept but check if all have totals 
-		nfiesta.t_aux_total AS t3 ON t3.variable = t2.variable AND ARRAY[t3.estimation_cell] <@ $1
-	RIGHT JOIN -- get all param areas 
-		nfiesta.cm_cell2param_area_mapping AS t4 ON t3.estimation_cell = t4.estimation_cell 
+		ON t1.id = t2.model
+	GROUP BY t1.id, t1.label, t1.label_en, t1.description, t1.description_en
+	), w_n_variables_with_totals AS (
+	SELECT 	
+		t2.model AS model_id,
+		t1.input_cell,
+		count(*) AS n_variables_with_totals	
+ 	FROM
+		w_cells AS t1
+	CROSS JOIN
+		nfiesta.t_model_variables AS t2
 	INNER JOIN 
-		nfiesta.f_a_param_area AS t5 ON t5.gid = t4.param_area
+		nfiesta.t_aux_total AS t3 ON t3.variable = t2.variable AND t3.estimation_cell = t1.input_cell 
+	GROUP BY t2.model, t1.input_cell
+	), w_eligible_models AS ( -- totals available for all input estimation cells
+	SELECT 
+		t1.	model_id, 
+		t1.model_label,
+		t1.model_label_en, 
+		t1.model_description,
+		t1.model_description_en,
+		array_agg(DISTINCT t2.input_cell) AS input_cells
+	FROM w_n_model_variables AS t1
+	INNER JOIN w_n_variables_with_totals AS t2 ON t2.model_id = t1.model_id	
+	WHERE t1.n_model_variables = t2.n_variables_with_totals
+    GROUP BY t1.model_id, t1.model_label, t1.model_label_en, t1.model_description, t1.model_description_en
+	), w_param_areas AS (
+	SELECT 
+		t4.param_area_type,
+		t1.param_area,
+		array_agg(t2.input_cell) AS input_cells
+	FROM 
+		nfiesta.cm_cell2param_area_mapping AS t1
+	LEFT JOIN 
+		w_cells AS t2 ON t1.estimation_cell = t2.input_cell
 	INNER JOIN 
-		nfiesta.c_param_area_type AS t6 ON t6.id = t5.param_area_type 
+		nfiesta.c_estimation_cell AS t3 ON t1.estimation_cell = t3.id AND t3.estimation_cell_collection = ANY($2)
+	INNER JOIN nfiesta.f_a_param_area AS t4 ON t4.gid = t1.param_area
+	GROUP BY t4.param_area_type, t1.param_area
+	HAVING count(t2.input_cell) = count(*) -- only param areas fully covered by input cells
+	), w_eligible_param_area_types AS ( -- param area types with unions of input cells fully covering param areas
+	SELECT 
+		t1.param_area_type AS param_area_type_id,
+		t2.label AS param_area_type_label,
+		t2.label_en AS param_area_type_label_en,
+		t2.description AS param_area_type_description,
+		t2.description_en AS param_area_type_description_en,
+		array_agg(DISTINCT input_cell) AS input_cells
+	FROM 
+		w_param_areas AS t1 
+	CROSS JOIN LATERAL unnest(t1.input_cells) AS input_cell
 	INNER JOIN 
-		nfiesta.c_estimation_cell AS t7 ON t4.estimation_cell = t7.id 
-),
-w AS (
-SELECT 
-	model_id, 
-	model_label,
-	model_label_en, 
-	model_description,
-	model_description_en,
-	pram_area_type_id, 
-	param_area_type_label, 
-	param_area_type_label_en,
-	param_area_type_description, 
-	param_area_type_description_en,		
-	input_cell,
-	param_area_id,
-	count(cell_in_param_area) / variables_model::float AS n_cells_in_param_area, 
-	count(desired_cell) / variables_model::float AS n_desired_cells
-FROM w1 WHERE variables_found != 0 AND variables_found = variables_model 
-GROUP BY 
-	model_id, 
-	model_label,
-	model_label_en, 
-	model_description,
-	model_description_en,
-	pram_area_type_id, 
-	param_area_type_label, 
-	param_area_type_label_en,
-	param_area_type_description, 
-	param_area_type_description_en,
-	input_cell,
-	param_area_id,
-	variables_model,
-	variables_found
+		nfiesta.c_param_area_type AS t2 ON t1.param_area_type = t2.id
+	GROUP BY param_area_type, t2.label, t2.label_en, t2.description, t2.description_en
 )
 SELECT 
-	model_id, 
-	model_label,
-	model_label_en, 
-	model_description,
-	model_description_en,
-	pram_area_type_id, 
-	param_area_type_label, 
-	param_area_type_label_en,
-	param_area_type_description, 
-	param_area_type_description_en,
-	param_area_id,
-	count(n_desired_cells) AS n_cells,
-	array_agg(input_cell) AS cells
-FROM w 
-WHERE model_id IS NOT NULL AND pram_area_type_id IS NOT NULL AND w.n_cells_in_param_area = w.n_desired_cells 
-GROUP BY 
-	model_id, 
-	model_label,
-	model_label_en, 
-	model_description,
-	model_description_en,
-	pram_area_type_id, 
-	param_area_type_label, 
-	param_area_type_label_en,
-	param_area_type_description, 
-	param_area_type_description_en,
-	param_area_id;' USING _estimation_cells;
-	
+	t1.param_area_type_id, 
+	t1.param_area_type_label, 
+	t1.param_area_type_label_en,
+	t1.param_area_type_description, 
+	t1.param_area_type_description_en,
+	t2.model_id,
+	t2.model_label, 
+	t2.model_label_en, 
+	t2.model_description, 
+	t2.model_description_en,
+	count(DISTINCT input_cell_param_areas) AS n_cells,
+	array_agg(DISTINCT input_cell_param_areas) AS cells
+FROM w_eligible_param_area_types AS t1
+CROSS JOIN LATERAL unnest(t1.input_cells) AS input_cell_param_areas
+CROSS JOIN w_eligible_models AS t2
+CROSS JOIN LATERAL unnest(t2.input_cells) AS input_cell_models
+WHERE input_cell_param_areas = input_cell_models
+GROUP BY t1.param_area_type_id, t1.param_area_type_label, t1.param_area_type_label_en,
+	t1.param_area_type_description, t1.param_area_type_description_en,
+	t2.model_id, t2.model_label, t2.model_label_en, t2.model_description, t2.model_description_en'; 
+
+-- execute the return query
+RETURN QUERY EXECUTE _return_query USING _estimation_cells, _input_cell_collection;
+
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL SAFE;
 
 COMMENT ON FUNCTION nfiesta.fn_api_get_wmodels_and_paramtypes(integer[]) IS 
-'For set of input estimation cells, the function returns paremeterisation regions accroding to '
-'the working model and parametrisation region type together with the list of cells that must '
-'fill the whole parametrisation region. For some input cells there might be no estimation option '
-'because there is no parameterisaton region that is fully covered by the input cells.';
+'For set of input estimation cells, the function returns possible combinations of parametrisation area types '
+'and working models for GREG estimation with a possibly reduced list of cells for which estimates can be configured.'
+'The reduction is due to the availability of auxiliary totals combined with the requirement of full coverage of '
+'parametrisation areas by estimation cells.';
 
 /*
 -- testing false inputs

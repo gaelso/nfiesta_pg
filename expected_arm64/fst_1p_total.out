@@ -1,0 +1,1053 @@
+--
+-- Copyright 2017, 2022 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+with w_conf as (
+		select * from nfiesta.v_conf_overview where estimate_type_str = '1p_total'
+)
+, w_conf_info as (
+		select row_number() over() as i, estimate_conf, total_estimate_conf, (select count(*) as cnt from w_conf) from w_conf
+)
+	SELECT nfiesta.fn_make_estimate(estimate_conf)
+	FROM w_conf_info
+;
+ fn_make_estimate 
+------------------
+                1
+                2
+                3
+                4
+                5
+                6
+                7
+                8
+                9
+               10
+               11
+               12
+               13
+               14
+               15
+               16
+               17
+               18
+               19
+               20
+               21
+               22
+               23
+               24
+               25
+               26
+               27
+               28
+               29
+               30
+               31
+               32
+               33
+               34
+               35
+               36
+               37
+               38
+               39
+               40
+               41
+               42
+               43
+               44
+               45
+               46
+               47
+               48
+               49
+               50
+               51
+               52
+               53
+               54
+               55
+               56
+               57
+               58
+               59
+               60
+               61
+               62
+               63
+               64
+               65
+               66
+               67
+               68
+               69
+               70
+               71
+               72
+               73
+               74
+               75
+               76
+               77
+               78
+               79
+               80
+               81
+               82
+               83
+               84
+               85
+               86
+               87
+               88
+               89
+               90
+               91
+               92
+               93
+               94
+               95
+               96
+               97
+               98
+               99
+              100
+              101
+              102
+              103
+              104
+              105
+              106
+              107
+              108
+              109
+              110
+              111
+              112
+              113
+              114
+              115
+              116
+              117
+              118
+              119
+              120
+              121
+              122
+              123
+              124
+              125
+              126
+              127
+              128
+              129
+              130
+              131
+              132
+              133
+              134
+              135
+              136
+              137
+              138
+              139
+              140
+              141
+              142
+              143
+              144
+              145
+              146
+              147
+              148
+              149
+              150
+              151
+              152
+              153
+              154
+              155
+              156
+              157
+              158
+              159
+              160
+              161
+              162
+              163
+              164
+              165
+              166
+              167
+              168
+              169
+              170
+              171
+              172
+              173
+              174
+              175
+              176
+              177
+              178
+              179
+              180
+              181
+              182
+              183
+              184
+              185
+              186
+              187
+              188
+              189
+              190
+              191
+              192
+              193
+              194
+              195
+              196
+              197
+              198
+              199
+              200
+              201
+              202
+              203
+              204
+              205
+              206
+              207
+              208
+              209
+              210
+              211
+              212
+              213
+              214
+              215
+              216
+              217
+              218
+              219
+              220
+              221
+              222
+              223
+              224
+              225
+              226
+              227
+              228
+              229
+              230
+              231
+              232
+              233
+              234
+              235
+              236
+              237
+              238
+              239
+              240
+              241
+              242
+              243
+              244
+              245
+              246
+              247
+              248
+              249
+              250
+              251
+              252
+              253
+              254
+              255
+              256
+              257
+              258
+              259
+              260
+              261
+              262
+              263
+              264
+              265
+              266
+              267
+              268
+              269
+              270
+              271
+              272
+              273
+              274
+              275
+              276
+              277
+              278
+              279
+              280
+              281
+              282
+              283
+              284
+              285
+              286
+              287
+              288
+              289
+              290
+              291
+              292
+              293
+              294
+              295
+              296
+              297
+              298
+              299
+              300
+              301
+              302
+              303
+              304
+              305
+              306
+              307
+              308
+              309
+              310
+              311
+              312
+              313
+              314
+              315
+              316
+              317
+              318
+              319
+              320
+              321
+              322
+              323
+              324
+              325
+              326
+              327
+              328
+              329
+              330
+              331
+              332
+              333
+              334
+              335
+              336
+              337
+              338
+              339
+              340
+              341
+              342
+              343
+              344
+              345
+              346
+              347
+              348
+              349
+              350
+              351
+              352
+              353
+              354
+              355
+              356
+              357
+              358
+              359
+              360
+              361
+              362
+              363
+              364
+              365
+              366
+              367
+              368
+              369
+              370
+              371
+              372
+              373
+              374
+              375
+              376
+              377
+              378
+              379
+              380
+              381
+              382
+              383
+              384
+              385
+              386
+              387
+              388
+              389
+              390
+              391
+              392
+              393
+              394
+              395
+              396
+              397
+              398
+              399
+              400
+              401
+              402
+              403
+              404
+              405
+              406
+              407
+              408
+              409
+              410
+              411
+              412
+              413
+              414
+              415
+              416
+              417
+              418
+              419
+              420
+              421
+              422
+              423
+              424
+              425
+              426
+              427
+              428
+              429
+              430
+              431
+              432
+              433
+              434
+              435
+              436
+              437
+              438
+              439
+              440
+              441
+              442
+              443
+              444
+              445
+              446
+              447
+              448
+              449
+              450
+              451
+              452
+              453
+              454
+              455
+              456
+              457
+              458
+              459
+              460
+              461
+              462
+              463
+              464
+              465
+              466
+              467
+              468
+              469
+              470
+              471
+              472
+              473
+              474
+              475
+              476
+              477
+              478
+              479
+              480
+              481
+              482
+              483
+              484
+              485
+              486
+              487
+              488
+              489
+              490
+              491
+              492
+              493
+              494
+              495
+              496
+              497
+              498
+              499
+              500
+              501
+              502
+              503
+              504
+              505
+              506
+              507
+              508
+(508 rows)
+
+select
+	estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label,
+	round(point::numeric, 10) as point, round(var::numeric, 10) as var, round(min_ssize::numeric, 8) as min_ssize, act_ssize, sampling_units
+from nfiesta.t_result
+inner join nfiesta.v_conf_overview on (t_result.estimate_conf = v_conf_overview.estimate_conf)
+where estimate_type_str = '1p_total'
+order by estimation_cell_label, target_variable_label, area_domain_category_label, sub_population_category_label;
+ estimation_cell_label | target_variable_label | area_domain_category_label | sub_population_category_label |       point       |         var         |    min_ssize    | act_ssize |                                                                                                                                           sampling_units                                                                                                                                           
+-----------------------+-----------------------+----------------------------+-------------------------------+-------------------+---------------------+-----------------+-----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 25kmE4625N2925        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":32,"sunits_ldsity_nonzero":0}]
+ 25kmE4625N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":32,"sunits_ldsity_nonzero":0}]
+ 25kmE4625N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":32,"sunits_ldsity_nonzero":0}]
+ 25kmE4625N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":32,"sunits_ldsity_nonzero":0}]
+ 25kmE4625N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -5.00000000 |         0 | [{"stratum":"all","variable":4,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4625N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -5.00000000 |         0 | [{"stratum":"all","variable":1,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4625N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -5.00000000 |         0 | [{"stratum":"all","variable":2,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4625N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -5.00000000 |         0 | [{"stratum":"all","variable":3,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2900        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":8,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2900        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":8,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2900        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":8,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2900        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":8,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2925        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":85,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":85,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":85,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":85,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":75,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":75,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":75,"sunits_ldsity_nonzero":0}]
+ 25kmE4650N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":75,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2875        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2875        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2875        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2875        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2900        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":142,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2900        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":142,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2900        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":142,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2900        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":142,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2925        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":160,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":160,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":160,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":160,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":90,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":90,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":90,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":90,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2975        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":45,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2975        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":45,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2975        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":45,"sunits_ldsity_nonzero":0}]
+ 25kmE4675N2975        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":45,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2875        | area                  |                            |                               |  14053.6960914073 |  5469292.9407857000 |   2835.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":36,"sunits_ldsity_nonzero":36},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":54,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2875        | forest                | forest                     |                               |   3212.2733923217 |  1124148.8050904100 |  12469.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":36,"sunits_ldsity_nonzero":10},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":54,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2875        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":36,"sunits_ldsity_nonzero":0},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":54,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2875        | forest                |                            |                               |   3212.2733923217 |  1124148.8050904100 |  12469.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":36,"sunits_ldsity_nonzero":10},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":54,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2900        | area                  |                            |                               |   2007.6708702010 |   723929.9263957300 |  20111.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":6,"sunits_ldsity_nonzero":6},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2900        | forest                | forest                     |                               |    401.5341740402 |    80575.7320280530 |  50842.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":6,"sunits_ldsity_nonzero":2},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2900        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":6,"sunits_ldsity_nonzero":0},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2900        | forest                |                            |                               |    401.5341740402 |    80575.7320280530 |  50842.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":6,"sunits_ldsity_nonzero":2},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2925        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":159,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":159,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":159,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":159,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":153,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":153,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":153,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":153,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2975        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":22,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2975        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":22,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2975        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":22,"sunits_ldsity_nonzero":0}]
+ 25kmE4700N2975        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":22,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2875        | area                  |                            |                               |  53002.5109733074 | 19768277.9922568000 |    698.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":134,"sunits_ldsity_nonzero":134},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2875        | forest                | forest                     |                               |  13250.6277433269 |  4108814.7313683500 |   2860.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":134,"sunits_ldsity_nonzero":47},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2875        | forest                | non-forest                 |                               |   2007.6708702010 |   401314.0828193310 |  10109.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":134,"sunits_ldsity_nonzero":10},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2875        | forest                |                            |                               |  15258.2986135279 |  4806929.1319686800 |   2495.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":134,"sunits_ldsity_nonzero":53},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2900        | area                  |                            |                               |  21682.8453981713 |  8240550.5204883600 |   1810.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":57,"sunits_ldsity_nonzero":57},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":105,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2900        | forest                | forest                     |                               |   2810.7392182815 |   722052.4336106100 |  11730.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":57,"sunits_ldsity_nonzero":12},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":105,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2900        | forest                | non-forest                 |                               |    803.0683480804 |   160995.0063240130 |  25384.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":57,"sunits_ldsity_nonzero":4},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":105,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2900        | forest                |                            |                               |   3613.8075663619 |   880857.0316853160 |   8534.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":57,"sunits_ldsity_nonzero":16},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":105,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2925        | area                  |                            |                               |   2409.2050442413 |   965031.2915515160 |  16898.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":6,"sunits_ldsity_nonzero":6},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":148,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2925        | forest                | forest                     |                               |    401.5341740402 |   161229.6929221530 | 101758.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":6,"sunits_ldsity_nonzero":1},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":148,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2925        | forest                | non-forest                 |                               |    200.7670870201 |    40307.4232305382 | 101758.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":6,"sunits_ldsity_nonzero":1},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":148,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2925        | forest                |                            |                               |    602.3012610603 |   201458.8872866440 |  65914.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":6,"sunits_ldsity_nonzero":2},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":148,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":158,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":158,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":158,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":158,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2975        | area                  |                            |                               |  27103.5567477141 | 10410873.5084371000 |   1434.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":72,"sunits_ldsity_nonzero":69},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":65,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2975        | forest                | forest                     |                               |   5219.9442625227 |  1680512.5004142000 |   7453.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":72,"sunits_ldsity_nonzero":18},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":65,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2975        | forest                | non-forest                 |                               |    602.3012610603 |   201458.8872866440 |  65914.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":72,"sunits_ldsity_nonzero":2},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":65,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N2975        | forest                |                            |                               |   5822.2455235830 |  1878920.4619250300 |   6683.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":72,"sunits_ldsity_nonzero":20},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":65,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N3000        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N3000        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N3000        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4725N3000        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2850        | area                  |                            |                               |   2208.4379572212 |   844500.1661901350 |  14766.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":6,"sunits_ldsity_nonzero":6},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":28,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2850        | forest                | forest                     |                               |    401.5341740402 |    80575.7320280530 |  40804.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":6,"sunits_ldsity_nonzero":2},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":28,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2850        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":6,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":28,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2850        | forest                |                            |                               |    401.5341740402 |    80575.7320280530 |  40804.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":6,"sunits_ldsity_nonzero":2},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":28,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2875        | area                  |                            |                               |  54608.6476694683 | 20329648.3350076000 |    528.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":138,"sunits_ldsity_nonzero":138},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":13,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2875        | forest                | forest                     |                               |  16663.6682226687 |  5551374.5784851400 |   1853.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":138,"sunits_ldsity_nonzero":54},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":13,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2875        | forest                | non-forest                 |                               |    803.0683480804 |   160995.0063240130 |  20365.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":138,"sunits_ldsity_nonzero":4},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":13,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2875        | forest                |                            |                               |  17466.7365707491 |  5780037.5539395100 |   1761.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":138,"sunits_ldsity_nonzero":57},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":13,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2900        | area                  |                            |                               |  63442.3994983528 | 23291784.3478641000 |    571.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":161,"sunits_ldsity_nonzero":161},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2900        | forest                | forest                     |                               |  17065.2023967089 |  5706111.2755254200 |   2272.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":161,"sunits_ldsity_nonzero":55},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2900        | forest                | non-forest                 |                               |   1606.1366961608 |   402018.1426137520 |  19886.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":161,"sunits_ldsity_nonzero":7},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2900        | forest                |                            |                               |  18671.3390928697 |  6162185.5645774000 |   2064.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":161,"sunits_ldsity_nonzero":61},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2925        | area                  |                            |                               |  34130.4047934177 | 12904007.9121274000 |   1124.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":88,"sunits_ldsity_nonzero":88},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":74,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2925        | forest                | forest                     |                               |   6223.7796976232 |  1553957.7523672300 |   5120.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":88,"sunits_ldsity_nonzero":27},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":74,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":88,"sunits_ldsity_nonzero":0},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":74,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2925        | forest                |                            |                               |   6223.7796976232 |  1553957.7523672300 |   5120.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":88,"sunits_ldsity_nonzero":27},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":74,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2950        | area                  |                            |                               |   3212.2733923217 |  1285456.7268786100 |  12655.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":8,"sunits_ldsity_nonzero":8},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":149,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2950        | forest                | forest                     |                               |    602.3012610603 |   201458.8872866440 |  65914.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":8,"sunits_ldsity_nonzero":2},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":149,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":8,"sunits_ldsity_nonzero":0},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":149,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2950        | forest                |                            |                               |    602.3012610603 |   201458.8872866440 |  65914.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":8,"sunits_ldsity_nonzero":2},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":149,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2975        | area                  |                            |                               |  46176.4300146239 | 17273872.3694932000 |    812.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":118,"sunits_ldsity_nonzero":118},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2975        | forest                | forest                     |                               |   6625.3138716635 |  1874070.2722301300 |   5444.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":118,"sunits_ldsity_nonzero":26},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2975        | forest                | non-forest                 |                               |    803.0683480804 |   160995.0063240130 |  25384.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":118,"sunits_ldsity_nonzero":4},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N2975        | forest                |                            |                               |   7428.3822197439 |  2029902.1733950700 |   4718.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":118,"sunits_ldsity_nonzero":30},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4750N3000        | area                  |                            |                               |  16864.4353096888 |  6556283.0345039400 |   1153.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":43,"sunits_ldsity_nonzero":43}]
+ 25kmE4750N3000        | forest                | forest                     |                               |   4216.1088274222 |  1241511.6613769000 |   4427.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":43,"sunits_ldsity_nonzero":16}]
+ 25kmE4750N3000        | forest                | non-forest                 |                               |    401.5341740402 |    80575.7320280530 |  25701.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":43,"sunits_ldsity_nonzero":2}]
+ 25kmE4750N3000        | forest                |                            |                               |   4617.6430014624 |  1401098.5481120700 |   4112.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":43,"sunits_ldsity_nonzero":17}]
+ 25kmE4775N2850        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":37,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2850        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":37,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2850        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":37,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2850        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":37,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2875        | area                  |                            |                               |   8432.2176548444 |  3191659.5058374000 |   3812.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":23,"sunits_ldsity_nonzero":23},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":139,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2875        | forest                | forest                     |                               |   1806.9037831809 |   522666.6112742030 |  16338.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":23,"sunits_ldsity_nonzero":7},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":139,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2875        | forest                | non-forest                 |                               |    401.5341740402 |    80575.7320280530 |  40804.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":23,"sunits_ldsity_nonzero":2},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":139,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2875        | forest                |                            |                               |   2208.4379572212 |   602538.2835078360 |  12741.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":23,"sunits_ldsity_nonzero":9},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":139,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2900        | area                  |                            |                               |  54407.8805824482 | 20219286.9622323000 |    530.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":138,"sunits_ldsity_nonzero":138},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":21,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2900        | forest                | forest                     |                               |  19875.9416149903 |  6462271.4947323600 |   1532.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":138,"sunits_ldsity_nonzero":66},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":21,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2900        | forest                | non-forest                 |                               |   1606.1366961608 |   402018.1426137520 |  15951.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":138,"sunits_ldsity_nonzero":7},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":21,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2900        | forest                |                            |                               |  21482.0783111512 |  7236580.8108621200 |   1428.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":138,"sunits_ldsity_nonzero":68},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":21,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2925        | area                  |                            |                               |  59025.5235839105 | 21860509.0146746000 |    619.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":149,"sunits_ldsity_nonzero":149},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":10,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2925        | forest                | forest                     |                               |  24493.5846164527 |  8016268.3615325900 |   1556.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":149,"sunits_ldsity_nonzero":80},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":10,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2925        | forest                | non-forest                 |                               |   3413.0404793418 |   760560.5929220740 |   7780.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":149,"sunits_ldsity_nonzero":16},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":10,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2925        | forest                |                            |                               |  27906.6250957945 |  9260283.3466229500 |   1364.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":149,"sunits_ldsity_nonzero":89},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":10,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2950        | area                  |                            |                               |  40956.4857521012 | 15316899.0564702000 |    924.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":121,"sunits_ldsity_nonzero":106},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2950        | forest                | forest                     |                               |  13852.9290043872 |  4221875.0000222800 |   2710.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":121,"sunits_ldsity_nonzero":50},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2950        | forest                | non-forest                 |                               |   2007.6708702010 |   401314.0828193310 |  10109.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":121,"sunits_ldsity_nonzero":10},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2950        | forest                |                            |                               |  15860.5998745882 |  4838162.0067378100 |   2363.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":121,"sunits_ldsity_nonzero":57},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4775N2975        | area                  |                            |                               |  44570.2933184631 | 16780013.5381407000 |    391.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":159,"sunits_ldsity_nonzero":113}]
+ 25kmE4775N2975        | forest                | forest                     |                               |  13852.9290043872 |  4544490.8435986800 |   1379.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":159,"sunits_ldsity_nonzero":46}]
+ 25kmE4775N2975        | forest                | non-forest                 |                               |    803.0683480804 |   160995.0063240130 |  12813.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":159,"sunits_ldsity_nonzero":4}]
+ 25kmE4775N2975        | forest                |                            |                               |  14655.9973524676 |  4694690.2664082500 |   1288.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":159,"sunits_ldsity_nonzero":50}]
+ 25kmE4775N3000        | area                  |                            |                               |  16864.4353096888 |  6394975.1127157400 |   1152.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":56,"sunits_ldsity_nonzero":45}]
+ 25kmE4775N3000        | forest                | forest                     |                               |   5219.9442625227 |  1599858.5395201100 |   3651.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":56,"sunits_ldsity_nonzero":19}]
+ 25kmE4775N3000        | forest                | non-forest                 |                               |    602.3012610603 |   120804.9263925440 |  17109.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":56,"sunits_ldsity_nonzero":3}]
+ 25kmE4775N3000        | forest                |                            |                               |   5822.2455235830 |  1717612.5401368300 |   3195.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":56,"sunits_ldsity_nonzero":22}]
+ 25kmE4800N2850        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":27,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2850        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":27,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2850        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":27,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2850        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":27,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2875        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":153,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2875        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":153,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2875        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":153,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2875        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":153,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2900        | area                  |                            |                               |   2208.4379572212 |   844500.1661901350 |  22986.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":18,"sunits_ldsity_nonzero":6},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":106,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":27,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2900        | forest                | forest                     |                               |    803.0683480804 |   322302.9281122120 |  63448.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":18,"sunits_ldsity_nonzero":2},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":106,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":27,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2900        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":18,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":106,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":27,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2900        | forest                |                            |                               |    803.0683480804 |   322302.9281122120 |  63448.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":18,"sunits_ldsity_nonzero":2},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":106,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":27,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2925        | area                  |                            |                               |   8231.4505678243 |  3233609.7352549200 |   3913.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":155,"sunits_ldsity_nonzero":21},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2925        | forest                | forest                     |                               |   5822.2455235830 |  2040228.3837132300 |   5488.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":155,"sunits_ldsity_nonzero":18},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":155,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2925        | forest                |                            |                               |   5822.2455235830 |  2040228.3837132300 |   5488.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":155,"sunits_ldsity_nonzero":18},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":157,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":157,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":157,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":157,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2975        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":11,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":125,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":22,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2975        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":11,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":125,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":22,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2975        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":11,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":125,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":22,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N2975        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":11,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":125,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":22,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3000        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":122,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":7,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3000        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":122,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":7,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3000        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":122,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":7,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3000        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":122,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":7,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3025        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":72,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3025        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":72,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3025        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":72,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3025        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":72,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3050        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":34,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3050        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":34,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3050        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":34,"sunits_ldsity_nonzero":0}]
+ 25kmE4800N3050        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":34,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2850        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":30,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2850        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":30,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2850        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":30,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2850        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":30,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2875        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":136,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2875        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":136,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2875        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":136,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2875        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":136,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2900        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":31,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":128,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2900        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":31,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":128,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2900        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":31,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":128,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2900        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":31,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":128,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2925        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":33,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":80,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":43,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":33,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":80,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":43,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":33,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":80,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":43,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":33,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":80,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":43,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":1,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":38,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":118,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":1,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":38,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":118,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":1,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":38,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":118,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":1,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":38,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":118,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2975        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":67,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":3,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":92,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2975        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":67,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":3,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":92,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2975        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":67,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":3,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":92,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N2975        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":67,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":3,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":92,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3000        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3000        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3000        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3000        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3025        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":141,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3025        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":141,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3025        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":141,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3025        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":141,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3050        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":13,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3050        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":13,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3050        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":13,"sunits_ldsity_nonzero":0}]
+ 25kmE4825N3050        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":13,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2875        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":25,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":65,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2875        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":25,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":65,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2875        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":25,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":65,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2875        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":25,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":65,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2900        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":34,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":124,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2900        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":34,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":124,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2900        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":34,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":124,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2900        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":34,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":124,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2925        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":52,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":109,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":52,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":109,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":52,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":109,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":52,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":109,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":75,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":57,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":24,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":75,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":57,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":24,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":75,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":57,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":24,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":75,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":57,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":24,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2975        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":155,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2975        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":155,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2975        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":155,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N2975        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":155,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3000        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":156,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3000        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":156,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3000        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":156,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3000        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":156,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3025        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":108,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3025        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":108,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3025        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":108,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3025        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":108,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3050        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3050        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3050        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 25kmE4850N3050        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2875        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":35,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2875        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":35,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2875        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":35,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2875        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":35,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2900        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2900        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2900        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2900        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":154,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2925        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":156,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":156,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":156,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":156,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":8,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":17,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":131,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":8,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":17,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":131,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":8,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":17,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":131,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":8,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":17,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":131,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2975        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":130,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":26,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2975        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":130,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":26,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2975        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":130,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":26,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N2975        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":130,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":26,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N3000        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":119,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N3000        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":119,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N3000        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":119,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N3000        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":119,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N3025        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N3025        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N3025        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4875N3025        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2900        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":39,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2900        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":39,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2900        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":39,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2900        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":39,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2925        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":104,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":104,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":104,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":104,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":159,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":159,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":159,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":159,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2975        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":13,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":144,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2975        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":13,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":144,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2975        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":13,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":144,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N2975        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":13,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":144,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N3000        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":59,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N3000        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":59,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N3000        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":59,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4900N3000        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":59,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":44,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2925        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2925        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2925        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2925        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":85,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":85,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":85,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":85,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2975        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":136,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2975        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":136,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2975        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":136,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N2975        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":136,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N3000        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":37,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N3000        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":37,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N3000        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":37,"sunits_ldsity_nonzero":0}]
+ 25kmE4925N3000        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":37,"sunits_ldsity_nonzero":0}]
+ 25kmE4950N2950        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":12,"sunits_ldsity_nonzero":0}]
+ 25kmE4950N2950        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":12,"sunits_ldsity_nonzero":0}]
+ 25kmE4950N2950        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":12,"sunits_ldsity_nonzero":0}]
+ 25kmE4950N2950        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":12,"sunits_ldsity_nonzero":0}]
+ 25kmE4950N2975        | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":29,"sunits_ldsity_nonzero":0}]
+ 25kmE4950N2975        | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":29,"sunits_ldsity_nonzero":0}]
+ 25kmE4950N2975        | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":29,"sunits_ldsity_nonzero":0}]
+ 25kmE4950N2975        | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":29,"sunits_ldsity_nonzero":0}]
+ 50kmE460N290          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":32,"sunits_ldsity_nonzero":0}]
+ 50kmE460N290          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":32,"sunits_ldsity_nonzero":0}]
+ 50kmE460N290          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":32,"sunits_ldsity_nonzero":0}]
+ 50kmE460N290          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":32,"sunits_ldsity_nonzero":0}]
+ 50kmE460N295          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -5.00000000 |         0 | [{"stratum":"all","variable":4,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 50kmE460N295          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -5.00000000 |         0 | [{"stratum":"all","variable":1,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 50kmE460N295          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -5.00000000 |         0 | [{"stratum":"all","variable":2,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 50kmE460N295          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -5.00000000 |         0 | [{"stratum":"all","variable":3,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 50kmE465N285          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 50kmE465N285          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 50kmE465N285          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 50kmE465N285          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 50kmE465N290          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":393,"sunits_ldsity_nonzero":0}]
+ 50kmE465N290          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":393,"sunits_ldsity_nonzero":0}]
+ 50kmE465N290          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":393,"sunits_ldsity_nonzero":0}]
+ 50kmE465N290          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":393,"sunits_ldsity_nonzero":0}]
+ 50kmE465N295          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":209,"sunits_ldsity_nonzero":0}]
+ 50kmE465N295          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":209,"sunits_ldsity_nonzero":0}]
+ 50kmE465N295          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":209,"sunits_ldsity_nonzero":0}]
+ 50kmE465N295          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":209,"sunits_ldsity_nonzero":0}]
+ 50kmE470N285          | area                  |                            |                               |  67056.2070647147 | 24676044.1325596000 |    536.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":168,"sunits_ldsity_nonzero":168},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":54,"sunits_ldsity_nonzero":0}]
+ 50kmE470N285          | forest                | forest                     |                               |  16462.9011356486 |  5191658.6951861200 |   2310.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":168,"sunits_ldsity_nonzero":57},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":54,"sunits_ldsity_nonzero":0}]
+ 50kmE470N285          | forest                | non-forest                 |                               |   2007.6708702010 |   401314.0828193310 |  10109.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":168,"sunits_ldsity_nonzero":10},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":54,"sunits_ldsity_nonzero":0}]
+ 50kmE470N285          | forest                |                            |                               |  18470.5720058496 |  5883514.7865027100 |   2061.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":168,"sunits_ldsity_nonzero":63},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":54,"sunits_ldsity_nonzero":0}]
+ 50kmE470N290          | area                  |                            |                               |  26099.7213126135 |  9831882.1136093600 |   1491.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":69,"sunits_ldsity_nonzero":69},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":563,"sunits_ldsity_nonzero":0}]
+ 50kmE470N290          | forest                | forest                     |                               |   3613.8075663619 |   961510.9925794150 |   9474.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":69,"sunits_ldsity_nonzero":15},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":563,"sunits_ldsity_nonzero":0}]
+ 50kmE470N290          | forest                | non-forest                 |                               |   1003.8354351005 |   201145.9718224570 |  20292.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":69,"sunits_ldsity_nonzero":5},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":563,"sunits_ldsity_nonzero":0}]
+ 50kmE470N290          | forest                |                            |                               |   4617.6430014624 |  1159136.6654297700 |   6945.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":69,"sunits_ldsity_nonzero":20},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":563,"sunits_ldsity_nonzero":0}]
+ 50kmE470N295          | area                  |                            |                               |  27103.5567477141 | 10410873.5084371000 |   1434.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":72,"sunits_ldsity_nonzero":69},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":395,"sunits_ldsity_nonzero":0}]
+ 50kmE470N295          | forest                | forest                     |                               |   5219.9442625227 |  1680512.5004142000 |   7453.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":72,"sunits_ldsity_nonzero":18},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":395,"sunits_ldsity_nonzero":0}]
+ 50kmE470N295          | forest                | non-forest                 |                               |    602.3012610603 |   201458.8872866440 |  65914.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":72,"sunits_ldsity_nonzero":2},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":395,"sunits_ldsity_nonzero":0}]
+ 50kmE470N295          | forest                |                            |                               |   5822.2455235830 |  1878920.4619250300 |   6683.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":72,"sunits_ldsity_nonzero":20},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":395,"sunits_ldsity_nonzero":0}]
+ 50kmE470N300          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 50kmE470N300          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 50kmE470N300          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 50kmE470N300          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":1,"sunits_ldsity_nonzero":0}]
+ 50kmE475N285          | area                  |                            |                               |  65249.3032815338 | 23864517.4334082000 |    430.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":166,"sunits_ldsity_nonzero":166},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":217,"sunits_ldsity_nonzero":0}]
+ 50kmE475N285          | forest                | forest                     |                               |  18872.1061798898 |  6118201.3846426700 |   1615.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":166,"sunits_ldsity_nonzero":63},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":217,"sunits_ldsity_nonzero":0}]
+ 50kmE475N285          | forest                | non-forest                 |                               |   1204.6025221206 |   241257.8228878790 |  13552.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":166,"sunits_ldsity_nonzero":6},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":217,"sunits_ldsity_nonzero":0}]
+ 50kmE475N285          | forest                |                            |                               |  20076.7087020104 |  6418052.6281994800 |   1507.00000000 |      3288 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":166,"sunits_ldsity_nonzero":68},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":217,"sunits_ldsity_nonzero":0}]
+ 50kmE475N290          | area                  |                            |                               | 211006.2084581320 | 62801449.1597265000 |    180.00000000 |      5303 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":530,"sunits_ldsity_nonzero":530},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":84,"sunits_ldsity_nonzero":0}]
+ 50kmE475N290          | forest                | forest                     |                               |  67658.5083257750 | 20402342.5087807000 |    688.00000000 |      5303 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":530,"sunits_ldsity_nonzero":225},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":84,"sunits_ldsity_nonzero":0}]
+ 50kmE475N290          | forest                | non-forest                 |                               |   6625.3138716635 |  1551454.4286537400 |   5716.00000000 |      5303 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":530,"sunits_ldsity_nonzero":30},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":84,"sunits_ldsity_nonzero":0}]
+ 50kmE475N290          | forest                |                            |                               |  74283.8221974385 | 22567306.8194048000 |    624.00000000 |      5303 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":530,"sunits_ldsity_nonzero":242},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":84,"sunits_ldsity_nonzero":0}]
+ 50kmE475N295          | area                  |                            |                               | 134915.4824775100 | 44883811.8942610000 |    231.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":404,"sunits_ldsity_nonzero":342},{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":235,"sunits_ldsity_nonzero":0}]
+ 50kmE475N295          | forest                | forest                     |                               |  34933.4731414981 | 10618786.2771725000 |   1046.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":404,"sunits_ldsity_nonzero":122},{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":235,"sunits_ldsity_nonzero":0}]
+ 50kmE475N295          | forest                | non-forest                 |                               |   3613.8075663619 |   719549.1098971160 |   5583.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":404,"sunits_ldsity_nonzero":18},{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":235,"sunits_ldsity_nonzero":0}]
+ 50kmE475N295          | forest                |                            |                               |  38547.2807078600 | 11538444.8264169000 |    937.00000000 |      4077 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":404,"sunits_ldsity_nonzero":136},{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":235,"sunits_ldsity_nonzero":0}]
+ 50kmE475N300          | area                  |                            |                               |  33728.8706193775 | 12755920.6687011000 |    540.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":98,"sunits_ldsity_nonzero":87}]
+ 50kmE475N300          | forest                | forest                     |                               |   9436.0530899449 |  2900667.6813603600 |   1997.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":98,"sunits_ldsity_nonzero":34}]
+ 50kmE475N300          | forest                | non-forest                 |                               |   1003.8354351005 |   201145.9718224570 |  10236.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":98,"sunits_ldsity_nonzero":5}]
+ 50kmE475N300          | forest                |                            |                               |  10439.8885250454 |  3173275.7223164300 |   1789.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":98,"sunits_ldsity_nonzero":38}]
+ 50kmE480N285          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":346,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 50kmE480N285          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":346,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 50kmE480N285          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":346,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 50kmE480N285          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":346,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":0,"sunits_ldsity_nonzero":0}]
+ 50kmE480N290          | area                  |                            |                               |  10439.8885250454 |  4141123.2530456300 |   4812.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":203,"sunits_ldsity_nonzero":26},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":218,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":198,"sunits_ldsity_nonzero":0}]
+ 50kmE480N290          | forest                | forest                     |                               |   6625.3138716635 |  2357994.0375947300 |   7547.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":203,"sunits_ldsity_nonzero":20},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":218,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":198,"sunits_ldsity_nonzero":0}]
+ 50kmE480N290          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":203,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":218,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":198,"sunits_ldsity_nonzero":0}]
+ 50kmE480N290          | forest                |                            |                               |   6625.3138716635 |  2357994.0375947300 |   7547.00000000 |      5102 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":203,"sunits_ldsity_nonzero":20},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":218,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":198,"sunits_ldsity_nonzero":0}]
+ 50kmE480N295          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":79,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":322,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":232,"sunits_ldsity_nonzero":0}]
+ 50kmE480N295          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":79,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":322,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":232,"sunits_ldsity_nonzero":0}]
+ 50kmE480N295          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":79,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":322,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":232,"sunits_ldsity_nonzero":0}]
+ 50kmE480N295          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":79,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":322,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":232,"sunits_ldsity_nonzero":0}]
+ 50kmE480N300          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":489,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":7,"sunits_ldsity_nonzero":0}]
+ 50kmE480N300          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":489,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":7,"sunits_ldsity_nonzero":0}]
+ 50kmE480N300          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":489,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":7,"sunits_ldsity_nonzero":0}]
+ 50kmE480N300          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4730 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":489,"sunits_ldsity_nonzero":0},{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":21,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":7,"sunits_ldsity_nonzero":0}]
+ 50kmE480N305          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":47,"sunits_ldsity_nonzero":0}]
+ 50kmE480N305          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":47,"sunits_ldsity_nonzero":0}]
+ 50kmE480N305          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":47,"sunits_ldsity_nonzero":0}]
+ 50kmE480N305          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":47,"sunits_ldsity_nonzero":0}]
+ 50kmE485N285          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":25,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":100,"sunits_ldsity_nonzero":0}]
+ 50kmE485N285          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":25,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":100,"sunits_ldsity_nonzero":0}]
+ 50kmE485N285          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":25,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":100,"sunits_ldsity_nonzero":0}]
+ 50kmE485N285          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":25,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":100,"sunits_ldsity_nonzero":0}]
+ 50kmE485N290          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":86,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":543,"sunits_ldsity_nonzero":0}]
+ 50kmE485N290          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":86,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":543,"sunits_ldsity_nonzero":0}]
+ 50kmE485N290          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":86,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":543,"sunits_ldsity_nonzero":0}]
+ 50kmE485N290          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3040 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":86,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":543,"sunits_ldsity_nonzero":0}]
+ 50kmE485N295          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":368,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":74,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":181,"sunits_ldsity_nonzero":0}]
+ 50kmE485N295          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":368,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":74,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":181,"sunits_ldsity_nonzero":0}]
+ 50kmE485N295          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":368,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":74,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":181,"sunits_ldsity_nonzero":0}]
+ 50kmE485N295          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      4482 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":368,"sunits_ldsity_nonzero":0},{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":74,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":181,"sunits_ldsity_nonzero":0}]
+ 50kmE485N300          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":384,"sunits_ldsity_nonzero":0}]
+ 50kmE485N300          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":384,"sunits_ldsity_nonzero":0}]
+ 50kmE485N300          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":384,"sunits_ldsity_nonzero":0}]
+ 50kmE485N300          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":384,"sunits_ldsity_nonzero":0}]
+ 50kmE485N305          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 50kmE485N305          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 50kmE485N305          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 50kmE485N305          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":3,"sunits_ldsity_nonzero":0}]
+ 50kmE490N290          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":146,"sunits_ldsity_nonzero":0}]
+ 50kmE490N290          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":146,"sunits_ldsity_nonzero":0}]
+ 50kmE490N290          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":146,"sunits_ldsity_nonzero":0}]
+ 50kmE490N290          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":146,"sunits_ldsity_nonzero":0}]
+ 50kmE490N295          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":13,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":524,"sunits_ldsity_nonzero":0}]
+ 50kmE490N295          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":13,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":524,"sunits_ldsity_nonzero":0}]
+ 50kmE490N295          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":13,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":524,"sunits_ldsity_nonzero":0}]
+ 50kmE490N295          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":13,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":524,"sunits_ldsity_nonzero":0}]
+ 50kmE490N300          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":59,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":81,"sunits_ldsity_nonzero":0}]
+ 50kmE490N300          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":59,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":81,"sunits_ldsity_nonzero":0}]
+ 50kmE490N300          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":59,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":81,"sunits_ldsity_nonzero":0}]
+ 50kmE490N300          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      3256 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":59,"sunits_ldsity_nonzero":0},{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":81,"sunits_ldsity_nonzero":0}]
+ 50kmE495N295          | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 50kmE495N295          | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 50kmE495N295          | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ 50kmE495N295          | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":41,"sunits_ldsity_nonzero":0}]
+ NFR16                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}]
+ NFR16                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}]
+ NFR16                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}]
+ NFR16                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}]
+ NFR27                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":162,"sunits_ldsity_nonzero":0}]
+ NFR27                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":162,"sunits_ldsity_nonzero":0}]
+ NFR27                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":162,"sunits_ldsity_nonzero":0}]
+ NFR27                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":162,"sunits_ldsity_nonzero":0}]
+ NFR28                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":436,"sunits_ldsity_nonzero":0}]
+ NFR28                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":436,"sunits_ldsity_nonzero":0}]
+ NFR28                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":436,"sunits_ldsity_nonzero":0}]
+ NFR28                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":436,"sunits_ldsity_nonzero":0}]
+ NFR29                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":677,"sunits_ldsity_nonzero":0}]
+ NFR29                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":677,"sunits_ldsity_nonzero":0}]
+ NFR29                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":677,"sunits_ldsity_nonzero":0}]
+ NFR29                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":677,"sunits_ldsity_nonzero":0}]
+ NFR30                 | area                  |                            |                               |  17065.2023967089 |  6673958.8062546200 |   1139.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":395,"sunits_ldsity_nonzero":43}]
+ NFR30                 | forest                | forest                     |                               |  11042.1897861057 |  4013864.4452042400 |   1790.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":395,"sunits_ldsity_nonzero":32}]
+ NFR30                 | forest                | non-forest                 |                               |    602.3012610603 |   120804.9263925440 |  17109.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":395,"sunits_ldsity_nonzero":3}]
+ NFR30                 | forest                |                            |                               |  11644.4910471661 |  4208869.4510420300 |   1692.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":395,"sunits_ldsity_nonzero":34}]
+ NFR31                 | area                  |                            |                               | 192535.6364522820 | 58917151.2738964000 |     41.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":723,"sunits_ldsity_nonzero":485}]
+ NFR31                 | forest                | forest                     |                               |  47381.0325367445 | 14154339.8781508000 |    346.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":723,"sunits_ldsity_nonzero":165}]
+ NFR31                 | forest                | non-forest                 |                               |   4416.8759144423 |   958381.8379375480 |   2850.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":723,"sunits_ldsity_nonzero":21}]
+ NFR31                 | forest                |                            |                               |  51797.9084511868 | 15232255.4234075000 |    309.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":723,"sunits_ldsity_nonzero":182}]
+ NFR32                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":167,"sunits_ldsity_nonzero":0}]
+ NFR32                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":167,"sunits_ldsity_nonzero":0}]
+ NFR32                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":167,"sunits_ldsity_nonzero":0}]
+ NFR32                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":167,"sunits_ldsity_nonzero":0}]
+ NFR33                 | area                  |                            |                               | 365998.3996376500 | 81190239.3275634000 |      2.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":922,"sunits_ldsity_nonzero":922}]
+ NFR33                 | forest                | forest                     |                               | 104398.8852504540 | 28989662.0352386000 |    121.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":922,"sunits_ldsity_nonzero":355}]
+ NFR33                 | forest                | non-forest                 |                               |  11042.1897861057 |  2400785.2273222400 |   1137.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":922,"sunits_ldsity_nonzero":52}]
+ NFR33                 | forest                |                            |                               | 115441.0750365600 | 31723545.7741895000 |    104.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":922,"sunits_ldsity_nonzero":389}]
+ NFR34                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":443,"sunits_ldsity_nonzero":0}]
+ NFR34                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":443,"sunits_ldsity_nonzero":0}]
+ NFR34                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":443,"sunits_ldsity_nonzero":0}]
+ NFR34                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":443,"sunits_ldsity_nonzero":0}]
+ NFR35                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":783,"sunits_ldsity_nonzero":0}]
+ NFR35                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":783,"sunits_ldsity_nonzero":0}]
+ NFR35                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":783,"sunits_ldsity_nonzero":0}]
+ NFR35                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":783,"sunits_ldsity_nonzero":0}]
+ NFR36                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":312,"sunits_ldsity_nonzero":0}]
+ NFR36                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":312,"sunits_ldsity_nonzero":0}]
+ NFR36                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":312,"sunits_ldsity_nonzero":0}]
+ NFR36                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":312,"sunits_ldsity_nonzero":0}]
+ NFR37                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":107,"sunits_ldsity_nonzero":0}]
+ NFR37                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":107,"sunits_ldsity_nonzero":0}]
+ NFR37                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":107,"sunits_ldsity_nonzero":0}]
+ NFR37                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":107,"sunits_ldsity_nonzero":0}]
+ NFR38                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":410,"sunits_ldsity_nonzero":0}]
+ NFR38                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":410,"sunits_ldsity_nonzero":0}]
+ NFR38                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":410,"sunits_ldsity_nonzero":0}]
+ NFR38                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":410,"sunits_ldsity_nonzero":0}]
+ NFR39                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":446,"sunits_ldsity_nonzero":0}]
+ NFR39                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":446,"sunits_ldsity_nonzero":0}]
+ NFR39                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":446,"sunits_ldsity_nonzero":0}]
+ NFR39                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":446,"sunits_ldsity_nonzero":0}]
+ NFR40                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":209,"sunits_ldsity_nonzero":0}]
+ NFR40                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":209,"sunits_ldsity_nonzero":0}]
+ NFR40                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":209,"sunits_ldsity_nonzero":0}]
+ NFR40                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":209,"sunits_ldsity_nonzero":0}]
+ NFR41                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":330,"sunits_ldsity_nonzero":0}]
+ NFR41                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":330,"sunits_ldsity_nonzero":0}]
+ NFR41                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":330,"sunits_ldsity_nonzero":0}]
+ NFR41                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":330,"sunits_ldsity_nonzero":0}]
+ NFRD11                | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":4,"sunits_in_cell":1442,"sunits_ldsity_nonzero":0}]
+ NFRD11                | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":1,"sunits_in_cell":1442,"sunits_ldsity_nonzero":0}]
+ NFRD11                | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":2,"sunits_in_cell":1442,"sunits_ldsity_nonzero":0}]
+ NFRD11                | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1442 | [{"stratum_id":3,"stratum":"NFRD11","variable":3,"sunits_in_cell":1442,"sunits_ldsity_nonzero":0}]
+ NFRD12                | area                  |                            |                               | 575599.2384866310 | 69311186.0191771000 |     18.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":4,"sunits_in_cell":2035,"sunits_ldsity_nonzero":1448}]
+ NFRD12                | forest                | forest                     |                               | 162822.1075733060 | 40731365.0128749000 |     55.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":1,"sunits_in_cell":2035,"sunits_ldsity_nonzero":552}]
+ NFRD12                | forest                | non-forest                 |                               |  16061.3669616083 |  3423608.0936657100 |    745.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":2,"sunits_in_cell":2035,"sunits_ldsity_nonzero":76}]
+ NFRD12                | forest                |                            |                               | 178883.4745349140 | 43472269.7925583000 |     45.00000000 |      2062 | [{"stratum_id":1,"stratum":"NFRD12","variable":3,"sunits_in_cell":2035,"sunits_ldsity_nonzero":605}]
+ NFRD13                | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":4,"sunits_in_cell":1226,"sunits_ldsity_nonzero":0}]
+ NFRD13                | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":1,"sunits_in_cell":1226,"sunits_ldsity_nonzero":0}]
+ NFRD13                | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":2,"sunits_in_cell":1226,"sunits_ldsity_nonzero":0}]
+ NFRD13                | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1226 | [{"stratum_id":4,"stratum":"NFRD13","variable":3,"sunits_in_cell":1226,"sunits_ldsity_nonzero":0}]
+ NFRD14                | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":4,"sunits_in_cell":1814,"sunits_ldsity_nonzero":0}]
+ NFRD14                | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":1,"sunits_in_cell":1814,"sunits_ldsity_nonzero":0}]
+ NFRD14                | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":2,"sunits_in_cell":1814,"sunits_ldsity_nonzero":0}]
+ NFRD14                | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      1814 | [{"stratum_id":5,"stratum":"NFRD14","variable":3,"sunits_in_cell":1814,"sunits_ldsity_nonzero":0}]
+ NFRD7                 | area                  |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":4,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}]
+ NFRD7                 | forest                | forest                     |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":1,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}]
+ NFRD7                 | forest                | non-forest                 |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":2,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}]
+ NFRD7                 | forest                |                            |                               |      0.0000000000 |        0.0000000000 |     -1.00000000 |      2015 | [{"stratum_id":2,"stratum":"NFRD7","variable":3,"sunits_in_cell":1972,"sunits_ldsity_nonzero":0}]
+(508 rows)
+

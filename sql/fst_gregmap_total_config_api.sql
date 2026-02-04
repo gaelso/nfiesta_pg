@@ -242,52 +242,91 @@ SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[2,3
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,7], ARRAY[2,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_save_gregmap_total_config(_estimation_period INT, _estimation_cell INT, _variable INT,  
---	_panel_refyearset_group INT, _working_model INT, _sigma BOOLEAN, _param_area_type INT, _force_synthetic BOOLEAN)
+-- tests for function nfiesta.fn_api_save_aux_config(INT, INT[], BOOLEAN, INT[], TEXT, OUT INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- passing NULL for _model
+SELECT * FROM nfiesta.fn_api_save_aux_config(NULL, ARRAY[1], TRUE, ARRAY[1]);
+
+-- passing NULL for _param_area
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, NULL, TRUE, ARRAY[1]);
+
+-- passing NULL for _sigma 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1], NULL, ARRAY[1]);
+
+-- passing NULL for _panel_group 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1], TRUE, NULL);
+
+-- passing empty array for _param_area
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[]::INT[], TRUE, ARRAY[1]);
+
+-- passing empty array for _panel_group
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1], TRUE, ARRAY[]::INT[]);
+
+-- passing mismatched array lengths for _param_area and _panel_group
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1, 2], TRUE, ARRAY[1]);
+
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+ -- without description, default description - function name 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1], TRUE, ARRAY[1]);
+
+-- specific description 
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1], FALSE, ARRAY[1], 'test call');
+
+-- repeated insert shows the existing record and raises notice
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1], FALSE, ARRAY[1], 'test call');
+
+-- multiple param areas and panel groups
+SELECT * FROM nfiesta.fn_api_save_aux_config(1, ARRAY[1,2, 3], TRUE, ARRAY[19, 19, 19], 'multiple configs');
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_save_gregmap_total_config(_estimation_period INT, _variable INT,
+--	_panel_refyearset_group INT, _force_synthetic BOOLEAN, _estimation_cell INT[], _param_area INT[], _aux_config INT[],
+--	OUT total_estimate_conf_ids INT[], OUT estimate_conf_ids INT[])
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(NULL,55,1,19,1,FALSE,3,FALSE);
-
--- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,NULL,1,19,1,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(NULL, 1, 19, FALSE, ARRAY[55], ARRAY[28], ARRAY[1]);
 
 -- test NULL for _variable argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,NULL,19,1,FALSE,3,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, NULL, 19, FALSE, ARRAY[55], ARRAY[28], ARRAY[1]);
 
 -- test NULL for _panel_refyearset_group argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,NULL,1,FALSE,3,FALSE);
-
--- test NULL for _working_model argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,NULL,FALSE,3,FALSE);
-
--- test NULL for _sigma argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,NULL,3,FALSE);
-
--- test NULL for _param_area_type argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,NULL,FALSE);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, NULL, FALSE, ARRAY[55], ARRAY[28], ARRAY[1]);
 
 -- test NULL for _force_synthetic argument
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,NULL);
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, NULL, ARRAY[55], ARRAY[28], ARRAY[1]);
 
--- test for an invalid group of panel and reference-year set combinations - no panels  found
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,-1,1,FALSE,3,FALSE);
+-- test NULL for _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, NULL, ARRAY[28], ARRAY[1]);
 
--- test for a group of panel and reference-year set combinations that has no equivaent in t_aux_conf (with no reference year sets attached)
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,33,1,FALSE,3,FALSE);
+-- test NULL for _param_area argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], NULL, ARRAY[1]);
 
--- test for a parametrisation area not matching the estimation cell
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,2,FALSE);
+-- test NULL for _aux_config argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[28], NULL);
 
--- test for missing aux configuration - no one has sigma TRUE
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,TRUE,3,FALSE);
+-- test empty array for _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[]::INT[], ARRAY[28], ARRAY[1]);
+
+-- test empty array for _param_area argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[]::INT[], ARRAY[1]);
+
+-- test empty array for _aux_config argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[28], ARRAY[]::INT[]);
+
+-- test mismatched array lengths for _param_area and _aux_config
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[28, 29], ARRAY[1]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
--- save a configuration with force_synthetic = FALSE  
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,FALSE);
+-- save a configuration with force_synthetic = FALSE for single cell
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[28], ARRAY[1]);
 
--- save a configuration with force_synthetic = TRUE  
-SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1,55,1,19,1,FALSE,3,TRUE);
+-- save a configuration with force_synthetic = TRUE for single cell
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, TRUE, ARRAY[55], ARRAY[28], ARRAY[1]);
+
+-- save a configuration for multiple cells with multiple param areas and aux configs
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[56,60], ARRAY[29,28], ARRAY[27,27]);
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 -- tests for function nfiesta.fn_api_get_wmodels_and_paramtypes(INT, INT[], INT[])
@@ -303,31 +342,25 @@ SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(ARRAY[1, 2, NULL]);
   -- combination for three cells
 SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(ARRAY[1,2,3]);
 
+
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_save_aux_config(INT, INT[], INT[])
+-- tests for function nfiesta.fn_api_get_strata4paramareas(_param_area_type INT, _cells INT[])
 -------------------------------------------------------------------------------------------------------------------------------------------------------
-------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
--- passing NULL for _model
-SELECT * FROM nfiesta.fn_api_save_aux_config(NULL, 1, TRUE, 1);
+-- testing invalid inputs
 
--- passing NULL for _param_area
-SELECT * FROM nfiesta.fn_api_save_aux_config(1, NULL,  TRUE, 1);
+-- test NULL for _param_area_type argument
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(NULL, ARRAY[1,2,3]);
 
--- passing NULL for _sigma 
-SELECT * FROM nfiesta.fn_api_save_aux_config(1, 1,  NULL, 1);
+-- test NULL for _cells argument
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(1, NULL);
 
--- passing NULL for _panel_refyearset_group 
-SELECT * FROM nfiesta.fn_api_save_aux_config(1, 1,  TRUE, NULL);
+-- test empty array for _cells argument
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(1, ARRAY[]::INT[]);
 
------------------------------------------------- testing valid inputs ---------------------------------------------------------------------------------
- -- without description, default description - function name 
-SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,TRUE,1);
-SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
+-- testing valid inputs
 
--- specific description 
-SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,FALSE,1, 'test call');
-SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
+-- get strata for param area type 1 and cells
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(1, ARRAY[55,56,60]);
 
--- repated insert show the existing record and raises notice
-SELECT * FROM nfiesta.fn_api_save_aux_config(1,1,FALSE,1, 'test call');
-SELECT * FROM nfiesta.t_aux_conf ORDER BY id DESC limit 1;
+-- get strata for single cell
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(3, ARRAY[55]);

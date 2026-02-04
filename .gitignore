@@ -1,3 +1,6 @@
 results
 *.backup
 regression.*
+.cache\nvim
+.local\share\nvim
+.bash_history

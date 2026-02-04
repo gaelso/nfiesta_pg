@@ -12,68 +12,99 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- Function: @extschema@.fn_create_param_area(integer, regclass)
---DROP FUNCTION @extschema@.fn_create_param_area(integer,date,date,character varying,integer,integer);
-CREATE OR REPLACE FUNCTION @extschema@.fn_create_param_area(_param_area_type integer, _estimation_cells integer[], _param_area_code varchar DEFAULT NULL)
-RETURNS integer
+-- Function: nfiesta.fn_create_param_area(integer, regclass)
+--DROP FUNCTION nfiesta.fn_create_param_area(integer,integer[]);
+CREATE OR REPLACE FUNCTION nfiesta.fn_create_param_area(
+	_param_area_type integer, 
+	_estimation_cells integer[],
+	OUT param_area integer[])
 AS
 $function$
 DECLARE
-	_param_area integer;
-	_not_known integer[];
+	_unknown_cells integer[];
 BEGIN
+	-- check NOT NULL input parameters
+	IF _param_area_type IS NULL THEN
+		RAISE EXCEPTION 'fn_create_param_area: Parameter _param_area_type cannot be NULL!';
+	END IF;
+	
+	IF _estimation_cells IS NULL THEN
+		RAISE EXCEPTION 'fn_create_param_area: Parameter _estimation_cells cannot be NULL!';
+	END IF;
+	
+	IF array_length(_estimation_cells, 1) IS NULL OR array_length(_estimation_cells, 1) = 0 THEN
+		RAISE EXCEPTION 'fn_create_param_area: Parameter _estimation_cells cannot be empty!';
+	END IF;
+	
+	IF EXISTS (SELECT 1 FROM unnest(_estimation_cells) AS ec WHERE ec IS NULL) THEN
+		RAISE EXCEPTION 'fn_create_param_area: Array _estimation_cells cannot contain NULL values!';
+	END IF;
+	
+	-- check if param_area_type exists in c_param_area_type
+	IF NOT EXISTS (SELECT 1 FROM nfiesta.c_param_area_type WHERE id = _param_area_type) THEN
+		RAISE EXCEPTION 'fn_create_param_area: Parameter _param_area_type (%) does not exist in c_param_area_type!', _param_area_type;
+	END IF;
+	
 	-- find out, if there are estimation cells given in parameter
-	_not_known := (
+	_unknown_cells := (
 		SELECT array_agg(estimation_cell ORDER BY estimation_cell)
 		FROM
 			(SELECT unnest(_estimation_cells) AS estimation_cell
 			EXCEPT
-			SELECT id FROM @extschema@.c_estimation_cell) AS t1
+			SELECT id FROM nfiesta.c_estimation_cell) AS t1
 	);
 
 	-- if there are not -> exception
-	IF _not_known IS NOT NULL
+	IF _unknown_cells IS NOT NULL
 	THEN
-		RAISE EXCEPTION 'Estimation cell does not exist in lookup c_estimation_cell (%)!', _not_known;
+		RAISE EXCEPTION 'fn_create_param_area: Estimation cell(s) (%) do(es) not exist in lookup c_estimation_cell!', _unknown_cells;
 	END IF;
 
-	-- insert new param area with unioned geometry
-	INSERT INTO @extschema@.f_a_param_area (param_area_type, param_area_code, geom)
-	SELECT
-		_param_area_type,
-		CASE
-		WHEN _param_area_code IS NOT NULL THEN _param_area_code
-		ELSE string_agg(label,'+')
-		END AS param_area_code,
-		ST_Multi(ST_union(geom))
-	FROM
-		@extschema@.f_a_cell AS t1
-	INNER JOIN @extschema@.c_estimation_cell AS t2
-	ON	t1.estimation_cell = t2.id
-	WHERE
-		_estimation_cells @> array[estimation_cell]
-	RETURNING gid
-	INTO _param_area;
+	-- insert new param area records for each cell and collect gids
+	WITH input_cells AS (
+		SELECT ec AS estimation_cell, idx
+		FROM unnest(_estimation_cells) WITH ORDINALITY AS t(ec, idx)
+	),
+	inserted AS (
+		INSERT INTO nfiesta.f_a_param_area (
+			cell, estimation_cell, param_area_type, geom, label, label_en, description, description_en)
+		SELECT
+			t1.gid,
+			t1.estimation_cell,
+			_param_area_type,
+			t1.geom,
+			t2.label AS label,
+			t2.label AS label_en,
+			t2.description AS description,
+			t2.description AS description_en
+		FROM
+			nfiesta.f_a_cell AS t1
+		INNER JOIN nfiesta.c_estimation_cell AS t2
+		ON	t1.estimation_cell = ANY (_estimation_cells) AND t1.estimation_cell = t2.id
+		RETURNING gid, estimation_cell
+	)
+	SELECT array_agg(i.gid ORDER BY ic.idx) INTO param_area 
+	FROM inserted i
+	INNER JOIN input_cells ic ON i.estimation_cell = ic.estimation_cell;
 
 	-- insert mapping between cells and param_area
-	INSERT INTO @extschema@.cm_cell2param_area_mapping(estimation_cell, param_area)
-	SELECT unnest(_estimation_cells), _param_area;
+	INSERT INTO nfiesta.cm_cell2param_area_mapping(estimation_cell, param_area)
+	SELECT ec, pa
+	FROM unnest(_estimation_cells, param_area) AS t(ec, pa);
 
 	-- insert mapping between plots and param_area
-	INSERT INTO @extschema@.cm_plot2param_area_mapping(plot, param_area)
+	INSERT INTO nfiesta.cm_plot2param_area_mapping(plot, param_area)
 	SELECT
-		plot, _param_area
+		plot, pa
 	FROM
-		@extschema@.cm_plot2cell_mapping
+		nfiesta.cm_plot2cell_mapping AS pcm
+	CROSS JOIN unnest(_estimation_cells, param_area) AS t(ec, pa)
 	WHERE
-		array[estimation_cell] <@ _estimation_cells
-	GROUP BY plot, _param_area;
-
-RETURN _param_area;
-
+		pcm.estimation_cell = t.ec;
 END;
 $function$
 LANGUAGE plpgsql
 PARALLEL UNSAFE;
 
-COMMENT ON FUNCTION @extschema@.fn_create_param_area(_param_area_type integer, _estimation_cells integer[], _param_area_code varchar) IS 'Function for creation of new parametrization area from given estimation cells.';
+COMMENT ON FUNCTION nfiesta.fn_create_param_area(_param_area_type integer, _estimation_cells integer[]) 
+IS 'Function for creation of new parametrization areas from given estimation cells.';
