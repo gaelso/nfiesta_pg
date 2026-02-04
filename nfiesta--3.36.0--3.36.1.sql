@@ -213,7 +213,7 @@ SELECT * FROM nfiesta.fn_api_get_wmodels_and_paramtypes(ARRAY[1,2,3]);
 */
 
 -- </function>:
-DROP FUNCTION IF EXISTS nfiesta.fn_api_save_aux_config(INT, INT, BOOLEAN, INT, TEXT);
+DROP FUNCTION nfiesta.fn_api_save_aux_config(INT, INT, BOOLEAN, INT, TEXT);
 -- <function name="fn_api_save_aux_config" schema="extschema" src="functions/extschema/configuration/fn_api_save_aux_config.sql">
 -- Copyright 2017 -- 2028 ÚHÚL
 --
@@ -234,9 +234,9 @@ CREATE OR REPLACE FUNCTION nfiesta.fn_api_save_aux_config(
         _param_area INT[],
         _sigma BOOLEAN,
         _panel_group INT[],
-        _aux_description TEXT DEFAULT 'fn_api_save_aux_config'
+        _aux_description TEXT DEFAULT 'fn_api_save_aux_config',
+        OUT aux_config INT[]
 )
-RETURNS aux_config INT[]
 AS
 $function$
 DECLARE 
@@ -274,16 +274,18 @@ WITH input_data AS (
 	FROM 
 		UNNEST($1) WITH ORDINALITY AS pa(param_area, ord)
 		JOIN UNNEST($2) WITH ORDINALITY AS pg(panel_group, ord) USING (ord)
-)
+), w_insert AS (
 INSERT INTO nfiesta.t_aux_conf (param_area, model, description, sigma, panel_refyearset_group)
 SELECT param_area, $3, $4, $5, panel_group
 FROM input_data
 ORDER BY ord
 ON CONFLICT (model, param_area, sigma, panel_refyearset_group)
 DO UPDATE SET model = EXCLUDED.model
-RETURNING array_agg(id)';
+RETURNING id
+)
+SELECT array_agg(id ORDER BY id) FROM w_insert;';
 
-RETURN QUERY EXECUTE _sql USING _param_area, _panel_group, _model, _aux_description, _sigma;
+EXECUTE _sql USING _param_area, _panel_group, _model, _aux_description, _sigma INTO aux_config;
 
 END;
 $function$
@@ -356,12 +358,13 @@ DROP FUNCTION nfiesta.fn_create_param_area(INT, INT[], varchar);
 
 -- Function: nfiesta.fn_create_param_area(integer, regclass)
 --DROP FUNCTION nfiesta.fn_create_param_area(integer,integer[]);
-CREATE OR REPLACE FUNCTION nfiesta.fn_create_param_area(_param_area_type integer, _estimation_cells integer[])
-RETURNS integer []
+CREATE OR REPLACE FUNCTION nfiesta.fn_create_param_area(
+	_param_area_type integer, 
+	_estimation_cells integer[],
+	OUT param_area integer[])
 AS
 $function$
 DECLARE
-	_param_area integer[];
 	_unknown_cells integer[];
 BEGIN
 	-- check NOT NULL input parameters
@@ -424,14 +427,14 @@ BEGIN
 		ON	t1.estimation_cell = ANY (_estimation_cells) AND t1.estimation_cell = t2.id
 		RETURNING gid, estimation_cell
 	)
-	SELECT array_agg(i.gid ORDER BY ic.idx) INTO _param_area 
+	SELECT array_agg(i.gid ORDER BY ic.idx) INTO param_area 
 	FROM inserted i
 	INNER JOIN input_cells ic ON i.estimation_cell = ic.estimation_cell;
 
 	-- insert mapping between cells and param_area
 	INSERT INTO nfiesta.cm_cell2param_area_mapping(estimation_cell, param_area)
 	SELECT ec, pa
-	FROM unnest(_estimation_cells, _param_area) AS t(ec, pa);
+	FROM unnest(_estimation_cells, param_area) AS t(ec, pa);
 
 	-- insert mapping between plots and param_area
 	INSERT INTO nfiesta.cm_plot2param_area_mapping(plot, param_area)
@@ -439,12 +442,9 @@ BEGIN
 		plot, pa
 	FROM
 		nfiesta.cm_plot2cell_mapping AS pcm
-	CROSS JOIN unnest(_estimation_cells, _param_area) AS t(ec, pa)
+	CROSS JOIN unnest(_estimation_cells, param_area) AS t(ec, pa)
 	WHERE
 		pcm.estimation_cell = t.ec;
-
-RETURN _param_area;
-
 END;
 $function$
 LANGUAGE plpgsql
@@ -452,5 +452,303 @@ PARALLEL UNSAFE;
 
 COMMENT ON FUNCTION nfiesta.fn_create_param_area(_param_area_type integer, _estimation_cells integer[]) 
 IS 'Function for creation of new parametrization areas from given estimation cells.';
+
+-- </function>
+
+DROP FUNCTION nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, INT, INT, BOOLEAN, INT, BOOLEAN);
+-- <function name="fn_api_save_gregmap_total_config" schema="extschema" src="functions/extschema/configuration/fn_api_save_gregmap_total_config.sql">
+--
+-- Copyright 2017, 2024 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+
+-- Function: nfiesta.fn_api_save_gregmap_total_config(INT, INT[], INT, INT, INT, BOOLEAN)
+-- DROP FUNCTION nfiesta.fn_api_save_gregmap_total_config(INT, INT[], INT, INT, INT, BOOLEAN);
+
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_save_gregmap_total_config(
+	_estimation_period INT, -- estimation period ID
+	_variable INT, -- variable ID
+	_panel_refyearset_group INT, -- panel and reference year set group ID, will be used for field data selection
+	_force_synthetic BOOLEAN, -- TRUE/FALSE value indicating whether synthetic estimation is forced or not
+	_estimation_cell INT[], -- array of estimation cell IDs, the cells must share the same panel and reference year set group
+	_param_area INT[], -- list of param areas 
+	_aux_config INT[], -- list of aux configurations corresponding to param areas, the same ordering as in _param_area
+	OUT total_estimate_conf_ids INT[], -- list of IDs of created or updated total_estimate_conf records
+	OUT estimate_conf_ids INT[]) -- list of IDs of created or updated estimate_conf records
+AS
+$function$
+DECLARE
+	_return_query TEXT;
+BEGIN
+-- testing input parameters if not NULL
+IF _estimation_period IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _estimation_period INT must not be NULL!';
+END IF;	
+
+IF _variable IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _variable INT must not be NULL!';
+END IF;
+
+IF _panel_refyearset_group IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _panel_refyearset_group INT must not be NULL!';
+END IF;
+
+IF _force_synthetic IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _force_synthetic BOOLEAN must not be NULL!';
+END IF;
+
+IF _estimation_cell IS NULL OR array_length(_estimation_cell, 1) IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _estimation_cell INT[] must not be NULL or empty!';
+END IF;
+
+IF _param_area IS NULL OR array_length(_param_area, 1) IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _param_area INT[] must not be NULL or empty!';
+END IF;
+
+IF _aux_config IS NULL OR array_length(_aux_config, 1) IS NULL THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Function argument _aux_config INT[] must not be NULL or empty!';
+END IF;
+
+IF array_length(_param_area, 1) != array_length(_aux_config, 1) THEN
+	RAISE EXCEPTION 'fn_api_save_gregmap_total_config: Arrays _param_area and _aux_config must have the same length!';
+END IF;
+
+_return_query :='
+WITH w_insert_total_conf AS ( 
+	INSERT INTO nfiesta.t_total_estimate_conf (
+			estimation_period, 
+			variable, 
+			panel_refyearset_group,
+			force_synthetic, 
+			estimation_cell, 
+			aux_conf, 
+			phase_estimate_type, 
+			total_estimate_conf
+			)
+	SELECT 
+		$1, -- _estimation_period
+		$2, -- _variable
+		$3, -- _panel_refyearset_group
+		$4, -- _force_synthetic
+		m.estimation_cell,
+		ac.aux_conf,
+		2, -- phase_estimate_type = 2 (GREG-map)
+		''GREG-map GUI configuration''
+	FROM 
+	unnest($5) WITH ORDINALITY AS pa(param_area, ord)
+	INNER JOIN 
+	unnest($6) WITH ORDINALITY AS ac(aux_conf, ord) USING (ord)
+	CROSS JOIN 
+	unnest($7) AS ec(estimation_cell)
+	INNER JOIN 
+	nfiesta.cm_cell2param_area_mapping AS m ON m.param_area = pa.param_area AND m.estimation_cell = ec.estimation_cell
+	ON CONFLICT (estimation_cell, estimation_period, variable, phase_estimate_type, coalesce(force_synthetic, false), coalesce(aux_conf, 0), panel_refyearset_group)
+	DO UPDATE SET estimation_cell = EXCLUDED.estimation_cell
+	RETURNING id AS total_estimate_conf
+), w_insert_estimate_conf AS (
+	INSERT INTO nfiesta.t_estimate_conf (
+			estimate_type, 
+			total_estimate_conf, 
+			denominator
+			) 
+	SELECT
+		1, -- estimate_type = 1 (total estimate)
+		total_estimate_conf,
+		NULL
+	FROM w_insert_total_conf
+	ON CONFLICT (total_estimate_conf, COALESCE(denominator, 0))
+	DO UPDATE SET estimate_type = EXCLUDED.estimate_type
+	RETURNING id AS estimate_conf
+)
+SELECT 
+	t1.total_estimate_conf_id,
+	t2.estimate_conf_id
+FROM 
+(SELECT array_agg(total_estimate_conf) AS total_estimate_conf_id FROM w_insert_total_conf) AS t1,
+(SELECT array_agg(estimate_conf) AS estimate_conf_id FROM w_insert_estimate_conf) AS t2;';
+
+EXECUTE _return_query 
+INTO total_estimate_conf_ids, estimate_conf_ids
+USING 
+	_estimation_period, 
+	_variable, 
+	_panel_refyearset_group, 
+	_force_synthetic,
+	_param_area,
+	_aux_config,
+	_estimation_cell;
+
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+COMMENT ON FUNCTION  nfiesta.fn_api_save_gregmap_total_config(INT, INT, INT, BOOLEAN, INT[], INT[], INT[]) IS 
+'This API function saves the configuration of GREG-map total estimates for multiple estimation cells. '
+'The estimation cells must share the same panel and reference year set group, i.e. intersect the '
+'same set of sampling strata. The _param_area and _aux_config arrays must have the same length, '
+'where each param area corresponds to the aux configuration at the same array position. The function '
+'joins the param areas with the estimation cells using the cm_cell2param_area_mapping table. This way '
+'the ids from t_aux_conf table are linked to estimation cells. The function returns the list of '
+'ids of created or updated records in t_total_estimate_conf and t_estimate_conf tables.';
+
+/* tests
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+-- tests for function nfiesta.fn_api_save_gregmap_total_config(_estimation_period INT, _variable INT,
+--	_panel_refyearset_group INT, _force_synthetic BOOLEAN, _estimation_cell INT[], _param_area INT[], _aux_config INT[])
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
+-- test NULL for _estimation_period argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(NULL, 1, 19, FALSE, ARRAY[55], ARRAY[28], ARRAY[1]);
+
+-- test NULL for _variable argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, NULL, 19, FALSE, ARRAY[55], ARRAY[28], ARRAY[1]);
+
+-- test NULL for _panel_refyearset_group argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, NULL, FALSE, ARRAY[55], ARRAY[28], ARRAY[1]);
+
+-- test NULL for _force_synthetic argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, NULL, ARRAY[55], ARRAY[28], ARRAY[1]);
+
+-- test NULL for _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, NULL, ARRAY[28], ARRAY[1]);
+
+-- test empty array for _estimation_cell argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[]::INT[], ARRAY[28], ARRAY[1]);
+
+-- test NULL for _param_area argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], NULL, ARRAY[1]);
+
+-- test empty array for _param_area argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[]::INT[], ARRAY[1]);
+
+-- test NULL for _aux_config argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[28], NULL);
+
+-- test empty array for _aux_config argument
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[28], ARRAY[]::INT[]);
+
+-- test different array lengths for _param_area and _aux_config
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[28,29], ARRAY[1]);
+
+------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
+-- save a configuration with force_synthetic = FALSE, single cell  
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[28], ARRAY[1]);
+
+-- save a configuration with force_synthetic = TRUE  
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, TRUE, ARRAY[55], ARRAY[28], ARRAY[1]);
+
+-- save a configuration with multiple estimation cells
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55,56,60], ARRAY[28], ARRAY[1]);
+
+-- save a configuration with multiple param areas and aux configs
+SELECT * FROM nfiesta.fn_api_save_gregmap_total_config(1, 1, 19, FALSE, ARRAY[55], ARRAY[28,29], ARRAY[1,2]);
+
+
+-- helping code
+-- aux_conf corresponding to group 19
+SELECT * FROM nfiesta.fn_api_get_wmodels_sigma_paramtypes(ARRAY[1,2], ARRAY[55,56,60,61,67,68,69,70,75,76,77,83]); -- model 1, sigma FALSE, param area type 3
+
+_estimation_cell = 55,
+_panel_refyearset_group = 19
+_working_model = 1
+_sigma = FALSE
+_param_area_type = 3
+_param_area = 28
+_estimation_period = 1,
+_variable = 1
+aux_panel_refyearset_group = 6
+
+SELECT * FROM 
+ (SELECT panel_refyearset_group, array_agg(panel ORDER BY panel) AS p, array_agg(reference_year_set) FROM nfiesta.t_panel_refyearset_group WHERE reference_year_set IS NOT NULL GROUP BY panel_refyearset_group) AS t1  
+LEFT JOIN 
+ (SELECT panel_refyearset_group, array_agg(panel ORDER BY panel) AS p, array_agg(reference_year_set) FROM nfiesta.t_panel_refyearset_group WHERE reference_year_set IS NULL GROUP BY panel_refyearset_group) AS t2
+ON t1.p = t2.p
+
+*/
+
+-- </function>
+
+-- <function name="fn_api_get_strata4paramareas" schema="extschema" src="functions/extschema/configuration/fn_api_get_strata4paramareas.sql">
+CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_strata4paramareas(
+	_param_area_type INT,
+    _cells INT[]
+)
+RETURNS TABLE (
+	param_area_id INT,
+    stratum_id INT[]
+)
+AS
+$function$
+DECLARE 
+_sql TEXT;
+
+BEGIN
+
+IF _param_area_type IS NULL THEN
+	RAISE EXCEPTION 'Error 01: fn_api_get_strata4paramareas: Function argument _param_area_type must not be NULL!';
+END IF;
+
+IF _cells IS NULL OR array_length(_cells, 1) IS NULL THEN
+    RAISE EXCEPTION 'Error 02: fn_api_get_strata4paramareas: Function argument _cells must not be NULL or empty!';
+END IF;
+
+_sql := '
+SELECT 
+    pcm.param_area AS param_area_id,
+    array_agg(DISTINCT tsiec.stratum) AS stratum_id
+FROM 
+    nfiesta.cm_cell2param_area_mapping AS pcm
+INNER JOIN nfiesta.f_a_param_area AS pa
+    ON pcm.estimation_cell = ANY($1) and pa.param_area_type = $2 AND pa.gid = pcm.param_area
+INNER JOIN nfiesta.t_stratum_in_estimation_cell AS tsiec
+    ON pcm.estimation_cell = tsiec.estimation_cell
+GROUP BY pcm.param_area';
+
+RETURN QUERY EXECUTE _sql USING _cells, _param_area_type;
+
+END;
+$function$
+LANGUAGE plpgsql
+PARALLEL SAFE;
+
+COMMENT ON FUNCTION nfiesta.fn_api_get_strata4paramareas(INT, INT[]) IS 
+'The function returns sets of strata by paramaterisation areas of given type.'
+'The list of paramaterisaton areas is determined by the estimation cells given '
+'in input array _cells.';
+
+/*
+-- testing invalid inputs
+
+-- test NULL for _param_area_type argument
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(NULL, ARRAY[1,2,3]);
+
+-- test NULL for _cells argument
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(1, NULL);
+
+-- test empty array for _cells argument
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(1, ARRAY[]::INT[]);
+
+-- testing valid inputs
+
+-- get strata for param area type 1 and cells
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(1, ARRAY[55,56,60]);
+
+-- get strata for single cell
+SELECT * FROM nfiesta.fn_api_get_strata4paramareas(3, ARRAY[55]);
+*/
+
+
+
+
+
 
 -- </function>

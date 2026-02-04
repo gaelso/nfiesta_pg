@@ -77,7 +77,7 @@ FROM
 	w_groups_agg AS t1
 INNER JOIN
 	w_input_arrays_ordered AS t2
-ON t1.panels = t2.panels AND t1.refyearsets = t2.refyearsets
+ON t1.panels = t2.panels AND t1.refyearsets IS NOT DISTINCT FROM t2.refyearsets
 INNER JOIN
 	nfiesta.c_panel_refyearset_group AS t3
 ON t1.panel_refyearset_group = t3.id;' USING _panels, _refyearsets; -- comparison of arrays independent on their ordering

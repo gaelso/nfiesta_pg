@@ -254,7 +254,7 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_ratio_config(integer,integer) li
 SELECT * FROM nfiesta.fn_api_save_ratio_config(1,2);
  fn_api_save_ratio_config 
 --------------------------
-                     1650
+                     1654
 (1 row)
 
 -- skip already existing configuration and return NULL

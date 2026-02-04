@@ -17,9 +17,9 @@ CREATE OR REPLACE FUNCTION nfiesta.fn_api_save_aux_config(
         _param_area INT[],
         _sigma BOOLEAN,
         _panel_group INT[],
-        _aux_description TEXT DEFAULT 'fn_api_save_aux_config'
+        _aux_description TEXT DEFAULT 'fn_api_save_aux_config',
+        OUT aux_config INT[]
 )
-RETURNS aux_config INT[]
 AS
 $function$
 DECLARE 
@@ -57,16 +57,18 @@ WITH input_data AS (
 	FROM 
 		UNNEST($1) WITH ORDINALITY AS pa(param_area, ord)
 		JOIN UNNEST($2) WITH ORDINALITY AS pg(panel_group, ord) USING (ord)
-)
+), w_insert AS (
 INSERT INTO nfiesta.t_aux_conf (param_area, model, description, sigma, panel_refyearset_group)
 SELECT param_area, $3, $4, $5, panel_group
 FROM input_data
 ORDER BY ord
 ON CONFLICT (model, param_area, sigma, panel_refyearset_group)
 DO UPDATE SET model = EXCLUDED.model
-RETURNING array_agg(id)';
+RETURNING id
+)
+SELECT array_agg(id ORDER BY id) FROM w_insert;';
 
-RETURN QUERY EXECUTE _sql USING _param_area, _panel_group, _model, _aux_description, _sigma;
+EXECUTE _sql USING _param_area, _panel_group, _model, _aux_description, _sigma INTO aux_config;
 
 END;
 $function$

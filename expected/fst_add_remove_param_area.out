@@ -14,33 +14,33 @@
 -- Test 1: _param_area_type is NULL
 SELECT nfiesta.fn_create_param_area(NULL, ARRAY[1, 2]); -- should fail
 ERROR:  fn_create_param_area: Parameter _param_area_type cannot be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 8 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 7 at RAISE
 -- Test 2: _estimation_cells is NULL
 SELECT nfiesta.fn_create_param_area(1, NULL); -- should fail
 ERROR:  fn_create_param_area: Parameter _estimation_cells cannot be NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 12 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 11 at RAISE
 -- Test 3: _estimation_cells contains NULL value
 SELECT nfiesta.fn_create_param_area(1, ARRAY[1, NULL, 3]); -- should fail
 ERROR:  fn_create_param_area: Array _estimation_cells cannot contain NULL values!
-CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 20 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 19 at RAISE
 -- Test 4: _param_area_type does not exist in c_param_area_type
 SELECT nfiesta.fn_create_param_area(999999, ARRAY[1, 2]); -- should fail
 ERROR:  fn_create_param_area: Parameter _param_area_type (999999) does not exist in c_param_area_type!
-CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 25 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 24 at RAISE
 -- Test 5: _estimation_cells contains non-existent estimation_cell
 SELECT nfiesta.fn_create_param_area(
     (SELECT id FROM nfiesta.c_param_area_type LIMIT 1),
     ARRAY[999998, 999999]
 ); -- should fail
 ERROR:  fn_create_param_area: Estimation cell(s) ({999998,999999}) do(es) not exist in lookup c_estimation_cell!
-CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 40 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 39 at RAISE
 -- Test 6: Empty array for _estimation_cells
 SELECT nfiesta.fn_create_param_area(
     (SELECT id FROM nfiesta.c_param_area_type LIMIT 1),
     ARRAY[]::INTEGER[]
 ); -- should fail
 ERROR:  fn_create_param_area: Parameter _estimation_cells cannot be empty!
-CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 16 at RAISE
+CONTEXT:  PL/pgSQL function nfiesta.fn_create_param_area(integer,integer[]) line 15 at RAISE
 -- Test suite for nfiesta.fn_create_param_area function
 -- Tests for valid inputs
 -- insert 5 estimation cells into new param area of type 3

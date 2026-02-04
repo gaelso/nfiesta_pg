@@ -14,12 +14,13 @@
 
 -- Function: nfiesta.fn_create_param_area(integer, regclass)
 --DROP FUNCTION nfiesta.fn_create_param_area(integer,integer[]);
-CREATE OR REPLACE FUNCTION nfiesta.fn_create_param_area(_param_area_type integer, _estimation_cells integer[])
-RETURNS integer []
+CREATE OR REPLACE FUNCTION nfiesta.fn_create_param_area(
+	_param_area_type integer, 
+	_estimation_cells integer[],
+	OUT param_area integer[])
 AS
 $function$
 DECLARE
-	_param_area integer[];
 	_unknown_cells integer[];
 BEGIN
 	-- check NOT NULL input parameters
@@ -82,14 +83,14 @@ BEGIN
 		ON	t1.estimation_cell = ANY (_estimation_cells) AND t1.estimation_cell = t2.id
 		RETURNING gid, estimation_cell
 	)
-	SELECT array_agg(i.gid ORDER BY ic.idx) INTO _param_area 
+	SELECT array_agg(i.gid ORDER BY ic.idx) INTO param_area 
 	FROM inserted i
 	INNER JOIN input_cells ic ON i.estimation_cell = ic.estimation_cell;
 
 	-- insert mapping between cells and param_area
 	INSERT INTO nfiesta.cm_cell2param_area_mapping(estimation_cell, param_area)
 	SELECT ec, pa
-	FROM unnest(_estimation_cells, _param_area) AS t(ec, pa);
+	FROM unnest(_estimation_cells, param_area) AS t(ec, pa);
 
 	-- insert mapping between plots and param_area
 	INSERT INTO nfiesta.cm_plot2param_area_mapping(plot, param_area)
@@ -97,12 +98,9 @@ BEGIN
 		plot, pa
 	FROM
 		nfiesta.cm_plot2cell_mapping AS pcm
-	CROSS JOIN unnest(_estimation_cells, _param_area) AS t(ec, pa)
+	CROSS JOIN unnest(_estimation_cells, param_area) AS t(ec, pa)
 	WHERE
 		pcm.estimation_cell = t.ec;
-
-RETURN _param_area;
-
 END;
 $function$
 LANGUAGE plpgsql
