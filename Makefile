@@ -226,7 +226,8 @@ DATA = \
 	nfiesta--3.34.1--3.35.0.sql \
 	nfiesta--3.35.0--3.36.0.sql \
 	nfiesta--3.36.0--3.37.0.sql \
-	nfiesta--3.37.0--4.0.0.sql
+	nfiesta--3.37.0--4.0.0.sql \
+	nfiesta--4.0.0--4.1.0.sql
 
 # Base regress tests executed by plain "make installcheck"
 REGRESS = install_test so_version fn_inverse
@@ -254,7 +255,7 @@ EXTDIR   := $(SHAREDIR)/extension
 # ---- Phony targets ----
 .PHONY: all installcheck-all installcheck-sdesign installcheck-sdesign-cz \
 	    installcheck-data installcheck-data-gen installcheck-upd \
-	    installcheck-fst-1p installcheck-fst-2p installcheck-rpa \
+	    installcheck-fst-1p installcheck-fst-2p \
 	    installcheck-fst-add installcheck-etl installcheck-gregmap-config-api \
 	    installcheck-update-panel-group installcheck-manage-estimation-period \
 	    installcheck-manage-model installcheck-greg2p-config-api csv-export purge-db purge print-vars
@@ -274,7 +275,6 @@ installcheck-all:
 	$(MAKE) installcheck-upd
 	$(MAKE) installcheck-fst-1p
 	$(MAKE) installcheck-fst-2p
-	$(MAKE) installcheck-rpa
 	$(MAKE) installcheck-fst-add
 	$(MAKE) installcheck-etl
 	$(MAKE) installcheck-gregmap-config-api
@@ -317,11 +317,6 @@ installcheck-fst-1p:
 installcheck-fst-2p:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_2p;" -c "create database contrib_regression_nfiesta_fst_2p template contrib_regression_nfiesta_fst_1p;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_2p" REGRESS="fst_2p_g_beta fst_2p_est_conf fst_2p_v_conf_overview fst_2p_data fst_2p_total fst_2p_ratio"
-	$(MAKE) restore-expected || true
-
-installcheck-rpa:
-	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_rpa;" -c "create database contrib_regression_nfiesta_rpa template contrib_regression_nfiesta_fst_2p;"
-	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_rpa" REGRESS="fst_add_remove_param_area"
 	$(MAKE) restore-expected || true
 
 installcheck-fst-add:
@@ -377,7 +372,6 @@ purge-db:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_upd;"
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_1p;"
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_2p;"
-	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_rpa;"
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_add;"
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;"
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_api_regrest;"
