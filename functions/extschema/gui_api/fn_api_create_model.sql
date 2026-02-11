@@ -133,9 +133,9 @@
 		--------------------------------------------------------------------------------;
 		-- insert record for new model
 	    INSERT INTO
-			nfiesta.t_model (label, label_en, description, description_en)
+			nfiesta.t_model (label, label_en, description, description_en, phase_estimate_type)
 		VALUES
-			(_model_label_cs, _model_label_en, _model_description_cs, _model_description_en)
+			(_model_label_cs, _model_label_en, _model_description_cs, _model_description_en, 2)
 		RETURNING id INTO _model_id;
 
 		--------------------------------------------------------------------------------;

@@ -225,7 +225,8 @@ DATA = \
 	nfiesta--3.34.0--3.34.1.sql \
 	nfiesta--3.34.1--3.35.0.sql \
 	nfiesta--3.35.0--3.36.0.sql \
-	nfiesta--3.36.0--3.37.0.sql
+	nfiesta--3.36.0--3.37.0.sql \
+	nfiesta--3.37.0--4.0.0.sql
 
 # Base regress tests executed by plain "make installcheck"
 REGRESS = install_test so_version fn_inverse
@@ -256,7 +257,7 @@ EXTDIR   := $(SHAREDIR)/extension
 	    installcheck-fst-1p installcheck-fst-2p installcheck-rpa \
 	    installcheck-fst-add installcheck-etl installcheck-gregmap-config-api \
 	    installcheck-update-panel-group installcheck-manage-estimation-period \
-	    installcheck-manage-model csv-export purge-db purge print-vars
+	    installcheck-manage-model installcheck-greg2p-config-api csv-export purge-db purge print-vars
 
 # Default
 all:
@@ -264,6 +265,7 @@ all:
 # --- Orchestration chain ---
 installcheck-all:
 	$(MAKE) installcheck REGRESS_OPTS="--dbname=contrib_regression_nfiesta"
+	$(MAKE) restore-expected || true
 	$(MAKE) installcheck-sdesign
 	$(MAKE) installcheck-sdesign-cz
 	$(MAKE) installcheck-data
@@ -279,62 +281,83 @@ installcheck-all:
 	$(MAKE) installcheck-update-panel-group
 	$(MAKE) installcheck-manage-estimation-period
 	$(MAKE) installcheck-manage-model
+	$(MAKE) installcheck-greg2p-config-api
+	$(MAKE) restore-expected || true
 
 installcheck-sdesign:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign;" -c "create database contrib_regression_nfiesta_sdesign template contrib_regression_nfiesta;"
 	$(MAKE) -C deps/nfiesta_sdesign installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_sdesign" REGRESS="sdesign4nfiesta/csv sdesign4nfiesta/fn_import_data sdesign4nfiesta/check_data sdesign4nfiesta/check_triggers"
+	$(MAKE) restore-expected || true
 
 installcheck-sdesign-cz:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_sdesign_cz;" -c "create database contrib_regression_nfiesta_sdesign_cz template contrib_regression_nfiesta;"
 	$(MAKE) -C deps/nfiesta_sdesign installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_sdesign_cz" REGRESS="csv fn_import_data check_data check_triggers"
+	$(MAKE) restore-expected || true
 
 installcheck-data:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_data;" -c "create database contrib_regression_nfiesta_data template contrib_regression_nfiesta_sdesign;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_data" REGRESS="fst_data fst_conf fst_get_num_denom fst_analyze"
+	$(MAKE) restore-expected || true
 
 installcheck-data-gen:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_data_gen;" -c "create database contrib_regression_nfiesta_data_gen template contrib_regression_nfiesta_data;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_data_gen" REGRESS="fst_data_generations fst_analyze"
+	$(MAKE) restore-expected || true
 
 installcheck-upd:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_upd;" -c "create database contrib_regression_nfiesta_upd template contrib_regression_nfiesta_data_gen;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_upd" REGRESS="fst_update"
+	$(MAKE) restore-expected || true
 
 installcheck-fst-1p:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_1p;" -c "create database contrib_regression_nfiesta_fst_1p template contrib_regression_nfiesta_upd;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_1p" REGRESS="fst_1p_est_conf fst_1p_v_conf_overview fst_1p_data fst_1p_total fst_1p_ratio"
+	$(MAKE) restore-expected || true
 
 installcheck-fst-2p:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_2p;" -c "create database contrib_regression_nfiesta_fst_2p template contrib_regression_nfiesta_fst_1p;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_2p" REGRESS="fst_2p_g_beta fst_2p_est_conf fst_2p_v_conf_overview fst_2p_data fst_2p_total fst_2p_ratio"
+	$(MAKE) restore-expected || true
 
 installcheck-rpa:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_rpa;" -c "create database contrib_regression_nfiesta_rpa template contrib_regression_nfiesta_fst_2p;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_rpa" REGRESS="fst_add_remove_param_area"
+	$(MAKE) restore-expected || true
 
 installcheck-fst-add:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_fst_add;" -c "create database contrib_regression_nfiesta_fst_add template contrib_regression_nfiesta_fst_2p;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_fst_add" REGRESS="fst_result_generations fst_add_plot_level fst_add_aux_total fst_add_result"
+	$(MAKE) restore-expected || true
 
 installcheck-etl:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_etl;" -c "create database contrib_regression_nfiesta_etl template contrib_regression_nfiesta_data_gen;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_etl" REGRESS="etl_fce"
+	$(MAKE) restore-expected || true
 
 installcheck-gregmap-config-api:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_gregmap_total_config_api;" -c "drop database if exists contrib_regression_nfiesta_gregmap_ratio_config_api;" -c "drop database if exists contrib_regression_nfiesta_gregmap_config_api;" -c "create database contrib_regression_nfiesta_gregmap_config_api template contrib_regression_nfiesta_fst_2p;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_gregmap_config_api" REGRESS="fst_gregmap_total_config_api fst_gregmap_ratio_config_api fst_single_phase_multistrata_config_api"
+	$(MAKE) restore-expected || true
 
 installcheck-update-panel-group:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_update_panel_group;" -c "create database contrib_regression_nfiesta_update_panel_group template contrib_regression_nfiesta_gregmap_config_api;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_update_panel_group" REGRESS="fst_update_panel_refyearset_group"
+	$(MAKE) restore-expected || true
 
 installcheck-manage-estimation-period:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_manage_estimation_period;" -c "create database contrib_regression_nfiesta_manage_estimation_period template contrib_regression_nfiesta_gregmap_config_api;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_manage_estimation_period" REGRESS="fst_manage_estimation_period"
+	$(MAKE) restore-expected || true
 
 installcheck-manage-model:
 	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_manage_model;" -c "create database contrib_regression_nfiesta_manage_model template contrib_regression_nfiesta_gregmap_config_api;"
 	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_manage_model" REGRESS="fst_manage_model fst_get_estimation_cell_collections"
+	$(MAKE) restore-expected || true
+
+installcheck-greg2p-config-api:
+	$(PSQL) -d postgres -c "drop database if exists contrib_regression_nfiesta_greg2p_config_api;" -c "create database contrib_regression_nfiesta_greg2p_config_api template contrib_regression_nfiesta_manage_model;"
+	$(MAKE) installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_nfiesta_greg2p_config_api" REGRESS="fst_greg2p_total_config_api"
+	$(MAKE) restore-expected || true
 
 # --- CSV export (fail-fast řetězení) ---
 csv-export:
