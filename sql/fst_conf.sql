@@ -214,7 +214,7 @@ FROM w_data;
 --
 
 COPY nfiesta.t_model  FROM stdin;
-1	Les z OLILu.	Forest from OLIL.	les OLIL	forest OLIL
+1	Les z OLILu.	Forest from OLIL.	les OLIL	forest OLIL	2
 \.
 
 --

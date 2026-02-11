@@ -32,8 +32,13 @@ endif
 restore-expected:
 ifeq ($(USE_ARM64_EXPECTED),yes)
 	@echo "Restoring x86_64 expected outputs from git..."
-	@git checkout expected/ 2>/dev/null || true
-	@echo "x86_64 expected outputs restored"
+	@if [ -d expected_arm64 ]; then \
+		for file in expected_arm64/*.out; do \
+			basename=$$(basename $$file); \
+			git checkout expected/$$basename 2>/dev/null || true; \
+		done; \
+		echo "x86_64 expected outputs restored for ARM64-modified files"; \
+	fi
 else
 	@echo "Not on ARM64, nothing to restore"
 endif
