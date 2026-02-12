@@ -50,8 +50,13 @@ IF (SELECT array_position(_panels, NULL) IS NOT NULL) THEN
 	RAISE EXCEPTION 'fn_api_save_panel_refyearset_group:  Function argument _panels INT[] must not be an array containing NULL!';
 END IF;
 
-IF (SELECT array_position(_refyearsets, NULL) IS NOT NULL) THEN
-	RAISE EXCEPTION 'fn_api_save_panel_refyearset_group:  Function argument _refyearsets INT[] must not be an array containing NULL!';
+IF (SELECT array_position(_refyearsets, NULL) IS NOT NULL AND EXISTS (SELECT 1 FROM unnest(_refyearsets) AS x WHERE x IS NOT NULL)) THEN
+	RAISE EXCEPTION 'fn_api_save_panel_refyearset_group:  Function argument _refyearsets INT[] must either contain only NULL or only NOT NULL values, not a mix!';
+END IF;
+
+-- check equality of lengths of _panels and _refyearsets
+IF (SELECT array_length(_panels, 1) != array_length(_refyearsets, 1)) THEN
+	RAISE EXCEPTION 'fn_api_save_panel_refyearset_group: Function arguments _panels INT[] and _refyearsets INT[] must be arrays of the same lengths!';
 END IF;
 
 
@@ -66,62 +71,3 @@ COMMENT ON FUNCTION  nfiesta.fn_api_save_panel_refyearset_group(INT[], INT[], VA
 'This is a wrapper API function. Unlike the internally called fn_save_panel_refyearset_group '
 'this API has no defaults. More specifically, labels and descriptions must always be provided. '
 'The function returns a unique identifier of the newly inserted group';
-
-/* tests
--------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_save_panel_refyearset_group(_panels INT[], _refyearsets INT[], _label VARCHAR(200), _description TEXT, 
---	_label_en VARCHAR(200), _description_en TEXT
--------------------------------------------------------------------------------------------------------------------------------------------------------
-------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
--- test NULL for _panels argument
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(NULL, ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-
--- test NULL for _refyearsets argument
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], NULL, 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-
--- passing NULL for _label
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[2,3,3], NULL, 'nejaky description', 'some label en', 'some description_en')
-
--- passing NULL for _description
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[2,3,3], 'nejaky label', NULL, 'some label en', 'some description_en');
-
--- passing NULL for _label_en
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[2,3,3], 'nejaky label', 'nejaky description', NULL, 'some description_en');
-
--- passing NULL for _description
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', NULL);
-
--- test for NULL as an element of _panels
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,NULL,7], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[NULL], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[NULL]::int[], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-
--- test for NULL as an element of _refyearsets
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[1,NULL,7], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[NULL], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[NULL]::int[], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-
--- test if saving a group with non-existing panel fails
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[-1,5,7], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-
--- test if saving a group with non-existing reference yearset fails
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[-1,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-
--- test if saving a group with a list of panels and refyearsets equal to an existing group fails
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-
------------------------------------------------- testing valid inputs ---------------------------------------------------------------------------------
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,7], ARRAY[2,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-
--- helping code
-SELECT 
-	t1.id, t1.label, 
-	array_agg(t2.panel), 
-	array_agg(t2.reference_year_set) 
-FROM 
-	nfiesta.c_panel_refyearset_group AS t1 
-INNER JOIN 
-	nfiesta.t_panel_refyearset_group AS t2 
-	ON t1.id = t2.panel_refyearset_group 
-GROUP BY t1.id, t1.label;
-*/

@@ -283,26 +283,17 @@ CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[]
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,NULL,7], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
 ERROR:  fn_api_save_panel_refyearset_group:  Function argument _panels INT[] must not be an array containing NULL!
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 31 at RAISE
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[NULL], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-ERROR:  function nfiesta.fn_api_save_panel_refyearset_group(text[], integer[], unknown, unknown, unknown, unknown) does not exist
-LINE 1: SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARR...
-                      ^
-HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[NULL]::int[], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
 ERROR:  fn_api_save_panel_refyearset_group:  Function argument _panels INT[] must not be an array containing NULL!
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 31 at RAISE
 -- test for NULL as an element of _refyearsets
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[1,NULL,7], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-ERROR:  fn_api_save_panel_refyearset_group:  Function argument _refyearsets INT[] must not be an array containing NULL!
+ERROR:  fn_api_save_panel_refyearset_group:  Function argument _refyearsets INT[] must either contain only NULL or only NOT NULL values, not a mix!
 CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 35 at RAISE
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[NULL], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-ERROR:  function nfiesta.fn_api_save_panel_refyearset_group(integer[], text[], unknown, unknown, unknown, unknown) does not exist
-LINE 1: SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARR...
-                      ^
-HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
-SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[NULL]::int[], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
-ERROR:  fn_api_save_panel_refyearset_group:  Function argument _refyearsets INT[] must not be an array containing NULL!
-CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 35 at RAISE
+-- test equality of lenghts of panels and refyearset arrays
+SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,2], ARRAY[3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
+ERROR:  fn_api_save_panel_refyearset_group: Function arguments _panels INT[] and _refyearsets INT[] must be arrays of the same lengths!
+CONTEXT:  PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 40 at RAISE
 -- test if saving a group with non-existing panel fails
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[-1,5,7], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
 ERROR:  insert or update on table "t_panel_refyearset_group" violates foreign key constraint "fkey__t_panel_refyearset_group__t_panel"
@@ -316,7 +307,7 @@ CONTEXT:  SQL statement "INSERT INTO nfiesta.t_panel_refyearset_group (panel_ref
 			unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
 		ON t1.id = t2.id"
 PL/pgSQL function nfiesta.fn_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 40 at SQL statement
-PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 39 at RETURN
+PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 43 at RETURN
 -- test if saving a group with non-existing reference yearset fails
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[-1,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
 ERROR:  insert or update on table "t_panel_refyearset_group" violates foreign key constraint "fkey__t_panel_refyearset_group__t_reference_year_set"
@@ -330,12 +321,12 @@ CONTEXT:  SQL statement "INSERT INTO nfiesta.t_panel_refyearset_group (panel_ref
 			unnest(_refyearsets) WITH ORDINALITY AS t2(reference_year_set,id)
 		ON t1.id = t2.id"
 PL/pgSQL function nfiesta.fn_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 40 at SQL statement
-PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 39 at RETURN
+PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 43 at RETURN
 -- test if saving a group with a list of panels and refyearsets equal to an existing group fails
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,5,7], ARRAY[2,3,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
 ERROR:  Specified combination of panels and reference year sets is already present in the DB! (panel_refyear_set_group = 23)
 CONTEXT:  PL/pgSQL function nfiesta.fn_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 49 at RAISE
-PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 39 at RETURN
+PL/pgSQL function nfiesta.fn_api_save_panel_refyearset_group(integer[],integer[],character varying,text,character varying,text) line 43 at RETURN
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 SELECT * FROM nfiesta.fn_api_save_panel_refyearset_group(ARRAY[1,7], ARRAY[2,3], 'nejaky label', 'nejaky description', 'some label en', 'some description_en');
  fn_api_save_panel_refyearset_group 
