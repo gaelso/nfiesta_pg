@@ -27,7 +27,7 @@ ALTER TABLE nfiesta.t_aux_conf
 ADD CONSTRAINT fkey__t_aux_conf_panel_refyearset__group_phase1 FOREIGN KEY (panel_refyearset_group_phase1) REFERENCES nfiesta.t_panel_refyearset_group (id);
 
 ALTER TABLE nfiesta.t_aux_conf 
-ADD column gbeta JSON NULL; 
+ADD column gbeta JSONB NULL; 
 COMMENT ON COLUMN nfiesta.t_aux_conf.gbeta IS 'The g-Beta matrix for GREG estimators in JSON format.';
 
 -- Updates and insert in c_phase_estimate_type table
