@@ -15,151 +15,95 @@ tests of API functions for the GUI congiguration of ratios involving GREG-map to
 */
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for fn_api_get_gregmap_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
+-- tests for fn_api_get_greg_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[], _phase_estimate_type_num INT, _phase_estimate_type_denom INT)
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
 -- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(NULL, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(NULL, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], 2, 2);
 
 -- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3], 2, 2);
 
 -- test NULL for _variables_nom argument
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], NULL, ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], NULL, ARRAY[3,3,3], 2, 2);
 
 -- test NULL for _variables_denom argument
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], NULL);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], NULL, 2, 2);
 
 -- test for NULL as an element of _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3]);
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3], 2, 2);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3], 2, 2);
 
 -- test for NULL as an element of _variables_nom argument
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3]);
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3], 2, 2);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3], 2, 2);
 
 -- test for NULL as an element of _variables_denom argument
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,NULL]);
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3]::int[], ARRAY[NULL]::int[]);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,NULL], 2, 2);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3]::int[], ARRAY[NULL]::int[], 2, 2);
 
 -- test if estimation cells belong to one estimation cell collection (adding 1 to the valid array _estimation_cells, 1 
 -- belongs to another collection but the same stratum
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3], ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3], ARRAY[3,3,3], 2, 2);
 
 -- test if _variables_nom and _variables_denom have equal lengths
-SELECT FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
+SELECT FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3], 2, 2);
+
+-- test NULL for _phase_estimate_type_num argument
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], NULL, 2);
+
+-- test NULL for _phase_estimate_type_denom argument
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], 2, NULL);
+
+-- test invalid value for _phase_estimate_type_num (not in 1,2,3,4)
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], 5, 2);
+
+-- test invalid value for _phase_estimate_type_denom (not in 1,2,3,4)
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], 2, 0);
+
+-- test both _phase_estimate_type_num and _phase_estimate_type_denom = 1 (not allowed)
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], 1, 1);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
 -- no complete config
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3,4], ARRAY[3,3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3,4], ARRAY[3,3,3,3], 2, 2);
 
 -- two complete configs, one force true, the other false, two param area types: INSPIRE 50x50 km and strata set 
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
-SELECT * FROM nfiesta.fn_api_get_gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3], 2, 2);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], 2, 2);
+
+-- test with different phase estimate types
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], 1, 2);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], 2, 3);
+SELECT * FROM nfiesta.fn_api_get_greg_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3], 3, 1);
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for fn_api_get_single2gregmap_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
--------------------------------------------------------------------------------------------------------------------------------------------------------
-------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
--- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(NULL, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
-
--- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3]);
-
--- test NULL for _variables_nom argument
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], NULL, ARRAY[3,3,3]);
-
--- test NULL for _variables_denom argument
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], NULL);
-
--- test for NULL as an element of _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3]);
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3]);
-
--- test for NULL as an element of _variables_nom argument
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3]);
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3]);
-
--- test for NULL as an element of _variables_denom argument
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,NULL]);
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3]::int[], ARRAY[NULL]::int[]);
-
--- test if estimation cells belong to one estimation cell collection (adding 1 to the valid array _estimation_cells, 1 
--- belongs to another collection but the same stratum
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[1,44,45,46,47,48,49,50,51,52,53,56,57,58,62], ARRAY[1,2,3], ARRAY[3,3,3]);
-
--- test if _variables_nom and _variables_denom have equal lengths
-SELECT FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
-
------------------------------------------------- testing valid inputs ---------------------------------------------------------------------------------
--- no complete config
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3,0], ARRAY[3,3,3,3]);
-
--- two complete configs, two param area types: INSPIRE 50x50 km and the whole strata set 
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
-SELECT * FROM nfiesta.fn_api_get_single2gregmap_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
-
--------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests forfn_api_get_gregmap2single_configs4ratio(_estimation_period INT, _estimation_cells INT[], _variables_nom INT[], _variables_denom INT[])
+-- tests for function nfiesta.fn_api_save_ratio_config(_total_estimate_conf_numerator INT[], _total_estimate_conf_denominator INT[])
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 ------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
--- test NULL for _estimation_period argument
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(NULL, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
-
--- test NULL for _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, NULL, ARRAY[1,2,3], ARRAY[3,3,3]);
-
--- test NULL for _variables_nom argument
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], NULL, ARRAY[3,3,3]);
-
--- test NULL for _variables_denom argument
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], NULL);
-
--- test for NULL as an element of _estimation_cell argument
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100, NULL], ARRAY[1,2,3], ARRAY[3,3,3]);
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[NULL]::int[], ARRAY[1,2,3], ARRAY[3,3,3]);
-
--- test for NULL as an element of _variables_nom argument
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,NULL,3], ARRAY[3,3,3]);
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[NULL]::int[], ARRAY[3,3,3]);
-
--- test for NULL as an element of _variables_denom argument
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,NULL]);
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3]::int[], ARRAY[NULL]::int[]);
-
--- test if _variables_nom and _variables_denom have equal lengths
-SELECT FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3]);
-
------------------------------------------------- testing valid inputs ---------------------------------------------------------------------------------
--- no complete config
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3,4], ARRAY[3,3,3,3]);
-
--- two complete configs, two param area types: INSPIRE 50x50 km and the whole strata set 
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[55,57,69], ARRAY[1,2,3], ARRAY[3,3,3]);
-SELECT * FROM nfiesta.fn_api_get_gregmap2single_configs4ratio(1, ARRAY[100], ARRAY[1,2,3], ARRAY[3,3,3]);
--------------------------------------------------------------------------------------------------------------------------------------------------------
--- tests for function nfiesta.fn_api_save_ratio_config(_total_estimate_conf_nominator INT, _total_estimate_conf_denominator INT)
--------------------------------------------------------------------------------------------------------------------------------------------------------
-------------------------------------------------- testing invalid inputs ------------------------------------------------------------------------------
--- test NULL for _total_estimate_conf_nominator
-SELECT * FROM nfiesta.fn_api_save_ratio_config(NULL,1);
+-- test NULL for _total_estimate_conf_numerator
+SELECT * FROM nfiesta.fn_api_save_ratio_config(NULL, ARRAY[1]);
 
 -- test NULL for _total_estimate_conf_denominator
-SELECT * FROM nfiesta.fn_api_save_ratio_config(1,NULL);
+SELECT * FROM nfiesta.fn_api_save_ratio_config(ARRAY[1], NULL);
 
--- test for non existing _total_estimate_conf_nominator (among records of t_total_estimate_conf)
-SELECT * FROM nfiesta.fn_api_save_ratio_config(-1,1);
+-- test for NULL as an element of _total_estimate_conf_numerator
+SELECT * FROM nfiesta.fn_api_save_ratio_config(ARRAY[1, NULL], ARRAY[1, 2]);
+SELECT * FROM nfiesta.fn_api_save_ratio_config(ARRAY[NULL]::INT[], ARRAY[1]);
 
--- test for non existing _total_estimate_conf_denominator (among records of t_total_estimate_conf)
-SELECT * FROM nfiesta.fn_api_save_ratio_config(1,-1);
+-- test for NULL as an element of _total_estimate_conf_denominator
+SELECT * FROM nfiesta.fn_api_save_ratio_config(ARRAY[1, 2], ARRAY[1, NULL]);
+SELECT * FROM nfiesta.fn_api_save_ratio_config(ARRAY[1], ARRAY[NULL]::INT[]);
 
--- trying to configure a ratio of totals, with different sets of panels (panel_refyearset_groups 14 and 15)
-SELECT * FROM nfiesta.fn_api_save_ratio_config(1,5);
+-- test if _total_estimate_conf_numerator and _total_estimate_conf_denominator have equal lengths
+SELECT * FROM nfiesta.fn_api_save_ratio_config(ARRAY[1, 2], ARRAY[1]);
 
 ------------------------------------------------ testing valid inputs ---------------------------------------------------------------------------------
--- save a configuration of a ratio of forest to non-forest within the same cell and using the same panel_refyearset_group and return new config id
-SELECT * FROM nfiesta.fn_api_save_ratio_config(1,2);
+-- save configurations of ratios and return array of config ids
+SELECT * FROM nfiesta.fn_api_save_ratio_config(ARRAY[1, 1], ARRAY[2, 3]);
 
--- skip already existing configuration and return NULL
-SELECT * FROM nfiesta.fn_api_save_ratio_config(1,2);
+-- save single ratio configuration
+SELECT * FROM nfiesta.fn_api_save_ratio_config(ARRAY[1], ARRAY[2]);
+
+-- update already existing configuration and return its id
+SELECT * FROM nfiesta.fn_api_save_ratio_config(ARRAY[1], ARRAY[2]);

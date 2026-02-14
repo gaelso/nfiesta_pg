@@ -107,14 +107,12 @@ WITH w_insert_total_conf AS (
 	FROM w_insert_total_conf
 	ON CONFLICT (total_estimate_conf, COALESCE(denominator, 0))
 	DO UPDATE SET estimate_type = EXCLUDED.estimate_type
-	RETURNING id AS estimate_conf
+	RETURNING id AS estimate_conf, total_estimate_conf
 )
 SELECT 
-	t1.total_estimate_conf_id,
-	t2.estimate_conf_id
-FROM 
-(SELECT array_agg(total_estimate_conf) AS total_estimate_conf_id FROM w_insert_total_conf) AS t1,
-(SELECT array_agg(estimate_conf) AS estimate_conf_id FROM w_insert_estimate_conf) AS t2;';
+	array_agg(total_estimate_conf),
+	array_agg(estimate_conf)
+FROM w_insert_estimate_conf;';
 
 EXECUTE _return_query 
 INTO total_estimate_conf_ids, estimate_conf_ids

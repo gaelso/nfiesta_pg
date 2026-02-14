@@ -81,6 +81,7 @@ SELECT * FROM nfiesta.fn_api_save_single_phase_total_config(1, 1, 3, 14, ARRAY[N
 -- first delete the existing configurations and results
 DELETE FROM nfiesta.t_result WHERE id IN (3, 511);
 DELETE FROM nfiesta.t_estimate_conf WHERE id IN (3, 511);
+DELETE FROM nfiesta.t_estimate_conf WHERE total_estimate_conf = 3 OR denominator = 3;
 DELETE FROM nfiesta.t_total_estimate_conf WHERE id = 3;
 
 -- save a configuration of single phase total
