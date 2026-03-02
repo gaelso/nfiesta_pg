@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2025 NLI
+-- Copyright 2017, 2026 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -36,18 +36,28 @@
 			id													AS id,
 
 			CASE
-				WHEN (id = 1)  THEN 'jednofázový'
-				WHEN (id = 2)  THEN 'GREG-mapa'
-				WHEN (id = 3)  THEN 'dvoufázový GREG'
+				WHEN (id = 1)  THEN 'FDATA-only-1p'
+				WHEN (id = 2)  THEN 'GREG-map-1p'
+				WHEN (id = 3)  THEN 'GREG-2p'
+				WHEN (id = 4)  THEN 'GREG-map-2p'
 				ELSE  label
 			END 												AS label_cs,
 
 			label 												AS label_en,
 
 			CASE
-				WHEN (id = 1)  THEN 'Skupina jednofázových odhadů využívajících pouze skutečná (terénní) data.'
-				WHEN (id = 2)  THEN 'Skupina jednofázových odhadů GREG (Generalised Regression Estimators) využívajících skutečná (terénní) data a pomocná data extrahovaná z map pokrývajících celé území.'
-				WHEN (id = 3)  THEN 'Skupina dvoufázových GREG (obecné regresní odhady) využívající skutečná (terénní) data a větší vzorky pomocných dat.'
+				-- A family of single-phase estimators using true (field) data only.
+				WHEN (id = 1)  THEN 'Skupina jednofázových odhadů využívající pouze skutečná (terénní) data.'
+
+				-- A family of single-phase GREGs (Generalised Regression Estimators) estimators using true (field) data and auxiliary data extracted from wall-to-wall maps.
+				WHEN (id = 2)  THEN 'Skupina jednofázových odhadů GREG (Generalised Regression Estimators) využívající skutečná (terénní) data a pomocná data extrahovaná z map pokrývajících celé území.'
+
+				-- A family of two-phase GREGs (Generalised Regression Estimators) using true (field) data and larger samples of auxiliary data.
+				WHEN (id = 3)  THEN 'Skupina dvoufázových GREG (Generalised Regression Estimators) využívající skutečná (terénní) data a větší vzorky pomocných dat.'
+
+				-- A family of two-phase GREGs (generalised regression estimators) using true (field) data auxiliary data sourced from a larger 1st-phase sample as well from a wall-to-wall map(s).
+				WHEN (id = 4)  THEN 'Skupina dvoufázových GREG (Generalised Regression Estimators) využívající skutečná (terénní) data a pomocná data získaná z většího vzorku 1. fáze a také z mapy pokrývající celou plochu.'
+
 				ELSE  description
 			END 												AS description_cs,
 
