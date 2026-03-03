@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2025 NLI
+-- Copyright 2017, 2026 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -409,48 +409,6 @@
 				true												::bool			AS is_calculated
 		)
 		-- SELECT * FROM c_estimate_conf_status;
-
-		-- Stav aditivity odhadu
-		,c_estimate_additivity_status AS
-		(
-			SELECT
-				100													::int4			AS id,
-				'odhad je aditivní'									::varchar(50)	AS label_cs,
-				'estimate is additive'								::varchar(50)	AS label_en,
-				'odhad je aditivní'									::text			AS description_cs,
-				'estimate is additive'								::text			AS description_en,
-				true												::bool			AS is_attr_additive,
-				true												::bool			AS is_geo_additive,
-				true												::bool			AS is_additive
-			UNION ALL SELECT
-				200													::int4			AS id,
-				'porušena atributová aditivita'						::varchar(50)	AS label_cs,
-				'attribute additivity violated'						::varchar(50)	AS label_en,
-				'porušena atributová aditivita'						::text			AS description_cs,
-				'attribute additivity violated'						::text			AS description_en,
-				false												::bool			AS is_attr_additive,
-				true												::bool			AS is_geo_additive,
-				false												::bool			AS is_additive
-			UNION ALL SELECT
-				300													::int4			AS id,
-				'porušena geografická aditivita'					::varchar(50)	AS label_cs,
-				'geographical additivity violated'					::varchar(50)	AS label_en,
-				'porušena geografická aditivita'					::text			AS description_cs,
-				'geographical additivity violated'					::text			AS description_en,
-				true												::bool			AS is_attr_additive,
-				false												::bool			AS is_geo_additive,
-				false												::bool			AS is_additive
-			UNION ALL SELECT
-				400													::int4			AS id,
-				'porušena atributová a geografická aditivita'		::varchar(50)	AS label_cs,
-				'attribute and geographical additivity violated'	::varchar(50)	AS label_en,
-				'porušena atributová a geografická aditivita'		::text			AS description_cs,
-				'attribute and geographical additivity violated'	::text			AS description_en,
-				false												::bool			AS is_attr_additive,
-				false												::bool			AS is_geo_additive,
-				false												::bool			AS is_additive
-		)
-		-- SELECT * FROM c_estimate_additivity_status;
 
 		-- Konfigurace pomocné proměnné
 		,w_aux_conf AS
@@ -1206,147 +1164,16 @@
 		)
 		-- SELECT * FROM w_result;
 
-		-- Atributová aditivita (volání uložené procedury)
-		,w_fn_add_res_total_attr AS
+		,w_additivity AS
 		(
-			SELECT
-				a.estimate_conf     	::int4   	AS estimate_conf_id,
-				a.estimate_confs_found	::int4[]	AS estimate_confs_found,
-				a.diff					::float8 	AS diff
-    			-- a.estimation_cell	::int4   	AS estimation_cell_id,
-    			-- a.variable          	::int4   	AS variable_id,
-    			-- a.aux_conf      		::int4   	AS aux_conf_id,
-    			-- a.force_synthetic   	::bool   	AS force_synthetic,
-    			-- a.point_est         	::float8 	AS point_estimate,
-    			-- a.point_est_sum     	::float8 	AS point_estimate_sum,
-    			-- a.variables_def 		::int4[] 	AS variables_def,
-    			-- a.variables_found	::int4[]   	AS variables_found
+			SELECT a.*
 			FROM
-    			nfiesta.fn_add_res_total_attr(
-    				(SELECT array_agg(DISTINCT estimate_conf_id ORDER BY estimate_conf_id) FROM w_result)::int4[],
-    				_attr_additivity_limit,
-    				false) AS a
-    		WHERE
-    			-- NULL hodnota vypíná kontrolu atributové additivity
-    			(_attr_additivity_limit IS NOT NULL)
-    	)
-    	-- SELECT * FROM w_fn_add_res_total_attr
-
-		-- Geografická aditivita (volání uložené procedury)
-		,w_fn_add_res_total_geo AS
-		(
-			SELECT
-				a.estimate_conf 				::int4		AS estimate_conf_id,
-				a.estimate_confs_found 			::int4[]	AS estimate_confs_found,
-				a.diff 							::float8	AS diff
-
-				-- a.estimation_cell 			::int4		AS estimation_cell_id,
-				-- a.variable 					::int4		AS variable_id,
-				-- a.aux_conf 					::int4		AS aux_conf_id,
-				-- a.force_synthetic			::bool		AS force_synthetic,
-				-- a.point_est 					::float8	AS point_est,
-				-- a.point_est_sum 				::float8	AS point_est_sum,
-				-- a.estimation_cells_def 		::int4[]	AS variables_def,
-				-- a.estimation_cells_found 	::int4[]	AS variables_found
-			FROM
-				nfiesta.fn_add_res_total_geo(
+				nfiesta.fn_api_get_olap_estimate_additivity(
 					(SELECT array_agg(DISTINCT estimate_conf_id ORDER BY estimate_conf_id) FROM w_result)::int4[],
-					_geo_additivity_limit,
-					false) AS a
-			WHERE
-    			-- NULL hodnota vypíná kontrolu atributové additivity
-    			(_geo_additivity_limit IS NOT NULL)
-			AND
-				-- geografická aditivita se nekontroluje pro odhady podílů
-				(_denominator_target_variable_id IS NULL)
+					(SELECT denominator_phase_estimate_type_id IS NULL FROM w_result LIMIT 1),
+					_attr_additivity_limit,
+					_geo_additivity_limit)								AS a
 		)
-		-- SELECT * FROM w_fn_add_res_total_geo;
-
-    	-- Atributová aditivita
-    	,w_attribute_additivity AS
-    	(
-    		SELECT
-    			a.estimate_conf_id														AS estimate_conf_id,
-    			b.attr_diffs_downwards													AS attr_diffs_downwards,
-    			c.attr_diffs_upwards													AS attr_diffs_upwards,
-    			((b.attr_diffs_downwards IS NULL) AND (c.attr_diffs_upwards IS NULL))	AS is_attr_additive
-    		FROM
-    			(SELECT DISTINCT estimate_conf_id FROM w_result)						AS a
-
-    		LEFT JOIN
-    		(
-    			SELECT
-					d.estimate_conf_id		AS estimate_conf_id,
-					array_agg(d.diff)		AS attr_diffs_downwards
-    			FROM
-    				w_fn_add_res_total_attr AS d
-    			GROUP BY
-    				d.estimate_conf_id
-    		) AS b
-    		ON
-    			(a.estimate_conf_id = b.estimate_conf_id)
-
-    		LEFT JOIN
-    		(
-    			SELECT
-    				f.estimate_conf_id							AS estimate_conf_id,
-    				array_agg(DISTINCT e.diff ORDER BY e.diff)  AS attr_diffs_upwards
-				FROM
-					w_fn_add_res_total_attr 					AS e
-				CROSS JOIN LATERAL
-					unnest(e.estimate_confs_found) 				AS f(estimate_conf_id)
-				GROUP BY
-					f.estimate_conf_id
-			) AS c
-			ON
-				(a.estimate_conf_id = c.estimate_conf_id)
-		)
-		-- SELECT * FROM w_attribute_additivity;
-
-		-- Geografická aditivita
-    	,w_geographical_additivity AS
-    	(
-    		SELECT
-    			a.estimate_conf_id														AS estimate_conf_id,
-    			b.geo_diffs_downwards													AS geo_diffs_downwards,
-    			c.geo_diffs_upwards														AS geo_diffs_upwards,
-    			((b.geo_diffs_downwards IS NULL) AND (c.geo_diffs_upwards IS NULL))		AS is_geo_additive
-    		FROM
-    			(SELECT DISTINCT estimate_conf_id FROM w_result)						AS a
-
-    		LEFT JOIN
-    		(
-    			SELECT
-					d.estimate_conf_id		AS estimate_conf_id,
-					array_agg(d.diff)		AS geo_diffs_downwards
-    			FROM
-    				w_fn_add_res_total_geo AS d
-    			GROUP BY
-    				d.estimate_conf_id
-    		) AS b
-    		ON
-    			(a.estimate_conf_id = b.estimate_conf_id)
-
-    		LEFT JOIN
-    		(
-    			SELECT
-    				f.estimate_conf_id							AS estimate_conf_id,
-    				array_agg(DISTINCT e.diff ORDER BY e.diff)  AS geo_diffs_upwards
-				FROM
-					w_fn_add_res_total_geo 						AS e
-				CROSS JOIN LATERAL
-					unnest(e.estimate_confs_found) 				AS f(estimate_conf_id)
-				GROUP BY
-					f.estimate_conf_id
-			) AS c
-			ON
-				(a.estimate_conf_id = c.estimate_conf_id)
-
-			WHERE
-				-- Geografická aditivita se kontroluje pouze na odhadech úhrnu
-				(_denominator_target_variable_id IS NULL)
-		)
-		-- SELECT * FROM w_geographical_additivity;
 
 		-- Výsledek uložené procedury
 		,w_olap AS
@@ -1495,18 +1322,18 @@
 				(b.estimate_conf_id IS NOT NULL)						AS is_configured,
 				(b.result_id IS NOT NULL)								AS is_calculated,
 				----------------------------------------------------------------------------------------------------
-				f.id													AS additivity_id,
-				f.label_cs												AS additivity_label_cs,
-				f.label_en												AS additivity_label_en,
-				f.description_cs										AS additivity_description_cs,
-				f.description_en										AS additivity_description_en,
-				f.is_attr_additive										AS is_attr_additive,
-				f.is_geo_additive										AS is_geo_additive,
-				f.is_additive											AS is_additive,
+				d.additivity_id											AS additivity_id,
+				d.additivity_label_cs									AS additivity_label_cs,
+				d.additivity_label_en									AS additivity_label_en,
+				d.additivity_description_cs								AS additivity_description_cs,
+				d.additivity_description_en								AS additivity_description_en,
+				d.is_attr_additive										AS is_attr_additive,
+				d.is_geo_additive										AS is_geo_additive,
+				d.is_additive											AS is_additive,
     			d.attr_diffs_downwards									AS attr_diffs_downwards,
     			d.attr_diffs_upwards									AS attr_diffs_upwards,
-    			e.geo_diffs_downwards									AS geo_diffs_downwards,
-    			e.geo_diffs_upwards										AS geo_diffs_upwards
+    			d.geo_diffs_downwards									AS geo_diffs_downwards,
+    			d.geo_diffs_upwards										AS geo_diffs_upwards
     			----------------------------------------------------------------------------------------------------
 
 			FROM
@@ -1537,21 +1364,9 @@
 				(c.is_calculated = (b.result_id IS NOT NULL))
 
 			LEFT JOIN
-				w_attribute_additivity									AS d
+				w_additivity											AS d
 			ON
 				(b.estimate_conf_id = d.estimate_conf_id)
-
-			LEFT JOIN
-				w_geographical_additivity								AS e
-			ON
-				(b.estimate_conf_id = e.estimate_conf_id)
-
-			LEFT JOIN
-				c_estimate_additivity_status							AS f
-			ON
-				(d.is_attr_additive IS NOT NULL) AND (d.is_attr_additive = f.is_attr_additive)
-			AND
-				(e.is_geo_additive IS NOT NULL) AND (e.is_geo_additive = f.is_geo_additive)
 
 			ORDER BY
 				a.numerator_phase_estimate_type_id,
@@ -1571,191 +1386,285 @@
 	IS 'The function returns a list of estimates of the total or ratio for the selected target variable. '
 	'The estimates are classified into the dimensions of estimation period, estimation cell, attribute category and estimation phase.';
 
-	/*
-		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa' - default
-		----------------------------------------------------------------------------------------------------
-
-		SELECT
-			estimation_period_label_cs						AS "Období",
-			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
-			estimate_conf_status_label_cs					AS "Stav odhadu",
-			additivity_label_cs								AS "Aditivita odhadu",
-			estimation_cell_collection_label_cs				AS "Geografické členění",
-			estimation_cell_description_cs					AS "Oblast odhadu",
-			attribute_category_label_cs						AS "Atributové člěnění",
-			point_estimate									AS "Bodový odhad",
-			std_estimate									AS "Směrodatná chyba",
-			min_ssize										AS "Minimální velikost výběru",
-			act_ssize										AS "Skutečná velikost výběru",
-			confidence_interval								AS "Intervalový odhad",
-			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
-			numerator_model_label_cs						AS "Model",
-			numerator_param_area_description_cs				AS "Parametrizační oblast",
-			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
-			is_latest										AS "Aktuální verze odhadu",
-			number_of_historical							AS "Počet odhadů v historii",
-			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
-
-		-- 1 row (1.145 sekund při vypnuté kontrole aditivity)
-
+/*
 		----------------------------------------------------------------------------------------------------
 		-- Odhad úhrnu: '1 - plocha lesa'
-		-- geografické členění 4 (NUTS1-1km)
 		----------------------------------------------------------------------------------------------------
 
 		SELECT
-			estimation_period_label_cs						AS "Období",
-			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
-			estimate_conf_status_label_cs					AS "Stav odhadu",
-			additivity_label_cs								AS "Aditivita odhadu",
-			estimation_cell_collection_label_cs				AS "Geografické členění",
-			estimation_cell_description_cs					AS "Oblast odhadu",
-			attribute_category_label_cs						AS "Atributové člěnění",
-			point_estimate									AS "Bodový odhad",
-			std_estimate									AS "Směrodatná chyba",
-			min_ssize										AS "Minimální velikost výběru",
-			act_ssize										AS "Skutečná velikost výběru",
-			confidence_interval								AS "Intervalový odhad",
-			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
-			numerator_model_label_cs						AS "Model",
-			numerator_param_area_description_cs				AS "Parametrizační oblast",
-			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
-			is_latest										AS "Aktuální verze odhadu",
-			number_of_historical							AS "Počet odhadů v historii",
-			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,null,null,null,null,null,null,null,array[4],true,true,true,null,null,0.05);
+		    -- fn_api_get_olap_estimate.id                                                ::bigint                   AS id,
+		    -- fn_api_get_olap_estimate.estimation_period_id                              ::integer                  AS estimation_period_id,
+		    -- fn_api_get_olap_estimate.estimation_cell_id                                ::integer                  AS estimation_cell_id,
+		    -- fn_api_get_olap_estimate.numerator_variable_id                             ::integer                  AS numerator_variable_id,
+		    -- fn_api_get_olap_estimate.denominator_variable_id                           ::integer                  AS denominator_variable_id,
+		    -- fn_api_get_olap_estimate.numerator_phase_estimate_type_id                  ::integer                  AS numerator_phase_estimate_type_id,
+		    -- fn_api_get_olap_estimate.denominator_phase_estimate_type_id                ::integer                  AS denominator_phase_estimate_type_id,
+		    fn_api_get_olap_estimate.estimation_period_label_cs                        ::varchar                  AS estimation_period_label_cs,
+		    -- fn_api_get_olap_estimate.estimation_period_label_en                        ::varchar                  AS estimation_period_label_en,
+		    -- fn_api_get_olap_estimate.estimation_period_description_cs                  ::text                     AS estimation_period_description_cs,
+		    -- fn_api_get_olap_estimate.estimation_period_description_en                  ::varchar                  AS estimation_period_description_en,
+		    -- fn_api_get_olap_estimate.estimate_date_begin                               ::date                     AS estimate_date_begin,
+		    -- fn_api_get_olap_estimate.estimate_date_end                                 ::date                     AS estimate_date_end,
+		    -- fn_api_get_olap_estimate.estimation_cell_label_cs                          ::varchar                  AS estimation_cell_label_cs,
+		    -- fn_api_get_olap_estimate.estimation_cell_label_en                          ::varchar                  AS estimation_cell_label_en,
+		    fn_api_get_olap_estimate.estimation_cell_description_cs                    ::text                     AS estimation_cell_description_cs,
+		    -- fn_api_get_olap_estimate.estimation_cell_description_en                    ::varchar                  AS estimation_cell_description_en,
+		    -- fn_api_get_olap_estimate.estimation_cell_collection_id                     ::integer                  AS estimation_cell_collection_id,
+		    fn_api_get_olap_estimate.estimation_cell_collection_label_cs               ::varchar                  AS estimation_cell_collection_label_cs,
+		    -- fn_api_get_olap_estimate.estimation_cell_collection_label_en               ::varchar                  AS estimation_cell_collection_label_en,
+		    -- fn_api_get_olap_estimate.estimation_cell_collection_description_cs         ::text                     AS estimation_cell_collection_description_cs,
+		    -- fn_api_get_olap_estimate.estimation_cell_collection_description_en         ::varchar                  AS estimation_cell_collection_description_en,
+		    -- array_to_string(fn_api_get_olap_estimate.strata, ';', 'NULL')              ::text                     AS strata,
+		    fn_api_get_olap_estimate.attribute_category_label_cs                       ::varchar                  AS attribute_category_label_cs,
+		    -- fn_api_get_olap_estimate.attribute_category_label_en                       ::varchar                  AS attribute_category_label_en,
+		    -- fn_api_get_olap_estimate.attribute_category_description_cs                 ::text                     AS attribute_category_description_cs,
+		    -- fn_api_get_olap_estimate.attribute_category_description_en                 ::varchar                  AS attribute_category_description_en,
+		    fn_api_get_olap_estimate.numerator_phase_estimate_type_label_cs            ::varchar                  AS numerator_phase_estimate_type_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_phase_estimate_type_label_en            ::varchar                  AS numerator_phase_estimate_type_label_en,
+		    -- fn_api_get_olap_estimate.numerator_phase_estimate_type_description_cs      ::text                     AS numerator_phase_estimate_type_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_phase_estimate_type_description_en      ::varchar                  AS numerator_phase_estimate_type_description_en,
+		    fn_api_get_olap_estimate.denominator_phase_estimate_type_label_cs          ::varchar                  AS denominator_phase_estimate_type_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_phase_estimate_type_label_en          ::varchar                  AS denominator_phase_estimate_type_label_en,
+		    -- fn_api_get_olap_estimate.denominator_phase_estimate_type_description_cs    ::text                     AS denominator_phase_estimate_type_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_phase_estimate_type_description_en    ::varchar                  AS denominator_phase_estimate_type_description_en,
+		    -- fn_api_get_olap_estimate.numerator_total_estimate_conf_id                  ::integer                  AS numerator_total_estimate_conf_id,
+		    -- fn_api_get_olap_estimate.numerator_total_estimate_conf_name                ::varchar                  AS numerator_total_estimate_conf_name,
+		    fn_api_get_olap_estimate.numerator_force_synthetic                         ::boolean                  AS numerator_force_synthetic,
+		    -- fn_api_get_olap_estimate.numerator_panel_refyearset_group_id               ::integer                  AS numerator_panel_refyearset_group_id,
+		    fn_api_get_olap_estimate.numerator_panel_refyearset_group_label_cs         ::varchar                  AS numerator_panel_refyearset_group_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_panel_refyearset_group_label_en         ::varchar                  AS numerator_panel_refyearset_group_label_en,
+		    -- fn_api_get_olap_estimate.numerator_panel_refyearset_group_description_cs   ::text                     AS numerator_panel_refyearset_group_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_panel_refyearset_group_description_en   ::varchar                  AS numerator_panel_refyearset_group_description_en,
+		    -- fn_api_get_olap_estimate.numerator_aux_conf_id                             ::integer                  AS numerator_aux_conf_id,
+		    fn_api_get_olap_estimate.numerator_sigma                                   ::boolean                  AS numerator_sigma,
+		    -- fn_api_get_olap_estimate.numerator_model_id                                ::integer                  AS numerator_model_id,
+		    fn_api_get_olap_estimate.numerator_model_label_cs                          ::varchar                  AS numerator_model_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_model_label_en                          ::varchar                  AS numerator_model_label_en,
+		    -- fn_api_get_olap_estimate.numerator_model_description_cs                    ::text                     AS numerator_model_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_model_description_en                    ::varchar                  AS numerator_model_description_en,
+		    -- fn_api_get_olap_estimate.numerator_param_area_id                           ::integer                  AS numerator_param_area_id,
+		    fn_api_get_olap_estimate.numerator_param_area_label_cs                     ::varchar                  AS numerator_param_area_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_param_area_label_en                     ::varchar                  AS numerator_param_area_label_en,
+		    -- fn_api_get_olap_estimate.numerator_param_area_description_cs               ::text                     AS numerator_param_area_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_param_area_description_en               ::varchar                  AS numerator_param_area_description_en,
+		    -- fn_api_get_olap_estimate.numerator_param_area_type_id                      ::integer                  AS numerator_param_area_type_id,
+		    fn_api_get_olap_estimate.numerator_param_area_type_label_cs                ::varchar                  AS numerator_param_area_type_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_param_area_type_label_en                ::varchar                  AS numerator_param_area_type_label_en,
+		    -- fn_api_get_olap_estimate.numerator_param_area_type_description_cs          ::text                     AS numerator_param_area_type_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_param_area_type_description_en          ::varchar                  AS numerator_param_area_type_description_en,
+		    -- fn_api_get_olap_estimate.numerator_estimate_conf_id                        ::integer                  AS numerator_estimate_conf_id,
+		    -- fn_api_get_olap_estimate.numerator_estimate_type_id                        ::integer                  AS numerator_estimate_type_id,
+		    -- fn_api_get_olap_estimate.numerator_estimate_conf_executor                  ::varchar                  AS numerator_estimate_conf_executor,
+		    -- fn_api_get_olap_estimate.denominator_total_estimate_conf_id                ::integer                  AS denominator_total_estimate_conf_id,
+		    -- fn_api_get_olap_estimate.denominator_total_estimate_conf_name              ::varchar                  AS denominator_total_estimate_conf_name,
+		    -- fn_api_get_olap_estimate.denominator_force_synthetic                       ::boolean                  AS denominator_force_synthetic,
+		    -- fn_api_get_olap_estimate.denominator_panel_refyearset_group_id             ::integer                  AS denominator_panel_refyearset_group_id,
+		    -- fn_api_get_olap_estimate.denominator_panel_refyearset_group_label_cs       ::varchar                  AS denominator_panel_refyearset_group_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_panel_refyearset_group_label_en       ::varchar                  AS denominator_panel_refyearset_group_label_en,
+		    -- fn_api_get_olap_estimate.denominator_panel_refyearset_group_description_cs ::text                     AS denominator_panel_refyearset_group_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_panel_refyearset_group_description_en ::varchar                  AS denominator_panel_refyearset_group_description_en,
+		    -- fn_api_get_olap_estimate.denominator_aux_conf_id                           ::integer                  AS denominator_aux_conf_id,
+		    -- fn_api_get_olap_estimate.denominator_sigma                                 ::boolean                  AS denominator_sigma,
+		    -- fn_api_get_olap_estimate.denominator_model_id                              ::integer                  AS denominator_model_id,
+		    -- fn_api_get_olap_estimate.denominator_model_label_cs                        ::varchar                  AS denominator_model_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_model_label_en                        ::varchar                  AS denominator_model_label_en,
+		    -- fn_api_get_olap_estimate.denominator_model_description_cs                  ::text                     AS denominator_model_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_model_description_en                  ::varchar                  AS denominator_model_description_en,
+		    -- fn_api_get_olap_estimate.denominator_param_area_id                         ::integer                  AS denominator_param_area_id,
+		    -- fn_api_get_olap_estimate.denominator_param_area_label_cs                   ::varchar                  AS denominator_param_area_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_param_area_label_en                   ::varchar                  AS denominator_param_area_label_en,
+		    -- fn_api_get_olap_estimate.denominator_param_area_description_cs             ::text                     AS denominator_param_area_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_param_area_description_en             ::varchar                  AS denominator_param_area_description_en,
+		    -- fn_api_get_olap_estimate.denominator_param_area_type_id                    ::integer                  AS denominator_param_area_type_id,
+		    -- fn_api_get_olap_estimate.denominator_param_area_type_label_cs              ::varchar                  AS denominator_param_area_type_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_param_area_type_label_en              ::varchar                  AS denominator_param_area_type_label_en,
+		    -- fn_api_get_olap_estimate.denominator_param_area_type_description_cs        ::text                     AS denominator_param_area_type_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_param_area_type_description_en        ::varchar                  AS denominator_param_area_type_description_en,
+		    -- fn_api_get_olap_estimate.denominator_estimate_conf_id                      ::integer                  AS denominator_estimate_conf_id,
+		    -- fn_api_get_olap_estimate.denominator_estimate_type_id                      ::integer                  AS denominator_estimate_type_id,
+		    -- fn_api_get_olap_estimate.denominator_estimate_conf_executor                ::varchar                  AS denominator_estimate_conf_executor,
+		    fn_api_get_olap_estimate.estimate_conf_id                                  ::integer                  AS estimate_conf_id,
+		    -- fn_api_get_olap_estimate.estimate_type_id                                  ::integer                  AS estimate_type_id,
+		    -- fn_api_get_olap_estimate.estimate_conf_executor                            ::varchar                  AS estimate_conf_executor,
+		    -- fn_api_get_olap_estimate.result_id                                         ::integer                  AS result_id,
+		    fn_api_get_olap_estimate.point_estimate                                    ::double precision         AS point_estimate,
+		    -- fn_api_get_olap_estimate.var_estimate                                      ::double precision         AS var_estimate,
+		    fn_api_get_olap_estimate.std_estimate                                      ::double precision         AS std_estimate,
+		    -- fn_api_get_olap_estimate.student_t_quantile                                ::double precision         AS student_t_quantile,
+		    fn_api_get_olap_estimate.confidence_interval                               ::double precision         AS confidence_interval,
+		    -- fn_api_get_olap_estimate.lower_bound                                       ::double precision         AS lower_bound,
+		    -- fn_api_get_olap_estimate.upper_bound                                       ::double precision         AS upper_bound,
+		    fn_api_get_olap_estimate.calc_started                                      ::timestamp with time zone AS calc_started,
+		    fn_api_get_olap_estimate.calc_duration                                     ::interval                 AS calc_duration,
+		    -- fn_api_get_olap_estimate.extension_version                                 ::text                     AS extension_version,
+		    -- fn_api_get_olap_estimate.sampling_units                                    ::text                     AS sampling_units,
+		    fn_api_get_olap_estimate.min_ssize                                         ::double precision         AS min_ssize,
+		    fn_api_get_olap_estimate.act_ssize                                         ::bigint                   AS act_ssize,
+		    fn_api_get_olap_estimate.is_latest                                         ::boolean                  AS is_latest,
+		    -- fn_api_get_olap_estimate.calc_executor                                     ::varchar                  AS calc_executor,
+		    -- fn_api_get_olap_estimate.number_of_historical                              ::int8                     AS number_of_historical,
+		    -- fn_api_get_olap_estimate.estimate_conf_status_id                           ::integer                  AS estimate_conf_status_id,
+		    fn_api_get_olap_estimate.estimate_conf_status_label_cs                     ::varchar                  AS estimate_conf_status_label_cs,
+		    -- fn_api_get_olap_estimate.estimate_conf_status_label_en                     ::varchar                  AS estimate_conf_status_label_en,
+		    -- fn_api_get_olap_estimate.estimate_conf_status_description_cs               ::text                     AS estimate_conf_status_description_cs,
+		    -- fn_api_get_olap_estimate.estimate_conf_status_description_en               ::varchar                  AS estimate_conf_status_description_en,
+		    -- fn_api_get_olap_estimate.is_configured                                     ::boolean                  AS is_configured,
+		    -- fn_api_get_olap_estimate.is_calculated                                     ::boolean                  AS is_calculated,
+		    -- fn_api_get_olap_estimate.additivity_id                                     ::integer                  AS additivity_id,
+		    fn_api_get_olap_estimate.additivity_label_cs                               ::varchar                  AS additivity_label_cs,
+		    -- fn_api_get_olap_estimate.additivity_label_en                               ::varchar                  AS additivity_label_en,
+		    -- fn_api_get_olap_estimate.additivity_description_cs                         ::text                     AS additivity_description_cs,
+		    -- fn_api_get_olap_estimate.additivity_description_en                         ::varchar                  AS additivity_description_en,
+		    fn_api_get_olap_estimate.is_attr_additive                                  ::boolean                  AS is_attr_additive,
+		    fn_api_get_olap_estimate.is_geo_additive                                   ::boolean                  AS is_geo_additive,
+		    fn_api_get_olap_estimate.is_additive                                       ::boolean                  AS is_additive,
+		    array_to_string(fn_api_get_olap_estimate.attr_diffs_downwards, ';', 'NULL')::text                     AS attr_diffs_downwards,
+		    array_to_string(fn_api_get_olap_estimate.attr_diffs_upwards, ';', 'NULL')  ::text                     AS attr_diffs_upwards,
+		    array_to_string(fn_api_get_olap_estimate.geo_diffs_downwards, ';', 'NULL') ::text                     AS geo_diffs_downwards,
+		    array_to_string(fn_api_get_olap_estimate.geo_diffs_upwards, ';', 'NULL')   ::text                     AS geo_diffs_upwards
+		FROM
+	    	nfiesta.fn_api_get_olap_estimate(1, null, 1, null, 0,null, null::int4[], null::int4[], null::int4[], array[6]::int4[], true, true, true, 1E-08, 1E-08, 0.05) AS fn_api_get_olap_estimate
+		WHERE
+			fn_api_get_olap_estimate.estimate_conf_status_id IN (200,300);
+*/
 
-		-- 62 rows (0.132 sekund při vypnuté kontrole aditivity)
-
+/*
 		----------------------------------------------------------------------------------------------------
-		-- Odhad úhrnu: '1 - plocha lesa'
-		-- geografické členění 2 (NUTS-1km)
-		-- atributové členění plošná doména 1 (forest_type)
+		-- Odhad podílu: '2 - zásoba dříví'
 		----------------------------------------------------------------------------------------------------
-
 		SELECT
-			estimation_period_label_cs						AS "Období",
-			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
-			estimate_conf_status_label_cs					AS "Stav odhadu",
-			additivity_label_cs								AS "Aditivita odhadu",
-			estimation_cell_collection_label_cs				AS "Geografické členění",
-			estimation_cell_description_cs					AS "Oblast odhadu",
-			attribute_category_label_cs						AS "Atributové člěnění",
-			point_estimate									AS "Bodový odhad",
-			std_estimate									AS "Směrodatná chyba",
-			min_ssize										AS "Minimální velikost výběru",
-			act_ssize										AS "Skutečná velikost výběru",
-			confidence_interval								AS "Intervalový odhad",
-			numerator_phase_estimate_type_label_cs			AS "Typ odhadu (fáze)",
-			numerator_model_label_cs						AS "Model",
-			numerator_param_area_description_cs				AS "Parametrizační oblast",
-			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti",
-			is_latest										AS "Aktuální verze odhadu",
-			number_of_historical							AS "Počet odhadů v historii",
-			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(1,null,1,null,null,null,null,null,null,array[2],true,true,true,null,null,0.05);
-
-		-- 15 rows (0.129 sekund při vypnuté kontrole aditivity)
-
-		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'  - default
-		----------------------------------------------------------------------------------------------------
-
-		SELECT
-			estimation_period_label_cs						AS "Období",
-			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
-			estimate_conf_status_label_cs					AS "Stav odhadu",
-			additivity_label_cs								AS "Aditivita odhadu",
-			estimation_cell_collection_label_cs				AS "Geografické členění",
-			estimation_cell_description_cs					AS "Oblast odhadu",
-			attribute_category_label_cs						AS "Atributové člěnění",
-			point_estimate									AS "Bodový odhad",
-			std_estimate									AS "Směrodatná chyba",
-			min_ssize										AS "Minimální velikost výběru",
-			act_ssize										AS "Skutečná velikost výběru",
-			confidence_interval								AS "Intervalový odhad",
-			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
-			numerator_model_label_cs						AS "Model čitatele",
-			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
-			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
-			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
-			denominator_model_label_cs						AS "Model jmenovatele",
-			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
-			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
-			is_latest										AS "Aktuální verze odhadu",
-			number_of_historical							AS "Počet odhadů v historii",
-			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,null,true,true,true,null,null,0.05);
-
-		-- 1 row (1.260 sekund při vypnuté kontrole aditivity)
-
-		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'
-		-- geografické členění 4 (NUTS1-1km)
-		----------------------------------------------------------------------------------------------------
-
-		SELECT
-			estimation_period_label_cs						AS "Období",
-			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
-			estimate_conf_status_label_cs					AS "Stav odhadu",
-			additivity_label_cs								AS "Aditivita odhadu",
-			estimation_cell_collection_label_cs				AS "Geografické členění",
-			estimation_cell_description_cs					AS "Oblast odhadu",
-			attribute_category_label_cs						AS "Atributové člěnění",
-			point_estimate									AS "Bodový odhad",
-			std_estimate									AS "Směrodatná chyba",
-			min_ssize										AS "Minimální velikost výběru",
-			act_ssize										AS "Skutečná velikost výběru",
-			confidence_interval								AS "Intervalový odhad",
-			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
-			numerator_model_label_cs						AS "Model čitatele",
-			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
-			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
-			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
-			denominator_model_label_cs						AS "Model jmenovatele",
-			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
-			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
-			is_latest										AS "Aktuální verze odhadu",
-			number_of_historical							AS "Počet odhadů v historii",
-			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,null,null,null,null,null,array[4],true,true,true,null,null,0.05);
-
-		-- 62 rows (0.129 sekund při vypnuté kontrole aditivity)
-
-		----------------------------------------------------------------------------------------------------
-		-- Odhad podílu: '2/1 - zásoba dříví/plocha lesa'
-		-- geografické členění 2 (NUTS-1km)
-		-- atributové členění čitatele sub-populace 1 (species)
-		----------------------------------------------------------------------------------------------------
-
-		SELECT
-			estimation_period_label_cs						AS "Období",
-			numerator_panel_refyearset_group_label_cs		AS "Skupina panelů",
-			estimate_conf_status_label_cs					AS "Stav odhadu",
-			additivity_label_cs								AS "Aditivita odhadu",
-			estimation_cell_collection_label_cs				AS "Geografické členění",
-			estimation_cell_description_cs					AS "Oblast odhadu",
-			attribute_category_label_cs						AS "Atributové člěnění",
-			point_estimate									AS "Bodový odhad",
-			std_estimate									AS "Směrodatná chyba",
-			min_ssize										AS "Minimální velikost výběru",
-			act_ssize										AS "Skutečná velikost výběru",
-			confidence_interval								AS "Intervalový odhad",
-			numerator_phase_estimate_type_label_cs			AS "Typ odhadu čitatele (fáze)",
-			numerator_model_label_cs						AS "Model čitatele",
-			numerator_param_area_description_cs				AS "Parametrizační oblast čitatele",
-			numerator_param_area_type_label_cs				AS "Typ parametrizační oblasti čitatele",
-			denominator_phase_estimate_type_label_cs		AS "Typ odhadu jmenovatele (fáze)",
-			denominator_model_label_cs						AS "Model jmenovatele",
-			denominator_param_area_description_cs			AS "Parametrizační oblast jmenovatele",
-			denominator_param_area_type_label_cs			AS "Typ parametrizační oblasti jmenovatele",
-			is_latest										AS "Aktuální verze odhadu",
-			number_of_historical							AS "Počet odhadů v historii",
-			calc_started									AS "Zahájení výpočtu"
-		FROM nfiesta.fn_api_get_olap_estimate(2,1,null,null,1,null,null,null,null,array[2],true,true,true,null,null,0.05);
-
-		-- 27 rows (0.099 sekund při vypnuté kontrole aditivity)
-
-	*/
+		    -- fn_api_get_olap_estimate.id                                                ::bigint                   AS id,
+		    -- fn_api_get_olap_estimate.estimation_period_id                              ::integer                  AS estimation_period_id,
+		    -- fn_api_get_olap_estimate.estimation_cell_id                                ::integer                  AS estimation_cell_id,
+		    -- fn_api_get_olap_estimate.numerator_variable_id                             ::integer                  AS numerator_variable_id,
+		    -- fn_api_get_olap_estimate.denominator_variable_id                           ::integer                  AS denominator_variable_id,
+		    -- fn_api_get_olap_estimate.numerator_phase_estimate_type_id                  ::integer                  AS numerator_phase_estimate_type_id,
+		    -- fn_api_get_olap_estimate.denominator_phase_estimate_type_id                ::integer                  AS denominator_phase_estimate_type_id,
+		    fn_api_get_olap_estimate.estimation_period_label_cs                        ::varchar                  AS estimation_period_label_cs,
+		    -- fn_api_get_olap_estimate.estimation_period_label_en                        ::varchar                  AS estimation_period_label_en,
+		    -- fn_api_get_olap_estimate.estimation_period_description_cs                  ::text                     AS estimation_period_description_cs,
+		    -- fn_api_get_olap_estimate.estimation_period_description_en                  ::varchar                  AS estimation_period_description_en,
+		    -- fn_api_get_olap_estimate.estimate_date_begin                               ::date                     AS estimate_date_begin,
+		    -- fn_api_get_olap_estimate.estimate_date_end                                 ::date                     AS estimate_date_end,
+		    -- fn_api_get_olap_estimate.estimation_cell_label_cs                          ::varchar                  AS estimation_cell_label_cs,
+		    -- fn_api_get_olap_estimate.estimation_cell_label_en                          ::varchar                  AS estimation_cell_label_en,
+		    fn_api_get_olap_estimate.estimation_cell_description_cs                    ::text                     AS estimation_cell_description_cs,
+		    -- fn_api_get_olap_estimate.estimation_cell_description_en                    ::varchar                  AS estimation_cell_description_en,
+		    -- fn_api_get_olap_estimate.estimation_cell_collection_id                     ::integer                  AS estimation_cell_collection_id,
+		    fn_api_get_olap_estimate.estimation_cell_collection_label_cs               ::varchar                  AS estimation_cell_collection_label_cs,
+		    -- fn_api_get_olap_estimate.estimation_cell_collection_label_en               ::varchar                  AS estimation_cell_collection_label_en,
+		    -- fn_api_get_olap_estimate.estimation_cell_collection_description_cs         ::text                     AS estimation_cell_collection_description_cs,
+		    -- fn_api_get_olap_estimate.estimation_cell_collection_description_en         ::varchar                  AS estimation_cell_collection_description_en,
+		    -- array_to_string(fn_api_get_olap_estimate.strata, ';', 'NULL')              ::text                     AS strata,
+		    fn_api_get_olap_estimate.attribute_category_label_cs                       ::varchar                  AS attribute_category_label_cs,
+		    -- fn_api_get_olap_estimate.attribute_category_label_en                       ::varchar                  AS attribute_category_label_en,
+		    -- fn_api_get_olap_estimate.attribute_category_description_cs                 ::text                     AS attribute_category_description_cs,
+		    -- fn_api_get_olap_estimate.attribute_category_description_en                 ::varchar                  AS attribute_category_description_en,
+		    fn_api_get_olap_estimate.numerator_phase_estimate_type_label_cs            ::varchar                  AS numerator_phase_estimate_type_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_phase_estimate_type_label_en            ::varchar                  AS numerator_phase_estimate_type_label_en,
+		    -- fn_api_get_olap_estimate.numerator_phase_estimate_type_description_cs      ::text                     AS numerator_phase_estimate_type_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_phase_estimate_type_description_en      ::varchar                  AS numerator_phase_estimate_type_description_en,
+		    fn_api_get_olap_estimate.denominator_phase_estimate_type_label_cs          ::varchar                  AS denominator_phase_estimate_type_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_phase_estimate_type_label_en          ::varchar                  AS denominator_phase_estimate_type_label_en,
+		    -- fn_api_get_olap_estimate.denominator_phase_estimate_type_description_cs    ::text                     AS denominator_phase_estimate_type_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_phase_estimate_type_description_en    ::varchar                  AS denominator_phase_estimate_type_description_en,
+		    -- fn_api_get_olap_estimate.numerator_total_estimate_conf_id                  ::integer                  AS numerator_total_estimate_conf_id,
+		    -- fn_api_get_olap_estimate.numerator_total_estimate_conf_name                ::varchar                  AS numerator_total_estimate_conf_name,
+		    fn_api_get_olap_estimate.numerator_force_synthetic                         ::boolean                  AS numerator_force_synthetic,
+		    -- fn_api_get_olap_estimate.numerator_panel_refyearset_group_id               ::integer                  AS numerator_panel_refyearset_group_id,
+		    fn_api_get_olap_estimate.numerator_panel_refyearset_group_label_cs         ::varchar                  AS numerator_panel_refyearset_group_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_panel_refyearset_group_label_en         ::varchar                  AS numerator_panel_refyearset_group_label_en,
+		    -- fn_api_get_olap_estimate.numerator_panel_refyearset_group_description_cs   ::text                     AS numerator_panel_refyearset_group_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_panel_refyearset_group_description_en   ::varchar                  AS numerator_panel_refyearset_group_description_en,
+		    -- fn_api_get_olap_estimate.numerator_aux_conf_id                             ::integer                  AS numerator_aux_conf_id,
+		    fn_api_get_olap_estimate.numerator_sigma                                   ::boolean                  AS numerator_sigma,
+		    -- fn_api_get_olap_estimate.numerator_model_id                                ::integer                  AS numerator_model_id,
+		    fn_api_get_olap_estimate.numerator_model_label_cs                          ::varchar                  AS numerator_model_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_model_label_en                          ::varchar                  AS numerator_model_label_en,
+		    -- fn_api_get_olap_estimate.numerator_model_description_cs                    ::text                     AS numerator_model_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_model_description_en                    ::varchar                  AS numerator_model_description_en,
+		    -- fn_api_get_olap_estimate.numerator_param_area_id                           ::integer                  AS numerator_param_area_id,
+		    fn_api_get_olap_estimate.numerator_param_area_label_cs                     ::varchar                  AS numerator_param_area_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_param_area_label_en                     ::varchar                  AS numerator_param_area_label_en,
+		    -- fn_api_get_olap_estimate.numerator_param_area_description_cs               ::text                     AS numerator_param_area_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_param_area_description_en               ::varchar                  AS numerator_param_area_description_en,
+		    -- fn_api_get_olap_estimate.numerator_param_area_type_id                      ::integer                  AS numerator_param_area_type_id,
+		    fn_api_get_olap_estimate.numerator_param_area_type_label_cs                ::varchar                  AS numerator_param_area_type_label_cs,
+		    -- fn_api_get_olap_estimate.numerator_param_area_type_label_en                ::varchar                  AS numerator_param_area_type_label_en,
+		    -- fn_api_get_olap_estimate.numerator_param_area_type_description_cs          ::text                     AS numerator_param_area_type_description_cs,
+		    -- fn_api_get_olap_estimate.numerator_param_area_type_description_en          ::varchar                  AS numerator_param_area_type_description_en,
+		    -- fn_api_get_olap_estimate.numerator_estimate_conf_id                        ::integer                  AS numerator_estimate_conf_id,
+		    -- fn_api_get_olap_estimate.numerator_estimate_type_id                        ::integer                  AS numerator_estimate_type_id,
+		    -- fn_api_get_olap_estimate.numerator_estimate_conf_executor                  ::varchar                  AS numerator_estimate_conf_executor,
+		    -- fn_api_get_olap_estimate.denominator_total_estimate_conf_id                ::integer                  AS denominator_total_estimate_conf_id,
+		    -- fn_api_get_olap_estimate.denominator_total_estimate_conf_name              ::varchar                  AS denominator_total_estimate_conf_name,
+		    fn_api_get_olap_estimate.denominator_force_synthetic                       ::boolean                  AS denominator_force_synthetic,
+		    -- fn_api_get_olap_estimate.denominator_panel_refyearset_group_id             ::integer                  AS denominator_panel_refyearset_group_id,
+		    fn_api_get_olap_estimate.denominator_panel_refyearset_group_label_cs       ::varchar                  AS denominator_panel_refyearset_group_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_panel_refyearset_group_label_en       ::varchar                  AS denominator_panel_refyearset_group_label_en,
+		    -- fn_api_get_olap_estimate.denominator_panel_refyearset_group_description_cs ::text                     AS denominator_panel_refyearset_group_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_panel_refyearset_group_description_en ::varchar                  AS denominator_panel_refyearset_group_description_en,
+		    -- fn_api_get_olap_estimate.denominator_aux_conf_id                           ::integer                  AS denominator_aux_conf_id,
+		    fn_api_get_olap_estimate.denominator_sigma                                 ::boolean                  AS denominator_sigma,
+		    -- fn_api_get_olap_estimate.denominator_model_id                              ::integer                  AS denominator_model_id,
+		    fn_api_get_olap_estimate.denominator_model_label_cs                        ::varchar                  AS denominator_model_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_model_label_en                        ::varchar                  AS denominator_model_label_en,
+		    -- fn_api_get_olap_estimate.denominator_model_description_cs                  ::text                     AS denominator_model_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_model_description_en                  ::varchar                  AS denominator_model_description_en,
+		    -- fn_api_get_olap_estimate.denominator_param_area_id                         ::integer                  AS denominator_param_area_id,
+		    fn_api_get_olap_estimate.denominator_param_area_label_cs                   ::varchar                  AS denominator_param_area_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_param_area_label_en                   ::varchar                  AS denominator_param_area_label_en,
+		    -- fn_api_get_olap_estimate.denominator_param_area_description_cs             ::text                     AS denominator_param_area_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_param_area_description_en             ::varchar                  AS denominator_param_area_description_en,
+		    -- fn_api_get_olap_estimate.denominator_param_area_type_id                    ::integer                  AS denominator_param_area_type_id,
+		    fn_api_get_olap_estimate.denominator_param_area_type_label_cs              ::varchar                  AS denominator_param_area_type_label_cs,
+		    -- fn_api_get_olap_estimate.denominator_param_area_type_label_en              ::varchar                  AS denominator_param_area_type_label_en,
+		    -- fn_api_get_olap_estimate.denominator_param_area_type_description_cs        ::text                     AS denominator_param_area_type_description_cs,
+		    -- fn_api_get_olap_estimate.denominator_param_area_type_description_en        ::varchar                  AS denominator_param_area_type_description_en,
+		    -- fn_api_get_olap_estimate.denominator_estimate_conf_id                      ::integer                  AS denominator_estimate_conf_id,
+		    -- fn_api_get_olap_estimate.denominator_estimate_type_id                      ::integer                  AS denominator_estimate_type_id,
+		    -- fn_api_get_olap_estimate.denominator_estimate_conf_executor                ::varchar                  AS denominator_estimate_conf_executor,
+		    fn_api_get_olap_estimate.estimate_conf_id                                  ::integer                  AS estimate_conf_id,
+		    -- fn_api_get_olap_estimate.estimate_type_id                                  ::integer                  AS estimate_type_id,
+		    -- fn_api_get_olap_estimate.estimate_conf_executor                            ::varchar                  AS estimate_conf_executor,
+		    -- fn_api_get_olap_estimate.result_id                                         ::integer                  AS result_id,
+		    fn_api_get_olap_estimate.point_estimate                                    ::double precision         AS point_estimate,
+		    -- fn_api_get_olap_estimate.var_estimate                                      ::double precision         AS var_estimate,
+		    fn_api_get_olap_estimate.std_estimate                                      ::double precision         AS std_estimate,
+		    -- fn_api_get_olap_estimate.student_t_quantile                                ::double precision         AS student_t_quantile,
+		    fn_api_get_olap_estimate.confidence_interval                               ::double precision         AS confidence_interval,
+		    -- fn_api_get_olap_estimate.lower_bound                                       ::double precision         AS lower_bound,
+		    -- fn_api_get_olap_estimate.upper_bound                                       ::double precision         AS upper_bound,
+		    fn_api_get_olap_estimate.calc_started                                      ::timestamp with time zone AS calc_started,
+		    fn_api_get_olap_estimate.calc_duration                                     ::interval                 AS calc_duration,
+		    -- fn_api_get_olap_estimate.extension_version                                 ::text                     AS extension_version,
+		    -- fn_api_get_olap_estimate.sampling_units                                    ::text                     AS sampling_units,
+		    fn_api_get_olap_estimate.min_ssize                                         ::double precision         AS min_ssize,
+		    fn_api_get_olap_estimate.act_ssize                                         ::bigint                   AS act_ssize,
+		    fn_api_get_olap_estimate.is_latest                                         ::boolean                  AS is_latest,
+		    -- fn_api_get_olap_estimate.calc_executor                                     ::varchar                  AS calc_executor,
+		    -- fn_api_get_olap_estimate.number_of_historical                              ::int8                     AS number_of_historical,
+		    -- fn_api_get_olap_estimate.estimate_conf_status_id                           ::integer                  AS estimate_conf_status_id,
+		    fn_api_get_olap_estimate.estimate_conf_status_label_cs                     ::varchar                  AS estimate_conf_status_label_cs,
+		    -- fn_api_get_olap_estimate.estimate_conf_status_label_en                     ::varchar                  AS estimate_conf_status_label_en,
+		    -- fn_api_get_olap_estimate.estimate_conf_status_description_cs               ::text                     AS estimate_conf_status_description_cs,
+		    -- fn_api_get_olap_estimate.estimate_conf_status_description_en               ::varchar                  AS estimate_conf_status_description_en,
+		    -- fn_api_get_olap_estimate.is_configured                                     ::boolean                  AS is_configured,
+		    -- fn_api_get_olap_estimate.is_calculated                                     ::boolean                  AS is_calculated,
+		    -- fn_api_get_olap_estimate.additivity_id                                     ::integer                  AS additivity_id,
+		    fn_api_get_olap_estimate.additivity_label_cs                               ::varchar                  AS additivity_label_cs,
+		    -- fn_api_get_olap_estimate.additivity_label_en                               ::varchar                  AS additivity_label_en,
+		    -- fn_api_get_olap_estimate.additivity_description_cs                         ::text                     AS additivity_description_cs,
+		    -- fn_api_get_olap_estimate.additivity_description_en                         ::varchar                  AS additivity_description_en,
+		    fn_api_get_olap_estimate.is_attr_additive                                  ::boolean                  AS is_attr_additive,
+		    fn_api_get_olap_estimate.is_geo_additive                                   ::boolean                  AS is_geo_additive,
+		    fn_api_get_olap_estimate.is_additive                                       ::boolean                  AS is_additive,
+		    array_to_string(fn_api_get_olap_estimate.attr_diffs_downwards, ';', 'NULL')::text                     AS attr_diffs_downwards,
+		    array_to_string(fn_api_get_olap_estimate.attr_diffs_upwards, ';', 'NULL')  ::text                     AS attr_diffs_upwards,
+		    array_to_string(fn_api_get_olap_estimate.geo_diffs_downwards, ';', 'NULL') ::text                     AS geo_diffs_downwards,
+		    array_to_string(fn_api_get_olap_estimate.geo_diffs_upwards, ';', 'NULL')   ::text                     AS geo_diffs_upwards
+	FROM
+	    nfiesta.fn_api_get_olap_estimate(2, 3, 0, 0, 1,0, array[1]::int4[], array[1]::int4[], null::int4[], array[6]::int4[], true, true, true, 1E-08, 1E-08, 0.05) AS fn_api_get_olap_estimate
+	WHERE
+			fn_api_get_olap_estimate.estimate_conf_status_id IN (200,300);
+*/

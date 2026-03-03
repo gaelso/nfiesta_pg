@@ -16,6 +16,8 @@
 --	fn_api_get_list_of_phase_estimate_types
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_phase_estimate_types();
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_phase_estimate_types();
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_phase_estimate_types()
