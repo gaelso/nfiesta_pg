@@ -16,9 +16,9 @@
 --	fn_api_get_olap_estimate_additivity
 --------------------------------------------------------------------------------;
 
---	ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_olap_estimate_additivity(int4[], bool, float, float);
+--	ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_olap_estimate_additivity(int4[], bool, float8, float8);
 
-	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate_additivity(int4[], bool, float, float);
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_olap_estimate_additivity(int4[], bool, float8, float8);
 
 	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_olap_estimate_additivity
 	(
@@ -347,7 +347,10 @@
 		ON
 			(c.id = a.additivity_id);
 
-    $function$
+    	$function$;
+
+		COMMENT ON FUNCTION nfiesta.fn_api_get_olap_estimate_additivity(int4[], bool, float8, float8) IS
+		'The function prepares a table with the results of attribute and geographic additivity checks for display in the nfiesta_gui application.';
 
     /*
 
