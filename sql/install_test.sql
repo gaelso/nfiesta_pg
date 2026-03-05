@@ -15,12 +15,20 @@
 CREATE EXTENSION postgis;
 CREATE EXTENSION plpython3u;
 CREATE EXTENSION htc;
-CREATE EXTENSION nfiesta_sdesign WITH VERSION "1.0.1";
+CREATE EXTENSION nfiesta_sdesign WITH VERSION "1.1.17";
 CREATE SCHEMA nfiesta;
-CREATE EXTENSION nfiesta WITH SCHEMA nfiesta VERSION "2.7.0";
-DO $$ DECLARE _version text; BEGIN _version := (select version from pg_available_extension_versions where name = 'nfiesta_sdesign' ORDER BY string_to_array(version, '.')::int[] desc limit 1);
-	EXECUTE 'ALTER EXTENSION nfiesta_sdesign UPDATE TO '|| quote_ident(_version) ||';'; END 
+CREATE EXTENSION nfiesta WITH SCHEMA nfiesta VERSION "4.2.0";
+DO $$ DECLARE _version text; _installed text; BEGIN
+	_installed := (select extversion from pg_extension where extname = 'nfiesta_sdesign');
+	_version := (select version from pg_available_extension_versions where name = 'nfiesta_sdesign' ORDER BY string_to_array(version, '.')::int[] desc limit 1);
+	IF string_to_array(_installed, '.')::int[] < string_to_array(_version, '.')::int[] THEN
+		EXECUTE 'ALTER EXTENSION nfiesta_sdesign UPDATE TO '|| quote_ident(_version) ||';';
+	END IF; END 
 $$;
-DO $$ DECLARE _version text; BEGIN _version := (select version from pg_available_extension_versions where name = 'nfiesta' ORDER BY string_to_array(version, '.')::int[] desc limit 1);
-	EXECUTE 'ALTER EXTENSION nfiesta UPDATE TO '|| quote_ident(_version) ||';'; END 
+DO $$ DECLARE _version text; _installed text; BEGIN
+	_installed := (select extversion from pg_extension where extname = 'nfiesta');
+	_version := (select version from pg_available_extension_versions where name = 'nfiesta' ORDER BY string_to_array(version, '.')::int[] desc limit 1);
+	IF string_to_array(_installed, '.')::int[] < string_to_array(_version, '.')::int[] THEN
+		EXECUTE 'ALTER EXTENSION nfiesta UPDATE TO '|| quote_ident(_version) ||';';
+	END IF; END 
 $$;

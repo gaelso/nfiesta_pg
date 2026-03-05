@@ -228,7 +228,8 @@ DATA = \
 	nfiesta--3.36.0--3.37.0.sql \
 	nfiesta--3.37.0--4.0.0.sql \
 	nfiesta--4.0.0--4.1.0.sql \
-	nfiesta--4.1.0--4.2.0.sql
+	nfiesta--4.1.0--4.2.0.sql \
+	nfiesta--4.2.0.sql
 
 # Base regress tests executed by plain "make installcheck"
 REGRESS = install_test so_version fn_inverse
