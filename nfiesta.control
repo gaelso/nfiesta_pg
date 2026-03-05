@@ -3,6 +3,6 @@ comment = 'nfiesta database'
 relocatable = false
 #schema = 'analytical'
 superuser = false
-default_version = '4.2.0'
+default_version = '4.2.1'
 requires = 'postgis, plpython3u, htc, nfiesta_sdesign'
 directory = 'nfiesta_pg_dir'

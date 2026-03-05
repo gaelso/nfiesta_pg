@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2025 NLI
+-- Copyright 2017, 2026 NLI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -16,9 +16,13 @@
 --	fn_api_get_list_of_estimation_periods
 --------------------------------------------------------------------------------;
 
+	-- ALTER EXTENSION nfiesta DROP FUNCTION nfiesta.fn_api_get_list_of_estimation_periods(int[]);
+
 	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_periods();
 
-	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_periods()
+	DROP FUNCTION IF EXISTS nfiesta.fn_api_get_list_of_estimation_periods(int[]);
+
+	CREATE OR REPLACE FUNCTION nfiesta.fn_api_get_list_of_estimation_periods(_estimation_period_ids int[] default null)
 	RETURNS TABLE
 	(
 		id 						int4,
@@ -46,16 +50,23 @@
 			a.default_in_olap				AS default_in_olap
 		FROM
 			nfiesta.c_estimation_period		AS a
+		WHERE
+			(_estimation_period_ids IS NULL) OR (a.id = ANY(_estimation_period_ids))
 		ORDER BY
 			a.id;
 	$function$;
 
-	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_periods() IS
+	COMMENT ON FUNCTION nfiesta.fn_api_get_list_of_estimation_periods(int[]) IS
 	'The function returns id, estimate_date_begin, estimate_date_end, label_cs, label_en, description_cs, description_en, default_in_olap '
-	'from nfiesta.c_estimation_period of all estimation periods.';
+	'from nfiesta.c_estimation_period of all estimation periods when _estimation_period_ids is null or selected estimation periods defined '
+	'in parameter _estimation_period_ids.';
 
 	/*
 
 	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_periods();
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_periods(array[1]);
+
+	SELECT * FROM nfiesta.fn_api_get_list_of_estimation_periods(array[1,7]);
 
 	*/
