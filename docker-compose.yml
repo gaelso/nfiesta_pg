@@ -1,8 +1,8 @@
 services:
   devbox:
     build:
-      context: .
-      dockerfile: ../nfiesta_devenv/Dockerfile
+      context: ../nfiesta_devenv
+      dockerfile: Dockerfile_pg16
     image: registry.gitlab.com/nfiesta/nfiesta_devenv:pg16
     ports:
       - "5435:5432"
